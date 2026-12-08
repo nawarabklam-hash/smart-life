@@ -94,6 +94,10 @@ fetched per request by default, and we opt in with `"use cache"`. Read
   come from the server. A function that sends a token must never be marked `"use cache"`.
 - **The backend revalidates** by calling our `/api/revalidate` with tags and a shared secret, which
   calls `revalidateTag` for each tag.
+- **Uncached server data goes inside `<Suspense>`.** With Cache Components, a component that awaits
+  uncached data (a trader's prices, anything per request) must sit inside a `<Suspense>` boundary
+  (or a route `loading.tsx`), otherwise `npm run build` fails with "uncached or runtime data during
+  prerendering". The cached part of the page renders first; the per-request part streams in.
 - **Client components** (cart, account, search suggestions) never call the API directly: they call
   our BFF at `/api/proxy/...`, which adds the token from the httpOnly cookie.
 
@@ -195,8 +199,12 @@ Every UI string lives in `messages/ar.json` and `messages/en.json`, never in a c
 ## Data layers
 
 1. **Errors** (`lib/api/errors.ts`): every failed call becomes `ApiError { status, code, message, details }`.
-2. **Server fetch** (`lib/api/server.ts`): `apiGet` / `apiFetch` with locale, tags and query.
-   A 404 renders the not-found page unless the service asks to handle it.
+   `code` is `null` when the server sent no error body (network failure, timeout: `status` 0).
+   `fieldErrors` gives VALIDATION_FAILED's `{ field: [messages] }`.
+2. **Server fetch** (`lib/api/server.ts`): `apiGet` / `apiFetch` with `locale` (sent as
+   `Accept-Language`), `query` (`lib/api/query.ts` builds `brand[]=` and `opt[1][]=` shapes), optional
+   `token`, 10 s timeout. It never caches: the service decides with `"use cache"`.
+   A 404 renders the not-found page unless the service passes `handleNotFound: true`.
 3. **Browser fetch** (`lib/api/client.ts`): `clientGet` to `/api/proxy/...`.
 4. **Service** (`features/*/services.ts`): typed functions, server only. **Hook** (`features/*/hooks.ts`):
    wraps `clientGet` in `useQuery` / `useMutation` and owns invalidation.
