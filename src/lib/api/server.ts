@@ -1,0 +1,73 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { env } from "@/lib/env";
+import { ApiError, readErrorBody } from "./errors";
+import { buildQuery, type Query } from "./query";
+import type { Locale } from "./types";
+
+/**
+ * Server-side calls to the backend API (CLAUDE.md, Data layers).
+ * Used only by `features/*\/services.ts`. Components never call this directly.
+ *
+ * Caching (Cache Components): this wrapper never caches. A public service opts in with
+ * "use cache" + cacheLife + cacheTag. A call with a `token` must never run inside "use cache".
+ */
+
+const TIMEOUT_MS = 10_000;
+
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export type ApiRequest = {
+  /** Path under /api/v1, e.g. "/categories" or `/products/${slug}`. */
+  path: string;
+  /** Sent as Accept-Language: the server returns translated fields and messages. */
+  locale: Locale;
+  method?: Method;
+  query?: Query;
+  /** JSON body for POST / PUT / PATCH. */
+  body?: unknown;
+  /** Sanctum token of the signed-in user. Never inside "use cache". */
+  token?: string;
+  /**
+   * By default a 404 renders the not-found page. Set true when the service handles 404 itself
+   * (e.g. PRODUCT_UNAVAILABLE shows its own page): the ApiError is thrown instead.
+   */
+  handleNotFound?: boolean;
+};
+
+export async function apiFetch<T>(request: ApiRequest): Promise<T> {
+  const { path, locale, method = "GET", query, body, token, handleNotFound = false } = request;
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Accept-Language": locale,
+  };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${env.API_URL}${path}${buildQuery(query)}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    // Network failure or timeout: no server body.
+    throw new ApiError(0, null);
+  }
+
+  if (!response.ok) {
+    if (response.status === 404 && !handleNotFound) notFound();
+    throw new ApiError(response.status, await readErrorBody(response));
+  }
+
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+/** GET shortcut. */
+export function apiGet<T>(request: Omit<ApiRequest, "method" | "body">): Promise<T> {
+  return apiFetch<T>({ ...request, method: "GET" });
+}
