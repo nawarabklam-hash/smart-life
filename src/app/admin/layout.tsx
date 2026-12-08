@@ -7,7 +7,7 @@ import "@/styles/admin.css";
 const t = adminT("Meta");
 
 export const metadata: Metadata = {
-  title: { default: t("title"), template: `%s | ${t("title")}` },
+  title: { default: `${t("title")} | ${t("siteName")}`, template: `%s | ${t("siteName")}` },
   // Never in search engines (CLAUDE.md, Admin panel). robots.ts also disallows /admin.
   robots: { index: false, follow: false, nocache: true },
 };
