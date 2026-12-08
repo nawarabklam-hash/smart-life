@@ -1,0 +1,24 @@
+import type { LucideIcon } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
+import type { Ability } from "./auth/session";
+import type messages from "@/messages/admin/ar.json";
+
+/**
+ * Admin sections (TD §8.1 admin routes, SRS §6.1 permissions).
+ * A section without its ability is not shown at all (SRS §6): never a disabled item.
+ * The server still refuses the real request; hiding is only for the eye.
+ * Add a section here when its screens are built.
+ */
+export type NavItem = {
+  key: keyof (typeof messages)["Nav"];
+  href: string;
+  icon: LucideIcon;
+  /** Required ability. Undefined: every admin (owner and staff) sees it. */
+  ability?: Ability;
+};
+
+export const navItems: NavItem[] = [{ key: "dashboard", href: "/admin", icon: LayoutDashboard }];
+
+export function visibleNav(abilities: readonly Ability[]): NavItem[] {
+  return navItems.filter((item) => !item.ability || abilities.includes(item.ability));
+}

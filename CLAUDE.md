@@ -58,7 +58,7 @@ and run `npm run gen:api`.
 |---|---|---|
 | Framework | Next.js 16 (App Router) + TypeScript strict | Server Components for the catalog (TD decisions 03, 05) |
 | Styling | Tailwind CSS v4 | design tokens in `@theme`, `src/styles/globals.css` (TD 04) |
-| UI primitives | Base UI | imported **only** inside `components/ui`, added when first needed |
+| UI primitives | Base UI | store: imported **only** inside `components/ui`. Admin: shadcn (on Base UI) in `components/admin/ui` |
 | Icons | Lucide (`lucide-react`) | added when the first icon is needed |
 | i18n | next-intl, `/ar` and `/en` routes | TD 07. Language read with `next/root-params` |
 | Server data | native `fetch` in Server Components | Cache Components: `"use cache"` + `cacheLife` + `cacheTag` (owner's decision, replaces TD §8.2's `next: { tags, revalidate }`) |
@@ -129,9 +129,12 @@ smart-life-web/                        # the Next.js app (store + admin)
     │   │   ├── page.tsx               # home
     │   │   ├── c/[slug]/  b/[slug]/  p/[slug]/  search/
     │   │   └── error.tsx  not-found.tsx  loading.tsx
-    │   ├── admin/                     # ADMIN PANEL: /admin (protected, never indexed)
-    │   │   ├── layout.tsx             # checks the admin session on the server, sets noindex
-    │   │   └── ...
+    │   ├── admin/                     # ADMIN PANEL: /admin (Arabic, protected, never indexed)
+    │   │   ├── layout.tsx             # admin root layout: <html lang="ar" dir="rtl">, noindex
+    │   │   ├── login/                 # /admin/login (public)
+    │   │   └── (panel)/               # everything else: layout checks the session on the server
+    │   │       ├── layout.tsx         # sidebar shell
+    │   │       └── page.tsx           # /admin (dashboard)
     │   ├── api/proxy/[...path]/       # BFF: browser -> API
     │   ├── robots.ts                  # disallows /admin
     │   └── providers.tsx              # TanStack Query
@@ -181,8 +184,29 @@ Same app as the store, owner's decision (overrides TD 03). Two rules are not neg
 - **Never in search engines.** `/admin` is `noindex, nofollow` (metadata in `app/admin/layout.tsx`)
   and disallowed in `app/robots.ts`, and never listed in the sitemap. Only the store is indexed.
 
-The admin is not under `[locale]` until the owner decides its languages. Admin code lives in
-`features/admin/` and `app/admin/`, and the store never imports from them.
+Owner's decisions for the admin:
+
+- **Arabic only, RTL** (TD §8.3). Routes are `/admin/...` with no language prefix. Texts live in
+  `messages/admin/ar.json`, read with `adminT(namespace)` on the server (`features/admin/i18n.ts`) and
+  `useTranslations` in client components (provider in `features/admin/shell/AdminProviders.tsx`).
+  Store messages never contain admin texts, and the other way round.
+- **Mobile first.** The owner reviews orders from the phone (SRS §6): every screen works at phone width.
+- **UI: shadcn/ui (Base UI flavour) + TanStack Table for lists** (TD §8.3), admin only.
+  Components live in `components/admin/ui` (aliases in `components.json`), theme in
+  `src/styles/admin.css` (brand blue as `--primary`, light only). Add one with
+  `npx shadcn@4.24.1 add <name>`. These files are generated vendor code: keep edits small, and they
+  may contain `useMemo` / `useCallback` (the rule against them is for our own code).
+- **Auth:** server actions in `features/admin/auth/actions.ts` act as our BFF: they call
+  `/admin/auth/login|logout` and keep the token in the httpOnly cookie `sl_admin` (7 days).
+  `requireAdmin()` / `requireAbility()` in `features/admin/auth/session.ts` check `GET /admin/me` on the
+  server. Every page under `app/admin/(panel)/` is behind that check (in its layout, inside
+  `<Suspense>`); `proxy.ts` only does a quick "no cookie, go to login" redirect.
+- **Abilities:** a section the user has no ability for is **not shown at all**, never a disabled
+  item (SRS §6, §6.1). Sections are listed in `features/admin/nav.ts`; add one when its screens are
+  built. Pages that need an ability call `requireAbility(...)`: the server refuses anyway.
+
+Admin code lives in `features/admin/`, `components/admin/` and `app/admin/`, and the store never
+imports from them.
 
 ### Reuse first
 
@@ -308,5 +332,6 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 - Add `useMemo` / `useCallback` / `memo` (React Compiler handles it).
 - Store a token in `localStorage` or in a non-httpOnly cookie.
 - Use `any`.
-- Add a UI library, or import Base UI outside `components/ui`.
+- Add a UI library, or import Base UI outside `components/ui` and `components/admin/ui`.
+  Use shadcn or admin components in the store.
 - Put a secret in a `NEXT_PUBLIC_` variable.
