@@ -27,11 +27,11 @@ export default function AdminLoginPage() {
         </div>
       </section>
 
-      <aside className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <Wordmark inverted className="text-4xl" />
+      <aside className="hidden flex-col justify-between bg-brand p-12 text-brand-foreground lg:flex">
+        <Wordmark onBrand className="text-4xl" />
         <div className="max-w-md">
           <p className="text-3xl/[2.75rem] font-semibold text-balance">{t("panelTitle")}</p>
-          <p className="mt-4 text-lg/8 text-primary-foreground/85 text-pretty">{t("panelText")}</p>
+          <p className="mt-4 text-lg/8 text-pretty">{t("panelText")}</p>
         </div>
       </aside>
     </main>
