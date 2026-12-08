@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
         <Wordmark onBrand className="text-4xl" />
         <div className="max-w-md">
           <p className="text-3xl/[2.75rem] font-semibold text-balance">{t("panelTitle")}</p>
-          <p className="mt-4 text-lg/8 text-pretty">{t("panelText")}</p>
+          <p className="mt-4 text-2xl/10 text-pretty">{t("panelText")}</p>
         </div>
       </aside>
     </main>

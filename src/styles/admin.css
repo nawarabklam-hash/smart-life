@@ -63,9 +63,10 @@
     --popover-foreground: oklch(0.145 0 0);
     --primary: #007eb5; /* store primary, passes 4.5:1 */
     --primary-foreground: #ffffff;
-    /* Exact logo blue, for fills only. Text on it is dark: white on #009fe3 is 2.97:1 and fails AA, dark is 5.5:1. */
+    /* Exact logo blue, for fills only. White text on it is the owner's choice: 2.97:1, below WCAG AA,
+       so only large text (24px+) goes on it, never pure-white dimmed with opacity. */
     --brand: #009fe3;
-    --brand-foreground: #231f20;
+    --brand-foreground: #ffffff;
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
