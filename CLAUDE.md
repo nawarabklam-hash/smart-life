@@ -196,6 +196,10 @@ Owner's decisions for the admin:
   `src/styles/admin.css` (brand blue as `--primary`, light only). Add one with
   `npx shadcn@4.24.1 add <name>`. These files are generated vendor code: keep edits small, and they
   may contain `useMemo` / `useCallback` (the rule against them is for our own code).
+- **Two separate logins, never merged** (SRS §1 "separate admin link and login"; the contract has
+  separate endpoints and token abilities). Admin (owner, staff): `/admin/login` -> `/admin/auth/login`.
+  Store (customer, trader): `/{locale}/auth/login` -> `/auth/login`, built with the accounts feature.
+  Never try one endpoint and then the other with the same credentials.
 - **Auth:** server actions in `features/admin/auth/actions.ts` act as our BFF: they call
   `/admin/auth/login|logout` and keep the token in the httpOnly cookie `sl_admin` (7 days).
   `requireAdmin()` / `requireAbility()` in `features/admin/auth/session.ts` check `GET /admin/me` on the
