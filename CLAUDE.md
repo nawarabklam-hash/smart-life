@@ -1,0 +1,269 @@
+# Smart Life — Storefront (`smart-life-web`)
+
+@store/AGENTS.md
+
+Online store for consumer electronics, with retail customers and approved wholesale traders.
+The UI is bilingual: Arabic (default, RTL) and English (LTR). Code, comments and commits are English.
+
+**Source of truth:** the SRS v1.1 and the Technical Design v1.1 (TD). Cite the section when you rely
+on one: `SRS §2.7`, `TD §8.2`.
+
+- **Business behavior** (prices, stock, cart, checkout, who sees what, texts shown to customers,
+  routes and URLs): follows the docs. If the docs do not decide it, say so and ask the owner.
+- **Technical helpers the docs do not mention** (a component, a custom hook, a util, dev tooling,
+  a better pattern): allowed. Propose it with one sentence on why it helps, then do it.
+  It must not contradict the docs or the API contract.
+- **New things the customer sees** that are not in the docs (a new page, section or feature):
+  propose to the owner first, and build only after the owner agrees.
+
+**API contract:** the backend's `openapi.yaml`, copied in `store/openapi.yaml`.
+**Rule:** never change or assume an endpoint, field or error code that is not in the contract.
+**Missing endpoint, field or contract detail:** add it to `BACKEND_REQUESTS.md` (sent to the backend
+developer) and wait. Never work around it.
+
+## Rule zero: be strict, no flattery
+
+The owner of this repo is learning. If a request is technically wrong, or hurts performance,
+security, SEO or maintainability, **say so clearly before doing it**, explain why in simple terms,
+and propose the better option. Do not agree to be polite. Do not silently do something you think is
+wrong. If the owner still decides otherwise after hearing the risk, do it and note the risk in the PR.
+
+## Working with the owner
+
+- A beginner: explain every new concept in one simple sentence. Talk in Arabic (Levantine).
+- Small steps. Give exact commands to copy, and say what each command does.
+- The owner's machine: Windows, **cmd.exe** (not PowerShell), Node 26, Git and Docker (Docker is only
+  for the backend). No PHP. The store runs with Node directly: `npm` commands from `store/`.
+- One feature per branch and pull request. The owner tests it locally, then merges. Never merge for them.
+- Lead with the result. Keep messages short.
+
+## The backend
+
+A separate Laravel API, in another repository, written by another developer. Read it, never change it.
+REST under `/api/v1`, Sanctum tokens. Locally it runs in Docker at http://localhost:8000.
+When its contract changes: copy the new `docs/openapi.yaml` over `store/openapi.yaml` and run
+`npm run gen:api`.
+
+## Tech stack
+
+| Area | Choice | Notes |
+|---|---|---|
+| Framework | Next.js 16 (App Router) + TypeScript strict | Server Components for the catalog (TD decisions 03, 05) |
+| Styling | Tailwind CSS v4 | design tokens in `@theme`, `src/styles/globals.css` (TD 04) |
+| UI primitives | Base UI | imported **only** inside `components/ui`, added when first needed |
+| Icons | Lucide (`lucide-react`) | added when the first icon is needed |
+| i18n | next-intl, `/ar` and `/en` routes | TD 07 |
+| Server data | native `fetch` in Server Components | with `next: { tags, revalidate }` (TD 05, §8.2) |
+| Client data | TanStack Query | client components only (TD 05) |
+| Forms | react-hook-form + zod | TD 06 |
+| API types | openapi-typescript | generated from `store/openapi.yaml` |
+| Auth | Sanctum token in an httpOnly cookie, via our BFF routes | TD 09. No auth SaaS |
+| Compiler | React Compiler | no manual `useMemo` / `useCallback` / `memo` |
+
+**Why `fetch` and not axios:** Next's data cache, tags and ISR work only with `fetch`. axios would
+bypass the cache and send every visit to the backend. In the browser, `fetch` is built in (no extra
+bundle) and keeps one way of calling the API and one `ApiError` everywhere. What axios gives
+(base URL, interceptors, timeout, JSON, throwing on errors) lives in our own wrapper:
+`lib/api/server.ts` and `lib/api/client.ts` (`AbortSignal.timeout` for timeouts).
+The same applies to the future admin app (also Next.js, TD 03 and 05). Only possible exception:
+upload progress for image uploads in admin; decide it then, as one small upload helper.
+
+## Rendering and caching (TD §1.2, §8.2)
+
+- **Catalog pages** (home, category, brand, product, search) are Server Components. They call the API
+  from the server **without a token**, so the server returns retail prices only. They are cached
+  10 minutes (`revalidate: 600`) with tags: `home`, `category:{id}`, `brand:{id}`, `product:{id}`,
+  `page:{key}`, `settings`.
+- **Wholesale prices never enter the cache.** An approved trader gets the `sl_tier=wholesale` cookie
+  (set by the BFF at login, not secret). For them, pages render dynamically with `cache: 'no-store'`
+  and their token. The cookie only decides the rendering mode; prices always come from the server.
+- **The backend revalidates** by calling `store/api/revalidate` with tags and a shared secret.
+- **Client components** (cart, account, search suggestions) never call the API directly: they call
+  our BFF at `/api/proxy/...`, which adds the token from the httpOnly cookie.
+
+## Commands
+
+Run from `store/` (cmd.exe):
+
+```
+npm run dev          :: run the store at http://localhost:3000
+npm run typecheck    :: TypeScript (script: tsc --noEmit)
+npm run lint         :: ESLint
+npm run gen:api      :: regenerate src/lib/api/schema.d.ts (script: openapi-typescript openapi.yaml -o src/lib/api/schema.d.ts)
+```
+
+Settings live in `store/.env.local` (template: `store/.env.example`). Never commit `.env.local`.
+
+## Project structure (feature-based)
+
+```
+smart-life-web/
+├── CLAUDE.md
+├── BACKEND_REQUESTS.md                # what we need from the backend developer
+└── store/                             # the storefront (Next.js)
+    ├── openapi.yaml                   # copy of the backend contract
+    └── src/
+        ├── app/                       # routes only. Pages are thin: they render a screen from features
+        │   ├── [locale]/              # /ar and /en
+        │   │   ├── layout.tsx         # <html lang dir>, providers, header
+        │   │   ├── page.tsx           # home
+        │   │   ├── c/[slug]/  b/[slug]/  p/[slug]/  search/
+        │   │   └── error.tsx  not-found.tsx  loading.tsx
+        │   ├── api/proxy/[...path]/   # BFF: browser -> API
+        │   └── providers.tsx          # TanStack Query
+        ├── features/                  # one folder per feature
+        │   └── <feature>/
+        │       ├── screens/           # page-level Server Components
+        │       ├── components/        # the feature's own components
+        │       ├── services.ts        # server-only API calls (import "server-only")
+        │       ├── hooks.ts           # TanStack Query hooks for client components
+        │       ├── keys.ts            # query keys
+        │       ├── schemas.ts         # zod (forms)
+        │       └── metadata.ts        # generateMetadata helpers
+        ├── components/
+        │   ├── ui/                    # reusable primitives: buttons, chips, image, breadcrumbs...
+        │   ├── layout/                # header, footer, language switch
+        │   ├── product/               # product card, grid, price (used by several features)
+        │   └── listing/               # product list with filters, sort, pages
+        ├── hooks/                     # reusable custom hooks (debounce, click outside...)
+        ├── lib/
+        │   ├── api/
+        │   │   ├── server.ts          # server fetch with cache tags
+        │   │   ├── client.ts          # browser fetch to the BFF
+        │   │   ├── errors.ts          # ApiError
+        │   │   ├── schema.d.ts        # GENERATED, never edit
+        │   │   └── types.ts           # short aliases over schema.d.ts
+        │   ├── env.ts                 # validated env variables
+        │   ├── format.ts              # money and other display formatting
+        │   ├── links.ts               # route builders
+        │   ├── listing.ts             # filter / sort / page URL helpers
+        │   └── seo.ts
+        ├── i18n/                      # next-intl routing
+        ├── messages/ar.json en.json   # every UI string
+        ├── styles/globals.css         # Tailwind + @theme tokens
+        └── proxy.ts                   # locale redirect (Next 16 name for middleware.ts)
+```
+
+Routes follow TD §8.1. Do not invent new routes.
+
+### Reuse first
+
+- Before writing a component, look in `components/` for one that fits. If something is used in two
+  places, move it to `components/` (or a custom hook to `hooks/`).
+- Features do not import each other's internals. Shared things live in `components/`, `hooks/`, `lib/`.
+  A server `services.ts` function may be reused by another feature's screen.
+
+### Code conventions
+
+TypeScript strict, no `any`. Components in `PascalCase.tsx`, everything else `kebab-case.ts`.
+Every UI string lives in `messages/ar.json` and `messages/en.json`, never in a component.
+
+## Data layers
+
+1. **Errors** (`lib/api/errors.ts`): every failed call becomes `ApiError { status, code, message, details }`.
+2. **Server fetch** (`lib/api/server.ts`): `apiGet` / `apiFetch` with locale, tags and query.
+   A 404 renders the not-found page unless the service asks to handle it.
+3. **Browser fetch** (`lib/api/client.ts`): `clientGet` to `/api/proxy/...`.
+4. **Service** (`features/*/services.ts`): typed functions, server only. **Hook** (`features/*/hooks.ts`):
+   wraps `clientGet` in `useQuery` / `useMutation` and owns invalidation.
+5. **Usage:** a component never calls `fetch` directly. Server screens call services, client components
+   call hooks.
+
+Lists are page-based: `?page=`, `per_page` up to 48, response `{ data, meta: { page, per_page, total } }`.
+Filters, sort and page live in the URL with the API's own param names.
+
+## Errors
+
+Every error body is `{ code, message, details? }`. `message` is translated by the server and ready to
+show. **Show it as is. Never keep our own copy of server messages, never show a raw English one.**
+Behavior per code is added here as features are built:
+
+| code | UI behavior |
+|---|---|
+| `NOT_FOUND` (404) | not-found page |
+| `PRODUCT_UNAVAILABLE` (404) | "not available" page with a link to `details.category`, `noindex` (SRS §2.3) |
+| `VALIDATION_FAILED` (422) | each message under its field, from `details` |
+| 429 | quiet message, no retry loop |
+| 5xx / network | the route's error screen with a retry button |
+
+Unknown code: show `message` if present, else a generic message from `messages/*.json`.
+
+## Store rules
+
+- **Prices:** the server sends final, rounded USD strings (`"1000.00"`). Display them with
+  `formatPrice()` only. Never compute, round or compare prices on the client (TD, opening rule).
+- **Retail vs wholesale:** the server decides from the token. The UI shows what it receives
+  (`price_type`, `compare_at_price` only for retail). Never decide prices from a role on the client.
+- **Variants, images, availability:** follow SRS §2.5 and §2.6 (pure helpers in `features/product`).
+- **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
+- **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
+  (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
+- **SEO** (SRS §7.3): every catalog page has `generateMetadata` with title, description, canonical
+  and `alternates.languages`. Hidden products and search pages are `noindex`.
+- **Images:** `components/ui/ApiImage` (three sizes from the server, lazy off-screen, placeholder on failure).
+- **Empty sections and states:** as listed per screen in SRS §7.2.
+
+## Design
+
+Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3`, gray `#9C9B9B`
+(the sheet's printed hex `#00AEEF` / `#939598` are not used). Logo font: Swiss 721 Heavy.
+
+| Token | Value | Use |
+|---|---|---|
+| `brand` | `#009FE3` | fills, accents, icons. **Never text, never under white text** (3:1 on white) |
+| `brand-gray` | `#9C9B9B` | decoration, logo parts. Not body text (2.8:1 on white) |
+| `brand-soft` | `#E5F7FF` | light blue backgrounds behind dark text |
+| `primary` / `primary-hover` | `#007EB5` / `#006996` | buttons, links, active states (brand blue darkened to pass 4.5:1) |
+| `fg` / `fg-muted` / `fg-subtle` | `#231F20` / `#737272` / `#959494` | text; `fg-subtle` only for non-essential hints |
+
+- **Contrast:** text must reach WCAG AA (4.5:1, or 3:1 for large bold text). That is why the brand
+  colors are not used for text as is.
+- **Fonts:** Swiss 721 is the **logo** font only: it has no Arabic letters and needs a paid web licence.
+  The logo is an SVG (`src/assets/brand/logo.svg`, icon-only `icon.svg`, favicon `app/icon.svg`), never typed in that font. Body text uses one font for Arabic and
+  English, loaded with `next/font` in `app/[locale]/layout.tsx` (exposed as `--font-body`).
+
+- **Tokens only:** colors, radius and font live in `@theme` in `src/styles/globals.css`.
+  No hex values, no arbitrary colors (`bg-[#...]`), no inline styles in components.
+  The one exception: a colour that comes from API data (an option's `color_hex`).
+- **Semantic names:** `primary`, `surface`, `fg`, `fg-muted`, `border`, `danger`, `success`...
+- **Buttons:** `buttonStyles()` from `components/ui/button-styles.ts`, so all buttons match.
+- **No UI kit on top** (no shadcn, MUI, Ant in the store). Missing component: build it in `components/ui`.
+
+## Environment
+
+| Variable | Purpose |
+|---|---|
+| `API_URL` | API URL with `/api/v1`, server only (TD §10). Locally `http://localhost:8000/api/v1` |
+| `NEXT_PUBLIC_SITE_URL` | public URL of the store |
+| `COOKIE_SECRET` | signs our cookies (when auth is built) |
+| `REVALIDATE_SECRET` | shared with the backend for `/api/revalidate` |
+
+- Read variables only through `src/lib/env.ts` (validated with zod). No `process.env` elsewhere.
+- Only public values get the `NEXT_PUBLIC_` prefix: those end up inside the browser JS.
+- Secrets never reach the browser, never get logged, never go in a commit.
+
+## Before opening a pull request
+
+1. `npm run typecheck` and `npm run lint` pass.
+   `npm run build` passes too (catches errors that dev mode hides).
+2. Test the pages you touched in Arabic and English, desktop and mobile width.
+3. The PR description says what changed, which SRS / TD sections it follows, how to test it
+   (cmd commands), and anything left for later.
+
+## Never do this
+
+- Decide business behavior, or add a page / route the customer sees, without the owner's agreement
+  when the SRS / TD do not cover it. (Technical helpers are fine: see Source of truth.)
+- Work around a missing endpoint or field (borrowing data from another endpoint, computing it on the
+  client). Add it to `BACKEND_REQUESTS.md` instead.
+- Call `fetch` inside a component, or call the API from the browser without the BFF.
+- Use axios, or `fetch` without cache settings in a Server Component.
+- Let a wholesale price into a cached page.
+- Write API types by hand. They come from `lib/api/schema.d.ts`.
+- Compute or format prices outside the server and `lib/format.ts`.
+- Hardcode a color or a UI string, or use `left` / `right` / `ml-` / `mr-` classes.
+- Add `useMemo` / `useCallback` / `memo` (React Compiler handles it).
+- Store a token in `localStorage` or in a non-httpOnly cookie.
+- Use `any`.
+- Add a UI library, or import Base UI outside `components/ui`.
+- Put a secret in a `NEXT_PUBLIC_` variable.
