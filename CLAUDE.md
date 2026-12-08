@@ -1,12 +1,20 @@
-# Smart Life — Storefront (`smart-life-web`)
+# Smart Life — Web (`smart-life-web`)
 
-@store/AGENTS.md
+@AGENTS.md
 
 Online store for consumer electronics, with retail customers and approved wholesale traders.
 The UI is bilingual: Arabic (default, RTL) and English (LTR). Code, comments and commits are English.
 
+**One Next.js app, one repo, at the repo root:** the storefront (`/ar`, `/en`) and the admin panel
+(`/admin`) live in the same app. This is the owner's decision and overrides TD decision 03
+(which describes the admin as a separate app). See "Admin panel" below.
+
 **Source of truth:** the SRS v1.1 and the Technical Design v1.1 (TD). Cite the section when you rely
-on one: `SRS §2.7`, `TD §8.2`.
+on one: `SRS §2.7`, `TD §8.2`. Both PDFs are in `docs/`. Where the owner has decided otherwise in this
+file, this file wins over the TD.
+**`docs/`, `openapi.yaml` and the generated `src/lib/api/schema.d.ts` are private: never
+commit them, never remove them from `.gitignore`, never paste their content into a public place.**
+A fresh clone or a deploy server needs a copy of `openapi.yaml` and `npm run gen:api` before it can build.
 
 - **Business behavior** (prices, stock, cart, checkout, who sees what, texts shown to customers,
   routes and URLs): follows the docs. If the docs do not decide it, say so and ask the owner.
@@ -16,7 +24,7 @@ on one: `SRS §2.7`, `TD §8.2`.
 - **New things the customer sees** that are not in the docs (a new page, section or feature):
   propose to the owner first, and build only after the owner agrees.
 
-**API contract:** the backend's `openapi.yaml`, copied in `store/openapi.yaml`.
+**API contract:** the backend's `openapi.yaml`, copied to `openapi.yaml` at the repo root.
 **Rule:** never change or assume an endpoint, field or error code that is not in the contract.
 **Missing endpoint, field or contract detail:** add it to `BACKEND_REQUESTS.md` (sent to the backend
 developer) and wait. Never work around it.
@@ -33,7 +41,7 @@ wrong. If the owner still decides otherwise after hearing the risk, do it and no
 - A beginner: explain every new concept in one simple sentence. Talk in Arabic (Levantine).
 - Small steps. Give exact commands to copy, and say what each command does.
 - The owner's machine: Windows, **cmd.exe** (not PowerShell), Node 26, Git and Docker (Docker is only
-  for the backend). No PHP. The store runs with Node directly: `npm` commands from `store/`.
+  for the backend). No PHP. The app runs with Node directly: `npm` commands from the repo root.
 - One feature per branch and pull request. The owner tests it locally, then merges. Never merge for them.
 - Lead with the result. Keep messages short.
 
@@ -41,8 +49,8 @@ wrong. If the owner still decides otherwise after hearing the risk, do it and no
 
 A separate Laravel API, in another repository, written by another developer. Read it, never change it.
 REST under `/api/v1`, Sanctum tokens. Locally it runs in Docker at http://localhost:8000.
-When its contract changes: copy the new `docs/openapi.yaml` over `store/openapi.yaml` and run
-`npm run gen:api`.
+When its contract changes: copy the backend's new `docs/openapi.yaml` over our root `openapi.yaml`
+and run `npm run gen:api`.
 
 ## Tech stack
 
@@ -56,7 +64,7 @@ When its contract changes: copy the new `docs/openapi.yaml` over `store/openapi.
 | Server data | native `fetch` in Server Components | with `next: { tags, revalidate }` (TD 05, §8.2) |
 | Client data | TanStack Query | client components only (TD 05) |
 | Forms | react-hook-form + zod | TD 06 |
-| API types | openapi-typescript | generated from `store/openapi.yaml` |
+| API types | openapi-typescript | generated from `openapi.yaml` |
 | Auth | Sanctum token in an httpOnly cookie, via our BFF routes | TD 09. No auth SaaS |
 | Compiler | React Compiler | no manual `useMemo` / `useCallback` / `memo` |
 
@@ -65,8 +73,8 @@ bypass the cache and send every visit to the backend. In the browser, `fetch` is
 bundle) and keeps one way of calling the API and one `ApiError` everywhere. What axios gives
 (base URL, interceptors, timeout, JSON, throwing on errors) lives in our own wrapper:
 `lib/api/server.ts` and `lib/api/client.ts` (`AbortSignal.timeout` for timeouts).
-The same applies to the future admin app (also Next.js, TD 03 and 05). Only possible exception:
-upload progress for image uploads in admin; decide it then, as one small upload helper.
+The same applies to the admin panel. Only possible exception: upload progress for image uploads in
+admin; decide it then, as one small upload helper.
 
 ## Rendering and caching (TD §1.2, §8.2)
 
@@ -77,13 +85,13 @@ upload progress for image uploads in admin; decide it then, as one small upload 
 - **Wholesale prices never enter the cache.** An approved trader gets the `sl_tier=wholesale` cookie
   (set by the BFF at login, not secret). For them, pages render dynamically with `cache: 'no-store'`
   and their token. The cookie only decides the rendering mode; prices always come from the server.
-- **The backend revalidates** by calling `store/api/revalidate` with tags and a shared secret.
+- **The backend revalidates** by calling our `/api/revalidate` with tags and a shared secret.
 - **Client components** (cart, account, search suggestions) never call the API directly: they call
   our BFF at `/api/proxy/...`, which adds the token from the httpOnly cookie.
 
 ## Commands
 
-Run from `store/` (cmd.exe):
+Run from the repo root (cmd.exe):
 
 ```
 npm run dev          :: run the store at http://localhost:3000
@@ -92,59 +100,77 @@ npm run lint         :: ESLint
 npm run gen:api      :: regenerate src/lib/api/schema.d.ts (script: openapi-typescript openapi.yaml -o src/lib/api/schema.d.ts)
 ```
 
-Settings live in `store/.env.local` (template: `store/.env.example`). Never commit `.env.local`.
+Settings live in `.env.local` (template: `.env.example`). Never commit `.env.local`.
 
 ## Project structure (feature-based)
 
 ```
-smart-life-web/
-├── CLAUDE.md
+smart-life-web/                        # the Next.js app (store + admin)
+├── CLAUDE.md                          # this file
 ├── BACKEND_REQUESTS.md                # what we need from the backend developer
-└── store/                             # the storefront (Next.js)
-    ├── openapi.yaml                   # copy of the backend contract
-    └── src/
-        ├── app/                       # routes only. Pages are thin: they render a screen from features
-        │   ├── [locale]/              # /ar and /en
-        │   │   ├── layout.tsx         # <html lang dir>, providers, header
-        │   │   ├── page.tsx           # home
-        │   │   ├── c/[slug]/  b/[slug]/  p/[slug]/  search/
-        │   │   └── error.tsx  not-found.tsx  loading.tsx
-        │   ├── api/proxy/[...path]/   # BFF: browser -> API
-        │   └── providers.tsx          # TanStack Query
-        ├── features/                  # one folder per feature
-        │   └── <feature>/
-        │       ├── screens/           # page-level Server Components
-        │       ├── components/        # the feature's own components
-        │       ├── services.ts        # server-only API calls (import "server-only")
-        │       ├── hooks.ts           # TanStack Query hooks for client components
-        │       ├── keys.ts            # query keys
-        │       ├── schemas.ts         # zod (forms)
-        │       └── metadata.ts        # generateMetadata helpers
-        ├── components/
-        │   ├── ui/                    # reusable primitives: buttons, chips, image, breadcrumbs...
-        │   ├── layout/                # header, footer, language switch
-        │   ├── product/               # product card, grid, price (used by several features)
-        │   └── listing/               # product list with filters, sort, pages
-        ├── hooks/                     # reusable custom hooks (debounce, click outside...)
-        ├── lib/
-        │   ├── api/
-        │   │   ├── server.ts          # server fetch with cache tags
-        │   │   ├── client.ts          # browser fetch to the BFF
-        │   │   ├── errors.ts          # ApiError
-        │   │   ├── schema.d.ts        # GENERATED, never edit
-        │   │   └── types.ts           # short aliases over schema.d.ts
-        │   ├── env.ts                 # validated env variables
-        │   ├── format.ts              # money and other display formatting
-        │   ├── links.ts               # route builders
-        │   ├── listing.ts             # filter / sort / page URL helpers
-        │   └── seo.ts
-        ├── i18n/                      # next-intl routing
-        ├── messages/ar.json en.json   # every UI string
-        ├── styles/globals.css         # Tailwind + @theme tokens
-        └── proxy.ts                   # locale redirect (Next 16 name for middleware.ts)
+├── docs/                              # SRS and TD PDFs (private, git-ignored)
+├── openapi.yaml                       # copy of the backend contract (private, git-ignored)
+└── src/
+    ├── app/                           # routes only. Pages are thin: they render a screen from features
+    │   ├── [locale]/                  # STOREFRONT: /ar and /en
+    │   │   ├── layout.tsx             # <html lang dir>, providers, header
+    │   │   ├── page.tsx               # home
+    │   │   ├── c/[slug]/  b/[slug]/  p/[slug]/  search/
+    │   │   └── error.tsx  not-found.tsx  loading.tsx
+    │   ├── admin/                     # ADMIN PANEL: /admin (protected, never indexed)
+    │   │   ├── layout.tsx             # checks the admin session on the server, sets noindex
+    │   │   └── ...
+    │   ├── api/proxy/[...path]/       # BFF: browser -> API
+    │   ├── robots.ts                  # disallows /admin
+    │   └── providers.tsx              # TanStack Query
+    ├── features/                      # one folder per feature
+    │   ├── admin/                     # admin features live under here (admin/products, admin/orders...)
+    │   └── <feature>/
+    │       ├── screens/           # page-level Server Components
+    │       ├── components/        # the feature's own components
+    │       ├── services.ts        # server-only API calls (import "server-only")
+    │       ├── hooks.ts           # TanStack Query hooks for client components
+    │       ├── keys.ts            # query keys
+    │       ├── schemas.ts         # zod (forms)
+    │       └── metadata.ts        # generateMetadata helpers
+    ├── components/
+    │   ├── ui/                    # reusable primitives: buttons, chips, image, breadcrumbs...
+    │   ├── layout/                # header, footer, language switch
+    │   ├── product/               # product card, grid, price (used by several features)
+    │   └── listing/               # product list with filters, sort, pages
+    ├── hooks/                     # reusable custom hooks (debounce, click outside...)
+    ├── lib/
+    │   ├── api/
+    │   │   ├── server.ts          # server fetch with cache tags
+    │   │   ├── client.ts          # browser fetch to the BFF
+    │   │   ├── errors.ts          # ApiError
+    │   │   ├── schema.d.ts        # GENERATED, never edit
+    │   │   └── types.ts           # short aliases over schema.d.ts
+    │   ├── env.ts                 # validated env variables
+    │   ├── format.ts              # money and other display formatting
+    │   ├── links.ts               # route builders
+    │   ├── listing.ts             # filter / sort / page URL helpers
+    │   └── seo.ts
+    ├── i18n/                      # next-intl routing
+    ├── messages/ar.json en.json   # every UI string
+    ├── styles/globals.css         # Tailwind + @theme tokens
+    └── proxy.ts                   # locale redirect (Next 16 name for middleware.ts)
 ```
 
-Routes follow TD §8.1. Do not invent new routes.
+Store routes follow TD §8.1. Do not invent new routes.
+
+## Admin panel (`/admin`)
+
+Same app as the store, owner's decision (overrides TD 03). Two rules are not negotiable:
+
+- **Protected on the server.** Every `/admin` page and admin BFF call checks the admin session on the
+  server before rendering or forwarding. Hiding a link or checking in the browser is never protection.
+  Admin auth is separate from customer auth: its own httpOnly cookie, never shared with the store.
+- **Never in search engines.** `/admin` is `noindex, nofollow` (metadata in `app/admin/layout.tsx`)
+  and disallowed in `app/robots.ts`, and never listed in the sitemap. Only the store is indexed.
+
+The admin is not under `[locale]` until the owner decides its languages. Admin code lives in
+`features/admin/` and `app/admin/`, and the store never imports from them.
 
 ### Reuse first
 
