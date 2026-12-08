@@ -27,3 +27,6 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/** True in `next build` / `next start`; false in `next dev`. Cookies are `secure` only in production. */
+export const isProduction = process.env.NODE_ENV === "production";

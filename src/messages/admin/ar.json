@@ -1,0 +1,30 @@
+{
+  "Meta": {
+    "title": "لوحة التحكم",
+    "siteName": "Smart Life"
+  },
+  "Login": {
+    "title": "دخول لوحة التحكم",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "submitting": "جارٍ الدخول…",
+    "emailRequired": "اكتب البريد الإلكتروني",
+    "emailInvalid": "البريد الإلكتروني غير صحيح",
+    "passwordRequired": "اكتب كلمة المرور",
+    "genericError": "تعذّر الدخول، حاول مرة أخرى"
+  },
+  "Shell": {
+    "menu": "القائمة",
+    "logout": "تسجيل الخروج",
+    "owner": "المالك",
+    "staff": "موظف"
+  },
+  "Nav": {
+    "dashboard": "الرئيسية"
+  },
+  "Dashboard": {
+    "title": "الرئيسية",
+    "welcome": "أهلاً {name}"
+  }
+}

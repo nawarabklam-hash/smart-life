@@ -1,0 +1,43 @@
+import { Suspense, type ReactNode } from "react";
+import { Skeleton } from "@/components/admin/ui/skeleton";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/admin/ui/sidebar";
+import { requireAdmin } from "@/features/admin/auth/session";
+import { AdminSidebar } from "@/features/admin/shell/AdminSidebar";
+
+/**
+ * Every page under (panel) is protected here, on the server (CLAUDE.md, Admin panel):
+ * no valid admin session, no page. The check reads a cookie, so it is per request and sits
+ * inside <Suspense> (Cache Components).
+ */
+export default function PanelLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<PanelLoading />}>
+      <ProtectedPanel>{children}</ProtectedPanel>
+    </Suspense>
+  );
+}
+
+async function ProtectedPanel({ children }: { children: ReactNode }) {
+  const user = await requireAdmin();
+
+  return (
+    <SidebarProvider>
+      <AdminSidebar user={user} />
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-2 border-b px-4">
+          <SidebarTrigger />
+        </header>
+        <div className="p-4 md:p-6">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+function PanelLoading() {
+  return (
+    <div className="space-y-4 p-6">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-32 w-full" />
+    </div>
+  );
+}
