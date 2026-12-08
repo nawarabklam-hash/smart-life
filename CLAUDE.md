@@ -60,32 +60,40 @@ and run `npm run gen:api`.
 | Styling | Tailwind CSS v4 | design tokens in `@theme`, `src/styles/globals.css` (TD 04) |
 | UI primitives | Base UI | imported **only** inside `components/ui`, added when first needed |
 | Icons | Lucide (`lucide-react`) | added when the first icon is needed |
-| i18n | next-intl, `/ar` and `/en` routes | TD 07 |
-| Server data | native `fetch` in Server Components | with `next: { tags, revalidate }` (TD 05, §8.2) |
+| i18n | next-intl, `/ar` and `/en` routes | TD 07. Language read with `next/root-params` |
+| Server data | native `fetch` in Server Components | Cache Components: `"use cache"` + `cacheLife` + `cacheTag` (owner's decision, replaces TD §8.2's `next: { tags, revalidate }`) |
 | Client data | TanStack Query | client components only (TD 05) |
 | Forms | react-hook-form + zod | TD 06 |
 | API types | openapi-typescript | generated from `openapi.yaml` |
 | Auth | Sanctum token in an httpOnly cookie, via our BFF routes | TD 09. No auth SaaS |
 | Compiler | React Compiler | no manual `useMemo` / `useCallback` / `memo` |
 
-**Why `fetch` and not axios:** Next's data cache, tags and ISR work only with `fetch`. axios would
-bypass the cache and send every visit to the backend. In the browser, `fetch` is built in (no extra
-bundle) and keeps one way of calling the API and one `ApiError` everywhere. What axios gives
+**Why `fetch` and not axios:** `fetch` is built into Node and the browser (no extra bundle), Next
+deduplicates it within a request, and it keeps one way of calling the API and one `ApiError`
+everywhere. What axios gives
 (base URL, interceptors, timeout, JSON, throwing on errors) lives in our own wrapper:
 `lib/api/server.ts` and `lib/api/client.ts` (`AbortSignal.timeout` for timeouts).
 The same applies to the admin panel. Only possible exception: upload progress for image uploads in
 admin; decide it then, as one small upload helper.
 
-## Rendering and caching (TD §1.2, §8.2)
+## Rendering and caching (TD §1.2, §8.2, with Cache Components)
 
-- **Catalog pages** (home, category, brand, product, search) are Server Components. They call the API
-  from the server **without a token**, so the server returns retail prices only. They are cached
-  10 minutes (`revalidate: 600`) with tags: `home`, `category:{id}`, `brand:{id}`, `product:{id}`,
-  `page:{key}`, `settings`.
+`cacheComponents: true` is on (owner's decision). **Nothing is cached unless we say so**: data is
+fetched per request by default, and we opt in with `"use cache"`. Read
+`node_modules/next/dist/docs/app/api-reference/directives/use-cache.md` before writing a cached service.
+
+- **Catalog pages** (home, category, brand, product, search) are Server Components. Their public
+  (retail) data comes from service functions marked `"use cache"`, with `cacheLife` of 10 minutes
+  (TD's `revalidate: 600`) and `cacheTag`: `home`, `category:{id}`, `brand:{id}`, `product:{id}`,
+  `page:{key}`, `settings`. These functions call the API **without a token**, so the server returns
+  retail prices only. A `"use cache"` function never reads cookies or headers: everything it needs
+  comes in as arguments (e.g. the locale).
 - **Wholesale prices never enter the cache.** An approved trader gets the `sl_tier=wholesale` cookie
-  (set by the BFF at login, not secret). For them, pages render dynamically with `cache: 'no-store'`
-  and their token. The cookie only decides the rendering mode; prices always come from the server.
-- **The backend revalidates** by calling our `/api/revalidate` with tags and a shared secret.
+  (set by the BFF at login, not secret). For them, data is fetched **outside** any `"use cache"`
+  scope, per request, with their token. The cookie only decides which path is used; prices always
+  come from the server. A function that sends a token must never be marked `"use cache"`.
+- **The backend revalidates** by calling our `/api/revalidate` with tags and a shared secret, which
+  calls `revalidateTag` for each tag.
 - **Client components** (cart, account, search suggestions) never call the API directly: they call
   our BFF at `/api/proxy/...`, which adds the token from the httpOnly cookie.
 
@@ -246,7 +254,8 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
   colors are not used for text as is.
 - **Fonts:** Swiss 721 is the **logo** font only: it has no Arabic letters and needs a paid web licence.
   The logo is an SVG (`src/assets/brand/logo.svg`, icon-only `icon.svg`, favicon `app/icon.svg`), never typed in that font. Body text uses one font for Arabic and
-  English, loaded with `next/font` in `app/[locale]/layout.tsx` (exposed as `--font-body`).
+  English: **IBM Plex Sans Arabic** (owner's choice), loaded with `next/font` in
+  `app/[locale]/layout.tsx` (exposed as `--font-body`).
 
 - **Tokens only:** colors, radius and font live in `@theme` in `src/styles/globals.css`.
   No hex values, no arbitrary colors (`bg-[#...]`), no inline styles in components.
@@ -283,7 +292,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 - Work around a missing endpoint or field (borrowing data from another endpoint, computing it on the
   client). Add it to `BACKEND_REQUESTS.md` instead.
 - Call `fetch` inside a component, or call the API from the browser without the BFF.
-- Use axios, or `fetch` without cache settings in a Server Component.
+- Use axios. Mark a function that sends a token or reads cookies with `"use cache"`.
 - Let a wholesale price into a cached page.
 - Write API types by hand. They come from `lib/api/schema.d.ts`.
 - Compute or format prices outside the server and `lib/format.ts`.
