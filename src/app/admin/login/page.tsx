@@ -18,7 +18,7 @@ const panelPhotos: CollagePhoto[] = [
   // Laptop: shift the crop down so the keyboard stays in view.
   { src: "/images/login/login-laptop.webp", sizes: cellSizes, imageClassName: "object-[center_70%]" },
   { src: "/images/login/login-phones.webp", sizes: cellSizes },
-  { src: "/images/login/login-desk.webp", sizes: cellSizes },
+  { src: "/images/login/login-watch.webp", sizes: cellSizes },
   { src: "/images/login/login-earbuds.webp", sizes: cellSizes },
 ];
 
