@@ -94,16 +94,18 @@ export function NotificationBell() {
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <PopoverTitle className="text-lg/7 font-bold">{t("title")}</PopoverTitle>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-primary"
-              disabled={unread === 0}
-              onClick={() => markAllRead.mutate()}
-            >
-              <CheckCheck aria-hidden />
-              {t("markAllRead")}
-            </Button>
+            {/* Only when something is unread: a faded, disabled button read as broken. */}
+            {unread > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-sm font-semibold text-primary hover:bg-sidebar-accent hover:text-primary"
+                onClick={() => markAllRead.mutate()}
+              >
+                <CheckCheck className="size-4" aria-hidden />
+                {t("markAllRead")}
+              </Button>
+            )}
             <PopoverClose
               render={<Button variant="ghost" size="icon" className="size-9 rounded-lg" aria-label={t("close")} />}
             >
