@@ -4,7 +4,9 @@ import { Volume2, VolumeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/admin/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { setSoundOn, useSoundOn } from "../sound";
+import { headerIconButton } from "./header-button";
 
 /** The icon next to the bell that turns the new-order sound on or off (SRS §6.3). */
 export function SoundToggle() {
@@ -22,11 +24,11 @@ export function SoundToggle() {
             aria-label={label}
             aria-pressed={on}
             onClick={() => setSoundOn(!on)}
-            className={on ? "text-foreground" : "text-muted-foreground"}
+            className={cn(headerIconButton, !on && "text-muted-foreground")}
           />
         }
       >
-        {on ? <Volume2 aria-hidden /> : <VolumeOff aria-hidden />}
+        {on ? <Volume2 className="size-5.5" aria-hidden /> : <VolumeOff className="size-5.5" aria-hidden />}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

@@ -9,15 +9,17 @@ import {
   ReceiptText,
   ShoppingBag,
   UserRoundPlus,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { useNow, useTranslations } from "next-intl";
 import { Button } from "@/components/admin/ui/button";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/admin/ui/popover";
+import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/admin/ui/popover";
 import { Skeleton } from "@/components/admin/ui/skeleton";
 import { isApiError } from "@/lib/api/errors";
 import { formatCount, formatPrice, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { headerIconButton } from "./header-button";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "../hooks";
 import { readNotificationData, type AdminNotification, type NotificationType } from "../schemas";
 
@@ -62,7 +64,7 @@ export function NotificationBell() {
           <Button
             variant="ghost"
             size="icon"
-            className="relative"
+            className={cn(headerIconButton, "relative")}
             aria-label={unread > 0 ? t("bellUnread", { count: unread }) : t("bell")}
           />
         }
@@ -72,7 +74,7 @@ export function NotificationBell() {
           key={newestId}
           aria-hidden
           className={cn(
-            "origin-top transition-colors",
+            "size-5.5 origin-top transition-colors",
             unread > 0 && "animate-bell-ring text-primary motion-reduce:animate-none",
           )}
         />
@@ -87,22 +89,30 @@ export function NotificationBell() {
         )}
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-[min(24rem,calc(100vw-1.5rem))] gap-0 p-0">
+      {/* --available-width (Base UI): never wider than the space on screen, scrollbar included. */}
+      <PopoverContent align="end" className="w-96 max-w-[calc(var(--available-width)-0.5rem)] gap-0 p-0">
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <PopoverTitle className="text-lg/7 font-bold">{t("title")}</PopoverTitle>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-primary"
-            disabled={unread === 0}
-            onClick={() => markAllRead.mutate()}
-          >
-            <CheckCheck aria-hidden />
-            {t("markAllRead")}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-primary"
+              disabled={unread === 0}
+              onClick={() => markAllRead.mutate()}
+            >
+              <CheckCheck aria-hidden />
+              {t("markAllRead")}
+            </Button>
+            <PopoverClose
+              render={<Button variant="ghost" size="icon" className="size-9 rounded-lg" aria-label={t("close")} />}
+            >
+              <X className="size-5" aria-hidden />
+            </PopoverClose>
+          </div>
         </div>
 
-        <div className="max-h-[min(28rem,70vh)] overflow-y-auto">
+        <div className="max-h-[min(28rem,70dvh)] overflow-y-auto [scrollbar-width:thin]">
           {isPending ? (
             <ListSkeleton />
           ) : isError && !data ? (
@@ -164,7 +174,7 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
           <span className={cn("text-[0.9375rem]/6", unread ? "font-bold text-foreground" : "font-semibold text-foreground/85")}>
             {t(`type.${typeKey(item.type)}`)}
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 text-xs/5 text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1.5 text-xs/5 font-medium text-foreground/70">
             {formatRelativeTime(item.created_at, now, "ar")}
             {unread && (
               <span className="size-2 rounded-full bg-primary">
@@ -174,12 +184,12 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
           </span>
         </span>
 
-        {info.customer_name && <span className="block truncate text-sm/6 text-foreground/80">{info.customer_name}</span>}
+        {info.customer_name && <span className="block truncate text-sm/6 font-medium text-foreground/85">{info.customer_name}</span>}
 
         {(subject || total) && (
           <span className="mt-0.5 flex items-center justify-between gap-2 text-[0.8125rem]/5">
             {subject && (
-              <bdi dir="ltr" className="truncate text-muted-foreground tabular-nums">
+              <bdi dir="ltr" className="truncate font-medium text-foreground/70 tabular-nums">
                 {subject}
               </bdi>
             )}
