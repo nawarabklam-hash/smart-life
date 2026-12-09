@@ -26,7 +26,7 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <AdminSidebar user={user} />
       <SidebarInset>
-        <header className="flex h-16 items-center gap-2 border-b px-4">
+        <header className="box-content flex h-16 items-center gap-2 border-b px-4">
           <SidebarTrigger />
           <div className="ms-auto flex items-center gap-2">
             <SoundToggle />
