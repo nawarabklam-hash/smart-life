@@ -176,7 +176,7 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
           <span className={cn("text-[0.9375rem]/6", unread ? "font-bold text-foreground" : "font-semibold text-foreground")}>
             {t(`type.${typeKey(item.type)}`)}
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 text-[0.8125rem]/5 font-medium text-soft-foreground">
+          <span className="flex shrink-0 items-center gap-1.5 text-[0.8125rem]/5 text-soft-foreground">
             {formatRelativeTime(item.created_at, now, "ar")}
             {unread && (
               <span className="size-2 rounded-full bg-primary">
@@ -191,12 +191,12 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
         {(subject || total) && (
           <span className="mt-0.5 flex items-center justify-between gap-2 text-sm/5">
             {subject && (
-              <bdi dir="ltr" className="truncate font-medium text-soft-foreground tabular-nums">
+              <bdi dir="ltr" className="truncate font-mono text-[0.8125rem] font-medium text-soft-foreground">
                 {subject}
               </bdi>
             )}
             {total && (
-              <span dir="ltr" className="shrink-0 font-semibold text-foreground tabular-nums">
+              <span dir="ltr" className="shrink-0 font-latin text-[0.9375rem] font-semibold text-primary tabular-nums">
                 {formatPrice(total)}
               </span>
             )}

@@ -292,6 +292,8 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
   The logo is an SVG (`src/assets/brand/logo.svg`, icon-only `icon.svg`, favicon `app/icon.svg`), never typed in that font. Body text uses one font for Arabic and
   English: **IBM Plex Sans Arabic** (owner's choice), loaded with `next/font` in
   `app/[locale]/layout.tsx` (exposed as `--font-body`).
+  Admin exception (owner's choice): figures in the panel may use the Latin faces of the same family,
+  IBM Plex Sans (`font-latin`, prices) and IBM Plex Mono (`font-mono`, order numbers), latin subset only.
 
 - **Tokens only:** colors, radius and font live in `@theme` in `src/styles/globals.css`.
   No hex values, no arbitrary colors (`bg-[#...]`), no inline styles in components.
