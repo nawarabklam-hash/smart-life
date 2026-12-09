@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LogOut } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import {
   Sidebar,
   SidebarContent,
@@ -19,7 +20,6 @@ import {
 import { adminLogout } from "../auth/actions";
 import type { AdminUser } from "../auth/session";
 import { visibleNav } from "../nav";
-import { Wordmark } from "./Wordmark";
 
 export function AdminSidebar({ user }: { user: AdminUser }) {
   const t = useTranslations();
@@ -31,7 +31,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
     // The admin is RTL: the sidebar sits on the start side, which is the right.
     <Sidebar side="right" collapsible="offcanvas">
       <SidebarHeader>
-        <Wordmark className="px-2 py-2 text-xl" />
+        <Logo className="mx-auto my-3 h-20" />
       </SidebarHeader>
 
       <SidebarContent>
