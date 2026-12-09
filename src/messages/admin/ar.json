@@ -41,7 +41,7 @@
       "traders_pending": "طلبات تجار بانتظار الموافقة"
     },
     "salesTitle": "المبيعات",
-    "range": "من {from} إلى {to}",
+    "range": "من <d>{from}</d> إلى <d>{to}</d>",
     "period": {
       "today": "اليوم",
       "week": "هذا الأسبوع",

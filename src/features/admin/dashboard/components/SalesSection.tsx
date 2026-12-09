@@ -1,8 +1,13 @@
+import { Boxes, ShoppingBag, Store, TrendingUp, type LucideIcon } from "lucide-react";
 import { adminT } from "@/features/admin/i18n";
 import { formatCount, formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Dashboard } from "../services";
 
 type Sales = NonNullable<Dashboard["sales"]>;
+
+/** Dates are LTR inside Arabic text: isolate them so "2000-02-22" is not shown reversed. */
+const ltrDate = (chunks: React.ReactNode) => <bdi dir="ltr">{chunks}</bdi>;
 
 /**
  * Owner-only sales for the period (SRS §6.2): order count, retail and wholesale totals each on
@@ -15,30 +20,38 @@ export function SalesSection({ sales }: { sales: Sales }) {
   return (
     <div className="space-y-4">
       {sales.from && sales.to ? (
-        <p className="text-sm text-muted-foreground">
-          {t("range", { from: sales.from, to: sales.to })}
-        </p>
+        <p className="text-sm text-muted-foreground">{t.rich("range", { from: sales.from, to: sales.to, d: ltrDate })}</p>
       ) : null}
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Stat label={t("ordersCount")} value={formatCount(sales.orders_count ?? 0)} />
-        <Stat label={t("retailTotal")} value={formatPrice(sales.retail_total ?? "0.00")} money />
-        <Stat label={t("wholesaleTotal")} value={formatPrice(sales.wholesale_total ?? "0.00")} money />
-      </dl>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Stat icon={ShoppingBag} label={t("ordersCount")} value={formatCount(sales.orders_count ?? 0)} />
+        <Stat icon={Store} label={t("retailTotal")} value={formatPrice(sales.retail_total ?? "0.00")} money />
+        <Stat icon={Boxes} label={t("wholesaleTotal")} value={formatPrice(sales.wholesale_total ?? "0.00")} money />
+      </div>
 
       <div className="rounded-xl p-4 ring-1 ring-foreground/10">
-        <h3 className="mb-3 text-base font-semibold">{t("topProducts")}</h3>
+        <h3 className="mb-3 flex items-center gap-2 text-base font-semibold">
+          <TrendingUp className="size-5 text-primary" aria-hidden />
+          {t("topProducts")}
+        </h3>
         {topProducts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noSales")}</p>
+          <p className="rounded-lg bg-muted px-4 py-6 text-center text-sm text-muted-foreground">{t("noSales")}</p>
         ) : (
           <ol className="divide-y">
             {topProducts.map((product, index) => (
               <li key={`${product.product_id ?? "deleted"}-${index}`} className="flex items-center gap-3 py-2.5">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-medium text-muted-foreground">
+                <span
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-md text-sm font-semibold",
+                    index < 3 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                >
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{product.name}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">{t("pieces", { qty: product.qty ?? 0 })}</span>
+                <span className="shrink-0 rounded-full bg-sidebar-accent px-2.5 py-0.5 text-sm font-medium text-primary">
+                  {t("pieces", { qty: product.qty ?? 0 })}
+                </span>
               </li>
             ))}
           </ol>
@@ -48,13 +61,18 @@ export function SalesSection({ sales }: { sales: Sales }) {
   );
 }
 
-function Stat({ label, value, money = false }: { label: string; value: string; money?: boolean }) {
+function Stat({ icon: Icon, label, value, money = false }: { icon: LucideIcon; label: string; value: string; money?: boolean }) {
   return (
-    <div className="rounded-xl p-4 ring-1 ring-foreground/10">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-2xl/8 font-bold">
-        {money ? <span dir="ltr" className="inline-block">{value}</span> : value}
-      </dd>
+    <div className="flex items-center gap-4 rounded-xl p-4 ring-1 ring-foreground/10">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-primary">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="mt-0.5 text-2xl/8 font-bold">
+          {money ? <span dir="ltr" className="inline-block">{value}</span> : value}
+        </p>
+      </div>
     </div>
   );
 }

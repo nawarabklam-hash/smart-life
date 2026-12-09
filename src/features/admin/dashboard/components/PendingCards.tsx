@@ -23,7 +23,8 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
   const t = adminT("Dashboard");
 
   return (
-    <ul className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">
+    // Two columns on phones; from `sm` as many equal columns as fit, so 4 or 5 cards share one row.
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
       {cards.map(({ key, icon: Icon }) => {
         const count = pending[key];
         if (count === null || count === undefined) return null;
@@ -33,23 +34,24 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
           <li
             key={key}
             className={cn(
-              "flex items-center gap-4 rounded-xl p-4 ring-1",
-              waiting ? "bg-sidebar-accent ring-primary/20" : "bg-card ring-foreground/10",
+              // On phones an odd last card (5 cards) spans both columns instead of sitting alone.
+              "flex flex-col gap-3 rounded-xl p-4 ring-1 max-sm:last:odd:col-span-2",
+              waiting ? "bg-sidebar-accent ring-primary/30" : "bg-card ring-foreground/10",
             )}
           >
             <span
               className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-lg",
-                waiting ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                "flex size-10 shrink-0 items-center justify-center rounded-lg",
+                waiting ? "bg-primary text-primary-foreground" : "bg-sidebar-accent text-primary",
               )}
             >
               <Icon className="size-5" aria-hidden />
             </span>
             <div className="min-w-0">
-              <p className={cn("text-2xl/8 font-bold", !waiting && "text-muted-foreground")}>
+              <p className={cn("text-2xl/8 font-bold", waiting ? "text-primary" : "text-foreground")}>
                 {formatCount(count)}
               </p>
-              <p className="text-sm/5 text-pretty text-muted-foreground">{t(`pending.${key}`)}</p>
+              <p className="mt-0.5 text-sm/5 text-pretty text-muted-foreground">{t(`pending.${key}`)}</p>
             </div>
           </li>
         );
