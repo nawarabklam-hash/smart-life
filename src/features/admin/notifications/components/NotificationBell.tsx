@@ -94,16 +94,18 @@ export function NotificationBell() {
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <PopoverTitle className="text-lg/7 font-bold">{t("title")}</PopoverTitle>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-primary"
-              disabled={unread === 0}
-              onClick={() => markAllRead.mutate()}
-            >
-              <CheckCheck aria-hidden />
-              {t("markAllRead")}
-            </Button>
+            {/* Only when something is unread: a faded, disabled button read as broken. */}
+            {unread > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 rounded-full bg-sidebar-accent px-3.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+                onClick={() => markAllRead.mutate()}
+              >
+                <CheckCheck className="size-4" aria-hidden />
+                {t("markAllRead")}
+              </Button>
+            )}
             <PopoverClose
               render={<Button variant="ghost" size="icon" className="size-9 rounded-lg" aria-label={t("close")} />}
             >
@@ -171,10 +173,10 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
 
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
-          <span className={cn("text-[0.9375rem]/6", unread ? "font-bold text-foreground" : "font-semibold text-foreground/85")}>
+          <span className={cn("text-[0.9375rem]/6", unread ? "font-bold text-foreground" : "font-semibold text-foreground")}>
             {t(`type.${typeKey(item.type)}`)}
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 text-xs/5 font-medium text-foreground/70">
+          <span className="flex shrink-0 items-center gap-1.5 text-[0.8125rem]/5 text-soft-foreground">
             {formatRelativeTime(item.created_at, now, "ar")}
             {unread && (
               <span className="size-2 rounded-full bg-primary">
@@ -184,17 +186,17 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
           </span>
         </span>
 
-        {info.customer_name && <span className="block truncate text-sm/6 font-medium text-foreground/85">{info.customer_name}</span>}
+        {info.customer_name && <span className="block truncate text-sm/6 font-medium text-foreground">{info.customer_name}</span>}
 
         {(subject || total) && (
-          <span className="mt-0.5 flex items-center justify-between gap-2 text-[0.8125rem]/5">
+          <span className="mt-0.5 flex items-center justify-between gap-2 text-sm/5">
             {subject && (
-              <bdi dir="ltr" className="truncate font-medium text-foreground/70 tabular-nums">
+              <bdi dir="ltr" className="truncate font-mono text-[0.8125rem] font-medium text-soft-foreground">
                 {subject}
               </bdi>
             )}
             {total && (
-              <span dir="ltr" className="shrink-0 font-semibold text-foreground tabular-nums">
+              <span dir="ltr" className="shrink-0 font-latin text-[0.9375rem] font-semibold text-primary tabular-nums">
                 {formatPrice(total)}
               </span>
             )}
