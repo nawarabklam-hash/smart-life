@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // Dev logs print server action arguments, which include the admin password at login. Keep them off.
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": {
