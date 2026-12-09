@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LogOut } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import {
   Sidebar,
   SidebarContent,
@@ -30,7 +31,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
     // The admin is RTL: the sidebar sits on the start side, which is the right.
     <Sidebar side="right" collapsible="offcanvas">
       <SidebarHeader>
-        <span className="px-2 py-1 text-lg font-bold">{t("Meta.siteName")}</span>
+        <Logo className="mx-auto my-3 h-20" />
       </SidebarHeader>
 
       <SidebarContent>

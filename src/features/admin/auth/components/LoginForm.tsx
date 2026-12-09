@@ -4,15 +4,20 @@ import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { adminLogin } from "../actions";
 import { loginSchema, type LoginInput } from "../schemas";
 
+/** 44px tall fields (comfortable to tap) and 16px text (iOS does not zoom in on focus). */
+const fieldClass = "h-11 px-3 text-base md:text-base";
+
 export function LoginForm() {
   const t = useTranslations("Login");
   const [serverMessage, setServerMessage] = useState<string | undefined>();
+  const [showPassword, setShowPassword] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const form = useForm<LoginInput>({
@@ -21,42 +26,48 @@ export function LoginForm() {
   });
   const { errors } = form.formState;
 
-  // Client messages are keys from schemas.ts; server messages are already translated.
-  const clientMessage = (key: string | undefined) =>
-    key ? [{ message: t(key as Parameters<typeof t>[0]) }] : undefined;
-
   const onSubmit = form.handleSubmit((values) => {
     setServerMessage(undefined);
     startTransition(async () => {
       const result = await adminLogin(values);
       // On success the action redirects, so we only get here on failure.
-      for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
+      const fieldErrors = Object.entries(result.fieldErrors ?? {});
+      for (const [field, messages] of fieldErrors) {
         if (field === "email" || field === "password") {
           form.setError(field, { type: "server", message: messages[0] });
         }
       }
-      if (!result.fieldErrors || Object.keys(result.fieldErrors).length === 0) {
-        setServerMessage(result.message);
-      }
+      if (fieldErrors.length === 0) setServerMessage(result.message);
     });
   });
 
+  // Client messages are keys from schemas.ts; server messages are already translated.
   const fieldError = (name: keyof LoginInput) => {
     const error = errors[name];
     if (!error?.message) return undefined;
-    return error.type === "server" ? [{ message: error.message }] : clientMessage(error.message);
+    const message = error.type === "server" ? error.message : t(error.message as Parameters<typeof t>[0]);
+    return [{ message }];
   };
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <FieldGroup>
+      <FieldGroup className="gap-6">
+        {serverMessage ? (
+          <div role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm/6 text-destructive">
+            {serverMessage}
+          </div>
+        ) : null}
+
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input
             id="email"
             type="email"
             dir="ltr"
+            inputMode="email"
             autoComplete="username"
+            autoFocus
+            className={fieldClass}
             aria-invalid={!!errors.email}
             {...form.register("email")}
           />
@@ -65,20 +76,32 @@ export function LoginForm() {
 
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
-          <Input
-            id="password"
-            type="password"
-            dir="ltr"
-            autoComplete="current-password"
-            aria-invalid={!!errors.password}
-            {...form.register("password")}
-          />
+          {/* The password is typed left to right, so the wrapper is LTR and the toggle sits at its end. */}
+          <div className="relative" dir="ltr">
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              dir="ltr"
+              autoComplete="current-password"
+              className={`${fieldClass} pe-11`}
+              aria-invalid={!!errors.password}
+              {...form.register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((shown) => !shown)}
+              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-lg text-muted-foreground transition-colors duration-300 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+            </button>
+          </div>
           <FieldError errors={fieldError("password")} />
         </Field>
 
-        {serverMessage ? <FieldError>{serverMessage}</FieldError> : null}
-
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending} className="h-11 w-full text-base">
+          {pending ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : null}
           {pending ? t("submitting") : t("submit")}
         </Button>
       </FieldGroup>
