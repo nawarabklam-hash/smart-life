@@ -3,18 +3,17 @@ import { cn } from "@/lib/utils";
 
 export type CollagePhoto = {
   src: string;
-  /** "wide" spans two columns, "tall" spans two rows. Omit for a single cell. */
-  span?: "wide" | "tall";
   /** next/image `sizes` for this cell (it depends on the page layout, so the caller decides). */
   sizes: string;
+  /** Extra classes for this image, e.g. an object position that keeps the subject in view. */
+  imageClassName?: string;
 };
 
-const spanClass = { wide: "col-span-2", tall: "row-span-2" } as const;
-
 /**
- * Static bento grid of decorative photos (no animation, no hover). Three columns; the parent
- * gives it a height. Images are decorative, so alt is empty. Only the first one is preloaded.
- * `itemClassName` sets the ring colour (and anything else) per page, so the grid holds no colours.
+ * Static grid of decorative photos (no animation, no hover). The caller sets the columns
+ * (`className`) and the cell shape, ring colour and the like (`itemClassName`), so the grid
+ * holds no layout or colour choices of its own. Alt is empty (decorative). Only the first
+ * image is preloaded.
  */
 export function PhotoCollage({
   photos,
@@ -26,17 +25,17 @@ export function PhotoCollage({
   itemClassName?: string;
 }) {
   return (
-    <div className={cn("grid grid-flow-dense grid-cols-3 gap-3", className)}>
+    <div className={cn("grid gap-3", className)}>
       {photos.map((photo, index) => (
-        <div
-          key={photo.src}
-          className={cn(
-            "relative overflow-hidden rounded-2xl shadow-lg ring-1",
-            photo.span && spanClass[photo.span],
-            itemClassName,
-          )}
-        >
-          <Image src={photo.src} alt="" fill sizes={photo.sizes} preload={index === 0} className="object-cover" />
+        <div key={photo.src} className={cn("relative overflow-hidden rounded-2xl shadow-lg ring-1", itemClassName)}>
+          <Image
+            src={photo.src}
+            alt=""
+            fill
+            sizes={photo.sizes}
+            preload={index === 0}
+            className={cn("object-cover object-center", photo.imageClassName)}
+          />
         </div>
       ))}
     </div>

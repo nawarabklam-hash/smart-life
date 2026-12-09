@@ -9,20 +9,17 @@ const t = adminT("Login");
 export const metadata: Metadata = { title: t("title") };
 
 /*
- * Brand panel photos. The panel is half the screen from `lg` up (hidden below), so a cell is about
- * 16vw and a wide cell about 33vw. Below `lg` the panel is hidden: "1px" keeps the preloaded first
- * image tiny on phones instead of a full-size download nobody sees.
- * Nine cells, so the 3x3 grid has no hole: phones wide, desk tall, laptop wide.
+ * Brand panel photos: a 2x2 grid of 4:3 cells, at most 448px wide (max-w-md), so a cell is
+ * about 224px. Below `lg` the panel is hidden: "1px" keeps the preloaded first image tiny on
+ * phones instead of a full-size download nobody sees.
  */
-const single = "(min-width: 1024px) 16vw, 1px";
-const wide = "(min-width: 1024px) 33vw, 1px";
+const cellSizes = "(min-width: 1024px) 224px, 1px";
 const panelPhotos: CollagePhoto[] = [
-  { src: "/images/login/login-phones.webp", span: "wide", sizes: wide },
-  { src: "/images/login/login-desk.webp", span: "tall", sizes: single },
-  { src: "/images/login/login-earbuds.webp", sizes: single },
-  { src: "/images/login/login-watch.webp", sizes: single },
-  { src: "/images/login/login-laptop.webp", span: "wide", sizes: wide },
-  { src: "/images/login/login-airpods.webp", sizes: single },
+  // Laptop: shift the crop down so the keyboard stays in view.
+  { src: "/images/login/login-laptop.webp", sizes: cellSizes, imageClassName: "object-[center_70%]" },
+  { src: "/images/login/login-phones.webp", sizes: cellSizes },
+  { src: "/images/login/login-desk.webp", sizes: cellSizes },
+  { src: "/images/login/login-earbuds.webp", sizes: cellSizes },
 ];
 
 /**
@@ -49,8 +46,8 @@ export default function AdminLoginPage() {
         <Wordmark onBrand className="text-4xl" />
         <PhotoCollage
           photos={panelPhotos}
-          className="my-10 min-h-72 flex-1 grid-rows-3"
-          itemClassName="ring-brand-foreground/20"
+          className="mx-auto my-10 w-full max-w-md grid-cols-2"
+          itemClassName="aspect-[4/3] ring-brand-foreground/20"
         />
         <div className="max-w-md">
           <p className="text-3xl/[2.75rem] font-semibold text-balance">{t("panelTitle")}</p>
