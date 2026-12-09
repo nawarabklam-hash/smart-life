@@ -52,6 +52,7 @@ export function NotificationBell() {
   }, [signedOut, router]);
 
   const unread = data?.unread ?? 0;
+  const newestId = data?.items[0]?.id ?? 0;
   const badge = unread > 99 ? "99+" : formatCount(unread);
 
   return (
@@ -66,11 +67,20 @@ export function NotificationBell() {
           />
         }
       >
-        <Bell aria-hidden />
+        {/* Rings when a new notification arrives: the newest id changes, so the icon remounts. */}
+        <Bell
+          key={newestId}
+          aria-hidden
+          className={cn(
+            "origin-top transition-colors",
+            unread > 0 && "animate-bell-ring text-primary motion-reduce:animate-none",
+          )}
+        />
         {unread > 0 && (
           <span
+            key={unread}
             aria-hidden
-            className="absolute -end-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[0.6875rem]/none font-bold text-white ring-2 ring-background"
+            className="absolute -end-2 -top-1.5 flex animate-in duration-300 zoom-in-50 fade-in motion-reduce:animate-none h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[0.6875rem]/none font-bold text-white ring-2 ring-background"
           >
             {badge}
           </span>
@@ -78,8 +88,8 @@ export function NotificationBell() {
       </PopoverTrigger>
 
       <PopoverContent align="end" className="w-[min(24rem,calc(100vw-1.5rem))] gap-0 p-0">
-        <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-          <PopoverTitle className="text-base font-semibold">{t("title")}</PopoverTitle>
+        <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+          <PopoverTitle className="text-lg/7 font-bold">{t("title")}</PopoverTitle>
           <Button
             variant="ghost"
             size="sm"
@@ -107,7 +117,10 @@ export function NotificationBell() {
           ) : (
             <ul className="divide-y">
               {data.items.map((item) => (
-                <li key={item.id}>
+                <li
+                  key={item.id}
+                  className="animate-in duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] fade-in slide-in-from-top-2 motion-reduce:animate-none"
+                >
                   <NotificationRow item={item} onOpen={() => markRead.mutate(item.id)} />
                 </li>
               ))}
@@ -126,55 +139,58 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
   const unread = item.read_at === null || item.read_at === undefined;
   const info = readNotificationData(item.data);
   const subject = item.subject_type === "order" ? info.number : info.shop_name;
-  // Order number / shop name, customer, total: whatever the notification carries.
-  const details = [
-    subject && <bdi dir="ltr">{subject}</bdi>,
-    info.customer_name && <span>{info.customer_name}</span>,
-    item.subject_type === "order" && info.total && <span dir="ltr">{formatPrice(info.total)}</span>,
-  ].filter(Boolean);
+  const total = item.subject_type === "order" ? info.total : undefined;
 
   return (
     <button
       type="button"
       onClick={onOpen}
       className={cn(
-        "flex w-full items-start gap-3 px-3 py-3 text-start transition-colors outline-none hover:bg-muted focus-visible:bg-muted",
-        unread && "bg-sidebar-accent/60",
+        "flex w-full items-start gap-3 px-4 py-3.5 text-start transition-colors duration-300 outline-none hover:bg-muted/70 focus-visible:bg-muted/70",
+        unread && "bg-sidebar-accent/70",
       )}
     >
       <span
         className={cn(
-          "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg",
-          unread ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+          "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300",
+          unread ? "bg-primary text-primary-foreground shadow-sm" : "bg-sidebar-accent text-primary",
         )}
       >
-        <Icon className="size-4" aria-hidden />
+        <Icon className="size-5" aria-hidden />
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className={cn("block text-sm/5", unread ? "font-semibold" : "font-medium")}>
-          {t(`type.${typeKey(item.type)}`)}
-        </span>
-        {details.length > 0 && (
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs/5 text-muted-foreground">
-            {details.map((detail, index) => (
-              <span key={index} className="contents">
-                {index > 0 && <span aria-hidden>·</span>}
-                {detail}
+        <span className="flex items-baseline justify-between gap-2">
+          <span className={cn("text-[0.9375rem]/6", unread ? "font-bold text-foreground" : "font-semibold text-foreground/85")}>
+            {t(`type.${typeKey(item.type)}`)}
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5 text-xs/5 text-muted-foreground">
+            {formatRelativeTime(item.created_at, now, "ar")}
+            {unread && (
+              <span className="size-2 rounded-full bg-primary">
+                <span className="sr-only">{t("unread")}</span>
               </span>
-            ))}
+            )}
+          </span>
+        </span>
+
+        {info.customer_name && <span className="block truncate text-sm/6 text-foreground/80">{info.customer_name}</span>}
+
+        {(subject || total) && (
+          <span className="mt-0.5 flex items-center justify-between gap-2 text-[0.8125rem]/5">
+            {subject && (
+              <bdi dir="ltr" className="truncate text-muted-foreground tabular-nums">
+                {subject}
+              </bdi>
+            )}
+            {total && (
+              <span dir="ltr" className="shrink-0 font-semibold text-foreground tabular-nums">
+                {formatPrice(total)}
+              </span>
+            )}
           </span>
         )}
-        <span className="mt-0.5 block text-xs/4 text-muted-foreground">
-          {formatRelativeTime(item.created_at, now, "ar")}
-        </span>
       </span>
-
-      {unread && (
-        <span className="mt-2 size-2 shrink-0 rounded-full bg-primary">
-          <span className="sr-only">{t("unread")}</span>
-        </span>
-      )}
     </button>
   );
 }
