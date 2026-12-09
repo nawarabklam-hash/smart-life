@@ -31,6 +31,31 @@
   },
   "Dashboard": {
     "title": "الرئيسية",
-    "welcome": "أهلاً {name}"
+    "welcome": "أهلاً {name}",
+    "pendingTitle": "ما ينتظر إجراء",
+    "pending": {
+      "receipts_to_review": "وصولات بانتظار المراجعة",
+      "cod_to_confirm": "طلبات دفع عند الاستلام بانتظار التأكيد",
+      "confirmed_not_shipped": "طلبات مؤكدة لم تخرج للتوصيل",
+      "products_pending_pricing": "منتجات تنتظر التسعير",
+      "traders_pending": "طلبات تجار بانتظار الموافقة"
+    },
+    "salesTitle": "المبيعات",
+    "range": "من <d>{from}</d> إلى <d>{to}</d>",
+    "period": {
+      "today": "اليوم",
+      "week": "هذا الأسبوع",
+      "month": "هذا الشهر",
+      "custom": "فترة محددة"
+    },
+    "from": "من",
+    "to": "إلى",
+    "apply": "عرض",
+    "ordersCount": "عدد الطلبات",
+    "retailTotal": "مبيعات المفرق",
+    "wholesaleTotal": "مبيعات الجملة",
+    "topProducts": "الأكثر طلبًا",
+    "pieces": "{qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}",
+    "noSales": "لا مبيعات في هذه الفترة."
   }
 }
