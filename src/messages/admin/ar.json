@@ -57,5 +57,25 @@
     "topProducts": "الأكثر طلبًا",
     "pieces": "{qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}",
     "noSales": "لا مبيعات في هذه الفترة."
+  },
+  "Notifications": {
+    "title": "التنبيهات",
+    "bell": "التنبيهات",
+    "bellUnread": "التنبيهات، {count} غير مقروءة",
+    "markAllRead": "تعليم الكل كمقروء",
+    "empty": "لا تنبيهات بعد.",
+    "error": "تعذّر تحميل التنبيهات.",
+    "retry": "إعادة المحاولة",
+    "close": "إغلاق التنبيهات",
+    "unread": "غير مقروء",
+    "soundOn": "صوت الطلبات الجديدة شغّال، اضغط لإيقافه",
+    "soundOff": "صوت الطلبات الجديدة متوقف، اضغط لتشغيله",
+    "type": {
+      "order_created": "طلب جديد",
+      "order_receipt_uploaded": "وصل جديد مرفوع بعد الرفض",
+      "order_cancelled_by_customer": "زبون ألغى طلبه",
+      "trader_applied": "طلب تاجر جديد",
+      "trader_reapplied": "تاجر أعاد تقديم طلبه"
+    }
   }
 }

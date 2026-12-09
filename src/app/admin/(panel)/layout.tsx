@@ -2,6 +2,8 @@ import { Suspense, type ReactNode } from "react";
 import { Skeleton } from "@/components/admin/ui/skeleton";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/admin/ui/sidebar";
 import { requireAdmin } from "@/features/admin/auth/session";
+import { NotificationBell } from "@/features/admin/notifications/components/NotificationBell";
+import { SoundToggle } from "@/features/admin/notifications/components/SoundToggle";
 import { AdminSidebar } from "@/features/admin/shell/AdminSidebar";
 
 /**
@@ -24,8 +26,12 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <AdminSidebar user={user} />
       <SidebarInset>
-        <header className="flex h-14 items-center gap-2 border-b px-4">
+        <header className="flex h-16 items-center gap-2 border-b px-4">
           <SidebarTrigger />
+          <div className="ms-auto flex items-center gap-2">
+            <SoundToggle />
+            <NotificationBell />
+          </div>
         </header>
         <div className="p-4 md:p-6">{children}</div>
       </SidebarInset>

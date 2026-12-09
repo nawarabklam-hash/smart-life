@@ -15,3 +15,22 @@ export function formatPrice(value: Money): string {
 export function formatCount(value: number): string {
   return integer.format(value);
 }
+
+const relativeUnits: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+/** "قبل 5 دقائق" / "5 minutes ago", "الآن" under a minute. `-u-nu-latn` keeps the digits Latin. */
+export function formatRelativeTime(date: string, now: Date, locale: "ar" | "en"): string {
+  const format = new Intl.RelativeTimeFormat(`${locale}-u-nu-latn`, { numeric: "auto" });
+  const seconds = (new Date(date).getTime() - now.getTime()) / 1000;
+  for (const [unit, size] of relativeUnits) {
+    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  }
+  return format.format(0, "second");
+}

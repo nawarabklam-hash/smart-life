@@ -11,6 +11,15 @@
 
 @theme inline {
     --font-heading: var(--font-body), system-ui, sans-serif;
+    --animate-bell-ring: bell-ring 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    @keyframes bell-ring {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(16deg); }
+      30% { transform: rotate(-14deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-6deg); }
+      75% { transform: rotate(3deg); }
+    }
     --font-sans: var(--font-body), system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
