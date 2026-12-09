@@ -23,7 +23,7 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
   const t = adminT("Dashboard");
 
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">
       {cards.map(({ key, icon: Icon }) => {
         const count = pending[key];
         if (count === null || count === undefined) return null;
