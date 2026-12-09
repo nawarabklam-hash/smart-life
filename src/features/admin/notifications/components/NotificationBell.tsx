@@ -99,7 +99,7 @@ export function NotificationBell() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-sm font-semibold text-primary hover:bg-sidebar-accent hover:text-primary"
+                className="h-8 rounded-full bg-sidebar-accent px-3.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
                 onClick={() => markAllRead.mutate()}
               >
                 <CheckCheck className="size-4" aria-hidden />
