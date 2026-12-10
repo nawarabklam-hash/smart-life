@@ -19,12 +19,10 @@ import { ApiError } from "@/lib/api/errors";
 import { useDeleteCoupon } from "../hooks";
 
 /**
- * Deletes a coupon that was never used, after a confirmation that names it. A used one answers
- * 409 IN_USE: the server's message says to turn it off instead, and it stays in the dialog.
- * On the coupon's page the list opens after a delete; in the list (`compact`, an icon button)
- * the list is refreshed.
+ * Deletes a coupon that was never used. A used one answers 409 IN_USE: the server's message says to
+ * turn it off instead, and it stays in the dialog. After a delete the list opens.
  */
-export function DeleteCoupon({ id, code, compact = false }: { id: number; code: string; compact?: boolean }) {
+export function DeleteCoupon({ id, code }: { id: number; code: string }) {
   const t = useTranslations("Coupons.delete");
   const router = useRouter();
   const remove = useDeleteCoupon(id);
@@ -36,15 +34,7 @@ export function DeleteCoupon({ id, code, compact = false }: { id: number; code: 
   function confirm() {
     setError(undefined);
     remove.mutate(undefined, {
-      onSuccess: () =>
-        startLeaving(() => {
-          if (!compact) {
-            router.push("/admin/coupons");
-            return;
-          }
-          setOpen(false);
-          router.refresh();
-        }),
+      onSuccess: () => startLeaving(() => router.push("/admin/coupons")),
       onError: (failure) => {
         const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
         setError(apiError.message || t("error"));
@@ -62,25 +52,10 @@ export function DeleteCoupon({ id, code, compact = false }: { id: number; code: 
         if (next) setError(undefined);
       }}
     >
-      {compact ? (
-        <DialogTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-10 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
-              aria-label={t("buttonFor", { code })}
-            />
-          }
-        >
-          <Trash2 className="size-4.5" aria-hidden />
-        </DialogTrigger>
-      ) : (
-        <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive" />}>
-          <Trash2 className="size-4" aria-hidden />
-          {t("button")}
-        </DialogTrigger>
-      )}
+      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive" />}>
+        <Trash2 className="size-4" aria-hidden />
+        {t("button")}
+      </DialogTrigger>
       <DialogContent className="gap-5 sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-lg/7 font-semibold">{t("title", { code })}</DialogTitle>

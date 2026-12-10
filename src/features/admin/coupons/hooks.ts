@@ -13,7 +13,8 @@ import type { Coupon, CouponInput } from "./schemas";
 /** POST /admin/coupons (new) or PATCH /admin/coupons/{id} (edit). */
 export function useSaveCoupon(id: number | undefined) {
   return useMutation({
-    mutationFn: async (input: CouponInput) => {
+    // PATCH takes any subset of the fields (the backend checks each one it receives).
+    mutationFn: async (input: Partial<CouponInput>) => {
       const response = await clientFetch<ItemResponse<Coupon>>({
         bff: "/api/admin",
         path: id ? `/coupons/${id}` : "/coupons",

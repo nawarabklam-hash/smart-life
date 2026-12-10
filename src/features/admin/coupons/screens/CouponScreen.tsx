@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { adminT } from "@/features/admin/i18n";
 import { formatPct } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { CouponForm } from "../components/CouponForm";
+import { CouponStatusToggle } from "../components/CouponStatusToggle";
 import { CouponUsages } from "../components/CouponUsages";
 import { DeleteCoupon } from "../components/DeleteCoupon";
 import { couponId, couponsToken } from "../load";
@@ -49,10 +51,21 @@ export async function CouponScreen({
           <span dir="ltr" className="font-latin text-lg font-semibold text-primary">
             {formatPct(coupon.pct ?? "")}
           </span>
-          <div className="ms-auto">
-            <DeleteCoupon id={coupon.id} code={coupon.code ?? ""} />
+          <span
+            className={cn(
+              "inline-flex h-7 items-center rounded-full px-3 text-sm/none font-semibold",
+              coupon.is_active ? "bg-success-soft text-success" : "bg-muted text-soft-foreground",
+            )}
+          >
+            {coupon.is_active ? t("active") : t("inactive")}
+          </span>
+          <div className="flex w-full items-start gap-2 sm:ms-auto sm:w-auto">
+            <CouponStatusToggle id={coupon.id} active={coupon.is_active ?? false} />
+            {/* Delete only for a coupon nobody used; a used one is stopped instead. */}
+            {coupon.uses_count === 0 ? <DeleteCoupon id={coupon.id} code={coupon.code ?? ""} /> : null}
           </div>
         </div>
+        <p className="text-sm text-soft-foreground">{coupon.is_active ? t("status.activeHint") : t("status.stoppedHint")}</p>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">

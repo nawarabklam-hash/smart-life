@@ -64,7 +64,12 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
     // Compared with the saved coupon itself (not the form's dirty state, which only tracks what was
     // read while rendering): a field typed back to its saved value is not sent.
     const initial = coupon ? couponToForm(coupon) : emptyCouponForm;
-    const changed = new Set((Object.keys(values) as CouponFormField[]).filter((key) => values[key] !== initial[key]));
+    const changed = new Set(
+      (Object.keys(values) as CouponFormField[]).filter(
+        // On edit the status is not in the form (it has its own button), so it is never sent from here.
+        (key) => values[key] !== initial[key] && !(coupon && key === "is_active"),
+      ),
+    );
     if (coupon && changed.size === 0) {
       setSaved(true);
       return;
@@ -253,15 +258,18 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         <FieldError errors={message("scope")} />
       </Group>
 
-      <Group title={t("group.status")}>
-        <Controller
+      {/* New coupons only: an existing one is stopped or turned on with the button at the top of its page. */}
+      {coupon ? null : (
+        <Group title={t("group.status")}>
+          <Controller
           control={form.control}
           name="is_active"
           render={({ field }) => (
-            <CheckRow label={t("isActive")} hint={t("isActiveHint")} checked={field.value} onChange={field.onChange} />
-          )}
-        />
-      </Group>
+              <CheckRow label={t("isActive")} hint={t("isActiveHint")} checked={field.value} onChange={field.onChange} />
+            )}
+          />
+        </Group>
+      )}
 
       {serverMessage ? (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm/6 text-destructive">
