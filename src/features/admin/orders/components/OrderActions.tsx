@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Ban, Check, CircleAlert, FileX, LoaderCircle, MoveLeft } from "lucide-react";
+import { Ban, Check, CircleAlert, FileX, LoaderCircle, MoveLeft, Undo2 } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { Checkbox } from "@/components/admin/ui/checkbox";
 import {
@@ -25,18 +25,21 @@ import { cn } from "@/lib/utils";
 import { useOrderAction, type OrderAction } from "../hooks";
 import {
   cancelSchema,
+  orderStatuses,
   reasonSchema,
   type AdminOrderDetail,
   type AdvanceTarget,
   type CancelInput,
+  type OrderStatus,
   type ReasonInput,
 } from "../schemas";
 
-type ActionOrder = Pick<AdminOrderDetail, "id" | "number" | "status" | "available_actions" | "advance_to">;
-type DialogName = "confirm" | "reject" | "advance" | "cancel";
+type ActionOrder = Pick<AdminOrderDetail, "id" | "number" | "status" | "available_actions" | "advance_to" | "revert_to">;
+type DialogName = "confirm" | "reject" | "advance" | "revert" | "cancel";
 
 const advanceTargets = ["PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"] as const satisfies readonly AdvanceTarget[];
 const isAdvanceTarget = (status: string): status is AdvanceTarget => (advanceTargets as readonly string[]).includes(status);
+const isKnownStatus = (status: string): status is OrderStatus => (orderStatuses as readonly string[]).includes(status);
 
 /** 44px tall buttons: easy to tap on the phone (SRS §6). */
 const actionButton = "h-11 rounded-lg px-4 text-[0.9375rem]";
@@ -46,12 +49,14 @@ const actionButton = "h-11 rounded-lg px-4 text-[0.9375rem]";
  * `available_actions` is shown. Every action asks first in a dialog; after it succeeds the page is
  * refreshed from the server, so status, timeline and buttons always match the database.
  *
- * Errors: a 422 shows under its field. 409 (someone changed the order first), 401, 403 and 404 close
+ * Errors: a 422 shows under its field. 409 CONFIRMATION_REQUIRED (a skipped step the dialog did not
+ * warn about) stays in the advance dialog and asks again. Any other 409 (someone changed the order first), 401, 403 and 404 close
  * the dialog, show the server's message above the buttons and reload the page. Anything else
  * (network, 5xx, 429) stays in the dialog so the user can try again.
  */
 export function OrderActions({ order }: { order: ActionOrder }) {
   const t = useTranslations("Order.actions");
+  const tStatus = useTranslations("Orders.status");
   const router = useRouter();
   const action = useOrderAction(order.id);
   const [open, setOpen] = useState<DialogName | null>(null);
@@ -65,8 +70,10 @@ export function OrderActions({ order }: { order: ActionOrder }) {
   const targets = (order.advance_to ?? []).filter(isAdvanceTarget);
   const canAdvance = can("advance") && targets.length > 0;
   const fromReceipt = order.status === "PENDING_RECEIPT_REVIEW";
+  // One step back after a wrong advance (AUDIT1): owner only, the server sends the target.
+  const revertTo = can("revert") ? order.revert_to : null;
 
-  if (!can("confirm") && !can("reject_receipt") && !canAdvance && !can("cancel")) return null;
+  if (!can("confirm") && !can("reject_receipt") && !canAdvance && !revertTo && !can("cancel")) return null;
 
   function openDialog(name: DialogName) {
     setDialogError(undefined);
@@ -75,8 +82,15 @@ export function OrderActions({ order }: { order: ActionOrder }) {
     setOpen(name);
   }
 
-  /** Runs one action. `onFieldError` receives a 422 message for a field the form shows. */
-  function run(request: OrderAction, onFieldError?: (field: string, message: string) => boolean) {
+  /**
+   * Runs one action. `onFieldError` receives a 422 message for a field the form shows.
+   * `onConfirmRequired` receives a 409 CONFIRMATION_REQUIRED's `details.skipped`.
+   */
+  function run(
+    request: OrderAction,
+    onFieldError?: (field: string, message: string) => boolean,
+    onConfirmRequired?: (skipped: string[], message: string) => void,
+  ) {
     setDialogError(undefined);
     action.mutate(request, {
       // Keep the dialog (and its spinner) until the refreshed page has arrived.
@@ -90,6 +104,11 @@ export function OrderActions({ order }: { order: ActionOrder }) {
           if (messages[0] && onFieldError?.(field, messages[0])) return;
         }
         const message = apiError.message || t("error");
+        if (apiError.code === "CONFIRMATION_REQUIRED" && onConfirmRequired) {
+          const skipped = apiError.details.skipped;
+          onConfirmRequired(Array.isArray(skipped) ? skipped.filter((s): s is string => typeof s === "string") : [], message);
+          return;
+        }
         if ([401, 403, 404, 409].includes(apiError.status)) {
           setNotice(message);
           startRefresh(() => {
@@ -137,6 +156,12 @@ export function OrderActions({ order }: { order: ActionOrder }) {
             {t("advance")}
           </Button>
         ) : null}
+        {revertTo ? (
+          <Button variant="outline" className={cn(actionButton, "col-span-2")} onClick={() => openDialog("revert")}>
+            <Undo2 className="size-4.5" aria-hidden />
+            {t("revert", { status: tStatus(revertTo) })}
+          </Button>
+        ) : null}
         {can("reject_receipt") ? (
           <Button variant="outline" className={actionButton} onClick={() => openDialog("reject")}>
             <FileX className="size-4.5" aria-hidden />
@@ -181,6 +206,19 @@ export function OrderActions({ order }: { order: ActionOrder }) {
         </Dialog>
       ) : null}
 
+      {revertTo ? (
+        <Dialog {...dialogProps("revert")}>
+          <RevertDialog
+            key={session}
+            number={order.number}
+            status={tStatus(revertTo)}
+            busy={busy}
+            error={dialogError}
+            run={run}
+          />
+        </Dialog>
+      ) : null}
+
       {can("cancel") ? (
         <Dialog {...dialogProps("cancel")}>
           <CancelDialog
@@ -197,7 +235,11 @@ export function OrderActions({ order }: { order: ActionOrder }) {
   );
 }
 
-type Run = (request: OrderAction, onFieldError?: (field: string, message: string) => boolean) => void;
+type Run = (
+  request: OrderAction,
+  onFieldError?: (field: string, message: string) => boolean,
+  onConfirmRequired?: (skipped: string[], message: string) => void,
+) => void;
 type DialogState = { busy: boolean; error: string | undefined };
 
 /** The frame every action dialog shares: title, text, fields, an error line and two buttons. */
@@ -321,20 +363,33 @@ function AdvanceDialog({
   const t = useTranslations("Order.actions");
   const tStatus = useTranslations("Orders.status");
   const [to, setTo] = useState<AdvanceTarget>(targets[0]);
+  // Set when the server answers 409 CONFIRMATION_REQUIRED: its own list of skipped steps.
+  const [serverSkipped, setServerSkipped] = useState<string[] | null>(null);
+
+  // advance_to lists the next statuses in lifecycle order, so the ones before the choice are skipped.
+  // Jumping over a step sends the customer emails that cannot be taken back: warn, then send confirm.
+  const skipped = serverSkipped ?? targets.slice(0, targets.indexOf(to));
+  const skipping = skipped.length > 0;
+  const statusName = (status: string) => (isKnownStatus(status) ? tStatus(status) : status);
 
   return (
     <ActionDialog
       title={t("advanceTitle", { number })}
       description={t("advanceText")}
-      submitLabel={t("advanceSubmit")}
+      submitLabel={skipping ? t("advanceSkipSubmit") : t("advanceSubmit")}
       busy={busy}
       error={error}
-      onSubmit={() => run({ type: "advance", to })}
+      onSubmit={() =>
+        run({ type: "advance", to, confirm: skipping }, undefined, (fromServer) => setServerSkipped(fromServer))
+      }
     >
       <RadioGroup
         value={to}
         onValueChange={(value) => {
-          if (typeof value === "string" && isAdvanceTarget(value)) setTo(value);
+          if (typeof value === "string" && isAdvanceTarget(value)) {
+            setTo(value);
+            setServerSkipped(null);
+          }
         }}
         aria-label={t("advanceTitle", { number })}
         className="gap-2"
@@ -349,6 +404,39 @@ function AdvanceDialog({
           </label>
         ))}
       </RadioGroup>
+      {skipping ? (
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
+          <CircleAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
+          <span>{t("skipWarning", { steps: skipped.map(statusName).join("، ") })}</span>
+        </p>
+      ) : null}
+    </ActionDialog>
+  );
+}
+
+function RevertDialog({ number, status, busy, error, run }: DialogState & { number: string; status: string; run: Run }) {
+  const t = useTranslations("Order.actions");
+  const fieldMessage = useFieldMessage();
+  const form = useForm<ReasonInput>({ resolver: zodResolver(reasonSchema), defaultValues: { reason: "" } });
+
+  const submit = form.handleSubmit(({ reason }) =>
+    run({ type: "revert", reason }, (field, message) => {
+      if (field !== "reason") return false;
+      form.setError("reason", { type: "server", message });
+      return true;
+    }),
+  );
+
+  return (
+    <ActionDialog
+      title={t("revertTitle", { number, status })}
+      description={t("revertText")}
+      submitLabel={t("revertSubmit")}
+      busy={busy}
+      error={error}
+      onSubmit={() => void submit()}
+    >
+      <ReasonField id="revert-reason" label={t("reason")} error={fieldMessage(form.formState.errors.reason)} autoFocus {...form.register("reason")} />
     </ActionDialog>
   );
 }

@@ -3,15 +3,18 @@ import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { Logo } from "@/components/ui/Logo";
 import { adminT } from "@/features/admin/i18n";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatPrice, formatRate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PrintButton } from "../components/PrintButton";
+import { Syp } from "../components/Syp";
 import { loadOrder } from "../load-order";
 
 /**
  * The delivery slip that goes with the order (SRS §6.4), sized for A5: store logo, order number and
  * date, customer with phone and address, the lines, the amounts, the payment method and
- * "delivery fees as agreed". The preferred place and the customer's notes are added when present
+ * "delivery fees as agreed". Every amount in dollars and then in new Syrian pounds, like the store,
+ * with the rate saved on the order (FX1, owner's decision); an order without pounds shows dollars only.
+ * The preferred place and the customer's notes are added when present
  * (owner's decision): the courier needs them and the slip is often all they carry. A delivery note, not a tax invoice. The buttons above it are screen only.
  */
 export async function OrderPrintScreen({ params }: { params: Promise<{ id: string }> }) {
@@ -87,7 +90,7 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
             <tr className="border-b text-soft-foreground">
               <th className="py-2 text-start font-medium">{t("product")}</th>
               <th className="w-14 py-2 text-center font-medium">{t("qty")}</th>
-              <th className="w-24 py-2 text-end font-medium">{t("amount")}</th>
+              <th className="w-28 py-2 text-end font-medium">{t("amount")}</th>
             </tr>
           </thead>
           <tbody>
@@ -99,9 +102,10 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
                 </td>
                 <td className="py-2 text-center tabular-nums">{item.qty}</td>
                 <td className="py-2 text-end">
-                  <bdi dir="ltr" className="font-latin tabular-nums">
+                  <bdi dir="ltr" className="block font-latin tabular-nums">
                     {formatPrice(item.line_total)}
                   </bdi>
+                  <Syp value={item.line_total_syp} className="block text-xs text-soft-foreground" />
                 </td>
               </tr>
             ))}
@@ -111,19 +115,27 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
         <dl className="grid gap-1">
           {discount ? (
             <>
-              <Row label={tItems("subtotal")} value={formatPrice(order.subtotal)} />
+              <Row label={tItems("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
               <Row
                 label={order.coupon?.code ? tItems("coupon", { code: order.coupon.code, pct: order.coupon.pct ?? "" }) : tItems("discount")}
                 value={`-${formatPrice(order.discount_total)}`}
+                syp={order.discount_total_syp}
+                negative
               />
             </>
           ) : null}
-          <div className={cn("flex items-center justify-between gap-4 text-base font-semibold", discount && "border-t pt-2")}>
+          <div className={cn("flex items-start justify-between gap-4 text-base font-semibold", discount && "border-t pt-2")}>
             <dt>{tItems("total")}</dt>
-            <dd dir="ltr" className="font-latin tabular-nums">
-              {formatPrice(order.total)}
+            <dd className="grid justify-items-end">
+              <span dir="ltr" className="font-latin tabular-nums">
+                {formatPrice(order.total)}
+              </span>
+              <Syp value={order.total_syp} />
             </dd>
           </div>
+          {order.exchange_rate ? (
+            <p className="text-xs text-soft-foreground">{tItems("rate", { rate: formatRate(order.exchange_rate) })}</p>
+          ) : null}
         </dl>
 
         <footer className="space-y-1 border-t pt-4">
@@ -138,12 +150,15 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, syp, negative }: { label: string; value: string; syp: string | null | undefined; negative?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex items-start justify-between gap-4">
       <dt className="text-soft-foreground">{label}</dt>
-      <dd dir="ltr" className="font-latin tabular-nums">
-        {value}
+      <dd className="grid justify-items-end">
+        <span dir="ltr" className="font-latin tabular-nums">
+          {value}
+        </span>
+        <Syp value={syp} negative={negative} className="text-xs text-soft-foreground" />
       </dd>
     </div>
   );
