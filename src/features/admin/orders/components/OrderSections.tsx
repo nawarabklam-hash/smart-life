@@ -7,6 +7,7 @@ import {
   MessageCircle,
   Package,
   Phone,
+  Printer,
   ShieldAlert,
   StickyNote,
   Truck,
@@ -67,6 +68,15 @@ export function OrderHeader({ order }: { order: Order }) {
           </bdi>
         </h1>
         <OrderStatusBadge status={order.status} className="h-7 px-3 text-sm/none" />
+        {/* The A5 delivery slip opens in its own tab, so the order page stays where it was. */}
+        <Link
+          href={`/admin/orders/${order.id}/print`}
+          target="_blank"
+          className={cn(buttonVariants({ variant: "outline" }), "ms-auto h-9 gap-1.5 rounded-lg px-3")}
+        >
+          <Printer className="size-4" aria-hidden />
+          {adminT("Order.print")("button")}
+        </Link>
       </div>
       <p className="flex flex-wrap gap-x-2 text-sm text-soft-foreground">
         <span>{tOrders(`type.${order.type}`)}</span>

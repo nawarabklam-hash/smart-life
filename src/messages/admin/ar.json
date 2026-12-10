@@ -196,6 +196,26 @@
       "reasonTooLong": "السبب طويل، الحد 1000 حرف.",
       "noteRequired": "اكتب الملاحظة.",
       "noteTooLong": "الملاحظة طويلة، الحد 5000 حرف."
+    },
+    "print": {
+      "button": "طباعة",
+      "pageTitle": "طباعة {number}",
+      "title": "ورقة توصيل",
+      "print": "طباعة",
+      "back": "رجوع للطلب",
+      "hint": "مقاس الورقة A5.",
+      "number": "رقم الطلب",
+      "date": "التاريخ",
+      "customer": "الزبون",
+      "phone": "الهاتف",
+      "address": "العنوان",
+      "product": "المنتج",
+      "qty": "الكمية",
+      "amount": "المبلغ",
+      "payment": "طريقة الدفع",
+      "deliveryFee": "أجور التوصيل حسب الاتفاق.",
+      "preferredPlace": "مكان الاستلام",
+      "notes": "ملاحظات الزبون"
     }
   },
   "NotFound": {
