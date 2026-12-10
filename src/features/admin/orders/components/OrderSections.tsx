@@ -22,7 +22,7 @@ import type { AdminOrderDetail } from "../schemas";
 import { AddNoteForm } from "./AddNoteForm";
 import { ItemThumb } from "./ItemThumb";
 import { OrderActions } from "./OrderActions";
-import { OrderStatusBadge } from "./OrderStatusBadge";
+import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { Syp } from "./Syp";
 
 type Order = AdminOrderDetail;

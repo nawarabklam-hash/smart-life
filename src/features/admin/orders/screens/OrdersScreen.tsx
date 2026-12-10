@@ -2,11 +2,11 @@ import { ReceiptText } from "lucide-react";
 import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
 import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getAllGovernorates } from "@/features/locations/services";
+import { ListPagination } from "@/components/admin/ListPagination";
 import { isApiError } from "@/lib/api/errors";
 import { OrdersFilters } from "../components/OrdersFilters";
-import { OrdersPagination } from "../components/OrdersPagination";
 import { OrdersTable } from "../components/OrdersTable";
-import { filterKeys, parseOrdersQuery, type OrdersQuery } from "../schemas";
+import { filterKeys, ordersHref, parseOrdersQuery, type OrdersQuery } from "../schemas";
 import { listOrders } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -54,7 +54,7 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
         <OrdersTable orders={orders.data} />
       )}
 
-      <OrdersPagination query={usedQuery} meta={orders.meta} />
+      <ListPagination meta={orders.meta} href={(page) => ordersHref({ ...usedQuery, page })} />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import { formatDateTime, formatPrice, formatSyp } from "@/lib/format";
 import type { AdminOrderListItem } from "../schemas";
-import { OrderStatusBadge } from "./OrderStatusBadge";
+import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 
 const column = createColumnHelper<AdminOrderListItem>();
 
