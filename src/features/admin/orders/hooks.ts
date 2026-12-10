@@ -1,9 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { clientGet } from "@/lib/api/client";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { clientFetch, clientGet } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import type { ItemResponse } from "@/lib/api/types";
 import { orderKeys } from "./keys";
+import type { AdminOrderDetail, AdvanceTarget, CancelInput, NoteInput, OrderNote } from "./schemas";
 
 type SignedUrl = components["responses"]["SignedUrl"]["content"]["application/json"];
 
@@ -28,3 +30,58 @@ export function useReceiptUrl(orderId: number, receiptId: number, enabled: boole
   });
 }
 
+
+/** One staff decision on an order (SRS §5.5): each maps to its own endpoint in the contract. */
+export type OrderAction =
+  | { type: "confirm" }
+  | { type: "reject_receipt"; reason: string }
+  | { type: "advance"; to: AdvanceTarget }
+  | ({ type: "cancel" } & CancelInput);
+
+function actionRequest(action: OrderAction): { path: string; body?: unknown } {
+  switch (action.type) {
+    case "confirm":
+      return { path: "/confirm" };
+    case "reject_receipt":
+      return { path: "/reject-receipt", body: { reason: action.reason } };
+    case "advance":
+      return { path: "/advance", body: { to: action.to } };
+    case "cancel":
+      return { path: "/cancel", body: { reason: action.reason, fraud: action.fraud, block: action.block } };
+  }
+}
+
+/**
+ * Confirm, reject the receipt, advance or cancel (POST /admin/orders/{id}/...). The page itself is
+ * a Server Component, so the caller refreshes it after success; nothing is cached on the client.
+ * A 409 STATE_CONFLICT means someone else changed the order first: its message says who (SRS §5.5).
+ */
+export function useOrderAction(orderId: number) {
+  return useMutation({
+    mutationFn: async (action: OrderAction) => {
+      const { path, body } = actionRequest(action);
+      const response = await clientFetch<ItemResponse<AdminOrderDetail>>({
+        bff: "/api/admin",
+        path: `/orders/${orderId}${path}`,
+        method: "POST",
+        body,
+      });
+      return response.data;
+    },
+  });
+}
+
+/** POST /admin/orders/{id}/notes: a staff-only note (SRS §6.4). */
+export function useAddOrderNote(orderId: number) {
+  return useMutation({
+    mutationFn: async (input: NoteInput) => {
+      const response = await clientFetch<ItemResponse<OrderNote>>({
+        bff: "/api/admin",
+        path: `/orders/${orderId}/notes`,
+        method: "POST",
+        body: input,
+      });
+      return response.data;
+    },
+  });
+}

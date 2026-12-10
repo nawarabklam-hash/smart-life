@@ -18,7 +18,9 @@ import { adminT } from "@/features/admin/i18n";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail } from "../schemas";
+import { AddNoteForm } from "./AddNoteForm";
 import { ItemThumb } from "./ItemThumb";
+import { OrderActions } from "./OrderActions";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
 type Order = AdminOrderDetail;
@@ -84,6 +86,16 @@ export function OrderHeader({ order }: { order: Order }) {
         </Alert>
       ) : null}
       {order.refund_notice ? <Alert>{t("refundNotice")}</Alert> : null}
+
+      <OrderActions
+        order={{
+          id: order.id,
+          number: order.number,
+          status: order.status,
+          available_actions: order.available_actions,
+          advance_to: order.advance_to,
+        }}
+      />
     </header>
   );
 }
@@ -295,13 +307,14 @@ export function TimelineSection({ order }: { order: Order }) {
   );
 }
 
-/** Staff-only notes (SRS §6.4). Writing a note comes with the order actions. */
+/** Staff-only notes (SRS §6.4): a form to add one, then the notes, newest as the server sends them. */
 export function NotesSection({ order }: { order: Order }) {
   const t = adminT("Order.notes");
 
   return (
     <Section title={t("title")} icon={StickyNote}>
       <p className="-mt-1 mb-3 text-sm text-soft-foreground">{t("hint")}</p>
+      <AddNoteForm orderId={order.id} />
       {order.notes.length === 0 ? (
         <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
       ) : (
