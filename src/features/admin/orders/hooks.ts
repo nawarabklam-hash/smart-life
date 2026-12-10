@@ -35,7 +35,8 @@ export function useReceiptUrl(orderId: number, receiptId: number, enabled: boole
 export type OrderAction =
   | { type: "confirm" }
   | { type: "reject_receipt"; reason: string }
-  | { type: "advance"; to: AdvanceTarget }
+  | { type: "advance"; to: AdvanceTarget; confirm: boolean }
+  | { type: "revert"; reason: string }
   | ({ type: "cancel" } & CancelInput);
 
 function actionRequest(action: OrderAction): { path: string; body?: unknown } {
@@ -45,14 +46,17 @@ function actionRequest(action: OrderAction): { path: string; body?: unknown } {
     case "reject_receipt":
       return { path: "/reject-receipt", body: { reason: action.reason } };
     case "advance":
-      return { path: "/advance", body: { to: action.to } };
+      // confirm=true is required when the jump skips a step (AUDIT1), else 409 CONFIRMATION_REQUIRED.
+      return { path: "/advance", body: action.confirm ? { to: action.to, confirm: true } : { to: action.to } };
+    case "revert":
+      return { path: "/revert", body: { reason: action.reason } };
     case "cancel":
       return { path: "/cancel", body: { reason: action.reason, fraud: action.fraud, block: action.block } };
   }
 }
 
 /**
- * Confirm, reject the receipt, advance or cancel (POST /admin/orders/{id}/...). The page itself is
+ * Confirm, reject the receipt, advance, revert or cancel (POST /admin/orders/{id}/...). The page itself is
  * a Server Component, so the caller refreshes it after success; nothing is cached on the client.
  * A 409 STATE_CONFLICT means someone else changed the order first: its message says who (SRS §5.5).
  */

@@ -16,13 +16,14 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatPrice, formatRate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail } from "../schemas";
 import { AddNoteForm } from "./AddNoteForm";
 import { ItemThumb } from "./ItemThumb";
 import { OrderActions } from "./OrderActions";
 import { OrderStatusBadge } from "./OrderStatusBadge";
+import { Syp } from "./Syp";
 
 type Order = AdminOrderDetail;
 type TimelineEntry = NonNullable<Order["admin_timeline"]>[number];
@@ -95,7 +96,8 @@ export function OrderHeader({ order }: { order: Order }) {
           })}
         </Alert>
       ) : null}
-      {order.refund_notice ? <Alert>{t("refundNotice")}</Alert> : null}
+      {/* refund_due covers refund_notice (accepted receipt) and a receipt still pending at cancel (AUDIT1). */}
+      {(order.refund_due ?? order.refund_notice) ? <Alert>{t("refundDue")}</Alert> : null}
 
       <OrderActions
         order={{
@@ -104,6 +106,7 @@ export function OrderHeader({ order }: { order: Order }) {
           status: order.status,
           available_actions: order.available_actions,
           advance_to: order.advance_to,
+          revert_to: order.revert_to,
         }}
       />
     </header>
@@ -241,40 +244,54 @@ export function ItemsSection({ order }: { order: Order }) {
                 ) : null}
               </p>
             </div>
-            <span dir="ltr" className="shrink-0 font-latin font-semibold tabular-nums">
-              {formatPrice(item.line_total)}
+            <span className="grid shrink-0 justify-items-end gap-0.5">
+              <span dir="ltr" className="font-latin font-semibold tabular-nums">
+                {formatPrice(item.line_total)}
+              </span>
+              <Syp value={item.line_total_syp} className="text-xs text-soft-foreground" />
             </span>
           </li>
         ))}
       </ul>
 
       <dl className="mt-3 space-y-1.5 border-t pt-3 text-sm">
-        <Amount label={t("subtotal")} value={formatPrice(order.subtotal)} />
+        <Amount label={t("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
         {order.coupon?.code ? (
           <Amount
             label={t("coupon", { code: order.coupon.code, pct: order.coupon.pct ?? "" })}
             value={`-${formatPrice(order.discount_total)}`}
+            syp={order.discount_total_syp}
+            negative
           />
         ) : Number(order.discount_total) > 0 ? (
-          <Amount label={t("discount")} value={`-${formatPrice(order.discount_total)}`} />
+          <Amount label={t("discount")} value={`-${formatPrice(order.discount_total)}`} syp={order.discount_total_syp} negative />
         ) : null}
-        <div className="flex items-center justify-between pt-1.5 text-base font-semibold">
+        <div className="flex items-start justify-between pt-1.5 text-base font-semibold">
           <dt>{t("total")}</dt>
-          <dd dir="ltr" className="font-latin text-lg text-primary tabular-nums">
-            {formatPrice(order.total)}
+          <dd className="grid justify-items-end gap-0.5">
+            <span dir="ltr" className="font-latin text-lg text-primary tabular-nums">
+              {formatPrice(order.total)}
+            </span>
+            <Syp value={order.total_syp} className="text-[0.9375rem] font-semibold text-foreground" />
           </dd>
         </div>
       </dl>
+      {order.exchange_rate ? (
+        <p className="mt-2 text-xs text-soft-foreground">{t("rate", { rate: formatRate(order.exchange_rate) })}</p>
+      ) : null}
     </Section>
   );
 }
 
-function Amount({ label, value }: { label: string; value: string }) {
+function Amount({ label, value, syp, negative }: { label: string; value: string; syp: string | null | undefined; negative?: boolean }) {
   return (
-    <div className="flex items-center justify-between text-soft-foreground">
+    <div className="flex items-start justify-between text-soft-foreground">
       <dt>{label}</dt>
-      <dd dir="ltr" className="font-latin tabular-nums">
-        {value}
+      <dd className="grid justify-items-end gap-0.5">
+        <span dir="ltr" className="font-latin tabular-nums">
+          {value}
+        </span>
+        <Syp value={syp} negative={negative} className="text-xs" />
       </dd>
     </div>
   );

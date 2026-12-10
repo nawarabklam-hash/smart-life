@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatPrice, formatSyp } from "@/lib/format";
 import type { AdminOrderListItem } from "../schemas";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
@@ -30,10 +30,18 @@ function Phone({ phone }: { phone: string }) {
   );
 }
 
-function Total({ total }: { total: AdminOrderListItem["total"] }) {
+/** Dollars first, then the order's own pounds below when it has them (FX1; older orders have none). */
+function Total({ order }: { order: Pick<AdminOrderListItem, "total" | "total_syp"> }) {
+  const t = useTranslations("Orders");
+  const syp = formatSyp(order.total_syp);
   return (
-    <span dir="ltr" className="font-latin font-semibold text-foreground tabular-nums">
-      {formatPrice(total)}
+    <span className="inline-grid justify-items-end gap-0.5 xl:justify-items-start">
+      <span dir="ltr" className="font-latin font-semibold text-foreground tabular-nums">
+        {formatPrice(order.total)}
+      </span>
+      {syp ? (
+        <bdi className="text-xs text-soft-foreground tabular-nums">{t("syp", { amount: syp })}</bdi>
+      ) : null}
     </span>
   );
 }
@@ -77,7 +85,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
     column.accessor("governorate_name", { header: t("column.governorate") }),
     column.accessor("type", { header: t("column.type"), cell: (c) => t(`type.${c.getValue()}`) }),
     column.accessor("payment_method", { header: t("column.payment"), cell: (c) => t(`payment.${c.getValue()}`) }),
-    column.accessor("total", { header: t("column.total"), cell: (c) => <Total total={c.getValue()} /> }),
+    column.accessor("total", { header: t("column.total"), cell: (c) => <Total order={c.row.original} /> }),
     column.accessor("status", { header: t("column.status"), cell: (c) => <OrderStatusBadge status={c.getValue()} /> }),
   ];
 
@@ -120,7 +128,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
                 <Phone phone={order.customer_phone} />
               </div>
               <span className="text-[0.9375rem]">
-                <Total total={order.total} />
+                <Total order={order} />
               </span>
             </div>
             </Link>
