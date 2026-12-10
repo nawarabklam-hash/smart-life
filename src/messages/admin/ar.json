@@ -93,7 +93,7 @@
   },
   "Order": {
     "title": "الطلب {number}",
-    "back": "كل الطلبات",
+    "back": "رجوع لكل الطلبات",
     "submittedAt": "أُرسل {date}",
     "fraud": "معلَّم كاحتيال",
     "cancelled": "ألغاه {by}: {reason}",
@@ -299,7 +299,7 @@
     "title": "الكوبونات",
     "count": "{count, plural, =0 {لا كوبونات} one {كوبون واحد} two {كوبونان} few {# كوبونات} many {# كوبونًا} other {# كوبون}}",
     "new": "كوبون جديد",
-    "back": "كل الكوبونات",
+    "back": "رجوع لكل الكوبونات",
     "searchLabel": "بحث",
     "searchPlaceholder": "ابحث برمز الكوبون",
     "apply": "بحث",
