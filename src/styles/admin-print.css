@@ -1,0 +1,8 @@
+/*
+ * The delivery slip (SRS §6.4): printed on A5. Loaded only by app/admin/(print).
+ * Screen-only parts use Tailwind's `print:hidden`.
+ */
+@page {
+  size: A5 portrait;
+  margin: 10mm;
+}

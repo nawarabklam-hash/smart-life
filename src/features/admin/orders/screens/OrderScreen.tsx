@@ -1,5 +1,3 @@
-import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
 import {
   CustomerSection,
   DeliverySection,
@@ -9,7 +7,7 @@ import {
   TimelineSection,
 } from "../components/OrderSections";
 import { ReceiptsSection } from "../components/ReceiptsSection";
-import { getOrder } from "../services";
+import { loadOrder } from "../load-order";
 
 /**
  * /admin/orders/{id} (SRS §6.4): everything about one order. Phones get one column in the order
@@ -17,14 +15,7 @@ import { getOrder } from "../services";
  * The header carries the actions the server allows; the notes section takes new notes.
  */
 export async function OrderScreen({ params }: { params: Promise<{ id: string }> }) {
-  await requireAbility("orders.manage");
-  const token = await getAdminToken();
-  if (!token) return null; // requireAbility already redirected; keeps the type narrow.
-
-  const { id: raw } = await params;
-  // Ids are positive integers: anything else is not an order, without asking the API.
-  if (!/^[1-9]\d{0,9}$/.test(raw)) notFound();
-  const order = await getOrder(token, Number(raw));
+  const order = await loadOrder(params);
 
   return (
     <div className="space-y-5">
