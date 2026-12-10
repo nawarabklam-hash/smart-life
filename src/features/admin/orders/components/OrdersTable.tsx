@@ -20,7 +20,7 @@ function OrderNumber({ number }: { number: string }) {
 
 function Phone({ phone }: { phone: string }) {
   return (
-    <bdi dir="ltr" className="text-sm text-soft-foreground tabular-nums">
+    <bdi dir="ltr" className="justify-self-start text-sm text-soft-foreground tabular-nums">
       {phone}
     </bdi>
   );
