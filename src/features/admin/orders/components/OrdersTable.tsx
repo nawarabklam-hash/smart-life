@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
@@ -8,6 +10,8 @@ import type { AdminOrderListItem } from "../schemas";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
 const column = createColumnHelper<AdminOrderListItem>();
+
+const orderHref = (id: number) => `/admin/orders/${id}`;
 
 /** Order number in the admin's mono face (owner's choice), isolated so "SL-10001" never flips in RTL. */
 function OrderNumber({ number }: { number: string }) {
@@ -20,7 +24,7 @@ function OrderNumber({ number }: { number: string }) {
 
 function Phone({ phone }: { phone: string }) {
   return (
-    <bdi dir="ltr" className="text-sm text-soft-foreground tabular-nums">
+    <bdi dir="ltr" className="justify-self-start text-sm text-soft-foreground tabular-nums">
       {phone}
     </bdi>
   );
@@ -43,10 +47,19 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
   // TanStack Table v8 returns functions the React Compiler cannot memoize safely: opt this one
   // component out, as the compiler's lint rule asks. Cheap here: at most 25 rows per page.
   "use no memo";
+  const router = useRouter();
   const t = useTranslations("Orders");
 
   const columns = [
-    column.accessor("number", { header: t("column.number"), cell: (c) => <OrderNumber number={c.getValue()} /> }),
+    column.accessor("number", {
+      header: t("column.number"),
+      // The real link (keyboard, middle-click, "open in new tab"); the whole row is clickable too.
+      cell: (c) => (
+        <Link href={orderHref(c.row.original.id)} className="text-primary underline-offset-4 hover:underline">
+          <OrderNumber number={c.getValue()} />
+        </Link>
+      ),
+    }),
     column.accessor("submitted_at", {
       header: t("column.date"),
       cell: (c) => <span className="text-sm text-soft-foreground">{formatDateTime(c.getValue())}</span>,
@@ -84,7 +97,11 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
       {/* Phones: one card per order, the facts the owner scans first on top. */}
       <ul className="grid gap-3 md:grid-cols-2 xl:hidden">
         {rows.map(({ original: order }) => (
-          <li key={order.id} className="rounded-xl p-4 ring-1 ring-foreground/10">
+          <li key={order.id}>
+            <Link
+              href={orderHref(order.id)}
+              className="block rounded-xl p-4 ring-1 ring-foreground/10 transition-colors duration-300 hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate font-semibold">{order.customer_name}</p>
@@ -106,6 +123,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
                 <Total total={order.total} />
               </span>
             </div>
+            </Link>
           </li>
         ))}
       </ul>
@@ -126,7 +144,15 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={row.original.id}>
+              <TableRow
+                key={row.original.id}
+                onClick={(event) => {
+                  // Clicks on the number's own link are handled by the link.
+                  if ((event.target as HTMLElement).closest("a")) return;
+                  router.push(orderHref(row.original.id));
+                }}
+                className="cursor-pointer"
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id} className="px-3 py-3">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

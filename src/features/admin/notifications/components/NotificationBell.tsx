@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
@@ -37,8 +37,8 @@ const typeKey = (type: NotificationType) =>
 
 /**
  * The bell at the top of the panel (SRS §6.3): unread count, the list, "mark all as read".
- * Clicking a notification marks it read. It will also open the order or trader once those
- * screens exist (orders §6.4, traders): until then it only marks it read.
+ * Clicking a notification marks it read and opens its order. Trader notifications only get
+ * marked read until the traders screens exist (SRS §6.8).
  */
 export function NotificationBell() {
   const t = useTranslations("Notifications");
@@ -46,6 +46,15 @@ export function NotificationBell() {
   const { data, isPending, isError, error, refetch } = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
+  const [open, setOpen] = useState(false);
+
+  function openNotification(item: AdminNotification) {
+    if (item.read_at === null || item.read_at === undefined) markRead.mutate(item.id);
+    if (item.subject_type === "order") {
+      setOpen(false);
+      router.push(`/admin/orders/${item.subject_id}`);
+    }
+  }
 
   // The session ended (token revoked or expired): back to the login page.
   const signedOut = isApiError(error) && error.status === 401;
@@ -58,7 +67,7 @@ export function NotificationBell() {
   const badge = unread > 99 ? "99+" : formatCount(unread);
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -133,7 +142,7 @@ export function NotificationBell() {
                   key={item.id}
                   className="animate-in duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] fade-in slide-in-from-top-2 motion-reduce:animate-none"
                 >
-                  <NotificationRow item={item} onOpen={() => markRead.mutate(item.id)} />
+                  <NotificationRow item={item} onOpen={() => openNotification(item)} />
                 </li>
               ))}
             </ul>
