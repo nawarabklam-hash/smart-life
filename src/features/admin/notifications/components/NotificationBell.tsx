@@ -6,6 +6,8 @@ import {
   Bell,
   CheckCheck,
   CircleX,
+  Coins,
+  MailWarning,
   ReceiptText,
   ShoppingBag,
   UserRoundPlus,
@@ -17,11 +19,11 @@ import { Button } from "@/components/admin/ui/button";
 import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/admin/ui/popover";
 import { Skeleton } from "@/components/admin/ui/skeleton";
 import { isApiError } from "@/lib/api/errors";
-import { formatCount, formatPrice, formatRelativeTime } from "@/lib/format";
+import { formatCount, formatPrice, formatRate, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { headerIconButton } from "./header-button";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "../hooks";
-import { readNotificationData, type AdminNotification, type NotificationType } from "../schemas";
+import type { AdminNotification, NotificationType } from "../schemas";
 
 const icons: Record<NotificationType, LucideIcon> = {
   "order.created": ShoppingBag,
@@ -29,16 +31,19 @@ const icons: Record<NotificationType, LucideIcon> = {
   "order.cancelled_by_customer": CircleX,
   "trader.applied": UserRoundPlus,
   "trader.reapplied": UserRoundPlus,
+  "exchange_rate.stale": Coins,
+  "exchange_rate.rejected": Coins,
+  "email.failed": MailWarning,
 };
 
 /** next-intl keys cannot contain dots: "order.created" -> "order_created". */
-const typeKey = (type: NotificationType) =>
-  type.replace(".", "_") as "order_created" | "order_receipt_uploaded" | "order_cancelled_by_customer" | "trader_applied" | "trader_reapplied";
+type TypeKey = NotificationType extends `${infer A}.${infer B}` ? `${A}_${B}` : never;
+const typeKey = (type: NotificationType) => type.replace(".", "_") as TypeKey;
 
 /**
  * The bell at the top of the panel (SRS §6.3): unread count, the list, "mark all as read".
- * Clicking a notification marks it read and opens its order. Trader notifications only get
- * marked read until the traders screens exist (SRS §6.8).
+ * Clicking a notification marks it read and opens its order. Trader, exchange-rate and failed-email
+ * notifications only get marked read until the traders and settings screens exist (SRS §6.8, FX1, AUDIT1).
  */
 export function NotificationBell() {
   const t = useTranslations("Notifications");
@@ -158,9 +163,11 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
   const now = useNow({ updateInterval: 60_000 });
   const Icon = icons[item.type];
   const unread = item.read_at === null || item.read_at === undefined;
-  const info = readNotificationData(item.data);
-  const subject = item.subject_type === "order" ? info.number : info.shop_name;
-  const total = item.subject_type === "order" ? info.total : undefined;
+  const info = item.data ?? {};
+  const isOrder = item.subject_type === "order";
+  const subject = isOrder ? info.number : item.subject_type === "trader" ? info.shop_name : undefined;
+  const total = isOrder ? info.total : undefined;
+  const detail = notificationDetail(item, t);
 
   return (
     <button
@@ -196,6 +203,17 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
         </span>
 
         {info.customer_name && <span className="block truncate text-sm/6 font-medium text-foreground">{info.customer_name}</span>}
+        {detail && <span className="block text-sm/6 text-pretty text-foreground">{detail}</span>}
+        {item.type === "email.failed" && info.error && (
+          <span dir="ltr" className="mt-0.5 block truncate text-start text-xs text-soft-foreground">
+            {info.error}
+          </span>
+        )}
+        {item.type === "order.cancelled_by_customer" && info.refund_due && (
+          <span className="mt-1 inline-block rounded-md bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+            {t("refundDue")}
+          </span>
+        )}
 
         {(subject || total) && (
           <span className="mt-0.5 flex items-center justify-between gap-2 text-sm/5">
@@ -214,6 +232,23 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
       </span>
     </button>
   );
+}
+
+/** The one line a non-order notification needs: the rates, or which email failed and to whom. */
+function notificationDetail(item: AdminNotification, t: ReturnType<typeof useTranslations<"Notifications">>) {
+  const info = item.data ?? {};
+  switch (item.type) {
+    case "exchange_rate.stale":
+      return info.rate ? t("detail.stale", { rate: formatRate(info.rate) }) : t("detail.staleNoRate");
+    case "exchange_rate.rejected":
+      return info.rate && info.previous_rate
+        ? t("detail.rejected", { rate: formatRate(info.rate), previous: formatRate(info.previous_rate) })
+        : undefined;
+    case "email.failed":
+      return info.to_email ? t("detail.emailFailed", { event: info.type ?? "", email: info.to_email }) : undefined;
+    default:
+      return undefined;
+  }
 }
 
 function ListSkeleton() {
