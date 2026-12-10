@@ -11,7 +11,8 @@ import { loadOrder } from "../load-order";
 /**
  * The delivery slip that goes with the order (SRS §6.4), sized for A5: store logo, order number and
  * date, customer with phone and address, the lines, the amounts, the payment method and
- * "delivery fees as agreed". A delivery note, not a tax invoice. The buttons above it are screen only.
+ * "delivery fees as agreed". The preferred place and the customer's notes are added when present
+ * (owner's decision): the courier needs them and the slip is often all they carry. A delivery note, not a tax invoice. The buttons above it are screen only.
  */
 export async function OrderPrintScreen({ params }: { params: Promise<{ id: string }> }) {
   const order = await loadOrder(params);
@@ -67,6 +68,18 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
             <span className="text-soft-foreground">{t("address")}: </span>
             {address}
           </p>
+          {delivery.preferred_place ? (
+            <p>
+              <span className="text-soft-foreground">{t("preferredPlace")}: </span>
+              {delivery.preferred_place}
+            </p>
+          ) : null}
+          {delivery.notes ? (
+            <p className="whitespace-pre-line">
+              <span className="text-soft-foreground">{t("notes")}: </span>
+              {delivery.notes}
+            </p>
+          ) : null}
         </section>
 
         <table className="w-full border-collapse">
