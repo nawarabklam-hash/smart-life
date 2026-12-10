@@ -44,6 +44,13 @@
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
     --color-soft-foreground: var(--soft-foreground);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-info: var(--info);
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
@@ -88,6 +95,14 @@
     /* Secondary text that must stay easy to read (times, numbers). Opaque on purpose: text with an
        alpha colour loses its sharp (subpixel) rendering on Windows. */
     --soft-foreground: oklch(0.42 0 0);
+    /* Status tones (order badges). Each text colour passes 4.5:1 on its soft background. */
+    --success: #15803d; /* 4.76:1 on success-soft */
+    --success-soft: #ecfdf3;
+    --warning: #b45309; /* 4.61:1 on warning-soft */
+    --warning-soft: #fff4e0;
+    --danger: #b91c1c; /* 5.66:1 on danger-soft */
+    --danger-soft: #fdecec;
+    --info: #006996; /* primary-hover: 5.51:1 on sidebar-accent (brand-soft) */
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);

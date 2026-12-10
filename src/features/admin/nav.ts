@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, ReceiptText } from "lucide-react";
 import type { Ability } from "./auth/session";
 import type messages from "@/messages/admin/ar.json";
 
@@ -17,7 +17,10 @@ export type NavItem = {
   ability?: Ability;
 };
 
-export const navItems: NavItem[] = [{ key: "dashboard", href: "/admin", icon: LayoutDashboard }];
+export const navItems: NavItem[] = [
+  { key: "dashboard", href: "/admin", icon: LayoutDashboard },
+  { key: "orders", href: "/admin/orders", icon: ReceiptText, ability: "orders.manage" },
+];
 
 export function visibleNav(abilities: readonly Ability[]): NavItem[] {
   return navItems.filter((item) => !item.ability || abilities.includes(item.ability));
