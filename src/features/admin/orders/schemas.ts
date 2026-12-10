@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { components } from "@/lib/api/schema";
+import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type OrderStatus = Schemas["OrderStatus"];
@@ -8,6 +8,10 @@ export type PaymentMethod = Schemas["PaymentMethod"];
 export type AdminOrderListItem = Schemas["AdminOrderListItem"];
 export type AdminOrderDetail = Schemas["AdminOrderDetail"];
 export type ReceiptView = Schemas["ReceiptView"];
+export type OrderNote = Schemas["OrderNote"];
+export type OrderActionName = AdminOrderDetail["available_actions"][number];
+/** The statuses POST /admin/orders/{id}/advance accepts. */
+export type AdvanceTarget = paths["/admin/orders/{id}/advance"]["post"]["requestBody"]["content"]["application/json"]["to"];
 
 /** Values in the contract's order, which is also the order of the lifecycle (SRS §5, §6.4). */
 export const orderStatuses = [
@@ -74,3 +78,23 @@ export function ordersHref(query: Partial<OrdersQuery>): string {
   const search = params.toString();
   return search ? `/admin/orders?${search}` : "/admin/orders";
 }
+
+/*
+ * Order actions and notes (SRS §5.5, §6.4). Limits are the contract's. Messages are keys under
+ * Order.form in messages/admin/ar.json; the server checks everything again.
+ */
+const REASON_MAX = 1000;
+const NOTE_MAX = 5000;
+
+const reason = z.string().trim().min(1, "reasonRequired").max(REASON_MAX, "reasonTooLong");
+
+export const reasonSchema = z.object({ reason });
+export type ReasonInput = z.infer<typeof reasonSchema>;
+
+export const cancelSchema = z.object({ reason, fraud: z.boolean(), block: z.boolean() });
+export type CancelInput = z.infer<typeof cancelSchema>;
+
+export const noteSchema = z.object({
+  body: z.string().trim().min(1, "noteRequired").max(NOTE_MAX, "noteTooLong"),
+});
+export type NoteInput = z.infer<typeof noteSchema>;
