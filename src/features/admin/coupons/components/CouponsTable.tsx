@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatCount, formatDate, formatPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Coupon } from "../schemas";
+import { DeleteCoupon } from "./DeleteCoupon";
 
 const column = createColumnHelper<Coupon>();
 const couponHref = (id: number) => `/admin/coupons/${id}`;
@@ -38,6 +39,20 @@ function StatusBadge({ active }: { active: boolean }) {
       )}
     >
       {active ? t("active") : t("inactive")}
+    </span>
+  );
+}
+
+/**
+ * Delete from the list, only for a coupon nobody used: the server refuses to delete a used one,
+ * which is turned off from its page instead. Clicks stay here: the row itself opens the coupon,
+ * and React sends clicks from the dialog (a portal) up to the row.
+ */
+function RowDelete({ coupon }: { coupon: Coupon }) {
+  if (coupon.uses_count !== 0) return null;
+  return (
+    <span onClick={(event) => event.stopPropagation()} className="inline-flex">
+      <DeleteCoupon id={coupon.id} code={coupon.code ?? ""} compact />
     </span>
   );
 }
@@ -83,6 +98,11 @@ export function CouponsTable({ coupons }: { coupons: Coupon[] }) {
       cell: (c) => <span className="tabular-nums">{summary.uses(c.row.original)}</span>,
     }),
     column.accessor("is_active", { header: t("column.status"), cell: (c) => <StatusBadge active={c.getValue() ?? false} /> }),
+    column.display({
+      id: "actions",
+      header: () => <span className="sr-only">{t("column.actions")}</span>,
+      cell: (c) => <RowDelete coupon={c.row.original} />,
+    }),
   ];
 
   // eslint-disable-next-line react-hooks/incompatible-library -- known and handled by "use no memo" above.
@@ -111,7 +131,7 @@ export function CouponsTable({ coupons }: { coupons: Coupon[] }) {
                 onClick={() => router.push(couponHref(row.original.id))}
               >
                 {row.getVisibleCells().map((cell, index) => (
-                  <TableCell key={cell.id} className="h-14 px-4">
+                  <TableCell key={cell.id} className={cn("h-14 px-4", cell.column.id === "actions" && "w-14 py-0 pe-2 ps-0")}>
                     {index === 0 ? (
                       // The code is a real link: keyboard, middle click and "open in new tab" work.
                       <Link href={couponHref(row.original.id)} onClick={(event) => event.stopPropagation()} className="hover:underline">
@@ -130,11 +150,8 @@ export function CouponsTable({ coupons }: { coupons: Coupon[] }) {
 
       <ul className="grid gap-3 md:hidden">
         {table.getRowModel().rows.map(({ original: coupon }) => (
-          <li key={coupon.id}>
-            <Link
-              href={couponHref(coupon.id)}
-              className="block rounded-xl p-4 ring-1 ring-foreground/10 transition-colors duration-300 hover:bg-muted/40"
-            >
+          <li key={coupon.id} className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            <Link href={couponHref(coupon.id)} className="block p-4 transition-colors duration-300 hover:bg-muted/40">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-3">
                   <Code code={coupon.code ?? ""} />
@@ -153,6 +170,12 @@ export function CouponsTable({ coupons }: { coupons: Coupon[] }) {
                 <dd className="tabular-nums">{summary.uses(coupon)}</dd>
               </dl>
             </Link>
+            {/* Outside the link: a button cannot sit inside one. */}
+            {coupon.uses_count === 0 ? (
+              <div className="flex justify-end border-t px-2 py-1">
+                <RowDelete coupon={coupon} />
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>
