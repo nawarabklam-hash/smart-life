@@ -4,6 +4,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/admi
 import { requireAdmin } from "@/features/admin/auth/session";
 import { NotificationBell } from "@/features/admin/notifications/components/NotificationBell";
 import { SoundToggle } from "@/features/admin/notifications/components/SoundToggle";
+import { adminT } from "@/features/admin/i18n";
 import { AdminSidebar } from "@/features/admin/shell/AdminSidebar";
 
 /**
@@ -27,7 +28,8 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
       <AdminSidebar user={user} />
       <SidebarInset>
         <header className="box-content flex h-16 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
+          {/* aria-label overrides the generated English "Toggle Sidebar" text for screen readers. */}
+          <SidebarTrigger aria-label={adminT("Shell")("menu")} />
           <div className="ms-auto flex items-center gap-2">
             <SoundToggle />
             <NotificationBell />
