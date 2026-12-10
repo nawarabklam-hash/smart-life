@@ -58,11 +58,15 @@ had just changed all return 500 instead of 409 `STATE_CONFLICT`, so the "this or
 ## 5. Local Docker: product images under `/storage` return 403
 
 **What:** the image URLs the API sends (for example `item.image.sm` in `GET /admin/orders/{id}`,
-`http://localhost:8000/storage/demo/placeholder-sm.webp`) answer **403 Forbidden** (Laravel's HTML
-page), for `sm`, `md` and `lg`. Probably the `public/storage` link (`php artisan storage:link`) or the
-same file-permission problem as item 4.
+`http://localhost:8000/storage/demo/placeholder-sm.webp`) answer **403 Forbidden** for `sm`, `md`
+and `lg`. Two things seen in the container (read only):
+
+- The demo images do not exist: `storage/app/public/` is empty (no `demo/` folder), but the demo
+  products point to `storage/demo/placeholder-*.webp`.
+- `public/storage` does not exist, so `php artisan storage:link` has not been run in the Docker setup.
+  Images the owner uploads later from the admin would not be served either.
 
 **Why:** every product picture in the store and the admin is broken locally. The web shows a
-placeholder icon instead, so the problem is easy to miss.
+placeholder icon when an image fails (CLAUDE.md, Images), so the problem is easy to miss.
 
 **Where:** local environment (`docker compose up`); seen on the admin order page's item images.
