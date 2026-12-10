@@ -101,11 +101,13 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
                   {item.variant_label ? <p className="text-soft-foreground">{item.variant_label}</p> : null}
                 </td>
                 <td className="py-2 text-center tabular-nums">{item.qty}</td>
-                <td className="py-2 text-end">
-                  <bdi dir="ltr" className="block font-latin tabular-nums">
-                    {formatPrice(item.line_total)}
-                  </bdi>
-                  <Syp value={item.line_total_syp} className="block text-xs text-soft-foreground" />
+                <td className="py-2">
+                  <div className="grid justify-items-end">
+                    <bdi dir="ltr" className="font-latin tabular-nums">
+                      {formatPrice(item.line_total)}
+                    </bdi>
+                    <Syp value={item.line_total_syp} className="text-xs text-soft-foreground" />
+                  </div>
                 </td>
               </tr>
             ))}
