@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { BackLink } from "@/components/admin/BackLink";
 import { adminT } from "@/features/admin/i18n";
 import { CouponForm } from "../components/CouponForm";
 import { couponsToken } from "../load";
@@ -14,10 +13,7 @@ export async function NewCouponScreen() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="space-y-3">
-        <Link href="/admin/coupons" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-          <ArrowRight className="size-4" aria-hidden />
-          {t("back")}
-        </Link>
+        <BackLink list="/admin/coupons" label={t("back")} />
         <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
       </header>
       <CouponForm categories={categories} />

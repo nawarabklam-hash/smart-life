@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { NavigationTracker } from "@/components/admin/BackLink";
 import { Skeleton } from "@/components/admin/ui/skeleton";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/admin/ui/sidebar";
 import { requireAdmin } from "@/features/admin/auth/session";
@@ -25,6 +26,10 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider>
+      {/* Remembers the pages visited, for the smart back links. Reads the URL, so it sits in <Suspense>. */}
+      <Suspense fallback={null}>
+        <NavigationTracker />
+      </Suspense>
       <AdminSidebar user={user} />
       {/* min-w-0: the content column never grows past the window; a wide table scrolls inside itself. */}
       <SidebarInset className="min-w-0">

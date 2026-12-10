@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   History,
   Mail,
   MapPin,
@@ -14,6 +13,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { BackLink } from "@/components/admin/BackLink";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { formatDateTime, formatPrice, formatRate } from "@/lib/format";
@@ -58,10 +58,7 @@ export function OrderHeader({ order }: { order: Order }) {
 
   return (
     <header className="space-y-3">
-      <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-        <ArrowRight className="size-4" aria-hidden />
-        {t("back")}
-      </Link>
+      <BackLink list="/admin/orders" label={t("back")} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="text-2xl/8 font-semibold">
           <bdi dir="ltr" className="font-mono">

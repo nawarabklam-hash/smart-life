@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { BackLink } from "@/components/admin/BackLink";
 import { adminT } from "@/features/admin/i18n";
 import { formatPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -38,10 +37,7 @@ export async function CouponScreen({
   return (
     <div className="space-y-5">
       <header className="space-y-3">
-        <Link href="/admin/coupons" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-          <ArrowRight className="size-4" aria-hidden />
-          {t("back")}
-        </Link>
+        <BackLink list="/admin/coupons" label={t("back")} />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="text-2xl/8 font-semibold">
             <bdi dir="ltr" className="font-mono">
