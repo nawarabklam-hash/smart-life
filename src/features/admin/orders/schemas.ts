@@ -6,6 +6,8 @@ export type OrderStatus = Schemas["OrderStatus"];
 export type PriceType = Schemas["PriceType"];
 export type PaymentMethod = Schemas["PaymentMethod"];
 export type AdminOrderListItem = Schemas["AdminOrderListItem"];
+export type AdminOrderDetail = Schemas["AdminOrderDetail"];
+export type ReceiptView = Schemas["ReceiptView"];
 
 /** Values in the contract's order, which is also the order of the lifecycle (SRS §5, §6.4). */
 export const orderStatuses = [

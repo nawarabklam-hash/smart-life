@@ -1,4 +1,4 @@
-import { createTranslator } from "next-intl";
+import { createTranslator, type NamespaceKeys, type NestedKeyOf } from "next-intl";
 import messages from "@/messages/admin/ar.json";
 
 /**
@@ -8,7 +8,9 @@ import messages from "@/messages/admin/ar.json";
 export const adminLocale = "ar";
 export const adminMessages = messages;
 
-/** For Server Components and server actions: `const t = adminT("Login")`. */
-export function adminT<N extends keyof typeof messages>(namespace: N) {
+type AdminNamespace = NamespaceKeys<typeof messages, NestedKeyOf<typeof messages>>;
+
+/** For Server Components and server actions: `adminT("Login")`, or a nested one like `adminT("Order.customer")`. */
+export function adminT<N extends AdminNamespace>(namespace: N) {
   return createTranslator({ locale: adminLocale, messages, namespace });
 }
