@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
@@ -69,6 +69,10 @@ export function OrdersFilters({ query, governorates }: { query: OrdersQuery; gov
               {active}
             </span>
           ) : null}
+          <ChevronDown
+            className="ms-auto size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+            aria-hidden
+          />
         </summary>
 
         <div className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-3">
