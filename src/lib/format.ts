@@ -34,3 +34,20 @@ export function formatRelativeTime(date: string, now: Date, locale: "ar" | "en")
   }
   return format.format(0, "second");
 }
+
+const dateTime = new Intl.DateTimeFormat("ar-SY-u-nu-latn", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Damascus",
+});
+
+/**
+ * "10 كانون الأول 2026، 4:11 م": Levantine month names, Latin digits, always in Damascus time
+ * (the store's days are Damascus days, SRS §6.2), so the server and the browser print the same text.
+ */
+export function formatDateTime(date: string): string {
+  return dateTime.format(new Date(date));
+}

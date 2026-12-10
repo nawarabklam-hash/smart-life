@@ -27,7 +27,65 @@
     "staff": "موظف"
   },
   "Nav": {
-    "dashboard": "الرئيسية"
+    "dashboard": "الرئيسية",
+    "orders": "الطلبات"
+  },
+  "Orders": {
+    "title": "الطلبات",
+    "count": "{count, plural, =0 {لا طلبات} one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}",
+    "searchLabel": "بحث",
+    "searchPlaceholder": "رقم الطلب، اسم الزبون أو هاتفه",
+    "filters": "الفلاتر",
+    "apply": "تطبيق",
+    "clear": "مسح الكل",
+    "any": "الكل",
+    "from": "من تاريخ",
+    "to": "إلى تاريخ",
+    "filter": {
+      "status": "الحالة",
+      "type": "النوع",
+      "payment_method": "طريقة الدفع",
+      "governorate_id": "المحافظة"
+    },
+    "column": {
+      "number": "رقم الطلب",
+      "date": "التاريخ",
+      "customer": "الزبون",
+      "governorate": "المحافظة",
+      "type": "النوع",
+      "payment": "الدفع",
+      "total": "المجموع",
+      "status": "الحالة"
+    },
+    "status": {
+      "PENDING_RECEIPT_REVIEW": "وصل بانتظار المراجعة",
+      "RECEIPT_REJECTED": "وصل مرفوض",
+      "PENDING_CONFIRMATION": "بانتظار التأكيد",
+      "CONFIRMED": "مؤكد",
+      "PREPARING": "قيد التجهيز",
+      "OUT_FOR_DELIVERY": "خرج للتوصيل",
+      "DELIVERED": "تم التسليم",
+      "CANCELLED": "ملغى"
+    },
+    "type": {
+      "retail": "مفرق",
+      "wholesale": "جملة"
+    },
+    "payment": {
+      "cod": "عند الاستلام",
+      "shamcash": "شام كاش"
+    },
+    "empty": "لا طلبات بعد.",
+    "emptyFiltered": "لا طلبات تطابق البحث أو الفلاتر.",
+    "pagination": "صفحات الطلبات",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageOf": "صفحة {page} من {pages}"
+  },
+  "PageError": {
+    "title": "تعذّر تحميل الصفحة",
+    "body": "صار خطأ بالاتصال أو بالخادم. جرّب مرة ثانية.",
+    "retry": "إعادة المحاولة"
   },
   "NotFound": {
     "title": "الصفحة غير موجودة",

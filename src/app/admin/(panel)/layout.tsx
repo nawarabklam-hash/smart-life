@@ -26,7 +26,8 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <AdminSidebar user={user} />
-      <SidebarInset>
+      {/* min-w-0: the content column never grows past the window; a wide table scrolls inside itself. */}
+      <SidebarInset className="min-w-0">
         <header className="box-content flex h-16 items-center gap-2 border-b px-4">
           {/* aria-label overrides the generated English "Toggle Sidebar" text for screen readers. */}
           <SidebarTrigger aria-label={adminT("Shell")("menu")} />
