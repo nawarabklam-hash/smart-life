@@ -17,9 +17,11 @@ export function PeriodPicker({ current }: { current: PeriodQuery }) {
   const custom = current.period === "custom";
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+    // One toolbar row on wide screens (presets, then the range right after them); stacked on phones,
+    // one full-width field per row so the dates never get squeezed.
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
       {/* Segmented control: the active period is a filled primary pill. */}
-      <nav aria-label={t("salesTitle")} className="inline-flex w-fit rounded-xl bg-muted p-1">
+      <nav aria-label={t("salesTitle")} className="grid grid-cols-3 rounded-xl bg-muted p-1 sm:inline-flex sm:w-fit">
         {periods
           .filter((period) => period !== "custom")
           .map((period) => {
@@ -30,7 +32,7 @@ export function PeriodPicker({ current }: { current: PeriodQuery }) {
                 href={period === "month" ? "/admin" : `/admin?period=${period}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-300",
+                  "rounded-lg px-4 py-2 text-center text-sm font-medium transition-colors duration-300",
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-background hover:text-foreground",
@@ -42,27 +44,49 @@ export function PeriodPicker({ current }: { current: PeriodQuery }) {
           })}
       </nav>
 
-      <Form
-        action="/admin"
-        className={cn(
-          "flex flex-wrap items-end gap-2 rounded-xl p-2 ring-1",
-          custom ? "bg-sidebar-accent ring-primary/30" : "ring-foreground/10",
-        )}
-      >
+      <Form action="/admin" className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] lg:flex lg:items-center">
         <input type="hidden" name="period" value="custom" />
-        <label className="grid gap-1 text-xs text-muted-foreground">
-          {t("from")}
-          <Input type="date" name="from" required defaultValue={custom ? current.from : undefined} className="h-9 w-auto bg-background" />
-        </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">
-          {t("to")}
-          <Input type="date" name="to" required defaultValue={custom ? current.to : undefined} className="h-9 w-auto bg-background" />
-        </label>
-        <button type="submit" className={cn(buttonVariants({ variant: custom ? "default" : "outline" }), "h-9 gap-1.5 px-3")}>
+        <DateField label={t("from")} name="from" active={custom} defaultValue={custom ? current.from : undefined} />
+        <DateField label={t("to")} name="to" active={custom} defaultValue={custom ? current.to : undefined} />
+        <button
+          type="submit"
+          className={cn(buttonVariants({ variant: custom ? "default" : "outline" }), "h-11 gap-1.5 rounded-xl px-4")}
+        >
           <CalendarRange className="size-4" aria-hidden />
           {t("apply")}
         </button>
       </Form>
     </div>
+  );
+}
+
+/** A date input with its label inside the same pill, so label and field never drift apart. */
+function DateField({
+  label,
+  name,
+  active,
+  defaultValue,
+}: {
+  label: string;
+  name: string;
+  active: boolean;
+  defaultValue?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        "flex h-11 min-w-0 items-center gap-2 rounded-xl ps-3 pe-2 text-sm font-medium transition-colors focus-within:ring-3 focus-within:ring-ring/50",
+        active ? "bg-sidebar-accent text-primary" : "bg-muted text-muted-foreground",
+      )}
+    >
+      {label}
+      <Input
+        type="date"
+        name={name}
+        required
+        defaultValue={defaultValue}
+        className="h-8 rounded-lg border-0 bg-background px-2 text-foreground focus-visible:ring-0 lg:w-auto"
+      />
+    </label>
   );
 }
