@@ -231,6 +231,8 @@
       "receipts_to_review": "وصولات بانتظار المراجعة",
       "cod_to_confirm": "طلبات دفع عند الاستلام بانتظار التأكيد",
       "confirmed_not_shipped": "طلبات مؤكدة لم تخرج للتوصيل",
+      "out_for_delivery": "طلبات بالطريق",
+      "receipts_rejected": "وصولات مرفوضة تنتظر الزبون",
       "products_pending_pricing": "منتجات تنتظر التسعير",
       "traders_pending": "طلبات تجار بانتظار الموافقة"
     },
@@ -269,7 +271,17 @@
       "order_receipt_uploaded": "وصل جديد مرفوع بعد الرفض",
       "order_cancelled_by_customer": "زبون ألغى طلبه",
       "trader_applied": "طلب تاجر جديد",
-      "trader_reapplied": "تاجر أعاد تقديم طلبه"
-    }
+      "trader_reapplied": "تاجر أعاد تقديم طلبه",
+      "exchange_rate_stale": "سعر الصرف لم يتحدّث منذ يوم",
+      "exchange_rate_rejected": "سعر صرف جديد لم يُعتمد",
+      "email_failed": "فشل إرسال بريد"
+    },
+    "detail": {
+      "stale": "يُستعمل آخر سعر: {rate} ل.س للدولار.",
+      "staleNoRate": "لا يوجد سعر صرف بعد.",
+      "rejected": "السعر الجديد {rate} ل.س تغيّر أكثر من 25%. ما زال المستعمل {previous} ل.س. يُعتمد من شاشة سعر الصرف.",
+      "emailFailed": "{event} إلى {email}"
+    },
+    "refundDue": "يجب إرجاع المبلغ"
   }
 }

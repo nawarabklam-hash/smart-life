@@ -12,6 +12,24 @@ export function formatPrice(value: Money): string {
   return usd.format(Number(value));
 }
 
+/**
+ * New Syrian pounds from the API's `*_syp` fields: whole numbers as strings, already rounded up to
+ * the nearest 10 by the server (FX1). Only thousands separators are added ("15530" -> "15,530"):
+ * BigInt keeps every digit, so nothing is rounded here. `null` (no exchange rate yet, or an order
+ * placed before the rate existed) stays `null`: the caller then shows the dollar amount alone.
+ * The unit ("ل.س") comes from the messages, around this number.
+ */
+export function formatSyp(value: string | null | undefined): string | null {
+  if (value == null || !/^-?\d+$/.test(value)) return null;
+  return integer.format(BigInt(value));
+}
+
+/** An exchange rate as sent ("155.00", "155.25"): shown without trailing zeros ("155", "155.25"). */
+const rate = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+export function formatRate(value: string): string {
+  return rate.format(Number(value));
+}
+
 export function formatCount(value: number): string {
   return integer.format(value);
 }
