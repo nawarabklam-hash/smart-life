@@ -69,3 +69,20 @@ const dateTime = new Intl.DateTimeFormat("ar-SY-u-nu-latn", {
 export function formatDateTime(date: string): string {
   return dateTime.format(new Date(date));
 }
+
+const dateOnly = new Intl.DateTimeFormat("ar-SY-u-nu-latn", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Damascus",
+});
+
+/** "10 كانون الأول 2026": the Damascus day only, same style as formatDateTime. */
+export function formatDate(date: string): string {
+  return dateOnly.format(new Date(date));
+}
+
+/** A percentage as sent ("10.00", "12.50") without trailing zeros: "10%", "12.5%". Show it in dir="ltr". */
+export function formatPct(value: string): string {
+  return `${value.includes(".") ? value.replace(/\.?0+$/, "") : value}%`;
+}

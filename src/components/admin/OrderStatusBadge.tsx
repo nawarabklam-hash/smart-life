@@ -2,7 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import type { OrderStatus } from "../schemas";
+import type { components } from "@/lib/api/schema";
+
+type OrderStatus = components["schemas"]["OrderStatus"];
 
 /**
  * Colour by what the status asks of the team: amber waits for an action, blue is in progress,
