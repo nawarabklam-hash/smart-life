@@ -10,6 +10,8 @@ import { buildQuery, type Query } from "./query";
  */
 
 const TIMEOUT_MS = 10_000;
+/** An image upload sends up to 5 MB and the server converts it: it gets longer. */
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 export type Bff = "/api/admin" | "/api/proxy";
 
@@ -19,18 +21,20 @@ export type ClientRequest = {
   path: string;
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   query?: Query;
+  /** JSON, or FormData for a file upload (the browser then sets the multipart Content-Type). */
   body?: unknown;
 };
 
 export async function clientFetch<T>({ bff, path, method = "GET", query, body }: ClientRequest): Promise<T> {
+  const upload = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`${bff}${path}${buildQuery(query)}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || upload ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : upload ? body : JSON.stringify(body),
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
     });
   } catch {
     throw new ApiError(0, null);
