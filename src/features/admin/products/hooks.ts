@@ -2,8 +2,12 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { clientFetch } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
 import type { ItemResponse } from "@/lib/api/types";
 import type { AdminBrand, AdminProductDetail, ProductInput } from "./schemas";
+import type { VariantUpdate } from "./variants";
+
+type AdminOptionValue = components["schemas"]["AdminOptionValue"];
 
 /*
  * Product writes (SRS §6.5) through the admin BFF. The screens are Server Components, so callers
@@ -77,6 +81,41 @@ export function useQuickBrand() {
   return useMutation({
     mutationFn: async (input: { name_ar: string; name_en: string | null }) => {
       const response = await clientFetch<ItemResponse<AdminBrand>>({ bff: "/api/admin", path: "/brands", method: "POST", body: input });
+      return response.data;
+    },
+  });
+}
+
+/**
+ * PUT /admin/products/{id}/options: up to two types with their values; the server makes the variants.
+ * Changing the types themselves needs `confirm: true`, else 409 CONFIRMATION_REQUIRED with
+ * `details.variants_to_archive` for the confirm dialog.
+ */
+export function useSetProductOptions(id: number) {
+  return useMutation({
+    mutationFn: (input: { option_types: { option_type_id: number; value_ids: number[] }[]; confirm?: boolean }) =>
+      clientFetch<ItemResponse<AdminProductDetail>>({ bff: "/api/admin", path: `/products/${id}/options`, method: "PUT", body: input }),
+  });
+}
+
+/** PUT /admin/products/{id}/variants: only what changed per variant. Prices need prices.manage (else 403). */
+export function useSaveVariants(id: number) {
+  return useMutation({
+    mutationFn: (variants: VariantUpdate[]) =>
+      clientFetch<ItemResponse<AdminProductDetail>>({ bff: "/api/admin", path: `/products/${id}/variants`, method: "PUT", body: { variants } }),
+  });
+}
+
+/** POST /admin/option-types/{id}/values from the product form (the contract allows it there). */
+export function useAddOptionValue(typeId: number) {
+  return useMutation({
+    mutationFn: async (input: { name_ar: string; color_hex?: string }) => {
+      const response = await clientFetch<ItemResponse<AdminOptionValue>>({
+        bff: "/api/admin",
+        path: `/option-types/${typeId}/values`,
+        method: "POST",
+        body: input,
+      });
       return response.data;
     },
   });
