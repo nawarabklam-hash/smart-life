@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { adminT } from "@/features/admin/i18n";
 import { BrandForm } from "../components/BrandForm";
 import { brandAccess } from "../load";
@@ -14,7 +15,9 @@ export async function NewBrandScreen() {
         <BackLink list="/admin/brands" label={t("back")} />
         <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
       </header>
-      <BrandForm />
+      <FreshOnVisit>
+        <BrandForm />
+      </FreshOnVisit>
     </div>
   );
 }
