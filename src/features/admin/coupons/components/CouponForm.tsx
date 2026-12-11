@@ -6,8 +6,8 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { CircleCheck, LoaderCircle } from "lucide-react";
+import { CheckRow, FormGroup, Suffix, formInputClass as inputClass } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
-import { Checkbox } from "@/components/admin/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
@@ -26,8 +26,6 @@ import {
   type CouponForm as FormValues,
   type CouponFormField,
 } from "../schemas";
-
-const inputClass = "h-11 rounded-lg text-base md:text-base";
 
 /**
  * Create or edit a coupon (SRS §5.3, §6.9). New: POST, then the coupon's own page. Edit: PATCH with
@@ -110,7 +108,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">{t("usedHint")}</p>
       ) : null}
 
-      <Group title={t("group.coupon")}>
+      <FormGroup title={t("group.coupon")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("code")}>
             <FieldLabel htmlFor={id("code")}>{t("code")}</FieldLabel>
@@ -145,9 +143,9 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             <FieldError errors={message("pct")} />
           </Field>
         </div>
-      </Group>
+      </FormGroup>
 
-      <Group title={t("group.period")} hint={t("periodHint")}>
+      <FormGroup title={t("group.period")} hint={t("periodHint")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("starts_on")}>
             <FieldLabel htmlFor={id("starts_on")}>{t("startsOn")}</FieldLabel>
@@ -160,9 +158,9 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             <FieldError errors={message("ends_on")} />
           </Field>
         </div>
-      </Group>
+      </FormGroup>
 
-      <Group title={t("group.limits")}>
+      <FormGroup title={t("group.limits")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("max_uses")}>
             <FieldLabel htmlFor={id("max_uses")}>{t("maxUses")}</FieldLabel>
@@ -203,9 +201,9 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
           )}
         />
         <FieldError errors={message("once_per_customer")} />
-      </Group>
+      </FormGroup>
 
-      <Group title={t("group.scope")}>
+      <FormGroup title={t("group.scope")}>
         <Controller
           control={form.control}
           name="scope"
@@ -256,11 +254,11 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
           </Field>
         ) : null}
         <FieldError errors={message("scope")} />
-      </Group>
+      </FormGroup>
 
       {/* New coupons only: an existing one is stopped or turned on with the button at the top of its page. */}
       {coupon ? null : (
-        <Group title={t("group.status")}>
+        <FormGroup title={t("group.status")}>
           <Controller
           control={form.control}
           name="is_active"
@@ -268,7 +266,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
               <CheckRow label={t("isActive")} hint={t("isActiveHint")} checked={field.value} onChange={field.onChange} />
             )}
           />
-        </Group>
+        </FormGroup>
       )}
 
       {serverMessage ? (
@@ -290,52 +288,5 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         </Button>
       </div>
     </form>
-  );
-}
-
-function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="grid gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
-      <legend className="sr-only">{title}</legend>
-      <div aria-hidden>
-        <p className="text-base font-semibold">{title}</p>
-        {hint ? <p className="mt-0.5 text-sm text-soft-foreground">{hint}</p> : null}
-      </div>
-      {children}
-    </fieldset>
-  );
-}
-
-/** A unit after the number ("10 %", "50 $"): the wrapper is left-to-right like the number inside it. */
-function Suffix({ suffix, children }: { suffix: string; children: React.ReactNode }) {
-  return (
-    <div dir="ltr" className="relative">
-      {children}
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 end-3 flex items-center font-latin text-soft-foreground">
-        {suffix}
-      </span>
-    </div>
-  );
-}
-
-function CheckRow({
-  label,
-  hint,
-  checked,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-foreground/10 has-data-checked:bg-primary/5 has-data-checked:ring-primary/40">
-      <Checkbox checked={checked} onCheckedChange={(value) => onChange(value === true)} className="mt-0.5 size-5" />
-      <span className="grid gap-0.5">
-        <span className="text-[0.9375rem] font-medium">{label}</span>
-        <span className="text-sm text-soft-foreground">{hint}</span>
-      </span>
-    </label>
   );
 }
