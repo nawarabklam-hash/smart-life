@@ -52,11 +52,6 @@ export function customerHref(id: number, page = 1): string {
 
 /* Forms. Limits are the contract's; messages are keys under Customers.form. The server checks again. */
 
-export const reasonSchema = z.object({
-  reason: z.string().trim().min(1, "reasonRequired").max(1000, "tooLong"),
-});
-export type ReasonInput = z.infer<typeof reasonSchema>;
-
 export const emailSchema = z.object({
   email: z.string().trim().min(1, "emailRequired").max(190, "tooLong").email("emailFormat"),
 });

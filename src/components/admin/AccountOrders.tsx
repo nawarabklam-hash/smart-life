@@ -2,25 +2,38 @@ import Link from "next/link";
 import { ReceiptText } from "lucide-react";
 import { ListPagination } from "@/components/admin/ListPagination";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
-import { adminT } from "@/features/admin/i18n";
 import { formatDateTime, formatPrice } from "@/lib/format";
+import type { components } from "@/lib/api/schema";
 import type { ListResponse } from "@/lib/api/types";
-import { customerHref, type AdminOrderListItem } from "../schemas";
 
-/** The customer's orders, newest first (SRS §6.7). Each row opens its order. */
-export function CustomerOrders({ customerId, orders }: { customerId: number; orders: ListResponse<AdminOrderListItem> }) {
-  const t = adminT("Customers.orders");
+type AdminOrderListItem = components["schemas"]["AdminOrderListItem"];
+
+/**
+ * An account's orders, newest first, on the customer page (SRS §6.7) and the trader page (§6.8).
+ * Each row opens its order; `pageHref` keeps the pages in the hosting page's own URL.
+ */
+export function AccountOrders({
+  orders,
+  title,
+  empty,
+  pageHref,
+}: {
+  orders: ListResponse<AdminOrderListItem>;
+  title: string;
+  empty: string;
+  pageHref: (page: number) => string;
+}) {
 
   return (
     <section className="rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
         <ReceiptText className="size-5 text-primary" aria-hidden />
-        {t("title")}
+        {title}
         <span className="text-sm font-normal text-soft-foreground">({orders.meta.total})</span>
       </h2>
 
       {orders.data.length === 0 ? (
-        <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
+        <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-soft-foreground">{empty}</p>
       ) : (
         <ul className="divide-y">
           {orders.data.map((order) => (
@@ -46,7 +59,7 @@ export function CustomerOrders({ customerId, orders }: { customerId: number; ord
       )}
 
       <div className="mt-3 empty:hidden">
-        <ListPagination meta={orders.meta} href={(page) => customerHref(customerId, page)} />
+        <ListPagination meta={orders.meta} href={pageHref} />
       </div>
     </section>
   );
