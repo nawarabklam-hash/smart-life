@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api/errors";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useSaveVariants } from "../hooks";
+import { BarcodeScanButton } from "./BarcodeScanButton";
 import type { AdminProductDetail } from "../schemas";
 import { buildUpdate, draftsOf, serverRowErrors, toMoney, type DraftField, type VariantDraft } from "../variants";
 
@@ -26,6 +27,7 @@ type RowErrors = Record<number, Partial<Record<DraftField, string>>>;
  */
 export function VariantsEditor({ product, canPrices }: { product: AdminProductDetail; canPrices: boolean }) {
   const t = useTranslations("Products.variants");
+  const tScan = useTranslations("Products.scan");
   const router = useRouter();
   const ids = useId();
   const save = useSaveVariants(product.id);
@@ -179,17 +181,23 @@ export function VariantsEditor({ product, canPrices }: { product: AdminProductDe
                     <label htmlFor={barcodeId} className="text-xs font-medium text-soft-foreground">
                       {t("barcode")}
                     </label>
-                    <Input
-                      id={barcodeId}
-                      dir="ltr"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      maxLength={14}
-                      value={draft.barcode}
-                      aria-invalid={!!barcodeError}
-                      onChange={(event) => edit(draft.id, { barcode: event.target.value })}
-                      className="h-10 rounded-lg font-mono text-base md:text-base"
-                    />
+                    <div className="flex gap-2">
+                      <Input
+                        id={barcodeId}
+                        dir="ltr"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        maxLength={20}
+                        value={draft.barcode}
+                        aria-invalid={!!barcodeError}
+                        onChange={(event) => edit(draft.id, { barcode: event.target.value })}
+                        className="h-10 min-w-0 rounded-lg font-mono text-base md:text-base"
+                      />
+                      <BarcodeScanButton
+                        label={tScan("field", { name: draft.label })}
+                        onDetected={(code) => edit(draft.id, { barcode: code })}
+                      />
+                    </div>
                     {barcodeError ? <span className="text-xs text-destructive">{barcodeError}</span> : null}
                   </div>
                 </div>

@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { isBarcode, normalizeBarcode } from "@/lib/barcode";
 import type { AdminProductDetail } from "./schemas";
 
 type Schemas = components["schemas"];
@@ -51,8 +52,6 @@ export function toMoney(typed: string): Money | null | undefined {
 }
 
 export const moneyText = (value: Money | null | undefined) => value ?? "";
-
-const barcodePattern = /^\d{8,14}$/;
 
 /* ───────────── The variants table ───────────── */
 
@@ -121,9 +120,10 @@ export function buildUpdate(
         else update[field] = money;
       }
     }
-    if (draft.barcode.trim() !== before.barcode) {
-      const barcode = draft.barcode.trim();
-      if (barcode !== "" && !barcodePattern.test(barcode)) rowErrors.barcode = "barcode";
+    // Spaces and dashes go, as the server's BarcodeNormalizer does (TD §4.13).
+    const barcode = normalizeBarcode(draft.barcode);
+    if (barcode !== before.barcode) {
+      if (barcode !== "" && !isBarcode(barcode)) rowErrors.barcode = "barcode";
       else update.barcode = barcode === "" ? null : barcode;
     }
     if (draft.is_available !== before.is_available) update.is_available = draft.is_available;

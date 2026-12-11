@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/admin/ui/checkbox";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { cn } from "@/lib/utils";
+import { BarcodeScanButton } from "./BarcodeScanButton";
 import { parseProductsQuery, productsHref, type AdminBrand, type AdminCategory, type ProductsQuery } from "../schemas";
 
 const fieldClass = "h-10 rounded-lg bg-background";
@@ -15,7 +16,7 @@ const selectClass = "w-full [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-
 const flag = (value: boolean | undefined) => (value === undefined ? "" : value ? "1" : "0");
 
 /**
- * Search (name, model or barcode) and the filters of SRS §6.5: category, brand, visibility,
+ * Search (name, model or barcode, typed or scanned with the camera) and the filters of SRS §6.5: category, brand, visibility,
  * availability, "awaiting pricing" and "missing a publish condition". A plain GET form, so it works
  * before the JS loads. With JS, submitting builds a clean URL and goes back to page 1.
  */
@@ -29,6 +30,7 @@ export function ProductsFilters({
   brands: AdminBrand[];
 }) {
   const t = useTranslations("Products");
+  const tScan = useTranslations("Products.scan");
   const router = useRouter();
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -74,6 +76,10 @@ export function ProductsFilters({
             className={cn(fieldClass, "ps-10")}
           />
         </label>
+        <BarcodeScanButton
+          label={tScan("search")}
+          onDetected={(code) => router.push(productsHref({ ...query, q: code, page: 1 }))}
+        />
         <Button type="submit" className="h-10 rounded-lg px-4">
           {t("apply")}
         </Button>
