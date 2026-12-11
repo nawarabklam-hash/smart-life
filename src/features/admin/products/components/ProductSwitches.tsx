@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSetProductVisibility, useSetVariantAvailability } from "../hooks";
-import { StateSwitch } from "./StateSwitch";
+import { StateSwitch } from "@/components/admin/StateSwitch";
 
 /** Show or hide a product in the store (SRS §6.5). */
 export function VisibilitySwitch({ id, name, visible }: { id: number; name: string; visible: boolean }) {

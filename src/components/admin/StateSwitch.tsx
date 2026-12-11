@@ -8,9 +8,9 @@ import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 /**
- * A switch with its state written next to it ("ظاهر" / "مخفي"), for a product's visibility or a
- * one-variant product's availability (SRS §6.5: switched from the list itself). The new state shows
- * at once; the page is refreshed from the server after saving, and an error puts the old state back.
+ * A switch with its state written next to it ("ظاهر" / "مخفي"): a product's visibility or
+ * availability (SRS §6.5), a governorate's delivery or a district's visibility (§6.10). The new state
+ * shows at once; the page is refreshed from the server after saving, and an error puts the old state back.
  */
 export function StateSwitch({
   checked,
