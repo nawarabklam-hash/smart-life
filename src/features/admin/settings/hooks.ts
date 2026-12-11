@@ -1,0 +1,39 @@
+"use client";
+
+import { useMutation } from "@tanstack/react-query";
+import { clientFetch } from "@/lib/api/client";
+import type { ItemResponse } from "@/lib/api/types";
+import type { ExchangeRateSettings, PaymentSettings, ShamcashSettings, StoreSettings } from "./schemas";
+
+/*
+ * Settings writes (SRS §6.12, FX1) through the admin BFF. Each group is saved whole with PUT; the
+ * page refreshes from the server after a success.
+ */
+
+function useSaveSetting<T>(group: "store" | "payments" | "shamcash" | "exchange-rate") {
+  return useMutation({
+    mutationFn: async (input: T) => {
+      const response = await clientFetch<ItemResponse<T>>({ bff: "/api/admin", path: `/settings/${group}`, method: "PUT", body: input });
+      return response.data;
+    },
+  });
+}
+
+export const useSaveStore = () => useSaveSetting<StoreSettings>("store");
+export const useSavePayments = () => useSaveSetting<PaymentSettings>("payments");
+export const useSaveShamcash = () => useSaveSetting<ShamcashSettings>("shamcash");
+export const useSaveExchangeRate = () => useSaveSetting<ExchangeRateSettings>("exchange-rate");
+
+/** POST /admin/settings/exchange-rate/refresh: reads SP Today now. 502 when it cannot be read; the rate stays. */
+export function useRefreshExchangeRate() {
+  return useMutation({
+    mutationFn: async () => {
+      const response = await clientFetch<ItemResponse<ExchangeRateSettings>>({
+        bff: "/api/admin",
+        path: "/settings/exchange-rate/refresh",
+        method: "POST",
+      });
+      return response.data;
+    },
+  });
+}

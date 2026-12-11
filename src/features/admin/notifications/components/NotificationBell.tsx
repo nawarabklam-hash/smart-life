@@ -43,8 +43,8 @@ const typeKey = (type: NotificationType) => type.replace(".", "_") as TypeKey;
 /**
  * The bell at the top of the panel (SRS §6.3): unread count, the list, "mark all as read".
  * Clicking a notification marks it read and opens its order or its trader (subject_id is the
- * user's id, as in /admin/traders/{id}). Exchange-rate and failed-email notifications only get marked
- * read until the settings screens exist (FX1, AUDIT1).
+ * user's id, as in /admin/traders/{id}), or the exchange rate in the settings. Failed-email
+ * notifications only get marked read until the audit log screen exists (AUDIT1).
  */
 export function NotificationBell() {
   const t = useTranslations("Notifications");
@@ -56,9 +56,17 @@ export function NotificationBell() {
 
   function openNotification(item: AdminNotification) {
     if (item.read_at === null || item.read_at === undefined) markRead.mutate(item.id);
-    if (item.subject_type === "order" || item.subject_type === "trader") {
+    const href =
+      item.subject_type === "order"
+        ? `/admin/orders/${item.subject_id}`
+        : item.subject_type === "trader"
+          ? `/admin/traders/${item.subject_id}`
+          : item.subject_type === "exchange_rate"
+            ? "/admin/settings#exchange-rate"
+            : undefined;
+    if (href) {
       setOpen(false);
-      router.push(`/admin/${item.subject_type === "order" ? "orders" : "traders"}/${item.subject_id}`);
+      router.push(href);
     }
   }
 
