@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { adminT } from "@/features/admin/i18n";
 import { OptionTypeForm } from "../components/OptionTypeForm";
 import { optionTypeAccess } from "../load";
@@ -14,7 +15,9 @@ export async function NewOptionTypeScreen() {
         <BackLink list="/admin/option-types" label={t("back")} />
         <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
       </header>
-      <OptionTypeForm />
+      <FreshOnVisit>
+        <OptionTypeForm />
+      </FreshOnVisit>
     </div>
   );
 }
