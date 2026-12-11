@@ -20,7 +20,7 @@ import { formatDateTime, formatPrice, formatRate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail } from "../schemas";
 import { AddNoteForm } from "./AddNoteForm";
-import { ItemThumb } from "./ItemThumb";
+import { Thumb } from "@/components/admin/Thumb";
 import { OrderActions } from "./OrderActions";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { Syp } from "./Syp";
@@ -221,7 +221,7 @@ export function ItemsSection({ order }: { order: Order }) {
       <ul className="divide-y">
         {order.items.map((item, index) => (
           <li key={`${item.product_id ?? "deleted"}-${index}`} className="flex gap-3 py-3 first:pt-0">
-            <ItemThumb src={item.image?.sm} />
+            <Thumb src={item.image?.sm} />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{item.product_name || t("deleted")}</p>
               {item.variant_label ? <p className="text-sm text-soft-foreground">{item.variant_label}</p> : null}
