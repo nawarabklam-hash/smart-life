@@ -7,6 +7,7 @@ import {
   TimelineSection,
 } from "../components/OrderSections";
 import { ReceiptsSection } from "../components/ReceiptsSection";
+import { getAdminUser } from "@/features/admin/auth/session";
 import { loadOrder } from "../load-order";
 
 /**
@@ -16,6 +17,8 @@ import { loadOrder } from "../load-order";
  */
 export async function OrderScreen({ params }: { params: Promise<{ id: string }> }) {
   const order = await loadOrder(params);
+  const user = await getAdminUser();
+  const profileHref = user?.abilities.includes("customers.view") ? `/admin/customers/${order.user_id}` : undefined;
 
   return (
     <div className="space-y-5">
@@ -39,7 +42,7 @@ export async function OrderScreen({ params }: { params: Promise<{ id: string }> 
         </div>
         <div className="contents lg:block lg:space-y-4">
           <div className="order-1">
-            <CustomerSection order={order} />
+            <CustomerSection order={order} profileHref={profileHref} />
           </div>
           <div className="order-2">
             <DeliverySection order={order} />
