@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { adminT } from "@/features/admin/i18n";
 import { CategoryForm } from "../components/CategoryForm";
 import { categoryAccess } from "../load";
@@ -20,7 +21,10 @@ export async function NewCategoryScreen({ searchParams }: { searchParams: Promis
         <BackLink list="/admin/categories" label={t("back")} />
         <h1 className="text-2xl/8 font-semibold">{parent ? t("newChild", { parent: parent.name_ar ?? "" }) : t("new")}</h1>
       </header>
-      <CategoryForm tree={tree} parentId={parent?.id} canPrices={canPrices} />
+      {/* Keyed by the parent too: "add a sub-category" under another parent only changes the URL's query. */}
+      <FreshOnVisit>
+        <CategoryForm key={parent?.id ?? "top"} tree={tree} parentId={parent?.id} canPrices={canPrices} />
+      </FreshOnVisit>
     </div>
   );
 }

@@ -58,6 +58,8 @@ export function CategoryForm({
   const busy = save.isPending || refreshing;
   const parents = parentChoices(tree, category);
   const hasChildren = (category?.children?.length ?? 0) > 0;
+  // From "add a sub-category": the parent is already chosen, so it shows as text, not a list.
+  const fixedParent = !category && parentId !== undefined ? tree.find((top) => top.id === parentId) : undefined;
 
   const message = (field: CategoryFormField) => {
     const error = form.formState.errors[field];
@@ -171,6 +173,10 @@ export function CategoryForm({
         {/* Two levels only: a category with children stays at the top, so there is nothing to pick. */}
         {hasChildren ? (
           <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">{t("parentLocked")}</p>
+        ) : fixedParent ? (
+          <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">
+            {t.rich("parentFixed", { parent: () => <span className="font-semibold text-foreground">{fixedParent.name_ar}</span> })}
+          </p>
         ) : (
           <Field data-invalid={!!message("parent_id")}>
             <FieldLabel htmlFor={id("parent_id")}>{t("parent_id")}</FieldLabel>

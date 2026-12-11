@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { adminT } from "@/features/admin/i18n";
 import { CouponForm } from "../components/CouponForm";
 import { couponsToken } from "../load";
@@ -16,7 +17,9 @@ export async function NewCouponScreen() {
         <BackLink list="/admin/coupons" label={t("back")} />
         <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
       </header>
-      <CouponForm categories={categories} />
+      <FreshOnVisit>
+        <CouponForm categories={categories} />
+      </FreshOnVisit>
     </div>
   );
 }
