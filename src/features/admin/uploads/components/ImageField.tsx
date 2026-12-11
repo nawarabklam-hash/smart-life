@@ -6,11 +6,8 @@ import { ImageOff, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { ApiError } from "@/lib/api/errors";
-import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/utils";
 import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage, type UploadPurpose } from "../hooks";
-
-type Image = components["schemas"]["Image"];
 
 /**
  * One optional image for a form (brand logo, category image...). Picking a file uploads it at once
@@ -32,7 +29,7 @@ export function ImageField({
   label: string;
   hint?: string;
   /** The image the server has now, shown while `value` is still its path. */
-  saved?: { path: string; image: Image } | null;
+  saved?: { path: string; url: string } | null;
   /** The path the form will send: "" for none. */
   value: string;
   onChange: (path: string) => void;
@@ -56,7 +53,7 @@ export function ImageField({
   }, [preview]);
 
   const src =
-    preview && preview.path === value ? preview.url : saved && saved.path === value ? saved.image.md : undefined;
+    preview && preview.path === value ? preview.url : saved && saved.path === value ? saved.url : undefined;
 
   function pick(file: File | undefined) {
     if (!file) return;

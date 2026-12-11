@@ -159,7 +159,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
               purpose="brand"
               label={t("logo_path")}
               hint={t("logoHint")}
-              saved={brand?.logo_path && brand.logo ? { path: brand.logo_path, image: brand.logo } : null}
+              saved={brand?.logo_path && brand.logo ? { path: brand.logo_path, url: brand.logo.md } : null}
               value={field.value}
               onChange={field.onChange}
               error={message("logo_path")?.[0]?.message}

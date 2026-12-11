@@ -1,0 +1,159 @@
+import { z } from "zod";
+import type { components } from "@/lib/api/schema";
+
+type Schemas = components["schemas"];
+export type StoreSettings = Schemas["StoreSettings"];
+export type PaymentSettings = Schemas["PaymentSettings"];
+export type ShamcashSettings = Schemas["ShamcashSettings"];
+export type ExchangeRateSettings = Schemas["ExchangeRateSettings"];
+
+/*
+ * The settings forms (SRS §6.12, FX1). Limits are the backend's (its Settings requests); messages are
+ * keys under Settings.error. The server checks everything again and its 422 shows under the field.
+ */
+
+const text = (max: number) => z.string().trim().max(max, "tooLong");
+const optionalHttps = z
+  .string()
+  .trim()
+  .max(255, "tooLong")
+  .refine((value) => value === "" || /^https:\/\/\S+\.\S+/.test(value), "url");
+const coordinate = (limit: number, message: "lat" | "lng") =>
+  z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (/^-?\d+(\.\d+)?$/.test(value) && Math.abs(Number(value)) <= limit), message);
+
+export const socialNetworks = ["facebook", "instagram", "telegram", "tiktok", "youtube"] as const;
+export type SocialNetwork = (typeof socialNetworks)[number];
+
+export const storeFormSchema = z
+  .object({
+    name_ar: z.string().trim().min(1, "required").max(120, "tooLong"),
+    name_en: text(120),
+    logo_path: z.string(),
+    whatsapp: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || /^\d{8,15}$/.test(value), "whatsapp"),
+    phone: text(30),
+    address_ar: text(255),
+    address_en: text(255),
+    email: z
+      .string()
+      .trim()
+      .max(190, "tooLong")
+      .refine((value) => value === "" || z.email().safeParse(value).success, "email"),
+    lat: coordinate(90, "lat"),
+    lng: coordinate(180, "lng"),
+    social: z.object(Object.fromEntries(socialNetworks.map((network) => [network, optionalHttps])) as Record<SocialNetwork, typeof optionalHttps>),
+  })
+  .superRefine((value, context) => {
+    if ((value.lat === "") !== (value.lng === "")) {
+      context.addIssue({ code: "custom", path: [value.lat === "" ? "lat" : "lng"], message: "mapBoth" });
+    }
+  });
+export type StoreForm = z.infer<typeof storeFormSchema>;
+
+export function storeToForm(store: StoreSettings): StoreForm {
+  return {
+    name_ar: store.name_ar ?? "",
+    name_en: store.name_en ?? "",
+    logo_path: store.logo_path ?? "",
+    whatsapp: store.whatsapp ?? "",
+    phone: store.phone ?? "",
+    address_ar: store.address_ar ?? "",
+    address_en: store.address_en ?? "",
+    email: store.email ?? "",
+    lat: store.map?.lat === undefined || store.map?.lat === null ? "" : String(store.map.lat),
+    lng: store.map?.lng === undefined || store.map?.lng === null ? "" : String(store.map.lng),
+    social: Object.fromEntries(socialNetworks.map((network) => [network, store.social?.[network] ?? ""])) as Record<SocialNetwork, string>,
+  };
+}
+
+const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
+
+/** The whole group, as PUT /admin/settings/store expects it: empty fields become null, empty links are left out. */
+export function storeFormToInput(form: StoreForm): StoreSettings {
+  const social = Object.fromEntries(socialNetworks.flatMap((network) => (form.social[network] ? [[network, form.social[network].trim()]] : [])));
+  return {
+    name_ar: form.name_ar.trim(),
+    name_en: orNull(form.name_en),
+    logo_path: orNull(form.logo_path),
+    whatsapp: orNull(form.whatsapp),
+    phone: orNull(form.phone),
+    address_ar: orNull(form.address_ar),
+    address_en: orNull(form.address_en),
+    email: orNull(form.email),
+    map: form.lat && form.lng ? { lat: Number(form.lat), lng: Number(form.lng) } : null,
+    social,
+  };
+}
+
+const noHtml = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, "tooLong")
+    .refine((value) => !/<[^>]*>/.test(value), "html");
+
+export const shamcashFormSchema = z.object({
+  account_number: z.string().trim().min(1, "required").min(4, "tooShort").max(64, "tooLong"),
+  account_name: z.string().trim().min(1, "required").min(2, "tooShort").max(100, "tooLong"),
+  qr_path: z.string(),
+  instructions_ar: noHtml(1000),
+  instructions_en: noHtml(1000),
+});
+export type ShamcashForm = z.infer<typeof shamcashFormSchema>;
+
+export function shamcashToForm(settings: ShamcashSettings): ShamcashForm {
+  return {
+    account_number: settings.account_number ?? "",
+    account_name: settings.account_name ?? "",
+    qr_path: settings.qr_path ?? "",
+    instructions_ar: settings.instructions_ar ?? "",
+    instructions_en: settings.instructions_en ?? "",
+  };
+}
+
+export function shamcashFormToInput(form: ShamcashForm): ShamcashSettings {
+  return {
+    account_number: form.account_number.trim(),
+    account_name: form.account_name.trim(),
+    qr_path: orNull(form.qr_path),
+    instructions_ar: orNull(form.instructions_ar),
+    instructions_en: orNull(form.instructions_en),
+  };
+}
+
+/** Up to 2 decimals, as the backend's decimal:0,2. Never rounded here. */
+const decimal = /^\d{1,6}(\.\d{1,2})?$/;
+
+export const exchangeFormSchema = z
+  .object({
+    mode: z.enum(["auto", "manual"]),
+    margin_pct: z.string().trim(),
+    manual_rate: z.string().trim(),
+  })
+  .superRefine((value, context) => {
+    if (value.mode === "auto" && value.margin_pct !== "") {
+      const ok = decimal.test(value.margin_pct) && Number(value.margin_pct) <= 20;
+      if (!ok) context.addIssue({ code: "custom", path: ["margin_pct"], message: "margin" });
+    }
+    if (value.mode === "manual") {
+      const ok = decimal.test(value.manual_rate) && Number(value.manual_rate) >= 1 && Number(value.manual_rate) <= 100000;
+      if (!ok) context.addIssue({ code: "custom", path: ["manual_rate"], message: value.manual_rate === "" ? "required" : "rate" });
+    }
+  });
+export type ExchangeForm = z.infer<typeof exchangeFormSchema>;
+
+export function exchangeToForm(settings: ExchangeRateSettings): ExchangeForm {
+  return { mode: settings.mode, margin_pct: settings.margin_pct ?? "", manual_rate: settings.manual_rate ?? "" };
+}
+
+/** Only what the mode uses is sent: auto with its margin, manual with its rate. */
+export function exchangeFormToInput(form: ExchangeForm): ExchangeRateSettings {
+  return form.mode === "auto"
+    ? { mode: "auto", margin_pct: form.margin_pct === "" ? "0" : form.margin_pct }
+    : { mode: "manual", manual_rate: form.manual_rate };
+}
