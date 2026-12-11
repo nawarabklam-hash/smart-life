@@ -16,3 +16,20 @@ not a link. The same filter also lets the owner see "everything still to deliver
 
 **Where:** `src/features/admin/dashboard/components/PendingCards.tsx` (the card's link) and the orders
 filters in `src/features/admin/orders/`.
+
+## 2. Deleting a category used by a coupon: 500 instead of 409
+
+**What:** `DELETE /admin/categories/{id}` on an empty category (no products, no children) that a coupon
+still points to (`scope: category`, `category_id` = this category) answers **500**. The database refuses
+the delete (`coupons_category_id_foreign`, `ON DELETE RESTRICT`) and the exception reaches the response
+with its SQL and stack trace. Please answer **409 `IN_USE`** with a translated message, like a category
+with products, and add this case to the endpoint's description in the contract.
+
+**How to see it:** create a category, create a coupon with `scope: category` on it, then delete the
+category.
+
+**Why:** the owner sees only our generic "could not delete" message and cannot know that a coupon is the
+reason. With a 409 and a clear message (for example: stop or change the coupon first), the delete dialog
+shows the server's message as is. A 500 with a stack trace should also never reach a client.
+
+**Where:** the delete dialog in `src/features/admin/categories/components/DeleteCategory.tsx`.
