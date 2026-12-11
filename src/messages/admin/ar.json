@@ -47,7 +47,8 @@
     "categories": "التصنيفات",
     "brands": "الماركات",
     "coupons": "الكوبونات",
-    "optionTypes": "الخيارات"
+    "optionTypes": "الخيارات",
+    "customers": "الزبائن"
   },
   "Orders": {
     "title": "الطلبات",
@@ -839,6 +840,136 @@
       "failed": "تعذّر تشغيل الكاميرا. اكتب الرقم أو صوّر الباركود.",
       "photo": "تصوير الباركود",
       "close": "إغلاق"
+    }
+  },
+  "TraderStatus": {
+    "pending": "تاجر بانتظار الموافقة",
+    "approved": "تاجر مقبول",
+    "rejected": "تاجر مرفوض",
+    "suspended": "تاجر موقوف"
+  },
+  "Customers": {
+    "title": "الزبائن",
+    "count": "{count, plural, =0 {لا حسابات} one {حساب واحد} two {حسابان} few {# حسابات} many {# حسابًا} other {# حساب}}",
+    "searchLabel": "بحث في الزبائن",
+    "searchPlaceholder": "الاسم أو البريد أو الهاتف",
+    "typeAll": "زبائن وتجار",
+    "statusAll": "كل الحالات",
+    "apply": "تطبيق",
+    "type": {
+      "customer": "زبون",
+      "trader": "تاجر"
+    },
+    "status": {
+      "active": "فعّال",
+      "blocked": "محظور"
+    },
+    "column": {
+      "name": "الاسم",
+      "phone": "الهاتف",
+      "type": "النوع",
+      "orders": "الطلبات",
+      "total": "المشتريات المؤكدة",
+      "created": "التسجيل",
+      "status": "الحالة"
+    },
+    "empty": "لا زبائن بعد.",
+    "emptyFiltered": "لا حسابات تطابق البحث أو الفلاتر.",
+    "back": "رجوع لكل الزبائن",
+    "details": {
+      "title": "البيانات",
+      "email": "البريد",
+      "phone": "الهاتف",
+      "locale": "لغة الحساب",
+      "created": "تاريخ التسجيل",
+      "lastLogin": "آخر دخول",
+      "never": "لم يدخل بعد",
+      "orders": "عدد الطلبات",
+      "total": "المشتريات المؤكدة",
+      "locales": {
+        "ar": "العربية",
+        "en": "الإنجليزية"
+      }
+    },
+    "trader": {
+      "title": "حساب التاجر",
+      "shop": "المحل",
+      "governorate": "المحافظة",
+      "district": "الحي",
+      "address": "العنوان",
+      "lastReason": "سبب آخر رفض أو إيقاف"
+    },
+    "addresses": {
+      "title": "العناوين",
+      "empty": "لا عناوين محفوظة.",
+      "default": "الافتراضي"
+    },
+    "orders": {
+      "title": "الطلبات",
+      "empty": "لا طلبات لهذا الحساب."
+    },
+    "blocked": {
+      "title": "الحساب محظور",
+      "since": "منذ {date}، بيد {name}.",
+      "reason": "السبب: {reason}"
+    },
+    "actions": {
+      "block": "حظر",
+      "unblock": "رفع الحظر",
+      "email": "تصحيح البريد",
+      "convert": "تحويل إلى تاجر",
+      "back": "رجوع",
+      "saving": "جارٍ الحفظ…",
+      "error": "تعذّر الحفظ. حاول مرة ثانية."
+    },
+    "block": {
+      "title": "حظر «{name}»؟",
+      "text": "لا يستطيع تسجيل الدخول، وتنتهي جلساته فورًا. طلباته القائمة لا تُلغى، وتقرر فيها طلبًا طلبًا.",
+      "reason": "السبب (تراه الإدارة فقط)",
+      "confirm": "نعم، احظر"
+    },
+    "unblock": {
+      "title": "رفع الحظر عن «{name}»؟",
+      "text": "يعود الحساب كما كان، وبحالة التاجر نفسها إن كان تاجرًا.",
+      "confirm": "نعم، ارفع الحظر"
+    },
+    "email": {
+      "title": "تصحيح البريد",
+      "text": "لبريد كُتب خطأ عند التسجيل أو ضاع صندوقه. روابط الاستعادة المرسلة للبريد القديم تُلغى.",
+      "label": "البريد الصحيح",
+      "confirm": "حفظ البريد"
+    },
+    "convert": {
+      "title": "تحويل «{name}» إلى تاجر",
+      "text": "يصير تاجرًا مقبولًا فورًا ويرى أسعار الجملة.",
+      "shop_name": "اسم المحل",
+      "governorate": "المحافظة",
+      "governoratePick": "اختر المحافظة",
+      "district": "الحي",
+      "districtPick": "اختر الحي",
+      "districtsLoading": "جارٍ تحميل الأحياء…",
+      "districtOther": "حي آخر (اكتبه)",
+      "district_other": "اسم الحي",
+      "address": "العنوان",
+      "confirm": "تحويل إلى تاجر",
+      "noGovernorates": "لا تظهر المحافظات لحسابك، فلا يمكن التحويل من هنا."
+    },
+    "form": {
+      "reasonRequired": "اكتب السبب.",
+      "tooLong": "النص أطول من المسموح.",
+      "emailRequired": "اكتب البريد.",
+      "emailFormat": "اكتب بريدًا صحيحًا، مثل name@example.com.",
+      "shopNameRequired": "اكتب اسم المحل.",
+      "governorateRequired": "اختر المحافظة.",
+      "districtRequired": "اختر الحي.",
+      "districtOtherRequired": "اكتب اسم الحي.",
+      "addressRequired": "اكتب العنوان."
+    },
+    "done": {
+      "blocked": "تم حظر الحساب.",
+      "unblocked": "تم رفع الحظر.",
+      "email": "تم تصحيح البريد.",
+      "converted": "صار الحساب تاجرًا مقبولًا."
     }
   }
 }

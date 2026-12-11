@@ -130,8 +130,11 @@ function whatsappHref(phone: string) {
   return `https://wa.me/${phone.replace(/\D/g, "")}`;
 }
 
-/** Name, phone with call and WhatsApp, email, and the blocked-phone warning (SRS §6.4, §4.4). */
-export function CustomerSection({ order }: { order: Order }) {
+/**
+ * Name, phone with call and WhatsApp, email, a link to the customer's page and the blocked-phone
+ * warning (SRS §6.4, §4.4). The link shows only for an admin who can open customers.
+ */
+export function CustomerSection({ order, profileHref }: { order: Order; profileHref?: string }) {
   const t = adminT("Order.customer");
   const action = cn(buttonVariants({ variant: "outline" }), "h-10 flex-1 gap-1.5 rounded-lg px-3 sm:flex-none");
 
@@ -143,7 +146,15 @@ export function CustomerSection({ order }: { order: Order }) {
           {t("blocked")}
         </p>
       ) : null}
-      <p className="font-semibold">{order.customer.name}</p>
+      <p className="font-semibold">
+        {profileHref ? (
+          <Link href={profileHref} className="text-primary hover:underline">
+            {order.customer.name}
+          </Link>
+        ) : (
+          order.customer.name
+        )}
+      </p>
       <p className="mt-0.5 text-soft-foreground">
         <bdi dir="ltr" className="tabular-nums">
           {order.customer.phone}
