@@ -33,3 +33,20 @@ reason. With a 409 and a clear message (for example: stop or change the coupon f
 shows the server's message as is. A 500 with a stack trace should also never reach a client.
 
 **Where:** the delete dialog in `src/features/admin/categories/components/DeleteCategory.tsx`.
+
+## 3. Local Docker: uploaded images return 403
+
+**What:** with the development setup (`compose.yaml`, `MEDIA_DRIVER=local`), `POST /admin/uploads` works
+and saves the file under `storage/app/public/uploads/...`, but its `url`
+(`http://localhost:8000/storage/uploads/...webp`) answers **403**. The `web` (nginx) container mounts only
+`./public`, and there is no `public/storage` link that nginx can follow, so nothing under `/storage` is
+served. Please make the local setup serve the public disk (for example mount `storage/app/public` into
+the nginx container at `public/storage`, or document the steps), so images show while we build.
+
+**How to see it:** upload any image with `purpose: brand`, then open the returned `url`.
+
+**Why:** every image in the panel (brand logos now; category images, banners and product images next)
+shows only a placeholder on the developer's machine, so we cannot check how they look. Saving the path
+works. Production uses Cloudinary (README), so this is about the local setup only.
+
+**Where:** `src/features/admin/uploads/components/ImageField.tsx` and every list that shows an image.
