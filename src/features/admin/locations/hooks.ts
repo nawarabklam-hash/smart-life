@@ -1,0 +1,80 @@
+"use client";
+
+import { useMutation } from "@tanstack/react-query";
+import { clientFetch } from "@/lib/api/client";
+import type { ItemResponse } from "@/lib/api/types";
+import type { AdminDistrict, AdminDistrictInput, AdminGovernorate } from "./schemas";
+
+/*
+ * Locations writes (SRS §6.10) through the admin BFF. The screens are Server Components, so callers
+ * refresh after success; nothing is cached on the client.
+ */
+
+/** PATCH /admin/governorates/{id}: the delivery switch. */
+export function useGovernorateDelivery(id: number) {
+  return useMutation({
+    mutationFn: (enabled: boolean) =>
+      clientFetch<ItemResponse<AdminGovernorate>>({
+        bff: "/api/admin",
+        path: `/governorates/${id}`,
+        method: "PATCH",
+        body: { delivery_enabled: enabled },
+      }),
+  });
+}
+
+/**
+ * The governorates' order. The contract has no sort endpoint for them, only `sort` in PATCH, so each
+ * governorate whose place changed gets its new position (1-based, like the server's values), one by one.
+ */
+export function useSortGovernorates() {
+  return useMutation({
+    mutationFn: async (changes: { id: number; sort: number }[]) => {
+      for (const change of changes) {
+        await clientFetch<ItemResponse<AdminGovernorate>>({
+          bff: "/api/admin",
+          path: `/governorates/${change.id}`,
+          method: "PATCH",
+          body: { sort: change.sort },
+        });
+      }
+    },
+  });
+}
+
+/** POST /admin/districts (new, with its governorate) or PATCH /admin/districts/{id}. */
+export function useSaveDistrict(id: number | undefined) {
+  return useMutation({
+    mutationFn: async (input: AdminDistrictInput) => {
+      const response = await clientFetch<ItemResponse<AdminDistrict>>({
+        bff: "/api/admin",
+        path: id ? `/districts/${id}` : "/districts",
+        method: id ? "PATCH" : "POST",
+        body: input,
+      });
+      return response.data;
+    },
+  });
+}
+
+/** DELETE /admin/districts/{id}: a used one is 409 IN_USE (hide it instead). */
+export function useDeleteDistrict(id: number) {
+  return useMutation({
+    mutationFn: () => clientFetch<void>({ bff: "/api/admin", path: `/districts/${id}`, method: "DELETE" }),
+  });
+}
+
+/** PUT /admin/districts/sort: one governorate's districts in their new order. */
+export function useSortDistricts() {
+  return useMutation({
+    mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: "/districts/sort", method: "PUT", body: { ids } }),
+  });
+}
+
+/** PATCH /admin/districts/{id} with is_visible only: the visibility switch in the list. */
+export function useDistrictVisibility(id: number) {
+  return useMutation({
+    mutationFn: (visible: boolean) =>
+      clientFetch<ItemResponse<AdminDistrict>>({ bff: "/api/admin", path: `/districts/${id}`, method: "PATCH", body: { is_visible: visible } }),
+  });
+}
