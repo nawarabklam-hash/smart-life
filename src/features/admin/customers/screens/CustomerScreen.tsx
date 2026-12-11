@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { MapPin, ShieldAlert, Store, UserRound } from "lucide-react";
+import { AccountOrders } from "@/components/admin/AccountOrders";
 import { BackLink } from "@/components/admin/BackLink";
 import { TraderStatusBadge } from "@/components/admin/TraderStatusBadge";
 import { adminT } from "@/features/admin/i18n";
 import { formatCount, formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { AccountStatusBadge, TypeBadge } from "../components/CustomerBadges";
 import { CustomerActions } from "../components/CustomerActions";
-import { CustomerOrders } from "../components/CustomerOrders";
 import { customerId, customersAccess } from "../load";
+import { customerHref } from "../schemas";
 import { getCustomer, listCustomerOrders, listGovernorates } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -121,8 +123,13 @@ export async function CustomerScreen({
 
           {trader ? (
             <Card title={t("trader.title")} icon={Store}>
-              <div className="mb-3">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <TraderStatusBadge status={trader.status} />
+                {canConvert ? (
+                  <Link href={`/admin/traders/${customer.id}`} className="text-sm font-medium text-primary hover:underline">
+                    {t("trader.open")}
+                  </Link>
+                ) : null}
               </div>
               <dl className={rows}>
                 <Row label={t("trader.shop")}>{trader.shop_name}</Row>
@@ -164,7 +171,14 @@ export async function CustomerScreen({
           </Card>
         </div>
 
-        {orders ? <CustomerOrders customerId={customer.id} orders={orders} /> : null}
+        {orders ? (
+          <AccountOrders
+            orders={orders}
+            title={t("orders.title")}
+            empty={t("orders.empty")}
+            pageHref={(page) => customerHref(customer.id, page)}
+          />
+        ) : null}
       </div>
     </div>
   );

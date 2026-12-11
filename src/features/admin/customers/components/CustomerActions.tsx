@@ -1,26 +1,18 @@
 "use client";
 
-import { useId, useState, useTransition, type ReactNode } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Ban, CircleCheck, LoaderCircle, Mail, ShieldCheck, Store } from "lucide-react";
+import { Ban, CircleCheck, Mail, ShieldCheck, Store } from "lucide-react";
+import { ActionDialog, ReasonDialog, type ActionDialogState, type SetFieldError } from "@/components/admin/ActionDialog";
 import { formInputClass } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/admin/ui/dialog";
+import { Dialog } from "@/components/admin/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
-import { Textarea } from "@/components/admin/ui/textarea";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useChangeEmail, useConvertToTrader, useDistricts, useSetBlocked } from "../hooks";
@@ -28,20 +20,16 @@ import {
   OTHER_DISTRICT,
   emailSchema,
   emptyShopForm,
-  reasonSchema,
   shopSchema,
   shopToInput,
   type AdminCustomerDetail,
   type AdminGovernorate,
   type EmailInput,
-  type ReasonInput,
   type ShopForm,
 } from "../schemas";
 
 type DialogName = "block" | "unblock" | "email" | "convert";
 type Done = "blocked" | "unblocked" | "email" | "converted";
-/** Puts a server 422 message under its field; false when the field is not in this form. */
-type SetFieldError = (field: string, message: string) => boolean;
 
 const actionButton = "h-10 gap-1.5 rounded-lg px-3";
 
@@ -161,9 +149,13 @@ export function CustomerActions({
         }}
       >
         {open === "block" ? (
-          <BlockDialog
+          <ReasonDialog
             key={openCount}
-            name={customer.name}
+            title={t("block.title", { name: customer.name })}
+            description={t("block.text")}
+            label={t("block.reason")}
+            submitLabel={t("block.confirm")}
+            destructive
             {...dialogState}
             onSubmit={(reason, setFieldError) => run(() => block.mutateAsync({ blocked: true, reason }), "blocked", setFieldError)}
           />
@@ -200,75 +192,6 @@ export function CustomerActions({
   );
 }
 
-type DialogState = { busy: boolean; error: string | undefined };
-
-function ActionDialog({
-  title,
-  description,
-  submitLabel,
-  destructive,
-  canSubmit = true,
-  busy,
-  error,
-  onSubmit,
-  children,
-}: DialogState & {
-  title: string;
-  description: string;
-  submitLabel: string;
-  destructive?: boolean;
-  /** False when there is nothing to send: only "back" shows. */
-  canSubmit?: boolean;
-  onSubmit: () => void;
-  children?: ReactNode;
-}) {
-  const t = useTranslations("Customers.actions");
-
-  return (
-    <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto sm:max-w-md" showCloseButton={false}>
-      <form
-        noValidate
-        className="grid gap-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          if (!busy && canSubmit) onSubmit();
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle className="text-lg/7 font-semibold">{title}</DialogTitle>
-          <DialogDescription className="text-sm/6 text-soft-foreground">{description}</DialogDescription>
-        </DialogHeader>
-        {children}
-        {error ? (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm/6 text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <DialogClose render={<Button type="button" variant="outline" className="h-11 rounded-lg px-4" disabled={busy} />}>
-            {t("back")}
-          </DialogClose>
-          {canSubmit ? (
-            <Button
-              type="submit"
-              variant={destructive ? "destructive" : "default"}
-              className={cn(
-                "h-11 gap-1.5 rounded-lg px-4",
-                destructive && "bg-destructive text-primary-foreground hover:bg-destructive/90",
-              )}
-              disabled={busy}
-            >
-              {busy ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : null}
-              {busy ? t("saving") : submitLabel}
-            </Button>
-          ) : null}
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  );
-}
-
 /** zod messages are keys under Customers.form; server messages are already translated. */
 function useFieldMessage() {
   const t = useTranslations("Customers.form");
@@ -278,49 +201,11 @@ function useFieldMessage() {
   };
 }
 
-function BlockDialog({
-  name,
-  onSubmit,
-  ...state
-}: DialogState & { name: string; onSubmit: (reason: string, setFieldError: SetFieldError) => void }) {
-  const t = useTranslations("Customers.block");
-  const fieldMessage = useFieldMessage();
-  const id = useId();
-  const form = useForm<ReasonInput>({ resolver: zodResolver(reasonSchema), defaultValues: { reason: "" } });
-  const error = fieldMessage(form.formState.errors.reason);
-
-  const submit = form.handleSubmit(({ reason }) =>
-    onSubmit(reason, (field, message) => {
-      if (field !== "reason") return false;
-      form.setError("reason", { type: "server", message });
-      return true;
-    }),
-  );
-
-  return (
-    <ActionDialog title={t("title", { name })} description={t("text")} submitLabel={t("confirm")} destructive onSubmit={submit} {...state}>
-      <Field data-invalid={!!error}>
-        <FieldLabel htmlFor={id}>{t("reason")}</FieldLabel>
-        <Textarea
-          id={id}
-          rows={3}
-          maxLength={1000}
-          autoFocus
-          className="min-h-24 text-base md:text-base"
-          aria-invalid={!!error}
-          {...form.register("reason")}
-        />
-        <FieldError errors={error} />
-      </Field>
-    </ActionDialog>
-  );
-}
-
 function EmailDialog({
   current,
   onSubmit,
   ...state
-}: DialogState & { current: string; onSubmit: (email: string, setFieldError: SetFieldError) => void }) {
+}: ActionDialogState & { current: string; onSubmit: (email: string, setFieldError: SetFieldError) => void }) {
   const t = useTranslations("Customers.email");
   const fieldMessage = useFieldMessage();
   const id = useId();
@@ -361,7 +246,7 @@ function ConvertDialog({
   governorates,
   onSubmit,
   ...state
-}: DialogState & {
+}: ActionDialogState & {
   name: string;
   governorates: AdminGovernorate[];
   onSubmit: (form: ShopForm, setFieldError: SetFieldError) => void;

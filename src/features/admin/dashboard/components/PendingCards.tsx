@@ -1,28 +1,24 @@
 import Link from "next/link";
 import { FileX, HandCoins, PackageCheck, ReceiptText, Tag, Truck, UserRoundCheck, type LucideIcon } from "lucide-react";
-import type { components } from "@/lib/api/schema";
 import { adminT } from "@/features/admin/i18n";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../services";
 
-type OrderStatus = components["schemas"]["OrderStatus"];
-
 type PendingKey = keyof Dashboard["pending"];
 
 /**
- * `status`: the card opens the orders list filtered to that status. Only where one status is the
- * whole count: confirmed_not_shipped counts CONFIRMED and PREPARING, and the list filters one status.
- * Products and traders open their lists once those screens exist.
+ * `href`: where the card opens. Orders open the list filtered to that status, only where one status
+ * is the whole count: confirmed_not_shipped counts CONFIRMED and PREPARING, and the list filters one.
  */
-const cards: { key: PendingKey; icon: LucideIcon; status?: OrderStatus }[] = [
-  { key: "receipts_to_review", icon: ReceiptText, status: "PENDING_RECEIPT_REVIEW" },
-  { key: "cod_to_confirm", icon: HandCoins, status: "PENDING_CONFIRMATION" },
+const cards: { key: PendingKey; icon: LucideIcon; href?: string }[] = [
+  { key: "receipts_to_review", icon: ReceiptText, href: "/admin/orders?status=PENDING_RECEIPT_REVIEW" },
+  { key: "cod_to_confirm", icon: HandCoins, href: "/admin/orders?status=PENDING_CONFIRMATION" },
   { key: "confirmed_not_shipped", icon: PackageCheck },
-  { key: "out_for_delivery", icon: Truck, status: "OUT_FOR_DELIVERY" },
-  { key: "receipts_rejected", icon: FileX, status: "RECEIPT_REJECTED" },
-  { key: "products_pending_pricing", icon: Tag },
-  { key: "traders_pending", icon: UserRoundCheck },
+  { key: "out_for_delivery", icon: Truck, href: "/admin/orders?status=OUT_FOR_DELIVERY" },
+  { key: "receipts_rejected", icon: FileX, href: "/admin/orders?status=RECEIPT_REJECTED" },
+  { key: "products_pending_pricing", icon: Tag, href: "/admin/products?pending_pricing=1" },
+  { key: "traders_pending", icon: UserRoundCheck, href: "/admin/traders" },
 ];
 
 /**
@@ -36,7 +32,7 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
   return (
     // Two columns on phones; from `sm` as many equal columns as fit (at least 12rem each).
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
-      {cards.map(({ key, icon: Icon, status }) => {
+      {cards.map(({ key, icon: Icon, href }) => {
         const count = pending[key];
         if (count === null || count === undefined) return null;
         const waiting = count > 0;
@@ -66,9 +62,9 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
         return (
           // On phones an odd last card spans both columns instead of sitting alone.
           <li key={key} className="max-sm:last:odd:col-span-2">
-            {status ? (
+            {href ? (
               <Link
-                href={`/admin/orders?status=${status}`}
+                href={href}
                 className={cn(
                   card,
                   "transition-[box-shadow,background-color] duration-300 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
