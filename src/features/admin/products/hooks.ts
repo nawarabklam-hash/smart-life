@@ -8,6 +8,7 @@ import type { AdminBrand, AdminProductDetail, ProductInput } from "./schemas";
 import type { VariantUpdate } from "./variants";
 
 type AdminOptionValue = components["schemas"]["AdminOptionValue"];
+type AdminOptionType = components["schemas"]["AdminOptionType"];
 
 /*
  * Product writes (SRS §6.5) through the admin BFF. The screens are Server Components, so callers
@@ -116,6 +117,16 @@ export function useAddOptionValue(typeId: number) {
         method: "POST",
         body: input,
       });
+      return response.data;
+    },
+  });
+}
+
+/** POST /admin/option-types from the product's options: a new type, its values added after. */
+export function useQuickOptionType() {
+  return useMutation({
+    mutationFn: async (input: { name_ar: string; name_en: string | null; display: "swatch" | "button" }) => {
+      const response = await clientFetch<ItemResponse<AdminOptionType>>({ bff: "/api/admin", path: "/option-types", method: "POST", body: input });
       return response.data;
     },
   });

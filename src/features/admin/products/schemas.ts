@@ -195,3 +195,12 @@ export const quickBrandSchema = z.object({
 });
 
 export type QuickBrandForm = z.infer<typeof quickBrandSchema>;
+
+/** "New option type" from the product's options (owner's request, like the quick brand). Limits are the backend's. */
+export const quickTypeSchema = z.object({
+  name_ar: z.string().trim().min(1, "nameRequired").max(60, "tooLong"),
+  name_en: z.string().trim().max(60, "tooLong"),
+  display: z.enum(["swatch", "button"]),
+});
+
+export type QuickTypeForm = z.infer<typeof quickTypeSchema>;
