@@ -3,6 +3,7 @@ import { isApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
 import type { ItemResponse, ListResponse } from "@/lib/api/types";
 import { adminLocale } from "../i18n";
+import type { AdminOptionType } from "./variants";
 import { PRODUCTS_PER_PAGE, type AdminBrand, type AdminCategory, type AdminProductDetail, type AdminProductListItem, type ProductsQuery } from "./schemas";
 
 /* Products (SRS §6.5): per request with the admin's token, never "use cache". */
@@ -50,4 +51,14 @@ export async function listCatalogRefs(token: string): Promise<{ categories: Admi
   };
   const [categories, brands] = await Promise.all([optional<AdminCategory>("/admin/categories"), optional<AdminBrand>("/admin/brands")]);
   return { categories, brands };
+}
+
+/** GET /admin/option-types: the types and their values, for the product's options. Empty without catalog.manage. */
+export async function listOptionTypeRefs(token: string): Promise<AdminOptionType[]> {
+  try {
+    return (await apiGet<{ data: AdminOptionType[] }>({ path: "/admin/option-types", locale: adminLocale, token })).data;
+  } catch (error) {
+    if (isApiError(error) && error.status === 403) return [];
+    throw error;
+  }
 }

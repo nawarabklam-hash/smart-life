@@ -16,6 +16,7 @@ export async function NewProductScreen() {
       <header className="space-y-3">
         <BackLink list="/admin/products" label={t("back")} />
         <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
+        <p className="text-sm/6 text-soft-foreground">{t("newIntro")}</p>
       </header>
       <FreshOnVisit>
         <ProductForm categories={categories} brands={brands} canPrices={canPrices} />
