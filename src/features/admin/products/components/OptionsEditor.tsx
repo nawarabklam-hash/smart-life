@@ -18,6 +18,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-s
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useAddOptionValue, useSetProductOptions } from "../hooks";
+import { QuickOptionTypeDialog } from "./QuickOptionTypeDialog";
 import type { AdminProductDetail } from "../schemas";
 import { MAX_OPTION_TYPES, picksOf, samePicks, type AdminOptionType, type OptionPick } from "../variants";
 
@@ -28,16 +29,19 @@ type Archived = { id: number; label_ar: string };
  * The product's option types and values (SRS §6.5, §2.5): up to two types, each with the values it
  * is sold in. Saving sends them to the server, which makes every combination as a variant. Changing
  * the types themselves needs a confirmation (409 CONFIRMATION_REQUIRED lists the variants that would
- * be archived). A missing value can be added here, as the contract allows.
+ * be archived). A missing value can be added here, as the contract allows, and so can a missing type
+ * (owner's request).
  */
-export function OptionsEditor({ product, types }: { product: AdminProductDetail; types: AdminOptionType[] }) {
+export function OptionsEditor({ product, types: serverTypes }: { product: AdminProductDetail; types: AdminOptionType[] }) {
   const t = useTranslations("Products.options");
   const router = useRouter();
   const save = useSetProductOptions(product.id);
   const savedPicks = picksOf(product);
   const [picks, setPicks] = useState<OptionPick[]>(savedPicks);
   const [source, setSource] = useState(product);
-  // Values added here, shown before the page is refreshed.
+  // Types and values added here, shown before the page is refreshed.
+  const [addedTypes, setAddedTypes] = useState<AdminOptionType[]>([]);
+  const types = [...serverTypes, ...addedTypes.filter((type) => !serverTypes.some((s) => s.id === type.id))];
   const [added, setAdded] = useState<Record<number, OptionValue[]>>({});
   const [message, setMessage] = useState<{ kind: "error" | "saved" | "info"; text: string } | undefined>();
   const [confirm, setConfirm] = useState<Archived[] | undefined>();
@@ -177,27 +181,38 @@ export function OptionsEditor({ product, types }: { product: AdminProductDetail;
         );
       })}
 
-      {picks.length < MAX_OPTION_TYPES && free.length ? (
-        <label className="flex items-center gap-2">
-          <span className="sr-only">{t("addType")}</span>
-          <NativeSelect
-            value=""
-            onChange={(event) => {
-              const id = Number(event.target.value);
-              if (!id) return;
+      {picks.length < MAX_OPTION_TYPES ? (
+        <div className="flex flex-wrap gap-2">
+          {free.length ? (
+            <label className="min-w-0 flex-1 sm:flex-none">
+              <span className="sr-only">{t("addType")}</span>
+              <NativeSelect
+                value=""
+                onChange={(event) => {
+                  const id = Number(event.target.value);
+                  if (!id) return;
+                  setMessage(undefined);
+                  setPicks((list) => [...list, { option_type_id: id, value_ids: [] }]);
+                }}
+                className="w-full sm:w-64 [&_select]:h-11 [&_select]:rounded-lg [&_select]:text-base"
+              >
+                <NativeSelectOption value="">+ {t("addType")}</NativeSelectOption>
+                {free.map((type) => (
+                  <NativeSelectOption key={type.id} value={String(type.id)}>
+                    {type.name_ar}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+          ) : null}
+          <QuickOptionTypeDialog
+            onCreated={(type) => {
               setMessage(undefined);
-              setPicks((list) => [...list, { option_type_id: id, value_ids: [] }]);
+              setAddedTypes((list) => [...list, { ...type, values: type.values ?? [] }]);
+              setPicks((list) => [...list, { option_type_id: type.id, value_ids: [] }]);
             }}
-            className="w-full sm:w-64 [&_select]:h-11 [&_select]:rounded-lg [&_select]:text-base"
-          >
-            <NativeSelectOption value="">+ {t("addType")}</NativeSelectOption>
-            {free.map((type) => (
-              <NativeSelectOption key={type.id} value={String(type.id)}>
-                {type.name_ar}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+          />
+        </div>
       ) : null}
 
       {message ? (
