@@ -21,6 +21,8 @@ import { staffFormSchema, type StaffForm, type StaffMember } from "../schemas";
 type Open = { kind: "add" } | { kind: StaffAction; member: StaffMember } | null;
 type Done = "added" | StaffAction;
 
+const tabs = ["active", "disabled"] as const;
+
 /**
  * The staff accounts (SRS §4.5): name, email, status, whether the password is set yet, and the last
  * sign-in. The owner adds one (an invite email follows), disables or enables it, and sends the
@@ -35,6 +37,8 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<Done | null>(null);
   const [pendingId, setPendingId] = useState<number | null>(null);
+  // Two tabs: working staff, and disabled ones (people who left; SRS §4.5, never deleted).
+  const [tab, setTab] = useState<(typeof tabs)[number]>("active");
   const [refreshing, startRefresh] = useTransition();
   const add = useAddStaff();
   const action = useStaffAction(pendingId ?? 0);
@@ -67,11 +71,71 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
   }
 
   const state = { busy, error };
+  const current = staff.filter((member) => member.status === "active");
+  const former = staff.filter((member) => member.status !== "active");
+  const shown = tab === "active" ? current : former;
+
+  // One account. A disabled member's name is grey on a grey list (no opacity: text keeps its AA contrast).
+  const row = (member: StaffMember) => {
+    const active = member.status === "active";
+    return (
+      <li key={member.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5", active ? "bg-card" : "")}>
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className={cn("truncate font-semibold", !active && "text-soft-foreground")}>{member.name}</span>
+            <span
+              className={cn(
+                "inline-flex h-6 items-center rounded-full px-2.5 text-xs/none font-semibold",
+                active ? "bg-success-soft text-success" : "bg-muted text-soft-foreground",
+              )}
+            >
+              {t(`status.${member.status}`)}
+            </span>
+            {member.has_password === false && active ? (
+              <span className="inline-flex h-6 items-center gap-1 rounded-full bg-warning-soft px-2.5 text-xs/none font-semibold text-warning">
+                <KeyRound className="size-3.5" aria-hidden />
+                {t("noPassword")}
+              </span>
+            ) : null}
+          </p>
+          <bdi dir="ltr" className="block truncate text-sm text-soft-foreground">
+            {member.email}
+          </bdi>
+          <p className="mt-0.5 text-sm text-soft-foreground">
+            {member.last_login_at ? t("lastLogin", { date: formatDateTime(member.last_login_at) }) : t("neverLoggedIn")}
+            {" · "}
+            {t("added", { date: formatDate(member.created_at) })}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {member.has_password === false && active ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-10 rounded-lg px-3"
+              onClick={() => openDialog({ kind: "resend", member })}
+            >
+              {t("actions.resend")}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            className={cn("h-10 rounded-lg px-3", active && "text-destructive hover:text-destructive")}
+            onClick={() => openDialog({ kind: active ? "disable" : "enable", member })}
+          >
+            {active ? t("actions.disable") : t("actions.enable")}
+          </Button>
+        </div>
+      </li>
+    );
+  };
+
 
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-soft-foreground">{t("count", { count: staff.length })}</p>
+        <p className="text-sm text-soft-foreground">{t("count", { count: current.length })}</p>
         <Button type="button" className="h-10 gap-1.5 rounded-lg px-4" onClick={() => openDialog({ kind: "add" })}>
           <Plus className="size-4.5" aria-hidden />
           {t("add")}
@@ -91,62 +155,40 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
           <p className="mt-3 text-soft-foreground">{t("empty")}</p>
         </div>
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl ring-1 ring-foreground/10">
-          {staff.map((member) => {
-            const active = member.status === "active";
-            return (
-              <li key={member.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-card px-4 py-3.5">
-                <div className="min-w-0 flex-1 basis-56">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="truncate font-semibold">{member.name}</span>
-                    <span
-                      className={cn(
-                        "inline-flex h-6 items-center rounded-full px-2.5 text-xs/none font-semibold",
-                        active ? "bg-success-soft text-success" : "bg-muted text-soft-foreground",
-                      )}
-                    >
-                      {t(`status.${member.status}`)}
-                    </span>
-                    {member.has_password === false ? (
-                      <span className="inline-flex h-6 items-center gap-1 rounded-full bg-warning-soft px-2.5 text-xs/none font-semibold text-warning">
-                        <KeyRound className="size-3.5" aria-hidden />
-                        {t("noPassword")}
-                      </span>
-                    ) : null}
-                  </p>
-                  <bdi dir="ltr" className="block truncate text-sm text-soft-foreground">
-                    {member.email}
-                  </bdi>
-                  <p className="mt-0.5 text-sm text-soft-foreground">
-                    {member.last_login_at ? t("lastLogin", { date: formatDateTime(member.last_login_at) }) : t("neverLoggedIn")}
-                    {" · "}
-                    {t("added", { date: formatDate(member.created_at) })}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {member.has_password === false && active ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-10 rounded-lg px-3"
-                      onClick={() => openDialog({ kind: "resend", member })}
-                    >
-                      {t("actions.resend")}
-                    </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className={cn("h-10 rounded-lg px-3", active && "text-destructive hover:text-destructive")}
-                    onClick={() => openDialog({ kind: active ? "disable" : "enable", member })}
-                  >
-                    {active ? t("actions.disable") : t("actions.enable")}
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="grid gap-3">
+          <div role="tablist" aria-label={t("tabsLabel")} className="flex w-max max-w-full gap-1 overflow-x-auto rounded-xl bg-muted p-1">
+            {tabs.map((name) => (
+              <button
+                key={name}
+                id={`staff-tab-${name}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === name}
+                aria-controls="staff-panel"
+                onClick={() => setTab(name)}
+                className={cn(
+                  "flex h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
+                  tab === name ? "bg-background text-foreground shadow-sm" : "text-soft-foreground hover:text-foreground",
+                )}
+              >
+                {t(`tabs.${name}`)}
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums">{(name === "active" ? current : former).length}</span>
+              </button>
+            ))}
+          </div>
+          <div id="staff-panel" role="tabpanel" aria-labelledby={`staff-tab-${tab}`} className="grid gap-2">
+            {tab === "disabled" ? <p className="text-sm text-soft-foreground">{t("former.hint")}</p> : null}
+            {shown.length ? (
+              <ul className={cn("divide-y overflow-hidden rounded-xl ring-1 ring-foreground/10", tab === "disabled" && "bg-muted/40")}>
+                {shown.map(row)}
+              </ul>
+            ) : (
+              <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-soft-foreground">
+                {tab === "active" ? t("noActive") : t("noFormer")}
+              </p>
+            )}
+          </div>
+        </div>
       )}
 
       <Dialog
