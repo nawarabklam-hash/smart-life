@@ -1,6 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, X } from "lucide-react";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
 import { adminT } from "@/features/admin/i18n";
@@ -61,19 +61,31 @@ export function SalesCard({ sales, current, rangeError }: { sales: Sales; curren
         </nav>
       </header>
 
-      {/* The custom range: shown while chosen, or when the calendar button points here (#custom-range). */}
-      <Form
-        id="custom-range"
-        action="/admin"
-        className={cn("mt-3 grid-cols-2 gap-2 rounded-lg bg-muted/60 p-2 sm:grid-cols-[1fr_1fr_auto] target:grid", custom ? "grid" : "hidden")}
-      >
-        <input type="hidden" name="period" value="custom" />
-        <DateField label={t("from")} name="from" defaultValue={custom ? current.from : undefined} />
-        <DateField label={t("to")} name="to" defaultValue={custom ? current.to : undefined} />
-        <button type="submit" className={cn(buttonVariants(), "col-span-2 h-10 rounded-lg px-4 sm:col-span-1")}>
-          {t("apply")}
-        </button>
-      </Form>
+      {/*
+        The custom range: shown while chosen, or when the calendar button points here (#custom-range).
+        The X closes it: back to the default month when the range was in use, else the same period without the hash.
+      */}
+      <div id="custom-range" className={cn("mt-3 rounded-lg bg-muted/60 p-2 target:block", custom ? "block" : "hidden")}>
+        <div className="mb-2 flex items-center justify-between gap-2 ps-1">
+          <p className="text-sm font-medium">{t("period.custom")}</p>
+          <Link
+            href={custom || current.period === "month" ? "/admin" : `/admin?period=${current.period}`}
+            aria-label={t("closeRange")}
+            title={t("closeRange")}
+            className="flex size-8 items-center justify-center rounded-md text-soft-foreground transition-colors duration-200 hover:bg-background hover:text-foreground"
+          >
+            <X className="size-4.5" aria-hidden />
+          </Link>
+        </div>
+        <Form action="/admin" className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <input type="hidden" name="period" value="custom" />
+          <DateField label={t("from")} name="from" defaultValue={custom ? current.from : undefined} />
+          <DateField label={t("to")} name="to" defaultValue={custom ? current.to : undefined} />
+          <button type="submit" className={cn(buttonVariants(), "col-span-2 h-10 rounded-lg px-4 sm:col-span-1")}>
+            {t("apply")}
+          </button>
+        </Form>
+      </div>
 
       {rangeError ? (
         <p role="alert" className="mt-3 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm/6 text-destructive">

@@ -119,3 +119,28 @@ other row. Today this row opens nothing: one status shows only part of its count
 counts it works without item 1.
 
 **Where:** `src/features/admin/dashboard/components/PendingList.tsx`.
+
+## 9. Dashboard sales: the amounts in Syrian pounds too
+
+**What:** `GET /admin/dashboard` → `sales` has `retail_total` and `wholesale_total` in dollars only. Please
+add the same amounts in new Syrian pounds, rounded by the server like every other `*_syp` field (FX1):
+`retail_total_syp` and `wholesale_total_syp` (and `total_syp` with item 5), and document them in the
+contract.
+
+**Why:** the owner wants every amount in the panel as dollars first, then pounds under it (FX1, as the
+orders already show). The pounds of a period are the sum of each order's own pounds at its own exchange
+rate, rounded the server's way, so the web app cannot work them out from the dollars and today's rate.
+
+**Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
+
+## 10. Products list: how many products in each tab
+
+**What:** `GET /admin/products` → `meta` has `total` for the current filter only. Please add the counts the
+list's tabs need, for the same search and filters (category, brand, availability), for example
+`meta.counts: { "all": 18, "visible": 11, "hidden": 7, "pending_pricing": 7, "incomplete": 9 }`, and
+document it in the contract.
+
+**Why:** the owner's design for the products list shows a count on each tab ("تنتظر التسعير 7"), like the
+orders tabs (item 6). Without it, the counts would need one extra request per tab on every page load.
+
+**Where:** `src/features/admin/products/components/ProductTabs.tsx`.
