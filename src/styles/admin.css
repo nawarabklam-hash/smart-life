@@ -137,3 +137,28 @@
     @apply font-sans;
     }
 }
+/*
+ * Rich text inside the admin editor (static pages, later product descriptions). Only the tags the
+ * backend's HTML sanitizer keeps are styled (config/purifier.php "editor"). Logical sides only.
+ */
+@layer components {
+  .rich-text {
+    @apply text-base/7 break-words;
+    & > * + * { @apply mt-3; }
+    & h2 { @apply mt-6 text-xl/8 font-semibold; }
+    & h3 { @apply mt-5 text-lg/7 font-semibold; }
+    & ul { @apply list-disc ps-6; }
+    & ol { @apply list-decimal ps-6; }
+    & li > p { @apply m-0; }
+    & li + li { @apply mt-1; }
+    & a { @apply font-medium text-primary underline underline-offset-2; }
+    & blockquote { @apply border-s-4 border-primary/40 ps-4 text-soft-foreground; }
+    & hr { @apply my-6 border-foreground/15; }
+    & img { @apply h-auto max-w-full rounded-lg; }
+    & img.ProseMirror-selectednode { @apply ring-3 ring-ring/50; }
+    & p.is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      @apply pointer-events-none float-start h-0 text-muted-foreground;
+    }
+  }
+}
