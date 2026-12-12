@@ -5,15 +5,13 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { CircleCheck, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { CircleCheck, LoaderCircle } from "lucide-react";
 import { Button, buttonVariants } from "@/components/admin/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/admin/ui/field";
-import { Input } from "@/components/admin/ui/input";
 import { cn } from "@/lib/utils";
 import { adminResetPassword } from "../actions";
 import { resetSchema, type ResetInput } from "../schemas";
-
-const fieldClass = "h-11 px-3 text-base md:text-base";
+import { PasswordInput } from "./PasswordInput";
 
 /**
  * Sets a password from the emailed link (a reset link or a staff invite): the token and email come
@@ -83,28 +81,17 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
   const password = (name: keyof ResetInput, autoFocus: boolean) => (
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={name}>{t(name)}</FieldLabel>
-      {/* Passwords are typed left to right, so the wrapper is LTR and the toggle sits at its end. */}
-      <div className="relative" dir="ltr">
-        <Input
-          id={name}
-          type={showPassword ? "text" : "password"}
-          dir="ltr"
-          autoComplete="new-password"
-          autoFocus={autoFocus}
-          className={`${fieldClass} pe-11`}
-          aria-invalid={!!errors[name]}
-          {...form.register(name)}
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword((shown) => !shown)}
-          aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-          aria-pressed={showPassword}
-          className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-lg text-muted-foreground transition-colors duration-300 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-        </button>
-      </div>
+      <PasswordInput
+        id={name}
+        shown={showPassword}
+        onToggle={() => setShowPassword((shown) => !shown)}
+        showLabel={t("showPassword")}
+        hideLabel={t("hidePassword")}
+        autoComplete="new-password"
+        autoFocus={autoFocus}
+        aria-invalid={!!errors[name]}
+        {...form.register(name)}
+      />
       <FieldError errors={fieldError(name)} />
     </Field>
   );
