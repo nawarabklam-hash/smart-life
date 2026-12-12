@@ -1,16 +1,16 @@
 import { getAdminToken, requireAdmin } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { isApiError } from "@/lib/api/errors";
-import { PendingCards } from "../components/PendingCards";
-import { PeriodPicker } from "../components/PeriodPicker";
-import { SalesSection } from "../components/SalesSection";
+import { PendingList } from "../components/PendingList";
+import { SalesCard } from "../components/SalesCard";
+import { TopProductsCard } from "../components/TopProductsCard";
 import { parsePeriod, type PeriodQuery } from "../schemas";
 import { getDashboard, type Dashboard } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * Admin home (SRS §6.2): "what needs action" cards for everyone, sales for the owner only.
+ * Admin home (SRS §6.2): "what needs action" for everyone; sales and best sellers for the owner only.
  * Per request (token, search params), rendered inside the panel's <Suspense> (loading.tsx).
  */
 export async function DashboardScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -23,32 +23,20 @@ export async function DashboardScreen({ searchParams }: { searchParams: Promise<
   const { dashboard, rangeError } = await loadDashboard(token, period);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <header>
         <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-        <p className="mt-1 text-muted-foreground">{t("welcome", { name: user.name })}</p>
+        <p className="mt-1 text-soft-foreground">{t("welcome", { name: user.name })}</p>
       </header>
 
-      <section aria-labelledby="pending-title" className="space-y-3">
-        <h2 id="pending-title" className="text-lg/7 font-semibold">
-          {t("pendingTitle")}
-        </h2>
-        <PendingCards pending={dashboard.pending} />
-      </section>
+      <PendingList pending={dashboard.pending} />
 
+      {/* Owner only. Side by side from lg: sales on the start side, best sellers beside it. */}
       {dashboard.sales ? (
-        <section aria-labelledby="sales-title" className="space-y-4">
-          <h2 id="sales-title" className="text-lg/7 font-semibold">
-            {t("salesTitle")}
-          </h2>
-          <PeriodPicker current={period} />
-          {rangeError ? (
-            <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm/6 text-destructive">
-              {rangeError}
-            </p>
-          ) : null}
-          <SalesSection sales={dashboard.sales} />
-        </section>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <SalesCard sales={dashboard.sales} current={period} rangeError={rangeError} />
+          <TopProductsCard products={dashboard.sales.top_products ?? []} />
+        </div>
       ) : null}
     </div>
   );

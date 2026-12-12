@@ -82,6 +82,14 @@ export function formatDate(date: string): string {
   return dateOnly.format(new Date(date));
 }
 
+/**
+ * Two Damascus days as one range, the shared parts written once: "1 – 12 كانون الأول 2026".
+ * For Y-m-d strings from the API (a day, not an instant).
+ */
+export function formatDateRange(from: string, to: string): string {
+  return dateOnly.formatRange(new Date(from), new Date(to));
+}
+
 /** A percentage as sent ("10.00", "12.50") without trailing zeros: "10%", "12.5%". Show it in dir="ltr". */
 export function formatPct(value: string): string {
   return `${value.includes(".") ? value.replace(/\.?0+$/, "") : value}%`;

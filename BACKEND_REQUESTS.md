@@ -67,3 +67,16 @@ default value changes: no code.
 (Emails also need the web app's render route, T27, which we are building next.)
 
 **Where:** `.env.example` and the README of the API. On our side: `src/app/admin/reset-password/page.tsx`.
+
+## 5. Dashboard sales: send the combined total
+
+**What:** `GET /admin/dashboard` → `sales` has `retail_total` and `wholesale_total`, but no total for
+both. Please add `sales.total` (Money, the same final rounded USD string as the others: retail plus
+wholesale for the period), and document it in the contract.
+
+**Why:** the owner's dashboard design shows one big sales figure for the period, with the retail and
+wholesale parts under it (SRS §6.2). The web app never adds up or computes prices itself (all money
+comes from the server, rounded there), so without this field it can only show the two totals side by
+side. With `total`, the big figure shows exactly what the server counted.
+
+**Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
