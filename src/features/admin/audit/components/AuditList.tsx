@@ -12,6 +12,7 @@ import {
   TicketPercent,
   UserCog,
   UsersRound,
+  X,
 } from "lucide-react";
 import { adminMessages, adminT } from "@/features/admin/i18n";
 import { formatDateTime } from "@/lib/format";
@@ -126,8 +127,13 @@ function Changes({ log }: { log: AuditLog }) {
 
   return (
     <details className="group mt-3 rounded-lg bg-muted/50">
-      <summary className="flex h-10 cursor-pointer list-none items-center rounded-lg px-3 text-sm font-medium text-primary select-none hover:bg-muted [&::-webkit-details-marker]:hidden">
-        {t("changes.show", { count: fields.length })}
+      {/* Open, the same row says "hide" and shows an X at its end: a click anywhere on it closes the table. */}
+      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary select-none hover:bg-muted [&::-webkit-details-marker]:hidden">
+        <span className="group-open:hidden">{t("changes.show", { count: fields.length })}</span>
+        <span className="hidden group-open:inline">{t("changes.hide")}</span>
+        <span className="ms-auto hidden size-7 items-center justify-center rounded-full bg-background text-foreground ring-1 ring-foreground/10 group-open:flex">
+          <X className="size-4" aria-hidden />
+        </span>
       </summary>
       <div className="overflow-x-auto px-3 pb-3">
         <table className="w-full table-fixed border-collapse text-sm">
