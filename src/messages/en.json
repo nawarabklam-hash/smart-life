@@ -5,5 +5,129 @@
   },
   "Home": {
     "title": "Smart Life"
+  },
+  "Emails": {
+    "greeting": "Hello {name},",
+    "greetingNoName": "Hello,",
+    "footer": {
+      "contact": "To reach {store}:",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "auto": "This is an automatic message from {store}. Your reply reaches the store."
+    },
+    "order": {
+      "number": "Order number",
+      "date": "Order date",
+      "items": "Products",
+      "qty": "Qty: {qty}",
+      "subtotal": "Products",
+      "discount": "Discount",
+      "coupon": "Coupon {code}",
+      "total": "Total",
+      "totalSyp": "In Syrian pounds",
+      "payment": "Payment",
+      "delivery": "Delivery to",
+      "wholesale": "Wholesale order",
+      "methods": {
+        "cod": "Cash on delivery",
+        "shamcash": "Sham Cash"
+      },
+      "view": "View order",
+      "reason": "Reason: {reason}"
+    },
+    "events": {
+      "order_placed": {
+        "subject": "We received your order {number}",
+        "title": "Thank you for your order",
+        "intro": "We received your order and will review it.",
+        "nextCod": "We will call you to confirm the order before preparing it, and you pay on delivery.",
+        "nextShamcash": "We are checking your payment receipt and will confirm your order once it is accepted."
+      },
+      "order_receipt_rejected": {
+        "subject": "The payment receipt for order {number} was not accepted",
+        "title": "Receipt not accepted",
+        "intro": "We checked the payment receipt for your order and did not accept it.",
+        "action": "Upload a new receipt",
+        "after": "Upload a clear receipt from the order page and we will check it again."
+      },
+      "order_confirmed": {
+        "subject": "Your order {number} is confirmed",
+        "title": "Your order is confirmed",
+        "intro": "We confirmed your order and will start preparing it soon."
+      },
+      "order_preparing": {
+        "subject": "We are preparing your order {number}",
+        "title": "Preparing your order",
+        "intro": "We started preparing your order and will let you know when it is on its way."
+      },
+      "order_out_for_delivery": {
+        "subject": "Your order {number} is on its way",
+        "title": "Your order is on its way",
+        "intro": "Your order is out for delivery and will reach you soon."
+      },
+      "order_delivered": {
+        "subject": "Your order {number} was delivered",
+        "title": "Delivered",
+        "intro": "Your order was delivered. We hope you enjoy it.",
+        "warranty": "Warranty and exchange policy"
+      },
+      "order_cancelled_by_admin": {
+        "subject": "Your order {number} was cancelled",
+        "title": "Your order was cancelled",
+        "intro": "We are sorry, your order was cancelled.",
+        "refund": "The store will contact you to refund the amount."
+      },
+      "order_cancelled_by_customer": {
+        "subject": "You cancelled order {number}",
+        "title": "Your order is cancelled",
+        "intro": "We cancelled your order as you asked.",
+        "refund": "If you paid with Sham Cash, the store will contact you to refund the amount."
+      },
+      "trader_application_received": {
+        "subject": "We received your trader application",
+        "title": "Application received",
+        "intro": "We received the trader application for “{shop}” and will review it. We will email you the result."
+      },
+      "trader_approved": {
+        "subject": "Your trader account is approved",
+        "title": "Your account is approved",
+        "intro": "We approved the trader account for “{shop}”. You now see wholesale prices in the store.",
+        "action": "Shop at wholesale prices"
+      },
+      "trader_rejected": {
+        "subject": "Your trader application was not accepted",
+        "title": "Application not accepted",
+        "intro": "We reviewed the trader application for “{shop}” and did not accept it.",
+        "after": "You can update your details and apply again from your account.",
+        "action": "Apply again"
+      },
+      "trader_suspended": {
+        "subject": "Wholesale prices are paused on your account",
+        "title": "Wholesale prices paused",
+        "intro": "The trader account for “{shop}” is suspended.",
+        "after": "You can still buy at retail prices.",
+        "action": "My account"
+      },
+      "trader_reactivated": {
+        "subject": "Your wholesale prices are back",
+        "title": "Wholesale prices are back",
+        "intro": "The trader account for “{shop}” is active again, and you see wholesale prices in the store.",
+        "action": "Shop at wholesale prices"
+      },
+      "staff_invite": {
+        "subject": "Invitation to the {store} control panel",
+        "title": "Welcome to the team",
+        "intro": "Your account was added to the {store} control panel. Choose a password to sign in.",
+        "action": "Set your password",
+        "expires": "The link is valid for {hours} hours. If it expires, ask the owner to send the invite again."
+      },
+      "password_reset": {
+        "subject": "Reset your password",
+        "title": "Reset your password",
+        "intro": "You asked to set a new password for your account.",
+        "action": "Set a new password",
+        "expires": "The link is valid for {minutes} minutes. If you did not ask for this, ignore this email and your password stays the same."
+      }
+    }
   }
 }
