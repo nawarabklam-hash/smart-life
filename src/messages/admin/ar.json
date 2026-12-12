@@ -333,7 +333,8 @@
     "allClear": "كل شي ماشي، ما في شي ينتظر:",
     "periodLabel": "فترة المبيعات",
     "allProducts": "كل المنتجات",
-    "piecesOf": "{name}: {qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}"
+    "piecesOf": "{name}: {qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}",
+    "closeRange": "إغلاق الفترة المحددة"
   },
   "Notifications": {
     "title": "التنبيهات",
