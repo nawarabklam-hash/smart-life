@@ -116,6 +116,7 @@ export function CategoryForm({
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Input
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         autoComplete="off"
@@ -132,6 +133,7 @@ export function CategoryForm({
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Textarea
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         maxLength={500}
@@ -154,6 +156,7 @@ export function CategoryForm({
         <Field data-invalid={!!message("slug")}>
           <FieldLabel htmlFor={id("slug")}>{t("slug")}</FieldLabel>
           <Input
+            placeholder={t("placeholder.slug")}
             id={id("slug")}
             dir="ltr"
             autoComplete="off"
@@ -214,6 +217,7 @@ export function CategoryForm({
               <FieldLabel htmlFor={id("wholesale_discount_pct")}>{t("wholesale_discount_pct")}</FieldLabel>
               <Suffix suffix="%">
                 <Input
+                  placeholder={t("placeholder.wholesale_discount_pct")}
                   id={id("wholesale_discount_pct")}
                   dir="ltr"
                   inputMode="decimal"
@@ -229,6 +233,7 @@ export function CategoryForm({
             <Field data-invalid={!!message("wholesale_min_qty")}>
               <FieldLabel htmlFor={id("wholesale_min_qty")}>{t("wholesale_min_qty")}</FieldLabel>
               <Input
+                placeholder={t("placeholder.wholesale_min_qty")}
                 id={id("wholesale_min_qty")}
                 dir="ltr"
                 inputMode="numeric"

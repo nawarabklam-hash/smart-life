@@ -59,6 +59,7 @@ export function ShamcashSettingsForm({ shamcash }: { shamcash: ShamcashSettings 
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor={id(field)}>{t(`shamcash.${field}`)}</FieldLabel>
         <Input
+          placeholder={t(`shamcash.placeholder.${field}` as Parameters<typeof t>[0])}
           id={id(field)}
           dir={ltr ? "ltr" : undefined}
           autoComplete="off"
@@ -78,6 +79,7 @@ export function ShamcashSettingsForm({ shamcash }: { shamcash: ShamcashSettings 
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor={id(field)}>{t(`shamcash.${field}`)}</FieldLabel>
         <Textarea
+          placeholder={t(`shamcash.placeholder.${field}` as Parameters<typeof t>[0])}
           id={id(field)}
           dir={field === "instructions_en" ? "ltr" : undefined}
           rows={4}

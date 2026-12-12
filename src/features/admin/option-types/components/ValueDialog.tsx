@@ -171,6 +171,7 @@ function ValueFormBody({
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Input
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={ltr ? "ltr" : undefined}
         autoComplete="off"

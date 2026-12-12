@@ -119,6 +119,7 @@ export function ProductForm({
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Input
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         autoComplete="off"
@@ -136,6 +137,7 @@ export function ProductForm({
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Textarea
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         maxLength={options.max}
@@ -226,6 +228,7 @@ export function ProductForm({
           <Field data-invalid={!!message("slug")}>
             <FieldLabel htmlFor={id("slug")}>{t("slug")}</FieldLabel>
             <Input
+              placeholder={t("placeholder.slug")}
               id={id("slug")}
               dir="ltr"
               autoComplete="off"
@@ -239,7 +242,7 @@ export function ProductForm({
             <FieldDescription>{product ? t("slugEditHint") : t("slugNewHint")}</FieldDescription>
             <FieldError errors={message("slug")} />
           </Field>
-          {text("warranty_ar", { max: 120, hint: t("warrantyHint") })}
+          {text("warranty_ar", { max: 120 })}
           {text("warranty_en", { ltr: true, max: 120 })}
         </div>
 
@@ -270,6 +273,7 @@ export function ProductForm({
           <Field data-invalid={!!message("wholesale_min_qty")}>
             <FieldLabel htmlFor={id("wholesale_min_qty")}>{t("wholesale_min_qty")}</FieldLabel>
             <Input
+              placeholder={t("placeholder.wholesale_min_qty")}
               id={id("wholesale_min_qty")}
               dir="ltr"
               inputMode="numeric"

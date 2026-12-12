@@ -96,6 +96,7 @@ function QuickTypeFormBody({ onCancel, onCreated }: { onCancel: () => void; onCr
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={`${ids}-${field}`}>{t(field)}</FieldLabel>
       <Input
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={`${ids}-${field}`}
         dir={ltr ? "ltr" : undefined}
         autoComplete="off"

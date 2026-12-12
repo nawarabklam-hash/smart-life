@@ -95,6 +95,7 @@ export function PageForm({ page, pageKey }: { page: AdminPage; pageKey: PageKey 
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Input
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         autoComplete="off"
@@ -111,6 +112,7 @@ export function PageForm({ page, pageKey }: { page: AdminPage; pageKey: PageKey 
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Textarea
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         maxLength={500}

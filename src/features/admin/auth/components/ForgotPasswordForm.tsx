@@ -64,6 +64,7 @@ export function ForgotPasswordForm() {
         <Field data-invalid={!!error}>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input
+            placeholder={t("emailPlaceholder")}
             id="email"
             type="email"
             dir="ltr"

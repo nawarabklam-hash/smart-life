@@ -62,6 +62,7 @@ export function StoreSettingsForm({ store }: { store: StoreSettings }) {
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor={id(field)}>{options.label ?? t(`store.${field}`)}</FieldLabel>
         <Input
+          placeholder={t(`store.placeholder.${field}` as Parameters<typeof t>[0])}
           id={id(field)}
           dir={options.ltr ? "ltr" : undefined}
           inputMode={options.inputMode}

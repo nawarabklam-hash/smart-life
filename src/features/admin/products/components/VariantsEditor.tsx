@@ -183,6 +183,7 @@ export function VariantsEditor({ product, canPrices }: { product: AdminProductDe
                     </label>
                     <div className="flex gap-2">
                       <Input
+                        placeholder={t("barcodePlaceholder")}
                         id={barcodeId}
                         dir="ltr"
                         inputMode="numeric"

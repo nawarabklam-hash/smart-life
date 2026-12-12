@@ -74,6 +74,7 @@ export function ExchangeRateForm({ exchange }: { exchange: ExchangeRateSettings 
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor={`${ids}-${field}`}>{t(`exchange.${field}`)}</FieldLabel>
         <Input
+          placeholder={t(`exchange.placeholder.${field}` as Parameters<typeof t>[0])}
           id={`${ids}-${field}`}
           dir="ltr"
           inputMode="decimal"

@@ -316,10 +316,11 @@ function ReasonField({
   error,
   ...props
 }: React.ComponentProps<typeof Textarea> & { id: string; label: string; error: Array<{ message: string }> | undefined }) {
+  const t = useTranslations("Order.form");
   return (
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Textarea id={id} rows={3} maxLength={1000} className="min-h-24 text-base md:text-base" aria-invalid={!!error} {...props} />
+      <Textarea placeholder={t("reasonPlaceholder")} id={id} rows={3} maxLength={1000} className="min-h-24 text-base md:text-base" aria-invalid={!!error} {...props} />
       <FieldError errors={error} />
     </Field>
   );

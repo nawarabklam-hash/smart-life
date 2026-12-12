@@ -105,3 +105,17 @@ decision (it already sends it for one order); the web app will not guess it from
 
 **Where:** `src/features/admin/orders/components/OrdersTable.tsx` (the button goes in the last column, where
 the time is shown until then).
+
+## 8. Dashboard: count "confirmed" and "preparing" apart
+
+**What:** `GET /admin/dashboard` → `pending.confirmed_not_shipped` counts CONFIRMED **and** PREPARING
+orders together. Please send the two counts apart, for example `pending.confirmed` (accepted, not started
+yet) and `pending.preparing` (being prepared), and document them in the contract. The combined field can
+stay for compatibility.
+
+**Why:** the owner wants to see on the home page how many accepted orders are not started yet and how many
+are being prepared, as two rows. Each row then opens the orders list on its own status tab, like every
+other row. Today this row opens nothing: one status shows only part of its count (see item 1). With two
+counts it works without item 1.
+
+**Where:** `src/features/admin/dashboard/components/PendingList.tsx`.
