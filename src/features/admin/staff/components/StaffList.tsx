@@ -21,6 +21,8 @@ import { staffFormSchema, type StaffForm, type StaffMember } from "../schemas";
 type Open = { kind: "add" } | { kind: StaffAction; member: StaffMember } | null;
 type Done = "added" | StaffAction;
 
+const tabs = ["active", "disabled"] as const;
+
 /**
  * The staff accounts (SRS §4.5): name, email, status, whether the password is set yet, and the last
  * sign-in. The owner adds one (an invite email follows), disables or enables it, and sends the
@@ -35,6 +37,8 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<Done | null>(null);
   const [pendingId, setPendingId] = useState<number | null>(null);
+  // Two tabs: working staff, and disabled ones (people who left; SRS §4.5, never deleted).
+  const [tab, setTab] = useState<(typeof tabs)[number]>("active");
   const [refreshing, startRefresh] = useTransition();
   const add = useAddStaff();
   const action = useStaffAction(pendingId ?? 0);
@@ -67,11 +71,11 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
   }
 
   const state = { busy, error };
-  // Working staff first; disabled ones (people who left) below, as "former staff" (SRS §4.5: never deleted).
   const current = staff.filter((member) => member.status === "active");
   const former = staff.filter((member) => member.status !== "active");
+  const shown = tab === "active" ? current : former;
 
-  // One account. A former member's name is grey on a grey list (no opacity: text keeps its AA contrast).
+  // One account. A disabled member's name is grey on a grey list (no opacity: text keeps its AA contrast).
   const row = (member: StaffMember) => {
     const active = member.status === "active";
     return (
@@ -151,24 +155,40 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
           <p className="mt-3 text-soft-foreground">{t("empty")}</p>
         </div>
       ) : (
-        <>
-          {current.length ? (
-            <ul className="divide-y overflow-hidden rounded-xl ring-1 ring-foreground/10">{current.map(row)}</ul>
-          ) : (
-            <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-soft-foreground">{t("noActive")}</p>
-          )}
-          {former.length ? (
-            <section aria-labelledby="former-staff" className="grid gap-2 pt-2">
-              <div>
-                <h2 id="former-staff" className="text-base font-semibold">
-                  {t("former.title")} <span className="text-sm font-normal text-soft-foreground">({former.length})</span>
-                </h2>
-                <p className="text-sm text-soft-foreground">{t("former.hint")}</p>
-              </div>
-              <ul className="divide-y overflow-hidden rounded-xl bg-muted/40 ring-1 ring-foreground/10">{former.map(row)}</ul>
-            </section>
-          ) : null}
-        </>
+        <div className="grid gap-3">
+          <div role="tablist" aria-label={t("tabsLabel")} className="flex w-max max-w-full gap-1 overflow-x-auto rounded-xl bg-muted p-1">
+            {tabs.map((name) => (
+              <button
+                key={name}
+                id={`staff-tab-${name}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === name}
+                aria-controls="staff-panel"
+                onClick={() => setTab(name)}
+                className={cn(
+                  "flex h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
+                  tab === name ? "bg-background text-foreground shadow-sm" : "text-soft-foreground hover:text-foreground",
+                )}
+              >
+                {t(`tabs.${name}`)}
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums">{(name === "active" ? current : former).length}</span>
+              </button>
+            ))}
+          </div>
+          <div id="staff-panel" role="tabpanel" aria-labelledby={`staff-tab-${tab}`} className="grid gap-2">
+            {tab === "disabled" ? <p className="text-sm text-soft-foreground">{t("former.hint")}</p> : null}
+            {shown.length ? (
+              <ul className={cn("divide-y overflow-hidden rounded-xl ring-1 ring-foreground/10", tab === "disabled" && "bg-muted/40")}>
+                {shown.map(row)}
+              </ul>
+            ) : (
+              <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-soft-foreground">
+                {tab === "active" ? t("noActive") : t("noFormer")}
+              </p>
+            )}
+          </div>
+        </div>
       )}
 
       <Dialog
