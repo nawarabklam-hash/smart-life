@@ -25,7 +25,7 @@ export async function SettingsScreen() {
           <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
           <p className="text-sm text-soft-foreground">{t("intro")}</p>
         </div>
-        <nav aria-label={t("title")} className="-mx-1 overflow-x-auto px-1 pb-1">
+        <nav aria-label={t("title")} className="-m-1 overflow-x-auto p-1">
           <ul className="flex w-max gap-2">
             {sections.map((section) => (
               <li key={section}>
