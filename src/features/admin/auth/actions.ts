@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api/server";
 import { isProduction } from "@/lib/env";
 import type { components } from "@/lib/api/schema";
 import { adminLocale, adminT } from "../i18n";
-import { forgotSchema, loginSchema } from "./schemas";
+import { changePasswordSchema, forgotSchema, loginSchema } from "./schemas";
 import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, getAdminToken } from "./session";
 
 type AdminAuthResponse = components["schemas"]["AdminAuthResponse"];
@@ -96,6 +96,33 @@ export async function adminResetPassword(input: { token: string; email: string; 
     await apiFetch({ path: "/admin/auth/reset-password", method: "POST", locale: adminLocale, body: input, handleNotFound: true });
     return { ok: true };
   } catch (error) {
+    if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
+    return { ok: false, message: adminT("Password")("error.generic") };
+  }
+}
+
+/**
+ * The signed-in admin changes their own password: PUT /admin/me/password with the current one.
+ * The server signs out the account's other sessions and keeps this one, so the cookie stays.
+ * A wrong current password comes back as VALIDATION_FAILED on `current_password`.
+ */
+export async function adminChangePassword(input: { current_password: string; password: string; confirm: string }): Promise<PasswordState> {
+  const parsed = changePasswordSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: adminT("Password")("error.generic") };
+  const token = await getAdminToken();
+  if (!token) redirect("/admin/login");
+  try {
+    await apiFetch({
+      path: "/admin/me/password",
+      method: "PUT",
+      locale: adminLocale,
+      token,
+      body: { current_password: parsed.data.current_password, password: parsed.data.password },
+      handleNotFound: true,
+    });
+    return { ok: true };
+  } catch (error) {
+    if (isApiError(error) && error.status === 401) redirect("/admin/login");
     if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
     return { ok: false, message: adminT("Password")("error.generic") };
   }

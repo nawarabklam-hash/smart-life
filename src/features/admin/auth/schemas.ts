@@ -22,3 +22,9 @@ export const resetSchema = z
   .object({ password: z.string().min(8, "passwordMin"), confirm: z.string() })
   .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "mismatch" });
 export type ResetInput = z.infer<typeof resetSchema>;
+
+/** Change one's own password while signed in (PUT /admin/me/password: the current one, then at least 8). */
+export const changePasswordSchema = z
+  .object({ current_password: z.string().min(1, "currentRequired"), password: z.string().min(8, "passwordMin"), confirm: z.string() })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "mismatch" });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

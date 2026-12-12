@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LogOut } from "lucide-react";
+import { KeyRound, LogOut } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import {
   Sidebar,
@@ -62,6 +62,17 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
           <div className="font-medium">{user.name}</div>
           <div className="text-muted-foreground">{t(user.type === "owner" ? "Shell.owner" : "Shell.staff")}</div>
         </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={pathname === "/admin/password"}
+              render={<Link href="/admin/password" onClick={() => setOpenMobile(false)} />}
+            >
+              <KeyRound />
+              <span>{t("Shell.password")}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <form action={adminLogout}>
           <SidebarMenuButton type="submit">
             <LogOut />
