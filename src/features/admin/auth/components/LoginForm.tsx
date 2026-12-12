@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -98,6 +99,9 @@ export function LoginForm() {
             </button>
           </div>
           <FieldError errors={fieldError("password")} />
+          <Link href="/admin/forgot-password" className="self-start text-sm font-medium text-primary hover:underline">
+            {t("forgot")}
+          </Link>
         </Field>
 
         <Button type="submit" size="lg" disabled={pending} className="h-11 w-full text-base">

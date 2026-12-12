@@ -6,6 +6,7 @@ const storeLanguages = createMiddleware(routing);
 
 /** Same name as ADMIN_COOKIE in features/admin/auth/session.ts (that file is server-only). */
 const ADMIN_COOKIE = "sl_admin";
+const publicAdminPages = new Set(["/admin/login", "/admin/forgot-password", "/admin/reset-password"]);
 
 /**
  * Runs before every page.
@@ -17,8 +18,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    const isLogin = pathname === "/admin/login";
-    if (!isLogin && !request.cookies.has(ADMIN_COOKIE)) {
+    // Pages for someone not signed in yet: sign in, and set a password from an emailed link.
+    const isPublic = publicAdminPages.has(pathname);
+    if (!isPublic && !request.cookies.has(ADMIN_COOKIE)) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
     return NextResponse.next();

@@ -10,3 +10,15 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** Forgot password (openapi: /admin/auth/forgot-password). Error keys are under "Password.error". */
+export const forgotSchema = z.object({
+  email: z.string().trim().min(1, "emailRequired").pipe(z.email("emailInvalid")),
+});
+export type ForgotInput = z.infer<typeof forgotSchema>;
+
+/** A new password from a reset link or a staff invite (ResetPasswordRequest: at least 8 characters). */
+export const resetSchema = z
+  .object({ password: z.string().min(8, "passwordMin"), confirm: z.string() })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "mismatch" });
+export type ResetInput = z.infer<typeof resetSchema>;
