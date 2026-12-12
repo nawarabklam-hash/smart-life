@@ -12,6 +12,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ad
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { Textarea } from "@/components/admin/ui/textarea";
+import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useSaveProduct } from "../hooks";
@@ -129,6 +130,31 @@ export function ProductForm({
         {...form.register(field)}
       />
       {options.hint ? <FieldDescription>{options.hint}</FieldDescription> : null}
+      <FieldError errors={message(field)} />
+    </Field>
+  );
+
+  const richText = (field: "description_ar" | "description_en", dir: "rtl" | "ltr") => (
+    <Field data-invalid={!!message(field)}>
+      {/* The editor is a contenteditable box, not an input: the label names it through aria-labelledby. */}
+      <FieldLabel id={`${id(field)}-label`} htmlFor={id(field)}>
+        {t(field)}
+      </FieldLabel>
+      <Controller
+        control={form.control}
+        name={field}
+        render={({ field: control }) => (
+          <RichTextEditor
+            id={id(field)}
+            value={control.value}
+            onChange={control.onChange}
+            dir={dir}
+            placeholder={t(`placeholder.${field}`)}
+            invalid={!!message(field)}
+            labelledBy={`${id(field)}-label`}
+          />
+        )}
+      />
       <FieldError errors={message(field)} />
     </Field>
   );
@@ -256,8 +282,8 @@ export function ProductForm({
       </FormGroup>
 
       <FormGroup title={t("group.description")} hint={t("descriptionHint")}>
-        {longText("description_ar", { rows: 6, max: 65000 })}
-        {longText("description_en", { ltr: true, rows: 6, max: 65000 })}
+        {richText("description_ar", "rtl")}
+        {richText("description_en", "ltr")}
       </FormGroup>
 
       {canPrices ? (

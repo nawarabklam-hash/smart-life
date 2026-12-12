@@ -32,7 +32,16 @@ type Archived = { id: number; label_ar: string };
  * be archived). A missing value can be added here, as the contract allows, and so can a missing type
  * (owner's request).
  */
-export function OptionsEditor({ product, types: serverTypes }: { product: AdminProductDetail; types: AdminOptionType[] }) {
+export function OptionsEditor({
+  product,
+  types: serverTypes,
+  bare = false,
+}: {
+  product: AdminProductDetail;
+  types: AdminOptionType[];
+  /** Inside another card (the product page's price card): no frame and no title of its own. */
+  bare?: boolean;
+}) {
   const t = useTranslations("Products.options");
   const router = useRouter();
   const save = useSetProductOptions(product.id);
@@ -109,8 +118,11 @@ export function OptionsEditor({ product, types: serverTypes }: { product: AdminP
   }
 
   return (
-    <section className="grid gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5" aria-labelledby={`options-${product.id}`}>
-      <div>
+    <section
+      className={bare ? "grid gap-4" : "grid gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5"}
+      aria-labelledby={`options-${product.id}`}
+    >
+      <div className={bare ? "sr-only" : undefined}>
         <h2 id={`options-${product.id}`} className="text-base font-semibold">
           {t("title")}
         </h2>
