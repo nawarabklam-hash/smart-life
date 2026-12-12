@@ -1,20 +1,16 @@
-import { Layers } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { adminT } from "@/features/admin/i18n";
-import { DeleteProduct } from "../components/DeleteProduct";
+import { ProductMoreMenu } from "../components/DeleteProduct";
 import { DuplicateProduct } from "../components/DuplicateProduct";
-import { OptionsEditor } from "../components/OptionsEditor";
-import { ProductForm } from "../components/ProductForm";
-import { VisibilitySwitch } from "../components/ProductSwitches";
-import { PublishStatus } from "../components/PublishStatus";
-import { VariantsEditor } from "../components/VariantsEditor";
+import { ProductEditor } from "../components/ProductEditor";
+import { PublishBadge } from "../components/ProductRowParts";
 import { productAccess, productId } from "../load";
 import { getProduct, listCatalogRefs, listOptionTypeRefs } from "../services";
 
 /**
- * /admin/products/{id} (SRS §6.5): what keeps it out of the store, visibility, "copy the product",
- * delete (owner only, a product no order has), its options and variants with prices, then its form.
- * Pictures come in the next step of the panel.
+ * /admin/products/{id} (SRS §6.5), owner's design: the name with where it stands in the store,
+ * "copy" and a "•••" menu (delete: owner only, a product no order has), then the editor: info and
+ * prices on the main side, readiness and settings on the side, one save bar. Pictures come next.
  */
 export async function ProductScreen({ params }: { params: Promise<{ id: string }> }) {
   const t = adminT("Products");
@@ -23,34 +19,21 @@ export async function ProductScreen({ params }: { params: Promise<{ id: string }
   const [product, refs, optionTypes] = await Promise.all([getProduct(token, id), listCatalogRefs(token), listOptionTypeRefs(token)]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-3">
+    <div className="mx-auto max-w-6xl space-y-5">
+      <header className="space-y-2">
         <BackLink list="/admin/products" label={t("back")} />
-        <h1 className="text-2xl/8 font-semibold">{product.name_ar}</h1>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <VisibilitySwitch id={product.id} name={product.name_ar ?? ""} visible={product.is_visible} />
-          <div className="flex flex-wrap items-start gap-2 sm:ms-auto">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="min-w-0 text-2xl/8 font-semibold break-words">{product.name_ar}</h1>
+          <PublishBadge product={product} />
+          <div className="ms-auto flex items-start gap-2">
             <DuplicateProduct id={product.id} />
             {/* Owner only, and only a product no order has: the others cannot be deleted anyway (409). */}
-            {canDelete && !product.has_orders ? <DeleteProduct id={product.id} name={product.name_ar ?? ""} /> : null}
+            {canDelete && !product.has_orders ? <ProductMoreMenu id={product.id} name={product.name_ar ?? ""} /> : null}
           </div>
         </div>
       </header>
 
-      <PublishStatus product={product} />
-
-      <OptionsEditor product={product} types={optionTypes} />
-      <VariantsEditor product={product} canPrices={canPrices} />
-
-      <div className="flex items-start gap-3 rounded-xl bg-muted/60 px-4 py-3">
-        <Layers className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-        <p className="text-sm/6">
-          <span className="block font-semibold">{t("later.title")}</span>
-          <span className="text-soft-foreground">{t("later.text")}</span>
-        </p>
-      </div>
-
-      <ProductForm product={product} categories={refs.categories} brands={refs.brands} canPrices={canPrices} />
+      <ProductEditor product={product} categories={refs.categories} brands={refs.brands} optionTypes={optionTypes} canPrices={canPrices} />
     </div>
   );
 }

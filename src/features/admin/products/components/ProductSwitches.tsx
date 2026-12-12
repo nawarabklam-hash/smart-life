@@ -5,7 +5,7 @@ import { useSetProductVisibility } from "../hooks";
 import { StateSwitch } from "@/components/admin/StateSwitch";
 
 /** Show or hide a product in the store (SRS §6.5). */
-export function VisibilitySwitch({ id, name, visible }: { id: number; name: string; visible: boolean }) {
+export function VisibilitySwitch({ id, name, visible, disabled }: { id: number; name: string; visible: boolean; disabled?: boolean }) {
   const t = useTranslations("Products.visibility");
   const mutation = useSetProductVisibility(id);
   return (
@@ -16,6 +16,7 @@ export function VisibilitySwitch({ id, name, visible }: { id: number; name: stri
       offText={t("hidden")}
       errorText={t("error")}
       mutation={mutation}
+      disabled={disabled}
     />
   );
 }

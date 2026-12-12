@@ -19,6 +19,7 @@ export function StateSwitch({
   offText,
   errorText,
   mutation,
+  disabled = false,
 }: {
   checked: boolean;
   /** Read by screen readers, e.g. "إظهار «آيفون» في المتجر". */
@@ -27,6 +28,8 @@ export function StateSwitch({
   offText: string;
   errorText: string;
   mutation: UseMutationResult<unknown, Error, boolean>;
+  /** Not switchable now (e.g. a product that cannot be published yet). */
+  disabled?: boolean;
 }) {
   const router = useRouter();
   const [shown, setShown] = useState(checked);
@@ -54,11 +57,11 @@ export function StateSwitch({
 
   return (
     <span className="inline-grid gap-1">
-      <label className="inline-flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap">
+      <label className="inline-flex cursor-pointer items-center has-disabled:cursor-not-allowed gap-2 text-sm whitespace-nowrap">
         <Switch
           checked={shown}
           onCheckedChange={change}
-          disabled={mutation.isPending || refreshing}
+          disabled={disabled || mutation.isPending || refreshing}
           aria-label={label}
           onClick={(event) => event.stopPropagation()}
         />

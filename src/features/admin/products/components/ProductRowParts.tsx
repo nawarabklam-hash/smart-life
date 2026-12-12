@@ -20,7 +20,7 @@ const badge = "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 t
  * Where the product stands in the store: published (visible and complete), hidden, or not ready
  * (a publish condition is missing, from the server). "Not ready" opens the checklist on hover or tap.
  */
-export function PublishBadge({ product }: { product: AdminProductListItem }) {
+export function PublishBadge({ product }: { product: Pick<AdminProductListItem, "missing_requirements" | "is_visible"> }) {
   const t = useTranslations("Products");
   const missing = product.missing_requirements;
 
