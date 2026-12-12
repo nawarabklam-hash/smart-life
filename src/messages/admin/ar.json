@@ -67,25 +67,27 @@
     "searchPlaceholder": "رقم الطلب، اسم الزبون أو هاتفه",
     "filters": "الفلاتر",
     "apply": "تطبيق",
-    "clear": "مسح الكل",
+    "clear": "مسح الفلاتر",
     "any": "الكل",
     "from": "من تاريخ",
     "to": "إلى تاريخ",
     "filter": {
       "status": "الحالة",
       "type": "النوع",
-      "payment_method": "طريقة الدفع",
-      "governorate_id": "المحافظة"
+      "payment_method": "الدفع",
+      "governorate_id": "المحافظة",
+      "date": "التاريخ"
     },
     "column": {
-      "number": "رقم الطلب",
+      "number": "الطلب",
       "date": "التاريخ",
       "customer": "الزبون",
       "governorate": "المحافظة",
       "type": "النوع",
       "payment": "الدفع",
       "total": "المجموع",
-      "status": "الحالة"
+      "status": "الحالة",
+      "time": "الوقت"
     },
     "status": {
       "PENDING_RECEIPT_REVIEW": "وصل بانتظار المراجعة",
@@ -106,7 +108,19 @@
       "shamcash": "شام كاش"
     },
     "empty": "لا طلبات بعد.",
-    "emptyFiltered": "لا طلبات تطابق البحث أو الفلاتر."
+    "emptyFiltered": "لا طلبات تطابق البحث أو الفلاتر.",
+    "tabsLabel": "حالة الطلب",
+    "tab": {
+      "all": "الكل",
+      "PENDING_RECEIPT_REVIEW": "وصولات للمراجعة",
+      "PENDING_CONFIRMATION": "بانتظار التأكيد",
+      "CONFIRMED": "مؤكدة",
+      "PREPARING": "قيد التجهيز",
+      "OUT_FOR_DELIVERY": "بالطريق",
+      "DELIVERED": "تم التسليم",
+      "RECEIPT_REJECTED": "وصولات مرفوضة",
+      "CANCELLED": "ملغاة"
+    }
   },
   "PageError": {
     "title": "تعذّر تحميل الصفحة",

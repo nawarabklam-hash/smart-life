@@ -80,3 +80,28 @@ comes from the server, rounded there), so without this field it can only show th
 side. With `total`, the big figure shows exactly what the server counted.
 
 **Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
+
+## 6. Orders list: how many orders in each status
+
+**What:** `GET /admin/orders` → `meta` has `total` for the current filter only. Please add the number
+of orders per status for the same search and filters (everything except `status` itself), for example
+`meta.status_counts: { "PENDING_CONFIRMATION": 11, "CONFIRMED": 4, ... }`, and document it in the contract.
+
+**Why:** the owner's design for the orders list has one tab per status with its count ("بانتظار التأكيد 11").
+Today the only way to get those numbers is one extra request per status on every page load (eight
+requests), which makes the list slow. One field in the response the list already loads avoids that.
+
+**Where:** `src/features/admin/orders/components/StatusTabs.tsx` (the tabs show no counts until then).
+
+## 7. Orders list: the allowed actions on each row
+
+**What:** `GET /admin/orders` → each `AdminOrderListItem` has no `available_actions`. Please add it, the
+same field and values as in `AdminOrderDetail` (for example `advance` with its next status), and document
+it in the contract.
+
+**Why:** the owner's design puts the next step as a button on the row (for example "شحن" on a confirmed
+order), so the team can move orders forward from the list. Which actions are allowed is the server's
+decision (it already sends it for one order); the web app will not guess it from the status.
+
+**Where:** `src/features/admin/orders/components/OrdersTable.tsx` (the button goes in the last column, where
+the time is shown until then).

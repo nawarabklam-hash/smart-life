@@ -6,13 +6,15 @@ import { ListPagination } from "@/components/admin/ListPagination";
 import { isApiError } from "@/lib/api/errors";
 import { OrdersFilters } from "../components/OrdersFilters";
 import { OrdersTable } from "../components/OrdersTable";
+import { StatusTabs } from "../components/StatusTabs";
 import { filterKeys, ordersHref, parseOrdersQuery, type OrdersQuery } from "../schemas";
 import { listOrders } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * /admin/orders (SRS §6.4): every order, newest first, with search, filters and pages.
+ * /admin/orders (SRS §6.4): every order, newest first and grouped by day, with a tab per status,
+ * search, filter chips and pages.
  * Per request (token, search params), rendered inside the panel's <Suspense>.
  */
 export async function OrdersScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -36,6 +38,8 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
         <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
         <p className="text-sm text-soft-foreground">{t("count", { count: orders.meta.total })}</p>
       </header>
+
+      <StatusTabs query={query} />
 
       <OrdersFilters key={formKey} query={query} governorates={governorates} />
 

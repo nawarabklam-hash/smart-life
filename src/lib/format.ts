@@ -82,6 +82,13 @@ export function formatDate(date: string): string {
   return dateOnly.format(new Date(date));
 }
 
+const timeOnly = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Damascus" });
+
+/** "8:16 م": the Damascus time of day only, for rows already grouped by day. */
+export function formatTime(date: string): string {
+  return timeOnly.format(new Date(date));
+}
+
 /**
  * Two Damascus days as one range, the shared parts written once: "1 – 12 كانون الأول 2026".
  * For Y-m-d strings from the API (a day, not an instant).
