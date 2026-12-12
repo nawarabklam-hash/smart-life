@@ -262,19 +262,18 @@
     "pendingTitle": "ما ينتظر إجراء",
     "pending": {
       "receipts_to_review": "وصولات بانتظار المراجعة",
-      "cod_to_confirm": "طلبات دفع عند الاستلام بانتظار التأكيد",
+      "cod_to_confirm": "طلبات دفع عند الاستلام",
       "confirmed_not_shipped": "طلبات مؤكدة لم تخرج للتوصيل",
       "out_for_delivery": "طلبات بالطريق",
-      "receipts_rejected": "وصولات مرفوضة تنتظر الزبون",
-      "products_pending_pricing": "منتجات تنتظر التسعير",
-      "traders_pending": "طلبات تجار بانتظار الموافقة"
+      "receipts_rejected": "وصولات مرفوضة",
+      "products_pending_pricing": "منتجات بلا سعر",
+      "traders_pending": "طلبات تجار جديدة"
     },
     "salesTitle": "المبيعات",
-    "range": "من <d>{from}</d> إلى <d>{to}</d>",
     "period": {
       "today": "اليوم",
-      "week": "هذا الأسبوع",
-      "month": "هذا الشهر",
+      "week": "الأسبوع",
+      "month": "الشهر",
       "custom": "فترة محددة"
     },
     "from": "من",
@@ -285,7 +284,39 @@
     "wholesaleTotal": "مبيعات الجملة",
     "topProducts": "الأكثر طلبًا",
     "pieces": "{qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}",
-    "noSales": "لا مبيعات في هذه الفترة."
+    "noSales": "لا مبيعات في هذه الفترة.",
+    "pendingHint": {
+      "receipts_to_review": "زبائن دفعوا بشام كاش، شوف الوصل وأكّد أو ارفض",
+      "cod_to_confirm": "بانتظار تأكيدك قبل التجهيز",
+      "confirmed_not_shipped": "مؤكدة أو قيد التجهيز، لسا ما طلعت",
+      "out_for_delivery": "عَلّمها «تم التسليم» لما توصل",
+      "receipts_rejected": "بانتظار الزبون يرفع وصل جديد",
+      "products_pending_pricing": "ما رح تظهر للزبائن قبل التسعير",
+      "traders_pending": "بانتظار موافقتك على حساب الجملة"
+    },
+    "pendingAction": {
+      "receipts_to_review": "مراجعة",
+      "cod_to_confirm": "تأكيد",
+      "out_for_delivery": "عرض",
+      "receipts_rejected": "عرض",
+      "products_pending_pricing": "تسعير",
+      "traders_pending": "مراجعة",
+      "confirmed_not_shipped": "عرض"
+    },
+    "pendingShort": {
+      "receipts_to_review": "وصولات المراجعة",
+      "cod_to_confirm": "الدفع عند الاستلام",
+      "confirmed_not_shipped": "طلبات مؤكدة",
+      "out_for_delivery": "طلبات بالطريق",
+      "receipts_rejected": "وصولات مرفوضة",
+      "products_pending_pricing": "منتجات بلا سعر",
+      "traders_pending": "طلبات التجار"
+    },
+    "nothingPending": "لا شي معلّق:",
+    "allClear": "كل شي ماشي، ما في شي ينتظر:",
+    "periodLabel": "فترة المبيعات",
+    "allProducts": "كل المنتجات",
+    "piecesOf": "{name}: {qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}"
   },
   "Notifications": {
     "title": "التنبيهات",
