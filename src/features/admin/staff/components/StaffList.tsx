@@ -87,7 +87,7 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
             >
               {t(`status.${member.status}`)}
             </span>
-            {member.has_password === false ? (
+            {member.has_password === false && active ? (
               <span className="inline-flex h-6 items-center gap-1 rounded-full bg-warning-soft px-2.5 text-xs/none font-semibold text-warning">
                 <KeyRound className="size-3.5" aria-hidden />
                 {t("noPassword")}
