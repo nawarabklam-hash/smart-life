@@ -6,13 +6,14 @@ import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
 import { ProductsFilters } from "../components/ProductsFilters";
 import { ProductsTable } from "../components/ProductsTable";
+import { ProductTabs } from "../components/ProductTabs";
 import { productAccess } from "../load";
 import { isFiltered, parseProductsQuery, productsHref } from "../schemas";
 import { listCatalogRefs, listProducts } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-/** /admin/products (SRS §6.5): the products, with search, filters and pages. */
+/** /admin/products (SRS §6.5): the products, with tabs, search, filter chips and pages. */
 export async function ProductsScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Products");
   const { token } = await productAccess();
@@ -31,6 +32,8 @@ export async function ProductsScreen({ searchParams }: { searchParams: Promise<S
           {t("new")}
         </Link>
       </header>
+
+      <ProductTabs query={query} />
 
       <ProductsFilters
         key={JSON.stringify({ ...query, page: undefined })}
