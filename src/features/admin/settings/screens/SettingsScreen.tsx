@@ -25,13 +25,13 @@ export async function SettingsScreen() {
           <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
           <p className="text-sm text-soft-foreground">{t("intro")}</p>
         </div>
-        <nav aria-label={t("title")} className="-mx-1 overflow-x-auto px-1 pb-1">
+        <nav aria-label={t("title")} className="-m-1 overflow-x-auto p-1">
           <ul className="flex w-max gap-2">
             {sections.map((section) => (
               <li key={section}>
                 <a
                   href={`#${anchors[section]}`}
-                  className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap ring-1 ring-foreground/15 transition-colors duration-300 hover:bg-muted"
+                  className="inline-flex h-9 items-center rounded-full bg-sidebar-accent px-3.5 text-sm font-semibold whitespace-nowrap text-primary ring-1 ring-primary/25 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
                   {t(`sections.${section}`)}
                 </a>
