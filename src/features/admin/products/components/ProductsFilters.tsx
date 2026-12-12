@@ -1,24 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Search } from "lucide-react";
-import { Button } from "@/components/admin/ui/button";
-import { Checkbox } from "@/components/admin/ui/checkbox";
+import { Search, X } from "lucide-react";
+import { Choices, FilterChip } from "@/components/admin/FilterChip";
 import { Input } from "@/components/admin/ui/input";
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/admin/ui/native-select";
-import { cn } from "@/lib/utils";
 import { BarcodeScanButton } from "./BarcodeScanButton";
-import { parseProductsQuery, productsHref, type AdminBrand, type AdminCategory, type ProductsQuery } from "../schemas";
-
-const fieldClass = "h-10 rounded-lg bg-background";
-const selectClass = "w-full [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-background";
-const flag = (value: boolean | undefined) => (value === undefined ? "" : value ? "1" : "0");
+import { productsHref, type AdminBrand, type AdminCategory, type ProductsQuery } from "../schemas";
 
 /**
- * Search (name, model or barcode, typed or scanned with the camera) and the filters of SRS §6.5: category, brand, visibility,
- * availability, "awaiting pricing" and "missing a publish condition". A plain GET form, so it works
- * before the JS loads. With JS, submitting builds a clean URL and goes back to page 1.
+ * Search (name, model or barcode, typed or scanned with the camera) and one chip per filter:
+ * category, brand, availability (SRS §6.5). Visibility, "awaiting pricing" and "missing a publish
+ * condition" are the tabs above. Every change goes back to page 1; the search is a plain GET form
+ * that keeps the tab and the chips, so it works before the JS loads.
  */
 export function ProductsFilters({
   query,
@@ -32,39 +27,36 @@ export function ProductsFilters({
   const t = useTranslations("Products");
   const tScan = useTranslations("Products.scan");
   const router = useRouter();
+  const go = (change: Partial<ProductsQuery>) => router.push(productsHref({ ...query, ...change, page: 1 }));
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = Object.fromEntries(
-      [...new FormData(event.currentTarget)].map(([key, value]) => [key, typeof value === "string" ? value : ""]),
-    );
-    router.push(productsHref({ ...parseProductsQuery(values), page: 1 }));
-  }
-
-  const select = (name: string, label: string, value: string, options: [string, string][]) => (
-    <label className="min-w-0">
-      <span className="sr-only">{label}</span>
-      <NativeSelect name={name} defaultValue={value} className={selectClass}>
-        {options.map(([optionValue, text]) => (
-          <NativeSelectOption key={optionValue} value={optionValue}>
-            {text}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </label>
-  );
-
-  const check = (name: "pending_pricing" | "incomplete", label: string) => (
-    <label className="flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm ring-1 ring-foreground/10 has-data-checked:bg-primary/5 has-data-checked:ring-primary/40">
-      <Checkbox name={name} value="1" defaultChecked={query[name] === true} />
-      {label}
-    </label>
-  );
+  const categoryOptions = categories.flatMap((top) => [
+    { value: top.id ?? 0, label: top.name_ar ?? "" },
+    ...(top.children ?? []).map((child) => ({ value: child.id ?? 0, label: `— ${child.name_ar ?? ""}` })),
+  ]);
+  const category = categoryOptions.find((option) => option.value === query.category_id)?.label.replace(/^— /, "");
+  const brand = brands.find((item) => item.id === query.brand_id)?.name_ar ?? undefined;
+  const availability = query.is_available === undefined ? undefined : query.is_available ? "available" : "unavailable";
+  const chipsSet = query.category_id !== undefined || query.brand_id !== undefined || query.is_available !== undefined;
+  // "Clear" keeps the tab: only the search and the chips are reset.
+  const tabOnly = { is_visible: query.is_visible, pending_pricing: query.pending_pricing, incomplete: query.incomplete };
 
   return (
-    <form action="/admin/products" onSubmit={onSubmit} className="grid gap-2">
-      <div className="flex gap-2">
-        <label className="relative min-w-0 flex-1">
+    <div className="flex flex-wrap items-center gap-2">
+      <form
+        action="/admin/products"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+          go({ q: q || undefined });
+        }}
+        className="relative min-w-0 flex-1 basis-full sm:basis-64"
+      >
+        {Object.entries(query).map(([key, value]) =>
+          key === "q" || key === "page" || value === undefined ? null : (
+            <input key={key} type="hidden" name={key} value={typeof value === "boolean" ? (value ? "1" : "0") : String(value)} />
+          ),
+        )}
+        <label className="block">
           <span className="sr-only">{t("searchLabel")}</span>
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -73,59 +65,71 @@ export function ProductsFilters({
             defaultValue={query.q}
             placeholder={t("searchPlaceholder")}
             enterKeyHint="search"
-            className={cn(fieldClass, "ps-10")}
+            className="h-10 rounded-lg bg-background ps-10 pe-12"
           />
         </label>
+        {/* The camera scan sits inside the search box, at its end. */}
         <BarcodeScanButton
           label={tScan("search")}
-          onDetected={(code) => router.push(productsHref({ ...query, q: code, page: 1 }))}
+          onDetected={(code) => go({ q: code })}
+          className="absolute end-1 top-1/2 size-8 -translate-y-1/2 border-0 bg-transparent text-primary shadow-none hover:bg-primary/5"
         />
-        <Button type="submit" className="h-10 rounded-lg px-4">
-          {t("apply")}
-        </Button>
-      </div>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <label className="min-w-0">
-          <span className="sr-only">{t("filter.category")}</span>
-          <NativeSelect name="category_id" defaultValue={query.category_id ? String(query.category_id) : ""} className={selectClass}>
-            <NativeSelectOption value="">{t("filter.categoryAll")}</NativeSelectOption>
-            {categories.map((top) =>
-              top.children?.length ? (
-                <NativeSelectOptGroup key={top.id} label={top.name_ar ?? ""}>
-                  <NativeSelectOption value={String(top.id)}>{top.name_ar}</NativeSelectOption>
-                  {top.children.map((child) => (
-                    <NativeSelectOption key={child.id} value={String(child.id)}>
-                      {child.name_ar}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelectOptGroup>
-              ) : (
-                <NativeSelectOption key={top.id} value={String(top.id)}>
-                  {top.name_ar}
-                </NativeSelectOption>
-              ),
-            )}
-          </NativeSelect>
-        </label>
-        {select("brand_id", t("filter.brand"), query.brand_id ? String(query.brand_id) : "", [
-          ["", t("filter.brandAll")],
-          ...brands.map((brand): [string, string] => [String(brand.id), brand.name_ar ?? ""]),
-        ])}
-        {select("is_visible", t("filter.visibility"), flag(query.is_visible), [
-          ["", t("filter.visibilityAll")],
-          ["1", t("filter.visible")],
-          ["0", t("filter.hidden")],
-        ])}
-        {select("is_available", t("filter.availability"), flag(query.is_available), [
-          ["", t("filter.availabilityAll")],
-          ["1", t("filter.available")],
-          ["0", t("filter.unavailable")],
-        ])}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {check("pending_pricing", t("filter.pendingPricing"))}
-        {check("incomplete", t("filter.incomplete"))}
-      </div>
-    </form>
+      </form>
+
+      <FilterChip label={t("filter.category")} value={category}>
+        {(close) => (
+          <Choices
+            current={query.category_id}
+            options={categoryOptions}
+            any={t("filter.categoryAll")}
+            onPick={(value) => {
+              close();
+              go({ category_id: value });
+            }}
+          />
+        )}
+      </FilterChip>
+
+      <FilterChip label={t("filter.brand")} value={brand}>
+        {(close) => (
+          <Choices
+            current={query.brand_id}
+            options={brands.map((item) => ({ value: item.id ?? 0, label: item.name_ar ?? "" }))}
+            any={t("filter.brandAll")}
+            onPick={(value) => {
+              close();
+              go({ brand_id: value });
+            }}
+          />
+        )}
+      </FilterChip>
+
+      <FilterChip label={t("filter.availability")} value={availability ? t(`filter.${availability}`) : undefined}>
+        {(close) => (
+          <Choices
+            current={availability}
+            options={[
+              { value: "available" as const, label: t("filter.available") },
+              { value: "unavailable" as const, label: t("filter.unavailable") },
+            ]}
+            any={t("filter.availabilityAll")}
+            onPick={(value) => {
+              close();
+              go({ is_available: value === undefined ? undefined : value === "available" });
+            }}
+          />
+        )}
+      </FilterChip>
+
+      {chipsSet || query.q ? (
+        <Link
+          href={productsHref(tabOnly)}
+          className="flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-primary hover:bg-primary/5"
+        >
+          <X className="size-4" aria-hidden />
+          {t("clear")}
+        </Link>
+      ) : null}
+    </div>
   );
 }

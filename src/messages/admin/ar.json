@@ -728,7 +728,7 @@
       "visible": "ظاهر",
       "hidden": "مخفي",
       "availability": "التوفر",
-      "availabilityAll": "التوفر: الكل",
+      "availabilityAll": "كل الحالات",
       "available": "متوفر",
       "unavailable": "غير متوفر",
       "pendingPricing": "ينتظر التسعير",
@@ -736,9 +736,12 @@
     },
     "column": {
       "product": "المنتج",
+      "price": "السعر",
+      "status": "الحالة",
+      "stock": "المخزون",
+      "actions": "إجراءات",
       "category": "التصنيف",
       "brand": "الماركة",
-      "price": "سعر الخيار الأول",
       "visibility": "الظهور",
       "availability": "التوفر"
     },
@@ -978,6 +981,33 @@
         "name_ar": "مثلاً: السعة",
         "name_en": "e.g. Storage"
       }
+    },
+    "tabsLabel": "حالة المنتجات",
+    "tab": {
+      "all": "الكل",
+      "visible": "ظاهرة",
+      "hidden": "مخفية",
+      "pending_pricing": "تنتظر التسعير",
+      "incomplete": "ناقصة شروط النشر"
+    },
+    "clear": "مسح الفلاتر",
+    "addPrice": "أضف سعر",
+    "status": {
+      "published": "منشور",
+      "hidden": "مخفي",
+      "notReady": "غير جاهز للنشر",
+      "checklist": "ناقص قبل النشر",
+      "lacking": "ناقص",
+      "done": "جاهز"
+    },
+    "menu": {
+      "label": "إجراءات «{name}»",
+      "edit": "تعديل",
+      "show": "إظهار في المتجر",
+      "hide": "إخفاء من المتجر",
+      "markAvailable": "تعليمه متوفر",
+      "markUnavailable": "تعليمه غير متوفر",
+      "error": "تعذّر التغيير. حاول مرة ثانية."
     }
   },
   "TraderStatus": {

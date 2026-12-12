@@ -134,7 +134,7 @@ export function VariantsEditor({ product, canPrices }: { product: AdminProductDe
   };
 
   return (
-    <section className="grid gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5" aria-labelledby={`variants-${product.id}`}>
+    <section id="variants" className="grid scroll-mt-20 gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5" aria-labelledby={`variants-${product.id}`}>
       <div>
         <h2 id={`variants-${product.id}`} className="text-base font-semibold">
           {t("title")} <span className="text-sm font-normal text-soft-foreground">({t("count", { count: drafts.length })})</span>
