@@ -310,6 +310,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 | `NEXT_PUBLIC_SITE_URL` | public URL of the store |
 | `COOKIE_SECRET` | signs our cookies (when auth is built) |
 | `REVALIDATE_SECRET` | shared with the backend for `/api/revalidate` |
+| `MAIL_RENDER_SECRET` | shared with the backend (its `MAIL_RENDER_SECRET`): signs the emails it asks `/api/email-render` to render (T27) |
 
 - Read variables only through `src/lib/env.ts` (validated with zod). No `process.env` elsewhere.
 - Only public values get the `NEXT_PUBLIC_` prefix: those end up inside the browser JS.

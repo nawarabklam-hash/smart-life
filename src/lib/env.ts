@@ -12,6 +12,8 @@ const schema = z.object({
   // Optional until the features that need them are built (auth, revalidation).
   COOKIE_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),
+  // Shared with the API: it signs each email it asks us to render (contract x-email-render, T27).
+  MAIL_RENDER_SECRET: z.string().min(32).optional(),
 });
 
 const parsed = schema.safeParse({
@@ -19,6 +21,7 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   COOKIE_SECRET: process.env.COOKIE_SECRET || undefined,
   REVALIDATE_SECRET: process.env.REVALIDATE_SECRET || undefined,
+  MAIL_RENDER_SECRET: process.env.MAIL_RENDER_SECRET || undefined,
 });
 
 if (!parsed.success) {
