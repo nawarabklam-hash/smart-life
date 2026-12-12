@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api/server";
 import { isProduction } from "@/lib/env";
 import type { components } from "@/lib/api/schema";
 import { adminLocale, adminT } from "../i18n";
-import { loginSchema } from "./schemas";
+import { forgotSchema, loginSchema } from "./schemas";
 import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, getAdminToken } from "./session";
 
 type AdminAuthResponse = components["schemas"]["AdminAuthResponse"];
@@ -65,4 +65,38 @@ export async function adminLogout(): Promise<void> {
   }
   (await cookies()).delete(ADMIN_COOKIE);
   redirect("/admin/login");
+}
+
+export type PasswordState = { ok: boolean; message?: string; fieldErrors?: Record<string, string[]> };
+
+/**
+ * "Forgot password": POST /admin/auth/forgot-password. The server answers the same whether the email
+ * has an account or not, so the page always says "if it is an account, the link is on its way".
+ */
+export async function adminForgotPassword(input: { email: string }): Promise<PasswordState> {
+  const parsed = forgotSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: adminT("Password")("error.generic") };
+  try {
+    await apiFetch({ path: "/admin/auth/forgot-password", method: "POST", locale: adminLocale, body: parsed.data, handleNotFound: true });
+    return { ok: true };
+  } catch (error) {
+    if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
+    return { ok: false, message: adminT("Password")("error.generic") };
+  }
+}
+
+/**
+ * A new password from the emailed link: a reset link or a staff invite (valid 48 hours), both through
+ * POST /admin/auth/reset-password with the link's token and email. No sign-in follows: the admin then
+ * signs in with the new password.
+ */
+export async function adminResetPassword(input: { token: string; email: string; password: string }): Promise<PasswordState> {
+  if (!input.token || !input.email || input.password.length < 8) return { ok: false, message: adminT("Password")("error.generic") };
+  try {
+    await apiFetch({ path: "/admin/auth/reset-password", method: "POST", locale: adminLocale, body: input, handleNotFound: true });
+    return { ok: true };
+  } catch (error) {
+    if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
+    return { ok: false, message: adminT("Password")("error.generic") };
+  }
 }

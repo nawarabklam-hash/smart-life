@@ -50,3 +50,20 @@ shows only a placeholder on the developer's machine, so we cannot check how they
 works. Production uses Cloudinary (README), so this is about the local setup only.
 
 **Where:** `src/features/admin/uploads/components/ImageField.tsx` and every list that shows an image.
+
+## 4. Default ADMIN_URL: the panel now lives at {site}/admin
+
+**What:** `.env.example` has `ADMIN_URL=http://localhost:3001`. Please change the default to
+`http://localhost:3000/admin`, and say in the README that in production it is `https://{site}/admin`.
+
+**Why:** the TD (decision 03) had the admin panel as a separate app on its own port, so `3001` was right
+then. The owner has since decided that the store and the panel are one app: the panel is under `/admin`
+on the same site. The API builds panel email links as `ADMIN_URL + /reset-password?token=…&email=…`
+(staff invites and password resets, `EmailLinks.php`). With `3001` those links open nothing; with
+`http://localhost:3000/admin` they open our page `/admin/reset-password`, which is ready. Only the
+default value changes: no code.
+
+**How to see it:** add a staff member from the panel; the invite link points to `localhost:3001`.
+(Emails also need the web app's render route, T27, which we are building next.)
+
+**Where:** `.env.example` and the README of the API. On our side: `src/app/admin/reset-password/page.tsx`.
