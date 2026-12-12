@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FolderTree, History, LayoutDashboard, MapPinned, Package, ReceiptText, Settings, Store, SwatchBook, Tags, TicketPercent, UserCog, UsersRound } from "lucide-react";
+import { FolderTree, History, Images, LayoutDashboard, MapPinned, Package, ReceiptText, Settings, Store, SwatchBook, Tags, TicketPercent, UserCog, UsersRound } from "lucide-react";
 import type { Ability } from "./auth/session";
 import type messages from "@/messages/admin/ar.json";
 
@@ -27,6 +27,7 @@ export const navItems: NavItem[] = [
   { key: "brands", href: "/admin/brands", icon: Tags, ability: "catalog.manage" },
   { key: "optionTypes", href: "/admin/option-types", icon: SwatchBook, ability: "catalog.manage" },
   { key: "coupons", href: "/admin/coupons", icon: TicketPercent, ability: "coupons.manage" },
+  { key: "content", href: "/admin/content/banners", icon: Images, ability: "content.manage" },
   { key: "locations", href: "/admin/locations", icon: MapPinned, ability: "locations.manage" },
   { key: "staff", href: "/admin/staff", icon: UserCog, ability: "staff.manage" },
   { key: "audit", href: "/admin/audit", icon: History, ability: "audit.view" },
