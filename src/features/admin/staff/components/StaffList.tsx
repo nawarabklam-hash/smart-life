@@ -259,6 +259,7 @@ function AddStaffDialog({
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={`${ids}-${field}`}>{t(`new.${field}`)}</FieldLabel>
       <Input
+        placeholder={t(`form.placeholder.${field}` as Parameters<typeof t>[0])}
         id={`${ids}-${field}`}
         type={field === "email" ? "email" : "text"}
         dir={ltr ? "ltr" : undefined}

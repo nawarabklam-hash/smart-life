@@ -55,7 +55,7 @@ export function ChangePasswordForm() {
     return [{ message: error.type === "server" ? error.message : t(`error.${error.message}` as Parameters<typeof t>[0]) }];
   };
 
-  const password = (name: keyof ChangePasswordInput, label: string, autoComplete: string, hint?: string) => (
+  const password = (name: keyof ChangePasswordInput, label: string, autoComplete: string, hint?: string, placeholder?: string) => (
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <PasswordInput
@@ -65,6 +65,7 @@ export function ChangePasswordForm() {
         showLabel={t("showPassword")}
         hideLabel={t("hidePassword")}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         aria-invalid={!!errors[name]}
         {...form.register(name, { onChange: () => setDone(false) })}
       />
@@ -87,9 +88,9 @@ export function ChangePasswordForm() {
             {serverMessage}
           </p>
         ) : null}
-        {password("current_password", t("current"), "current-password")}
-        {password("password", t("password"), "new-password", t("passwordHint"))}
-        {password("confirm", t("confirm"), "new-password")}
+        {password("current_password", t("current"), "current-password", undefined, t("currentPlaceholder"))}
+        {password("password", t("password"), "new-password", t("passwordHint"), t("newPlaceholder"))}
+        {password("confirm", t("confirm"), "new-password", undefined, t("confirmPlaceholder"))}
         <Button type="submit" size="lg" disabled={pending} className="h-11 w-full text-base sm:w-auto sm:px-8">
           {pending ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : null}
           {pending ? t("saving") : t("change")}

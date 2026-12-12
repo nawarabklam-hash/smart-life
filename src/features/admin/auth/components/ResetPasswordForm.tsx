@@ -88,6 +88,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
         showLabel={t("showPassword")}
         hideLabel={t("hidePassword")}
         autoComplete="new-password"
+        placeholder={name === "password" ? t("newPlaceholder") : t("confirmPlaceholder")}
         autoFocus={autoFocus}
         aria-invalid={!!errors[name]}
         {...form.register(name)}

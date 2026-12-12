@@ -19,7 +19,9 @@
     "emailInvalid": "البريد الإلكتروني غير صحيح",
     "passwordRequired": "اكتب كلمة المرور",
     "genericError": "تعذّر الدخول، حاول مرة أخرى",
-    "forgot": "نسيت كلمة المرور؟"
+    "forgot": "نسيت كلمة المرور؟",
+    "emailPlaceholder": "name@example.com",
+    "passwordPlaceholder": "كلمة المرور"
   },
   "Shell": {
     "menu": "القائمة",
@@ -242,7 +244,8 @@
       "reasonRequired": "اكتب السبب.",
       "reasonTooLong": "السبب طويل، الحد 1000 حرف.",
       "noteRequired": "اكتب الملاحظة.",
-      "noteTooLong": "الملاحظة طويلة، الحد 5000 حرف."
+      "noteTooLong": "الملاحظة طويلة، الحد 5000 حرف.",
+      "reasonPlaceholder": "اكتب السبب هون…"
     },
     "print": {
       "button": "طباعة",
@@ -438,6 +441,12 @@
         "categoryRequired": "اختر التصنيف.",
         "endsBeforeStart": "تاريخ النهاية قبل تاريخ البداية.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "code": "مثلاً: RAMADAN10",
+        "pct": "مثلاً: 10",
+        "max_uses": "فاضي = بلا حد",
+        "min_subtotal": "فاضي = بلا حد أدنى"
       }
     },
     "delete": {
@@ -519,6 +528,17 @@
         "wholesalePct": "نسبة من 0 إلى 90، بخانتين عشريتين على الأكثر.",
         "minQty": "عدد صحيح من 1 فما فوق.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: سماعات",
+        "name_en": "e.g. Headphones",
+        "slug": "e.g. headphones",
+        "wholesale_discount_pct": "مثلاً: 10",
+        "wholesale_min_qty": "مثلاً: 5",
+        "seo_title_ar": "مثلاً: أفضل الأسعار في دمشق",
+        "seo_title_en": "e.g. Best prices in Damascus",
+        "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
+        "seo_desc_en": "One or two sentences shown under the title on Google"
       }
     },
     "delete": {
@@ -572,6 +592,15 @@
         "slugChars": "أحرف إنجليزية وأرقام وشرطة فقط، بلا مسافات.",
         "slugRequired": "اكتب الرابط، أو أرجع القديم.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: سامسونج",
+        "name_en": "e.g. Samsung",
+        "slug": "e.g. samsung",
+        "seo_title_ar": "مثلاً: أفضل الأسعار في دمشق",
+        "seo_title_en": "e.g. Best prices in Damascus",
+        "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
+        "seo_desc_en": "One or two sentences shown under the title on Google"
       }
     },
     "delete": {
@@ -628,6 +657,10 @@
         "nameRequired": "اكتب الاسم بالعربية.",
         "tooLong": "النص أطول من المسموح.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: اللون",
+        "name_en": "e.g. Color"
       }
     },
     "valueList": {
@@ -657,6 +690,10 @@
         "colorRequired": "اختر لونًا.",
         "colorFormat": "رمز اللون مثل ‎#1A2B3C.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: أسود",
+        "name_en": "e.g. Black"
       }
     },
     "delete": {
@@ -740,7 +777,8 @@
         "barcode": "من 8 إلى 14 رقمًا.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية.",
         "rows": "راجع الحقول المعلَّمة بالأحمر."
-      }
+      },
+      "barcodePlaceholder": "امسح الباركود أو اكتبه"
     },
     "visibility": {
       "visible": "ظاهر",
@@ -789,7 +827,6 @@
       "model_number": "رقم الموديل",
       "warranty_ar": "الضمان بالعربية",
       "warranty_en": "الضمان بالإنجليزية",
-      "warrantyHint": "مثل: سنة من الوكيل.",
       "description_ar": "الوصف بالعربية",
       "description_en": "الوصف بالإنجليزية",
       "descriptionHint": "نص عادي حاليًا: التنسيق (عريض، قوائم) يأتي مع المحرّر لاحقًا.",
@@ -818,6 +855,21 @@
         "slugRequired": "اكتب الرابط، أو أرجع القديم.",
         "minQty": "رقم صحيح من 1 وأكثر.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: آيفون 15 برو",
+        "name_en": "e.g. iPhone 15 Pro",
+        "model_number": "e.g. A2848",
+        "slug": "e.g. iphone-15-pro",
+        "warranty_ar": "مثلاً: سنة من الوكيل",
+        "warranty_en": "e.g. 1 year agent warranty",
+        "description_ar": "اكتب مواصفات المنتج وأهم مزاياه…",
+        "description_en": "Describe the product and its key features…",
+        "wholesale_min_qty": "مثلاً: 3",
+        "seo_title_ar": "مثلاً: أفضل الأسعار في دمشق",
+        "seo_title_en": "e.g. Best prices in Damascus",
+        "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
+        "seo_desc_en": "One or two sentences shown under the title on Google"
       }
     },
     "quickBrand": {
@@ -832,6 +884,10 @@
         "nameRequired": "اكتب اسم الماركة بالعربية.",
         "tooLong": "النص أطول من المسموح.",
         "generic": "تعذّرت الإضافة. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: سامسونج",
+        "name_en": "e.g. Samsung"
       }
     },
     "duplicate": {
@@ -917,6 +973,10 @@
         "nameRequired": "اكتب اسم النوع بالعربية.",
         "tooLong": "النص أطول من المسموح.",
         "generic": "تعذّرت الإضافة. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: السعة",
+        "name_en": "e.g. Storage"
       }
     }
   },
@@ -1014,7 +1074,8 @@
       "title": "تصحيح البريد",
       "text": "لبريد كُتب خطأ عند التسجيل أو ضاع صندوقه. روابط الاستعادة المرسلة للبريد القديم تُلغى.",
       "label": "البريد الصحيح",
-      "confirm": "حفظ البريد"
+      "confirm": "حفظ البريد",
+      "placeholder": "name@example.com"
     },
     "convert": {
       "title": "تحويل «{name}» إلى تاجر",
@@ -1029,7 +1090,12 @@
       "district_other": "اسم الحي",
       "address": "العنوان",
       "confirm": "تحويل إلى تاجر",
-      "noGovernorates": "لا تظهر المحافظات لحسابك، فلا يمكن التحويل من هنا."
+      "noGovernorates": "لا تظهر المحافظات لحسابك، فلا يمكن التحويل من هنا.",
+      "placeholder": {
+        "shop_name": "مثلاً: محل النور للموبايلات",
+        "district_other": "مثلاً: حي الزهراء",
+        "address": "مثلاً: شارع الثورة، جنب الجامع الكبير"
+      }
     },
     "form": {
       "tooLong": "النص أطول من المسموح.",
@@ -1052,7 +1118,8 @@
     "back": "رجوع",
     "saving": "جارٍ الحفظ…",
     "reasonRequired": "اكتب السبب.",
-    "tooLong": "النص أطول من المسموح."
+    "tooLong": "النص أطول من المسموح.",
+    "reasonPlaceholder": "اكتب السبب هون…"
   },
   "Traders": {
     "title": "التجار",
@@ -1206,6 +1273,10 @@
         "nameRequired": "اكتب اسم الحي بالعربية.",
         "tooLong": "النص أطول من المسموح.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: المزة",
+        "name_en": "e.g. Mezzeh"
       }
     },
     "custom": {
@@ -1259,6 +1330,17 @@
         "telegram": "تيليغرام",
         "tiktok": "تيك توك",
         "youtube": "يوتيوب"
+      },
+      "placeholder": {
+        "name_ar": "مثلاً: سمارت لايف",
+        "name_en": "e.g. Smart Life",
+        "whatsapp": "963944123456",
+        "phone": "011 123 4567",
+        "email": "info@example.com",
+        "address_ar": "مثلاً: دمشق، شارع الحمرا",
+        "address_en": "e.g. Damascus, Hamra Street",
+        "lat": "33.5138",
+        "lng": "36.2765"
       }
     },
     "payments": {
@@ -1276,7 +1358,13 @@
       "qrHint": "يمسحها الزبون من تطبيق شام كاش.",
       "instructions_ar": "التعليمات بالعربية",
       "instructions_en": "التعليمات بالإنجليزية",
-      "instructionsHint": "نص عادي، بلا وسوم HTML."
+      "instructionsHint": "نص عادي، بلا وسوم HTML.",
+      "placeholder": {
+        "account_number": "رقم حساب شام كاش",
+        "account_name": "مثلاً: محمد الأحمد",
+        "instructions_ar": "مثلاً: حوّل المبلغ لهالحساب وارفع صورة الإيصال.",
+        "instructions_en": "e.g. Transfer the amount to this account and upload the receipt."
+      }
     },
     "exchange": {
       "hint": "الأسعار بالدولار، والسعر بالليرة يُحسب منها لعرضه للزبون.",
@@ -1302,7 +1390,11 @@
       "manualRateHint": "من 1 إلى 100000، بخانتين عشريتين على الأكثر.",
       "refresh": "اقرأ SP Today الآن",
       "refreshing": "جارٍ القراءة…",
-      "refreshed": "تمت القراءة."
+      "refreshed": "تمت القراءة.",
+      "placeholder": {
+        "manual_rate": "مثلاً: 155",
+        "margin_pct": "مثلاً: 2"
+      }
     },
     "error": {
       "required": "هذا الحقل مطلوب.",
@@ -1353,7 +1445,11 @@
     "current": "كلمة المرور الحالية",
     "passwordHint": "8 أحرف على الأقل.",
     "change": "تغيير كلمة المرور",
-    "changed": "تم تغيير كلمة المرور. خرج حسابك من الأجهزة الثانية، واستعمل الجديدة في الدخول القادم."
+    "changed": "تم تغيير كلمة المرور. خرج حسابك من الأجهزة الثانية، واستعمل الجديدة في الدخول القادم.",
+    "emailPlaceholder": "name@example.com",
+    "currentPlaceholder": "كلمة المرور اللي عم تدخل فيها",
+    "newPlaceholder": "8 أحرف على الأقل",
+    "confirmPlaceholder": "نفس كلمة المرور الجديدة"
   },
   "Staff": {
     "title": "الموظفون",
@@ -1407,7 +1503,11 @@
       "nameRequired": "اكتب الاسم.",
       "emailRequired": "اكتب البريد الإلكتروني.",
       "emailInvalid": "اكتب بريدًا صحيحًا، مثل name@example.com.",
-      "tooLong": "النص أطول من المسموح."
+      "tooLong": "النص أطول من المسموح.",
+      "placeholder": {
+        "name": "مثلاً: أحمد الخطيب",
+        "email": "name@example.com"
+      }
     },
     "noActive": "لا موظفين فعّالين الآن.",
     "former": {
@@ -1778,6 +1878,14 @@
         "contentTooLong": "المحتوى أطول من المسموح.",
         "tooLong": "النص أطول من المسموح.",
         "generic": "تعذّر الحفظ. حاول مرة ثانية."
+      },
+      "placeholder": {
+        "title_ar": "مثلاً: من نحن",
+        "title_en": "e.g. About us",
+        "seo_title_ar": "مثلاً: أفضل الأسعار في دمشق",
+        "seo_title_en": "e.g. Best prices in Damascus",
+        "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
+        "seo_desc_en": "One or two sentences shown under the title on Google"
       }
     }
   },

@@ -113,6 +113,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
           <Field data-invalid={!!message("code")}>
             <FieldLabel htmlFor={id("code")}>{t("code")}</FieldLabel>
             <Input
+              placeholder={t("placeholder.code")}
               id={id("code")}
               dir="ltr"
               autoCapitalize="characters"
@@ -130,6 +131,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             <FieldLabel htmlFor={id("pct")}>{t("pct")}</FieldLabel>
             <Suffix suffix="%">
               <Input
+                placeholder={t("placeholder.pct")}
                 id={id("pct")}
                 dir="ltr"
                 inputMode="decimal"
@@ -165,6 +167,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
           <Field data-invalid={!!message("max_uses")}>
             <FieldLabel htmlFor={id("max_uses")}>{t("maxUses")}</FieldLabel>
             <Input
+              placeholder={t("placeholder.max_uses")}
               id={id("max_uses")}
               dir="ltr"
               inputMode="numeric"
@@ -180,6 +183,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             <FieldLabel htmlFor={id("min_subtotal")}>{t("minSubtotal")}</FieldLabel>
             <Suffix suffix="$">
               <Input
+                placeholder={t("placeholder.min_subtotal")}
                 id={id("min_subtotal")}
                 dir="ltr"
                 inputMode="decimal"

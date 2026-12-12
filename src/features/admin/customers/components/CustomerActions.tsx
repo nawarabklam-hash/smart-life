@@ -225,6 +225,7 @@ function EmailDialog({
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor={id}>{t("label")}</FieldLabel>
         <Input
+          placeholder={t("placeholder")}
           id={id}
           type="email"
           dir="ltr"
@@ -275,7 +276,7 @@ function ConvertDialog({
     return (
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
-        <Input id={id(field)} maxLength={maxLength} className={formInputClass} aria-invalid={!!error} {...form.register(field)} />
+        <Input placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])} id={id(field)} maxLength={maxLength} className={formInputClass} aria-invalid={!!error} {...form.register(field)} />
         <FieldError errors={error} />
       </Field>
     );

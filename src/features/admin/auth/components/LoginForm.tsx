@@ -62,6 +62,7 @@ export function LoginForm() {
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input
+            placeholder={t("emailPlaceholder")}
             id="email"
             type="email"
             dir="ltr"
@@ -80,6 +81,7 @@ export function LoginForm() {
           {/* The password is typed left to right, so the wrapper is LTR and the toggle sits at its end. */}
           <div className="relative" dir="ltr">
             <Input
+              placeholder={t("passwordPlaceholder")}
               id="password"
               type={showPassword ? "text" : "password"}
               dir="ltr"

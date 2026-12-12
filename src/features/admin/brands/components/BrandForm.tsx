@@ -97,6 +97,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Input
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         autoComplete="off"
@@ -113,6 +114,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
       <Textarea
+        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
         dir={options.ltr ? "ltr" : undefined}
         maxLength={500}
@@ -135,6 +137,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
         <Field data-invalid={!!message("slug")}>
           <FieldLabel htmlFor={id("slug")}>{t("slug")}</FieldLabel>
           <Input
+            placeholder={t("placeholder.slug")}
             id={id("slug")}
             dir="ltr"
             autoComplete="off"

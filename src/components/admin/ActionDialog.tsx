@@ -132,6 +132,7 @@ export function ReasonDialog({
       <Field data-invalid={!!errors}>
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <Textarea
+          placeholder={t("reasonPlaceholder")}
           id={id}
           rows={3}
           maxLength={1000}
