@@ -313,15 +313,6 @@
       "products_pending_pricing": "ما رح تظهر للزبائن قبل التسعير",
       "traders_pending": "بانتظار موافقتك على حساب الجملة"
     },
-    "pendingAction": {
-      "receipts_to_review": "مراجعة",
-      "cod_to_confirm": "تأكيد",
-      "out_for_delivery": "عرض",
-      "receipts_rejected": "عرض",
-      "products_pending_pricing": "تسعير",
-      "traders_pending": "مراجعة",
-      "confirmed_not_shipped": "عرض"
-    },
     "pendingShort": {
       "receipts_to_review": "وصولات المراجعة",
       "cod_to_confirm": "الدفع عند الاستلام",
@@ -332,11 +323,31 @@
       "traders_pending": "طلبات التجار"
     },
     "nothingPending": "لا شي معلّق:",
-    "allClear": "كل شي ماشي، ما في شي ينتظر:",
+    "allClear": "كل شي ماشي، ما في شي ينتظر.",
     "periodLabel": "فترة المبيعات",
     "allProducts": "كل المنتجات",
     "piecesOf": "{name}: {qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}",
-    "closeRange": "إغلاق الفترة المحددة"
+    "closeRange": "إغلاق الفترة المحددة",
+    "recentTitle": "آخر الطلبات",
+    "allOrders": "كل الطلبات",
+    "recentEmptyTitle": "ما في طلبات لسا",
+    "recentEmptyText": "أول ما يطلب زبون من المتجر، بيطلع طلبه هون.",
+    "overviewTitle": "نظرة سريعة على المبيعات",
+    "delivered": "طلبات تم تسليمها",
+    "comparedTo": "المقارنة مع نفس عدد الأيام قبلها: {range}",
+    "noComparison": "ما في طلبات بالفترة اللي قبلها",
+    "changeUp": "زيادة عن الفترة اللي قبلها",
+    "changeDown": "نقص عن الفترة اللي قبلها",
+    "pendingTotal": "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+    "pendingAction": {
+      "receipts_to_review": "راجِع",
+      "cod_to_confirm": "أكِّد",
+      "confirmed_not_shipped": "جهِّز",
+      "out_for_delivery": "عرض",
+      "receipts_rejected": "عرض",
+      "products_pending_pricing": "سعِّر",
+      "traders_pending": "راجِع"
+    }
   },
   "Notifications": {
     "title": "التنبيهات",
@@ -2010,5 +2021,23 @@
     "unsaved": "في تغييرات ما انحفظت",
     "allSaved": "كل التغييرات محفوظة",
     "undo": "تراجع"
+  },
+  "Search": {
+    "label": "بحث باللوحة",
+    "placeholder": "ابحث في اللوحة…",
+    "clear": "مسح البحث",
+    "typeMore": "اكتب حرفين على الأقل.",
+    "sections": "الأقسام",
+    "orders": "الطلبات",
+    "products": "المنتجات",
+    "customers": "الزبائن والتجار",
+    "all": "كل النتائج",
+    "trader": "تاجر",
+    "none": "ما لقينا شي لـ «{q}»."
+  },
+  "DateField": {
+    "pick": "اختر تاريخ",
+    "today": "اليوم",
+    "clear": "مسح التاريخ"
   }
 }

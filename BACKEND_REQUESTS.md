@@ -14,7 +14,7 @@ wholesale parts under it (SRS §6.2). The web app never adds up or computes pric
 comes from the server, rounded there), so without this field it can only show the two totals side by
 side. With `total`, the big figure shows exactly what the server counted.
 
-**Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx`.
 
 ## 2. Orders list: how many orders in each status
 
@@ -53,7 +53,7 @@ are being prepared, as two rows. Each row then opens the orders list on its own 
 other row. Since the orders list takes several statuses (REQ7) the row opens
 both together; two counts would make two rows, each with its own tab.
 
-**Where:** `src/features/admin/dashboard/components/PendingList.tsx`.
+**Where:** `src/features/admin/dashboard/components/PendingCards.tsx`.
 
 ## 5. Dashboard sales: the amounts in Syrian pounds too
 
@@ -66,7 +66,7 @@ contract.
 orders already show). The pounds of a period are the sum of each order's own pounds at its own exchange
 rate, rounded the server's way, so the web app cannot work them out from the dollars and today's rate.
 
-**Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx`.
 
 ## 6. Products list: how many products in each tab
 
@@ -79,3 +79,32 @@ document it in the contract.
 orders tabs (item 2). Without it, the counts would need one extra request per tab on every page load.
 
 **Where:** `src/features/admin/products/components/ProductTabs.tsx`.
+
+## 7. Dashboard: sales per day for the chart
+
+**What:** `GET /admin/dashboard` → `sales` has the totals of the period only. Please add the sales of each
+day in the period, for example `sales.daily: [{ "date": "2026-12-01", "orders_count": 3, "total": "420.00" }, …]`
+(Damascus days, every day of the period even with no sales, the same orders and rounding as the totals),
+and document it in the contract.
+
+**Why:** the owner's design for the home page has a small bar chart of this month's sales, one bar per day,
+today in another colour. The web app cannot build it: it would need every order of the month and would add
+up prices itself, which it never does.
+
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx` (the chart goes in the sales cards).
+
+## 8. Dashboard sales: average order value and the period before
+
+**What:** `GET /admin/dashboard` → `sales`. Please add:
+- `average_order_value` (Money, the server's rounding): the period's sales divided by its orders;
+- `previous`: the same figures for the same number of days right before the period
+  (`orders_count`, `retail_total`, `wholesale_total`, and `total` with item 1),
+
+and document them in the contract.
+
+**Why:** the owner's design for the top of the home page has four cards (sales, orders, average order
+value, delivered orders), each with its change against the period before (for example "▲ 12%"). The web
+app compares counts it gets from the API, but never divides or compares money itself, so the average and
+the change of the money figures must come from the server.
+
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx`.

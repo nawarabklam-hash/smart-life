@@ -5,14 +5,13 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/admin/ui/button";
-import { Input } from "@/components/admin/ui/input";
+import { DateField } from "@/components/admin/DateField";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { cn } from "@/lib/utils";
 import { auditFilterKeys, auditHref, auditTypes, parseAuditQuery, type AuditQuery } from "../schemas";
 
 export type AuditActor = { id: number; name: string };
 
-const fieldClass = "h-10 rounded-lg bg-background";
 const selectClass = "w-full [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-background";
 
 /**
@@ -73,14 +72,14 @@ export function AuditFilters({ query, actors }: { query: AuditQuery; actors: Aud
               ))}
             </NativeSelect>
           </label>
-          <label className="grid gap-1.5 text-sm font-medium">
+          <div className="grid gap-1.5 text-sm font-medium">
             {t("filter.from")}
-            <Input type="date" name="from" defaultValue={query.from} className={fieldClass} />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium">
+            <DateField name="from" defaultValue={query.from} />
+          </div>
+          <div className="grid gap-1.5 text-sm font-medium">
             {t("filter.to")}
-            <Input type="date" name="to" defaultValue={query.to} className={fieldClass} />
-          </label>
+            <DateField name="to" defaultValue={query.to} />
+          </div>
 
           <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
             <Button type="submit" className="h-10 flex-1 rounded-lg sm:flex-none sm:px-6">

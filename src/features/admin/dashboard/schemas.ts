@@ -24,3 +24,16 @@ export function parsePeriod(searchParams: Record<string, string | string[] | und
   const to = date.safeParse(first("to"));
   return from.success && to.success ? { period, from: from.data, to: to.data } : { period: "month" };
 }
+
+/**
+ * The same number of days right before a range (Y-m-d, Damascus days): "1-13 Dec" gives "18-30 Nov".
+ * Plain calendar arithmetic on dates, for comparing counts with the period before.
+ */
+export function previousRange(from: string, to: string): { from: string; to: string } {
+  const day = 86_400_000;
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  const length = Math.round((end - start) / day) + 1;
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  return { from: iso(start - length * day), to: iso(start - day) };
+}
