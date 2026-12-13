@@ -6,8 +6,8 @@ import { PendingCards } from "../components/PendingCards";
 import { RecentOrders } from "../components/RecentOrders";
 import { SalesOverview, type SalesComparison } from "../components/SalesOverview";
 import { TopProductsCard } from "../components/TopProductsCard";
-import { parsePeriod, previousRange, type PeriodQuery } from "../schemas";
-import { countOrders, getDashboard, listRecentOrders, type Dashboard } from "../services";
+import { parsePeriod, type PeriodQuery } from "../schemas";
+import { getDashboard, listRecentOrders, statusCounts, type Dashboard } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -48,21 +48,17 @@ export async function DashboardScreen({ searchParams }: { searchParams: Promise<
 }
 
 /**
- * The period's delivered orders and the same figures for the same number of days before, for the
- * change badges. Counts only, all from the API. If the period has no dates, no comparison.
+ * The delivered orders of the period and of the period before (the API's own `previous` range), for
+ * their card and its change. Everything else of the comparison comes in `sales.previous` (REQ8).
  */
 async function compare(token: string, sales: NonNullable<Dashboard["sales"]>): Promise<SalesComparison> {
-  if (!sales.from || !sales.to) return { previous: null, delivered: 0 };
-  const before = previousRange(sales.from, sales.to);
-  const [delivered, previousDashboard, previousDelivered] = await Promise.all([
-    countOrders(token, ["DELIVERED"], sales.from, sales.to),
-    getDashboard(token, { period: "custom", ...before }),
-    countOrders(token, ["DELIVERED"], before.from, before.to),
+  if (!sales.from || !sales.to) return { delivered: 0, previousDelivered: null };
+  const previous = sales.previous;
+  const [now, before] = await Promise.all([
+    statusCounts(token, sales.from, sales.to),
+    previous ? statusCounts(token, previous.from, previous.to) : Promise.resolve(null),
   ]);
-  return {
-    delivered,
-    previous: { ...before, orders: previousDashboard.sales?.orders_count ?? 0, delivered: previousDelivered },
-  };
+  return { delivered: now.DELIVERED ?? 0, previousDelivered: before ? (before.DELIVERED ?? 0) : null };
 }
 
 /**
