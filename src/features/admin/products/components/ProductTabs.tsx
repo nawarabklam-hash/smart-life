@@ -1,7 +1,6 @@
-import Link from "next/link";
+import { Tabs } from "@/components/admin/Tabs";
 import { adminT } from "@/features/admin/i18n";
-import { cn } from "@/lib/utils";
-import { productsHref, type ProductsQuery } from "../schemas";
+import { productsHref, type ProductCounts, type ProductsQuery } from "../schemas";
 
 type TabKey = "all" | "visible" | "hidden" | "pending_pricing" | "incomplete";
 
@@ -26,34 +25,22 @@ function activeTab(query: ProductsQuery): TabKey {
 /**
  * Tabs over the products list: all, visible, hidden, awaiting pricing, missing a publish condition.
  * A tab replaces the other tab filters and keeps the search and the chips (category, brand,
- * availability). No counts per tab: the list returns the total of its own filter only.
+ * availability). Each shows its count from the list's own `meta.counts` (REQ8).
  */
-export function ProductTabs({ query }: { query: ProductsQuery }) {
+export function ProductTabs({ query, counts }: { query: ProductsQuery; counts: ProductCounts }) {
   const t = adminT("Products");
-  const current = activeTab(query);
   const base: Partial<ProductsQuery> = { ...query, is_visible: undefined, pending_pricing: undefined, incomplete: undefined, page: 1 };
 
   return (
-    <nav aria-label={t("tabsLabel")} className="-mx-4 overflow-x-auto px-4 md:-mx-6 md:px-6">
-      <ul className="flex min-w-max gap-1 border-b">
-        {tabs.map(({ key, set }) => {
-          const active = current === key;
-          return (
-            <li key={key}>
-              <Link
-                href={productsHref({ ...base, ...set })}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "-mb-px flex h-11 items-center border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors duration-200",
-                  active ? "border-primary text-primary" : "border-transparent text-soft-foreground hover:text-foreground",
-                )}
-              >
-                {t(`tab.${key}`)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      label={t("tabsLabel")}
+      active={activeTab(query)}
+      items={tabs.map(({ key, set }) => ({
+        key,
+        label: t(`tab.${key}`),
+        href: productsHref({ ...base, ...set }),
+        count: counts[key],
+      }))}
+    />
   );
 }

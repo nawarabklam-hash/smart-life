@@ -13,7 +13,7 @@ import { isApiError } from "@/lib/api/errors";
 import { OrdersFilters } from "../components/OrdersFilters";
 import { OrdersTable } from "../components/OrdersTable";
 import { StatusSet, StatusTabs } from "../components/StatusTabs";
-import { filterKeys, orderStatuses, ordersHref, parseOrdersQuery, type OrderStatus, type OrdersQuery } from "../schemas";
+import { filterKeys, orderStatuses, ordersHref, parseOrdersQuery, type OrderStatus, type OrdersQuery, type StatusCounts } from "../schemas";
 import { countOrders, listOrders } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -35,7 +35,7 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
     getAllGovernorates(adminLocale),
     loadStats(token),
   ]);
-  const tabCounts = await loadTabCounts(token, query);
+  const tabCounts = tabCountsFrom(orders.meta.status_counts);
   const filtered = Boolean(query.q) || filterKeys.some((key) => query[key] !== undefined);
   // Remount the form when the URL changes (e.g. "clear all"), so its fields show the new values.
   const formKey = JSON.stringify({ ...query, page: undefined });
@@ -129,18 +129,17 @@ async function loadStats(token: string) {
 }
 
 /**
- * How many orders each status tab holds, with the list's own search and filters (not its status).
- * One small count request per status until the list sends them in one go (BACKEND_REQUESTS item 2).
+ * How many orders each status tab holds, from the list's own `meta.status_counts` (REQ8): same search
+ * and filters, without the status. "All" is the sum of the eight statuses (counts, not prices).
  */
-async function loadTabCounts(token: string, query: OrdersQuery): Promise<Partial<Record<OrderStatus | "all", number>>> {
-  const filter = { ...query, status: undefined, page: 1 };
-  const statuses = [undefined, ...orderStatuses] as const;
-  try {
-    const totals = await Promise.all(statuses.map((status) => countOrders(token, { ...filter, status: status ? [status] : undefined })));
-    return Object.fromEntries(statuses.map((status, index) => [status ?? "all", totals[index]]));
-  } catch {
-    return {}; // A bad date range: the list already says so; the tabs just show no counts.
+function tabCountsFrom(counts: StatusCounts): Partial<Record<OrderStatus | "all", number>> {
+  const tabs: Partial<Record<OrderStatus | "all", number>> = { all: 0 };
+  for (const status of orderStatuses) {
+    const count = counts[status] ?? 0;
+    tabs[status] = count;
+    tabs.all = (tabs.all ?? 0) + count;
   }
+  return tabs;
 }
 
 /**

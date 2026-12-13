@@ -1,18 +1,18 @@
 import "server-only";
 import { isApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
-import type { ItemResponse, ListResponse } from "@/lib/api/types";
+import type { ItemResponse } from "@/lib/api/types";
 import { adminLocale } from "../i18n";
 import type { AdminOptionType } from "./variants";
-import { PRODUCTS_PER_PAGE, type AdminBrand, type AdminCategory, type AdminProductDetail, type AdminProductListItem, type ProductsQuery } from "./schemas";
+import { PRODUCTS_PER_PAGE, type AdminBrand, type AdminCategory, type AdminProductDetail, type ProductsList, type ProductsQuery } from "./schemas";
 
 /* Products (SRS §6.5): per request with the admin's token, never "use cache". */
 
 const flag = (value: boolean | undefined) => (value === undefined ? undefined : value ? 1 : 0);
 
-/** GET /admin/products: one page of the list, with the filters in the URL. */
-export function listProducts(token: string, query: ProductsQuery): Promise<ListResponse<AdminProductListItem>> {
-  return apiGet<ListResponse<AdminProductListItem>>({
+/** GET /admin/products: one page of the list, with the filters in the URL and the tab counts in meta (REQ8). */
+export function listProducts(token: string, query: ProductsQuery): Promise<ProductsList> {
+  return apiGet<ProductsList>({
     path: "/admin/products",
     locale: adminLocale,
     token,

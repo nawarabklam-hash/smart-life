@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatDate, formatPrice, formatSyp, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderListItem } from "../schemas";
+import { NextStepButton } from "./NextStepButton";
 
 const column = createColumnHelper<AdminOrderListItem>();
 
@@ -115,6 +116,12 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
       header: t("column.time"),
       cell: (c) => <span className="text-sm text-soft-foreground tabular-nums">{formatTime(c.getValue())}</span>,
     }),
+    // The next status in one tap (REQ8): only where the server allows it.
+    column.display({
+      id: "next",
+      header: () => <span className="sr-only">{t("next.column")}</span>,
+      cell: (c) => <NextStepButton order={c.row.original} />,
+    }),
   ];
 
   // eslint-disable-next-line react-hooks/incompatible-library -- known and handled by "use no memo" above.
@@ -169,6 +176,8 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
                         </span>
                       </div>
                     </Link>
+                    {/* Outside the link: a button cannot sit inside a link. */}
+                    <NextStepButton order={order} className="-mt-1 flex justify-end px-4 pb-4" />
                   </li>
                 );
               })}
@@ -203,7 +212,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
                   <TableRow
                     key={row.original.id}
                     onClick={(event) => {
-                      // Clicks on the number's own link are handled by the link.
+                      // Clicks on the number's own link are handled by the link (the next-step button stops its own).
                       if ((event.target as HTMLElement).closest("a")) return;
                       router.push(orderHref(row.original.id));
                     }}
