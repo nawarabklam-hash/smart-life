@@ -28,3 +28,17 @@ export async function listRecentOrders(token: string): Promise<RecentOrder[]> {
   const response = await apiGet<{ data: RecentOrder[] }>({ path: "/admin/orders", locale: adminLocale, token, query: { per_page: 5 } });
   return response.data;
 }
+
+/**
+ * GET /admin/orders?status[]=…&from=&to=&per_page=1: how many orders of the period are in these
+ * statuses (its meta.total). A count from the API, never worked out on the client.
+ */
+export async function countOrders(token: string, statuses: string[], from: string, to: string): Promise<number> {
+  const response = await apiGet<{ meta: { total: number } }>({
+    path: "/admin/orders",
+    locale: adminLocale,
+    token,
+    query: { "status[]": statuses, from, to, per_page: 1 },
+  });
+  return response.meta.total;
+}

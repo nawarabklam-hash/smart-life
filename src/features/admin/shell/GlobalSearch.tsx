@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -27,7 +27,8 @@ type Customer = Schemas["AdminCustomerListItem"];
 const PER_GROUP = 4;
 
 /**
- * Search the whole panel from the home page (owner's request): the sections by name, plus orders
+ * Search the whole panel from the top bar of every page (owner's request; Ctrl+K or "/" focuses
+ * it): the sections by name, plus orders
  * (number, customer name or phone), products (name, model or barcode) and customers (name, email or
  * phone), each with the API's own list search. Only the groups the admin has the ability for are
  * asked (SRS §6.1). Each group ends with "all results" opening its list with the same search.
@@ -38,6 +39,21 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
   const router = useRouter();
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  // Ctrl+K (or Cmd+K), or "/" outside a field, jumps to the search from anywhere in the panel.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]");
+      if (((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") || (event.key === "/" && !typing)) {
+        event.preventDefault();
+        input.current?.focus();
+        input.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const q = useDebouncedValue(text.trim(), 250);
@@ -86,8 +102,9 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
       >
         <label className="relative block">
           <span className="sr-only">{t("label")}</span>
-          <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
+            ref={input}
             type="search"
             value={text}
             onChange={(event) => {
@@ -99,10 +116,15 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
             autoComplete="off"
             enterKeyHint="search"
             aria-controls={listId}
-            className="h-12 w-full rounded-xl border border-line bg-card ps-12 pe-12 text-base shadow-xs transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-lg border border-line bg-page ps-10 pe-10 text-base md:text-sm transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
           />
+          {!text && !loading ? (
+            <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-card px-1.5 font-latin text-xs text-soft-foreground md:block">
+              Ctrl K
+            </kbd>
+          ) : null}
           {loading ? (
-            <LoaderCircle className="absolute end-4 top-1/2 size-5 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden />
+            <LoaderCircle className="absolute end-3 top-1/2 size-5 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden />
           ) : text ? (
             <button
               type="button"
@@ -119,7 +141,7 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
       {showPanel ? (
         <div
           id={listId}
-          className="animate-rise absolute inset-x-0 top-full z-30 mt-2 max-h-[min(70vh,32rem)] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg"
+          className="animate-rise absolute inset-x-0 top-full z-50 mt-2 max-h-[min(75vh,34rem)] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg"
         >
           {!ready && sections.length === 0 ? <p className="px-3 py-4 text-sm text-soft-foreground">{t("typeMore")}</p> : null}
 

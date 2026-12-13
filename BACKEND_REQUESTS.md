@@ -92,3 +92,19 @@ today in another colour. The web app cannot build it: it would need every order 
 up prices itself, which it never does.
 
 **Where:** `src/features/admin/dashboard/components/SalesCard.tsx` (the chart goes under the totals).
+
+## 8. Dashboard sales: average order value and the period before
+
+**What:** `GET /admin/dashboard` → `sales`. Please add:
+- `average_order_value` (Money, the server's rounding): the period's sales divided by its orders;
+- `previous`: the same figures for the same number of days right before the period
+  (`orders_count`, `retail_total`, `wholesale_total`, and `total` with item 1),
+
+and document them in the contract.
+
+**Why:** the owner's design for the top of the home page has four cards (sales, orders, average order
+value, delivered orders), each with its change against the period before (for example "▲ 12%"). The web
+app compares counts it gets from the API, but never divides or compares money itself, so the average and
+the change of the money figures must come from the server.
+
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx`.

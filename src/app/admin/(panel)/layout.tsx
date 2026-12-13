@@ -6,6 +6,7 @@ import { requireAdmin } from "@/features/admin/auth/session";
 import { NotificationBell } from "@/features/admin/notifications/components/NotificationBell";
 import { SoundToggle } from "@/features/admin/notifications/components/SoundToggle";
 import { adminT } from "@/features/admin/i18n";
+import { GlobalSearch } from "@/features/admin/shell/GlobalSearch";
 import { AdminSidebar } from "@/features/admin/shell/AdminSidebar";
 
 /**
@@ -37,7 +38,11 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
         <header className="box-content flex h-16 items-center gap-2 border-b border-line bg-card px-4">
           {/* aria-label overrides the generated English "Toggle Sidebar" text for screen readers. */}
           <SidebarTrigger aria-label={adminT("Shell")("menu")} />
-          <div className="ms-auto flex items-center gap-2">
+          {/* The panel search, on every page (owner's request). */}
+          <div className="min-w-0 flex-1 md:max-w-xl">
+            <GlobalSearch abilities={user.abilities} />
+          </div>
+          <div className="ms-auto flex shrink-0 items-center gap-2">
             <SoundToggle />
             <NotificationBell />
           </div>

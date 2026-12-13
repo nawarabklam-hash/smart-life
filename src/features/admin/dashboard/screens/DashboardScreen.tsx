@@ -3,13 +3,12 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { getAdminToken, requireAdmin } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { isApiError } from "@/lib/api/errors";
-import { GlobalSearch } from "../components/GlobalSearch";
 import { PendingCards } from "../components/PendingCards";
 import { RecentOrders } from "../components/RecentOrders";
-import { SalesCard } from "../components/SalesCard";
+import { SalesOverview, type SalesComparison } from "../components/SalesOverview";
 import { TopProductsCard } from "../components/TopProductsCard";
-import { parsePeriod, type PeriodQuery } from "../schemas";
-import { getDashboard, listRecentOrders, type Dashboard } from "../services";
+import { parsePeriod, previousRange, type PeriodQuery } from "../schemas";
+import { countOrders, getDashboard, listRecentOrders, type Dashboard } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -26,26 +25,45 @@ export async function DashboardScreen({ searchParams }: { searchParams: Promise<
 
   const period = parsePeriod(await searchParams);
   const [{ dashboard, rangeError }, recent] = await Promise.all([loadDashboard(token, period), listRecentOrders(token)]);
+  const comparison = dashboard.sales ? await compare(token, dashboard.sales) : undefined;
 
   return (
     <div data-page="themed" className="animate-page-in space-y-6">
       <PageHeader icon={LayoutDashboard} tone="blue" title={t("title")} description={t("welcome", { name: user.name })} />
 
-      <GlobalSearch abilities={user.abilities} />
+      {/* Owner only: the period and its figures, first thing on the page (owner's design). */}
+      {dashboard.sales && comparison ? (
+        <SalesOverview sales={dashboard.sales} current={period} rangeError={rangeError} comparison={comparison} />
+      ) : null}
 
       <PendingCards pending={dashboard.pending} />
 
-      {/* Owner only. Side by side from lg: sales on the start side, best sellers beside it. */}
-      {dashboard.sales ? (
-        <div className="stagger grid items-start gap-5 lg:grid-cols-2">
-          <SalesCard sales={dashboard.sales} current={period} rangeError={rangeError} />
-          <TopProductsCard products={dashboard.sales.top_products ?? []} />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        {dashboard.sales ? <TopProductsCard products={dashboard.sales.top_products ?? []} /> : null}
+        <div className={dashboard.sales ? undefined : "lg:col-span-2"}>
+          <RecentOrders orders={recent} />
         </div>
-      ) : null}
-
-      <RecentOrders orders={recent} />
+      </div>
     </div>
   );
+}
+
+/**
+ * The period's delivered orders and the same figures for the same number of days before, for the
+ * change badges. Counts only, all from the API. If the period has no dates, no comparison.
+ */
+async function compare(token: string, sales: NonNullable<Dashboard["sales"]>): Promise<SalesComparison> {
+  if (!sales.from || !sales.to) return { previous: null, delivered: 0 };
+  const before = previousRange(sales.from, sales.to);
+  const [delivered, previousDashboard, previousDelivered] = await Promise.all([
+    countOrders(token, ["DELIVERED"], sales.from, sales.to),
+    getDashboard(token, { period: "custom", ...before }),
+    countOrders(token, ["DELIVERED"], before.from, before.to),
+  ]);
+  return {
+    delivered,
+    previous: { ...before, orders: previousDashboard.sales?.orders_count ?? 0, delivered: previousDelivered },
+  };
 }
 
 /**
