@@ -30,15 +30,15 @@ export async function listRecentOrders(token: string): Promise<RecentOrder[]> {
 }
 
 /**
- * GET /admin/orders?status[]=…&from=&to=&per_page=1: how many orders of the period are in these
- * statuses (its meta.total). A count from the API, never worked out on the client.
+ * GET /admin/orders?from=&to=&per_page=1 → meta.status_counts (REQ8): how many orders of the period are
+ * in each status (by the day they were sent). Counts from the API, never worked out on the client.
  */
-export async function countOrders(token: string, statuses: string[], from: string, to: string): Promise<number> {
-  const response = await apiGet<{ meta: { total: number } }>({
+export async function statusCounts(token: string, from: string, to: string): Promise<Record<string, number>> {
+  const response = await apiGet<{ meta: { status_counts?: Record<string, number> } }>({
     path: "/admin/orders",
     locale: adminLocale,
     token,
-    query: { "status[]": statuses, from, to, per_page: 1 },
+    query: { from, to, per_page: 1 },
   });
-  return response.meta.total;
+  return response.meta.status_counts ?? {};
 }

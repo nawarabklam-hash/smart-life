@@ -17,7 +17,9 @@ const items: { key: PendingKey; href: string; tone: Tone }[] = [
   { key: "cod_to_confirm", href: "/admin/orders?status[]=PENDING_CONFIRMATION", tone: "amber" },
   { key: "traders_pending", href: "/admin/traders", tone: "green" },
   { key: "products_pending_pricing", href: "/admin/products?pending_pricing=1", tone: "violet" },
-  { key: "confirmed_not_shipped", href: "/admin/orders?status[]=CONFIRMED&status[]=PREPARING", tone: "blue" },
+  // Two rows since REQ8: accepted but not started, and being prepared, each opening its own tab.
+  { key: "confirmed", href: "/admin/orders?status[]=CONFIRMED", tone: "blue" },
+  { key: "preparing", href: "/admin/orders?status[]=PREPARING", tone: "blue" },
   { key: "out_for_delivery", href: "/admin/orders?status[]=OUT_FOR_DELIVERY", tone: "violet" },
   { key: "receipts_rejected", href: "/admin/orders?status[]=RECEIPT_REJECTED", tone: "red" },
 ];
