@@ -364,11 +364,6 @@
       "confirmed": "جهِّز",
       "preparing": "اشحن"
     },
-    "averageOrder": "متوسط قيمة الطلب",
-    "dailyTitle": "المبيعات اليومية",
-    "dailyDay": "مبيعات اليوم",
-    "dailyToday": "اليوم",
-    "dailyDate": "اليوم",
     "syp": "{amount} ل.س"
   },
   "Notifications": {

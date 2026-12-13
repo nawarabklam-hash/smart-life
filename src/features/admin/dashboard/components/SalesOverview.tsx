@@ -5,7 +5,6 @@ import { formatDateRange, formatPrice, formatSyp } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PeriodQuery } from "../schemas";
 import type { Dashboard } from "../services";
-import { DailySalesChart } from "./DailySalesChart";
 import { PeriodPicker } from "./PeriodPicker";
 
 type Sales = NonNullable<Dashboard["sales"]>;
@@ -20,8 +19,8 @@ export type SalesComparison = {
  * The top of the owner's home (owner's design, REQ8): the period, then the figures, every amount from
  * the server (total, retail, wholesale, average, the same in pounds, and the period before):
  * - a navy card with the total big, its pounds, and retail and wholesale under it;
- * - orders, average order value and delivered orders, each with its change against the period before;
- * - the sales of each day as bars, today in navy.
+ * - orders and delivered orders, each with its change against the period before (owner's choice:
+ *   no average card and no daily chart, the earlier layout around the new navy card).
  * The change in percent is worked out here from the two figures the server sends, as the contract
  * asks (REQ8); no amount is computed or rounded here.
  */
@@ -52,7 +51,7 @@ export function SalesOverview({
         </p>
       ) : null}
 
-      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {/* The highlighted card: navy fill, light text (9:1 and more). */}
         <div className="grid content-between gap-4 rounded-xl bg-navy p-5 text-white sm:col-span-2">
           <div className="grid gap-0.5">
@@ -84,19 +83,11 @@ export function SalesOverview({
           hint={previous ? <Change now={sales.orders_count ?? 0} before={previous.orders_count} /> : undefined}
         />
         <StatCard
-          label={t("averageOrder")}
-          value={0}
-          money={formatPrice(sales.average_order_value ?? "0.00")}
-          hint={previous ? <Change now={sales.average_order_value ?? "0"} before={previous.average_order_value} /> : undefined}
-        />
-        <StatCard
           label={t("delivered")}
           value={comparison.delivered}
           hint={comparison.previousDelivered === null ? undefined : <Change now={comparison.delivered} before={comparison.previousDelivered} />}
         />
       </div>
-
-      {sales.daily?.length ? <DailySalesChart days={sales.daily} /> : null}
     </section>
   );
 }
