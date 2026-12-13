@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { CircleCheck, LoaderCircle } from "lucide-react";
+import { DateField } from "@/components/admin/DateField";
 import { CheckRow, FormGroup, Suffix, formInputClass as inputClass } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -151,12 +152,24 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("starts_on")}>
             <FieldLabel htmlFor={id("starts_on")}>{t("startsOn")}</FieldLabel>
-            <Input id={id("starts_on")} type="date" className={inputClass} aria-invalid={!!message("starts_on")} {...form.register("starts_on")} />
+            <Controller
+              control={form.control}
+              name="starts_on"
+              render={({ field }) => (
+                <DateField id={id("starts_on")} value={field.value} onChange={field.onChange} invalid={!!message("starts_on")} />
+              )}
+            />
             <FieldError errors={message("starts_on")} />
           </Field>
           <Field data-invalid={!!message("ends_on")}>
             <FieldLabel htmlFor={id("ends_on")}>{t("endsOn")}</FieldLabel>
-            <Input id={id("ends_on")} type="date" className={inputClass} aria-invalid={!!message("ends_on")} {...form.register("ends_on")} />
+            <Controller
+              control={form.control}
+              name="ends_on"
+              render={({ field }) => (
+                <DateField id={id("ends_on")} value={field.value} onChange={field.onChange} invalid={!!message("ends_on")} />
+              )}
+            />
             <FieldError errors={message("ends_on")} />
           </Field>
         </div>

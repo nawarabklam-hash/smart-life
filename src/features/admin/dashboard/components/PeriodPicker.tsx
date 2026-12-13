@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CalendarDays, X } from "lucide-react";
 import { buttonVariants } from "@/components/admin/ui/button";
-import { Input } from "@/components/admin/ui/input";
+import { DateField } from "@/components/admin/DateField";
 import { cn } from "@/lib/utils";
 import { periods, type PeriodQuery } from "../schemas";
 
@@ -90,11 +90,11 @@ export function PeriodPicker({ title, titleId, current }: { title: string; title
               <X className="size-4.5" aria-hidden />
             </button>
           </div>
-          <Form action="/admin" className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <Form action="/admin" className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <input type="hidden" name="period" value="custom" />
-            <DateField label={t("from")} name="from" defaultValue={custom ? current.from : undefined} />
-            <DateField label={t("to")} name="to" defaultValue={custom ? current.to : undefined} />
-            <button type="submit" className={cn(buttonVariants(), "col-span-2 h-10 rounded-lg px-4 sm:col-span-1")}>
+            <RangeField label={t("from")} name="from" defaultValue={custom ? current.from : undefined} />
+            <RangeField label={t("to")} name="to" defaultValue={custom ? current.to : undefined} />
+            <button type="submit" className={cn(buttonVariants(), "col-span-2 h-11 rounded-lg px-4 sm:col-span-1")}>
               {t("apply")}
             </button>
           </Form>
@@ -104,18 +104,12 @@ export function PeriodPicker({ title, titleId, current }: { title: string; title
   );
 }
 
-/** A date input with its label inside the same pill, so label and field never drift apart. */
-function DateField({ label, name, defaultValue }: { label: string; name: string; defaultValue?: string }) {
+/** A labelled Arabic date field of the custom range (its value travels in the GET form). */
+function RangeField({ label, name, defaultValue }: { label: string; name: string; defaultValue?: string }) {
   return (
-    <label className="flex h-10 min-w-0 items-center gap-2 rounded-lg bg-background ps-3 pe-1 text-sm font-medium ring-1 ring-foreground/10 focus-within:ring-3 focus-within:ring-ring/50">
-      {label}
-      <Input
-        type="date"
-        name={name}
-        required
-        defaultValue={defaultValue}
-        className="h-8 min-w-0 flex-1 border-0 bg-transparent px-1 focus-visible:ring-0"
-      />
-    </label>
+    <div className="grid min-w-0 gap-1">
+      <span className="text-[0.8125rem] font-medium text-soft-foreground">{label}</span>
+      <DateField name={name} defaultValue={defaultValue} clearable={false} />
+    </div>
   );
 }

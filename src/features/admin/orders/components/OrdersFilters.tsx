@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import type { DateRange as DateRangeValue } from "react-day-picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -7,6 +9,7 @@ import { CalendarDays, Search, X } from "lucide-react";
 import { Choices, FilterChip as Chip } from "@/components/admin/FilterChip";
 import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
+import { Calendar, dateToDay, dayToDate } from "@/components/admin/Calendar";
 import type { Governorate } from "@/features/locations/services";
 import { formatDate } from "@/lib/format";
 import { filterKeys, ordersHref, paymentMethods, priceTypes, type OrdersQuery } from "../schemas";
@@ -100,48 +103,11 @@ export function OrdersFilters({ query, governorates }: { query: OrdersQuery; gov
 
       <Chip
         label={t("filter.date")}
+        wide
         icon={<CalendarDays className="size-4" aria-hidden />}
         value={query.from || query.to ? [query.from && formatDate(query.from), query.to && formatDate(query.to)].filter(Boolean).join(" – ") : undefined}
       >
-        {(close) => (
-          <form
-            className="grid gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const data = new FormData(event.currentTarget);
-              const value = (key: string) => String(data.get(key) ?? "") || undefined;
-              close();
-              go({ from: value("from"), to: value("to") });
-            }}
-          >
-            <label className="grid gap-1 text-sm font-medium">
-              {t("from")}
-              <Input type="date" name="from" defaultValue={query.from} className="h-10 rounded-lg" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium">
-              {t("to")}
-              <Input type="date" name="to" defaultValue={query.to} className="h-10 rounded-lg" />
-            </label>
-            <div className="flex gap-2">
-              <Button type="submit" className="h-10 flex-1 rounded-lg">
-                {t("apply")}
-              </Button>
-              {query.from || query.to ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-10 rounded-lg"
-                  onClick={() => {
-                    close();
-                    go({ from: undefined, to: undefined });
-                  }}
-                >
-                  {t("any")}
-                </Button>
-              ) : null}
-            </div>
-          </form>
-        )}
+        {(close) => <DateRange from={query.from} to={query.to} onApply={(from, to) => { close(); go({ from, to }); }} />}
       </Chip>
 
       {active || query.q ? (
@@ -153,6 +119,32 @@ export function OrdersFilters({ query, governorates }: { query: OrdersQuery; gov
           {t("clear")}
         </Link>
       ) : null}
+    </div>
+  );
+}
+
+/** The date chip's content: an Arabic range calendar, then "apply" (and "any" to clear the dates). */
+function DateRange({ from, to, onApply }: { from?: string; to?: string; onApply: (from?: string, to?: string) => void }) {
+  const t = useTranslations("Orders");
+  const [range, setRange] = useState<DateRangeValue | undefined>({ from: dayToDate(from), to: dayToDate(to) });
+  return (
+    <div className="grid gap-2">
+      <Calendar mode="range" selected={range} onSelect={setRange} defaultMonth={range?.from} />
+      <div className="flex gap-2 border-t border-line pt-2">
+        <Button
+          type="button"
+          className="h-10 flex-1 rounded-lg"
+          disabled={!range?.from}
+          onClick={() => onApply(range?.from ? dateToDay(range.from) : undefined, range?.to ? dateToDay(range.to) : range?.from ? dateToDay(range.from) : undefined)}
+        >
+          {t("apply")}
+        </Button>
+        {from || to ? (
+          <Button type="button" variant="outline" className="h-10 rounded-lg" onClick={() => onApply(undefined, undefined)}>
+            {t("any")}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

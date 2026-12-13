@@ -15,11 +15,14 @@ export function FilterChip({
   label,
   value,
   icon,
+  wide = false,
   children,
 }: {
   label: string;
   value?: string;
   icon?: ReactNode;
+  /** Content that sizes itself (a calendar): no fixed width or height. */
+  wide?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -35,7 +38,7 @@ export function FilterChip({
         <span className="truncate">{value ? `${label}: ${value}` : label}</span>
         <ChevronDown className="size-4 shrink-0 opacity-70" aria-hidden />
       </PopoverTrigger>
-      <PopoverContent align="start" className="max-h-80 w-64 overflow-y-auto p-1.5">
+      <PopoverContent align="start" className={wide ? "w-auto p-2" : "max-h-80 w-64 overflow-y-auto p-1.5"}>
         {children(() => setOpen(false))}
       </PopoverContent>
     </Popover>
