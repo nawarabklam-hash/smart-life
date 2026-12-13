@@ -14,7 +14,7 @@ wholesale parts under it (SRS §6.2). The web app never adds up or computes pric
 comes from the server, rounded there), so without this field it can only show the two totals side by
 side. With `total`, the big figure shows exactly what the server counted.
 
-**Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx`.
 
 ## 2. Orders list: how many orders in each status
 
@@ -53,7 +53,7 @@ are being prepared, as two rows. Each row then opens the orders list on its own 
 other row. Since the orders list takes several statuses (REQ7) the row opens
 both together; two counts would make two rows, each with its own tab.
 
-**Where:** `src/features/admin/dashboard/components/PendingList.tsx`.
+**Where:** `src/features/admin/dashboard/components/PendingCards.tsx`.
 
 ## 5. Dashboard sales: the amounts in Syrian pounds too
 
@@ -66,7 +66,7 @@ contract.
 orders already show). The pounds of a period are the sum of each order's own pounds at its own exchange
 rate, rounded the server's way, so the web app cannot work them out from the dollars and today's rate.
 
-**Where:** `src/features/admin/dashboard/components/SalesCard.tsx`.
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx`.
 
 ## 6. Products list: how many products in each tab
 
@@ -91,7 +91,7 @@ and document it in the contract.
 today in another colour. The web app cannot build it: it would need every order of the month and would add
 up prices itself, which it never does.
 
-**Where:** `src/features/admin/dashboard/components/SalesCard.tsx` (the chart goes under the totals).
+**Where:** `src/features/admin/dashboard/components/SalesOverview.tsx` (the chart goes in the sales cards).
 
 ## 8. Dashboard sales: average order value and the period before
 
