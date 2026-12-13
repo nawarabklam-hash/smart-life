@@ -349,7 +349,7 @@
     "overviewTitle": "نظرة سريعة على المبيعات",
     "delivered": "طلبات تم تسليمها",
     "comparedTo": "المقارنة مع نفس عدد الأيام قبلها: {range}",
-    "noComparison": "جديد",
+    "noComparison": "ما في طلبات بالفترة اللي قبلها",
     "changeUp": "زيادة عن الفترة اللي قبلها",
     "changeDown": "نقص عن الفترة اللي قبلها",
     "pendingTotal": "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
