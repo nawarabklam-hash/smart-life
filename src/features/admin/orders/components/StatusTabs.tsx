@@ -7,7 +7,7 @@ import { ordersHref, type OrderStatus, type OrdersQuery } from "../schemas";
  * One tab per order status, in the order the team works through them (SRS §5, §6.4), plus "all".
  * Each tab keeps the other filters. Statuses stay apart ("confirmed" and "preparing"): the owner
  * prefers them so. A link with several statuses (the home page's "not shipped yet", REQ7) selects no
- * tab and lists its statuses under the tabs. No counts until the API sends them per status.
+ * tab and lists its statuses under the tabs. Each tab shows its count (hidden at zero).
  * On phones the row scrolls sideways.
  */
 const tabs: (OrderStatus | undefined)[] = [
@@ -22,7 +22,7 @@ const tabs: (OrderStatus | undefined)[] = [
   "CANCELLED",
 ];
 
-export function StatusTabs({ query }: { query: OrdersQuery }) {
+export function StatusTabs({ query, counts }: { query: OrdersQuery; counts: Partial<Record<OrderStatus | "all", number>> }) {
   const t = adminT("Orders");
   const active = query.status?.length === 1 ? query.status[0] : query.status ? "several" : "all";
   return (
@@ -33,6 +33,7 @@ export function StatusTabs({ query }: { query: OrdersQuery }) {
         key: status ?? "all",
         label: status ? t(`tab.${status}`) : t("tab.all"),
         href: ordersHref({ ...query, status: status ? [status] : undefined, page: 1 }),
+        count: counts[status ?? "all"],
       }))}
     />
   );

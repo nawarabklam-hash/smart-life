@@ -81,6 +81,7 @@
     --color-page: var(--page);
     --color-line: var(--line);
     --color-table-head: var(--table-head);
+    --color-tab-count: var(--tab-count);
     --color-row-hover: var(--row-hover);
     --color-amber: var(--amber);
     --color-violet: var(--violet);
@@ -154,11 +155,12 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: #e3e8ee; /* line */
+    --border: #e2e7ed; /* line (owner: #E2E7ED) */
     --input: #dbe2e9;
-    --line: #e3e8ee;
+    --line: #e2e7ed;
     --page: #f4f7fa; /* content area behind the white cards */
     --table-head: #f8fafc;
+    --tab-count: #eef1f4; /* count pill on a tab */
     --row-hover: #f8fbfd;
     /* Navy sidebar. Group titles use nav-label (5.5:1 on navy); nav-muted (3.6:1) is decoration only. */
     --navy: #0f2b3d;

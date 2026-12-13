@@ -29,7 +29,7 @@ export function RecentOrders({ orders }: { orders: RecentOrder[] }) {
                 href={`/admin/orders/${order.id}`}
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-none sm:px-5"
               >
-                <bdi dir="ltr" className="font-mono text-[0.8125rem] font-semibold text-primary">
+                <bdi dir="ltr" className="text-sm font-semibold text-primary tabular-nums">
                   {order.number}
                 </bdi>
                 <span className="min-w-0 flex-1 truncate font-medium">{order.customer_name}</span>

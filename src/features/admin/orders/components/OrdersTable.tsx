@@ -20,7 +20,7 @@ const isCancelled = (order: AdminOrderListItem) => order.status === "CANCELLED";
 /** Order number in the admin's mono face (owner's choice), isolated so "SL-10001" never flips in RTL. */
 function OrderNumber({ number }: { number: string }) {
   return (
-    <bdi dir="ltr" className="font-mono text-[0.8125rem] font-medium">
+    <bdi dir="ltr" className="text-sm font-semibold tabular-nums">
       {number}
     </bdi>
   );
@@ -28,7 +28,7 @@ function OrderNumber({ number }: { number: string }) {
 
 function Phone({ phone }: { phone: string }) {
   return (
-    <bdi dir="ltr" className="justify-self-start text-sm text-soft-foreground tabular-nums">
+    <bdi dir="ltr" className="justify-self-start text-[0.8125rem] text-soft-foreground tabular-nums">
       {phone}
     </bdi>
   );
@@ -210,7 +210,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
                     className={cn("cursor-pointer border-line transition-colors duration-150 hover:bg-row-hover", isCancelled(row.original) && "text-soft-foreground")}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="px-4 py-3 align-middle">
+                      <TableCell key={cell.id} className="px-4 py-2.5 align-middle">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
