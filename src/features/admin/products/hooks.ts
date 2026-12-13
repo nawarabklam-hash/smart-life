@@ -100,9 +100,10 @@ export function useSetProductOptions(id: number) {
 }
 
 /** PUT /admin/products/{id}/variants: only what changed per variant. Prices need prices.manage (else 403). */
-export function useSaveVariants(id: number) {
+/** PUT /admin/products/{id}/variants for a product known only when saving (a new product, just created). */
+export function useSaveVariantsOf() {
   return useMutation({
-    mutationFn: (variants: VariantUpdate[]) =>
+    mutationFn: ({ id, variants }: { id: number; variants: VariantUpdate[] }) =>
       clientFetch<ItemResponse<AdminProductDetail>>({ bff: "/api/admin", path: `/products/${id}/variants`, method: "PUT", body: { variants } }),
   });
 }

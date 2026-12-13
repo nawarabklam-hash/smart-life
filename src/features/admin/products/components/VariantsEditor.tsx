@@ -115,23 +115,31 @@ export function BarcodeField({ draft, error, onEdit }: { draft: VariantDraft; er
 }
 
 /**
- * The prices of a product with no options (one variant): retail, before discount and barcode in a
- * row. Its wholesale price and availability sit elsewhere on the page.
+ * The prices of a product with no options (one variant): retail, before discount and wholesale
+ * (owner) in a row, the barcode under them. Its availability sits in the card's title row.
  */
 export function SingleVariantFields({ draft, canPrices, errors, onEdit }: EditProps & { draft: VariantDraft }) {
   const t = useTranslations("Products.variants");
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <MoneyField draft={draft} field="retail_price" canPrices={canPrices} error={errors[draft.id]?.retail_price} onEdit={onEdit} />
-      <MoneyField
-        draft={draft}
-        field="compare_at_price"
-        label={t("compareShort")}
-        canPrices={canPrices}
-        error={errors[draft.id]?.compare_at_price}
-        onEdit={onEdit}
-      />
-      <div className="col-span-2 sm:col-span-1">
+    <div className="grid gap-3">
+      <div className={cn("grid grid-cols-2 gap-3", canPrices && "sm:grid-cols-3")}>
+        <MoneyField draft={draft} field="retail_price" canPrices={canPrices} error={errors[draft.id]?.retail_price} onEdit={onEdit} />
+        <MoneyField
+          draft={draft}
+          field="compare_at_price"
+          label={t("compareShort")}
+          canPrices={canPrices}
+          error={errors[draft.id]?.compare_at_price}
+          onEdit={onEdit}
+        />
+        {/* Owner only: the wholesale price sits with the other prices (owner's request). */}
+        {canPrices ? (
+          <div className="col-span-2 sm:col-span-1">
+            <MoneyField draft={draft} field="wholesale_price" canPrices={canPrices} error={errors[draft.id]?.wholesale_price} onEdit={onEdit} />
+          </div>
+        ) : null}
+      </div>
+      <div className="sm:max-w-sm">
         <BarcodeField draft={draft} error={errors[draft.id]?.barcode} onEdit={onEdit} />
       </div>
     </div>
