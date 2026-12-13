@@ -82,6 +82,8 @@
     --color-line: var(--line);
     --color-table-head: var(--table-head);
     --color-tab-count: var(--tab-count);
+    --color-empty-value: var(--empty-value);
+    --color-chip-ink: var(--chip-ink);
     --color-row-hover: var(--row-hover);
     --color-amber: var(--amber);
     --color-violet: var(--violet);
@@ -161,7 +163,9 @@
     --page: #f4f7fa; /* content area behind the white cards */
     --table-head: #f8fafc;
     --tab-count: #eef1f4; /* count pill on a tab */
-    --row-hover: #f8fbfd;
+    --row-hover: #f8f9fb; /* owner */
+    --empty-value: #8a94a3; /* "—" for a zero: decoration only, 3.1:1 */
+    --chip-ink: #3e4a56; /* text on a tab-count / neutral chip: 8:1 */
     /* Navy sidebar. Group titles use nav-label (5.5:1 on navy); nav-muted (3.6:1) is decoration only. */
     --navy: #0f2b3d;
     --navy-2: #163a50;

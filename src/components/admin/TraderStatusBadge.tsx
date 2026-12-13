@@ -20,7 +20,7 @@ export function TraderStatusBadge({ status, className }: { status: TraderStatus;
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs/none font-semibold whitespace-nowrap",
+        "inline-flex shrink-0 items-center rounded-full px-2.5 py-[3px] text-xs/[1.4] font-semibold whitespace-nowrap",
         tone[status],
         className,
       )}

@@ -1,5 +1,7 @@
 import { UsersRound } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { adminT } from "@/features/admin/i18n";
 import { CustomersFilters } from "../components/CustomersFilters";
 import { CustomersTable } from "../components/CustomersTable";
@@ -18,19 +20,24 @@ export async function CustomersScreen({ searchParams }: { searchParams: Promise<
   const filtered = Boolean(query.q || query.type || query.status);
 
   return (
-    <div className="space-y-5">
-      <header className="flex items-baseline gap-3">
-        <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-        <p className="text-sm text-soft-foreground">{t("count", { count: customers.meta.total })}</p>
-      </header>
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <PageHeader
+        icon={UsersRound}
+        tone="green"
+        title={t("title")}
+        description={t("intro")}
+        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: customers.meta.total })}</span>}
+      />
 
       <CustomersFilters key={JSON.stringify({ ...query, page: undefined })} query={query} />
 
       {customers.data.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl bg-muted/60 px-4 py-12 text-center">
-          <UsersRound className="size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-3 text-soft-foreground">{filtered ? t("emptyFiltered") : t("empty")}</p>
-        </div>
+        <EmptyState
+          icon={UsersRound}
+          tone="green"
+          title={filtered ? t("emptyFilteredTitle") : t("emptyTitle")}
+          text={filtered ? t("emptyFiltered") : t("empty")}
+        />
       ) : (
         <CustomersTable customers={customers.data} />
       )}

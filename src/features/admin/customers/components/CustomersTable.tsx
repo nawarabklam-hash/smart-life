@@ -4,23 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import { formatCount, formatDate, formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { customerHref, type AdminCustomerListItem } from "../schemas";
 import { AccountStatusBadge, TypeBadge } from "./CustomerBadges";
 
 const column = createColumnHelper<AdminCustomerListItem>();
 
-function Phone({ phone }: { phone: string | null | undefined }) {
-  if (!phone) return <span className="text-soft-foreground">—</span>;
-  return (
-    <bdi dir="ltr" className="tabular-nums">
-      {phone}
-    </bdi>
-  );
+/** A zero shows as a quiet dash (owner's choice): nothing bought, nothing ordered. */
+function None() {
+  return <span className="text-empty-value">—</span>;
 }
 
+/** Confirmed purchases as sent by the server; bold only when there are some. */
 function Total({ value }: { value: string }) {
+  if (Number(value) === 0) return <None />;
   return (
     <span dir="ltr" className="font-latin font-semibold tabular-nums">
       {formatPrice(value)}
@@ -28,9 +28,32 @@ function Total({ value }: { value: string }) {
   );
 }
 
+function Orders({ count }: { count: number }) {
+  if (count === 0) return <None />;
+  return <span className="tabular-nums">{formatCount(count)}</span>;
+}
+
+/** The name with its initial, and the phone under it (the email is in the tooltip and the customer page). */
+function NameCell({ customer }: { customer: AdminCustomerListItem }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3" title={customer.email}>
+      <InitialAvatar name={customer.name} className="size-7.5 text-[0.8125rem]" />
+      <span className="grid min-w-0 justify-items-start">
+        <span className="max-w-64 truncate text-[0.9375rem] font-semibold">{customer.name}</span>
+        {customer.phone ? (
+          <bdi dir="ltr" className="text-[0.8125rem] text-soft-foreground tabular-nums">
+            {customer.phone}
+          </bdi>
+        ) : null}
+      </span>
+    </span>
+  );
+}
+
 /**
- * The customers list (SRS §6.7): name and email, phone, type, orders count, confirmed purchases,
- * sign-up date and status. A table from `lg`, cards below. Both read the same TanStack Table rows.
+ * The customers list (SRS §6.7), owner's design: name with initial and phone, type, orders count,
+ * confirmed purchases, sign-up date and, for blocked accounts only, the status. A table from `lg`,
+ * cards below; both read the same TanStack Table rows. The whole row opens the customer.
  */
 export function CustomersTable({ customers }: { customers: AdminCustomerListItem[] }) {
   "use no memo";
@@ -38,26 +61,15 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
   const router = useRouter();
 
   const columns = [
-    column.accessor("name", {
-      header: t("column.name"),
-      cell: (c) => (
-        <span className="block min-w-0">
-          <span className="block truncate font-semibold">{c.getValue()}</span>
-          <bdi dir="ltr" className="block truncate text-sm text-soft-foreground">
-            {c.row.original.email}
-          </bdi>
-        </span>
-      ),
-    }),
-    column.accessor("phone", { header: t("column.phone"), cell: (c) => <Phone phone={c.getValue()} /> }),
+    column.accessor("name", { header: t("column.name"), cell: (c) => <NameCell customer={c.row.original} /> }),
     column.display({ id: "type", header: t("column.type"), cell: (c) => <TypeBadge customer={c.row.original} /> }),
-    column.accessor("orders_count", {
-      header: t("column.orders"),
-      cell: (c) => <span className="tabular-nums">{formatCount(c.getValue())}</span>,
-    }),
+    column.accessor("orders_count", { header: t("column.orders"), cell: (c) => <Orders count={c.getValue()} /> }),
     column.accessor("confirmed_total", { header: t("column.total"), cell: (c) => <Total value={c.getValue()} /> }),
-    column.accessor("created_at", { header: t("column.created"), cell: (c) => formatDate(c.getValue()) }),
-    column.accessor("status", { header: t("column.status"), cell: (c) => <AccountStatusBadge status={c.getValue()} /> }),
+    column.accessor("created_at", {
+      header: t("column.created"),
+      cell: (c) => <span className="text-sm tabular-nums">{formatDate(c.getValue())}</span>,
+    }),
+    column.accessor("status", { header: t("column.status"), cell: (c) => <AccountStatusBadge status={c.getValue()} quietActive /> }),
   ];
 
   // eslint-disable-next-line react-hooks/incompatible-library -- known and handled by "use no memo" above.
@@ -65,13 +77,13 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-xl ring-1 ring-foreground/10 lg:block">
+      <div className="hidden overflow-hidden rounded-xl border border-line bg-card lg:block">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-table-head">
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id} className="bg-muted/50 hover:bg-muted/50">
+              <TableRow key={group.id} className="border-line hover:bg-transparent">
                 {group.headers.map((header) => (
-                  <TableHead key={header.id} className="h-11 px-4 text-start text-soft-foreground">
+                  <TableHead key={header.id} className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground">
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -80,16 +92,19 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} className="cursor-pointer" onClick={() => router.push(customerHref(row.original.id))}>
+              <TableRow
+                key={row.id}
+                className="cursor-pointer border-line transition-colors duration-150 hover:bg-row-hover"
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("a")) return;
+                  router.push(customerHref(row.original.id));
+                }}
+              >
                 {row.getVisibleCells().map((cell, index) => (
-                  <TableCell key={cell.id} className="h-16 px-4">
+                  <TableCell key={cell.id} className="px-4 py-3">
                     {index === 0 ? (
                       // The name is a real link: keyboard, middle click and "open in new tab" work.
-                      <Link
-                        href={customerHref(row.original.id)}
-                        onClick={(event) => event.stopPropagation()}
-                        className="block max-w-64 hover:underline"
-                      >
+                      <Link href={customerHref(row.original.id)} className="block hover:[&_.font-semibold]:underline">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </Link>
                     ) : (
@@ -103,39 +118,34 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
         </Table>
       </div>
 
-      <ul className="grid gap-3 lg:hidden">
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card lg:hidden">
         {table.getRowModel().rows.map(({ original: customer }) => (
           <li key={customer.id}>
-            <Link
-              href={customerHref(customer.id)}
-              className="block rounded-xl p-4 ring-1 ring-foreground/10 transition-colors duration-300 hover:bg-muted/40"
-            >
+            <Link href={customerHref(customer.id)} className="block p-4 transition-colors duration-150 hover:bg-row-hover">
               <div className="flex items-start justify-between gap-3">
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{customer.name}</span>
-                  <bdi dir="ltr" className="block truncate text-sm text-soft-foreground">
-                    {customer.email}
-                  </bdi>
-                </span>
-                <AccountStatusBadge status={customer.status} />
-              </div>
-              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t pt-3 text-sm">
-                <dt className="text-soft-foreground">{t("column.type")}</dt>
-                <dd>
+                <NameCell customer={customer} />
+                <span className="flex shrink-0 items-center gap-1.5">
                   <TypeBadge customer={customer} />
-                </dd>
-                <dt className="text-soft-foreground">{t("column.phone")}</dt>
-                <dd>
-                  <Phone phone={customer.phone} />
-                </dd>
-                <dt className="text-soft-foreground">{t("column.orders")}</dt>
-                <dd className="tabular-nums">{formatCount(customer.orders_count)}</dd>
-                <dt className="text-soft-foreground">{t("column.total")}</dt>
-                <dd>
-                  <Total value={customer.confirmed_total} />
-                </dd>
-                <dt className="text-soft-foreground">{t("column.created")}</dt>
-                <dd>{formatDate(customer.created_at)}</dd>
+                  <AccountStatusBadge status={customer.status} quietActive />
+                </span>
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.orders")}</dt>
+                  <dd className={cn("font-medium")}>
+                    <Orders count={customer.orders_count} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.total")}</dt>
+                  <dd>
+                    <Total value={customer.confirmed_total} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.created")}</dt>
+                  <dd className="tabular-nums">{formatDate(customer.created_at)}</dd>
+                </div>
               </dl>
             </Link>
           </li>

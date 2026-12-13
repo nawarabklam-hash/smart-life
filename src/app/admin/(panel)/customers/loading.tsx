@@ -1,16 +1,16 @@
+import { TableSkeleton } from "@/components/admin/DataTable";
 import { Skeleton } from "@/components/admin/ui/skeleton";
 
 /** Boundary inside the customers segment: a search or a page change keeps the panel shell, shaped like the list. */
 export default function CustomersLoading() {
   return (
-    <div className="space-y-5">
-      <Skeleton className="h-8 w-32" />
-      <Skeleton className="h-10 w-full" />
-      <div className="space-y-2">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-16 w-full" />
-        ))}
+    <div data-page="themed" className="space-y-5">
+      <div className="flex items-center gap-4">
+        <Skeleton className="size-10 rounded-lg" />
+        <Skeleton className="h-8 w-40" />
       </div>
+      <Skeleton className="h-10 w-full" />
+      <TableSkeleton rows={8} />
     </div>
   );
 }
