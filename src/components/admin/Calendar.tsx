@@ -1,7 +1,7 @@
 "use client";
 
 import { DayPicker, type DayPickerProps } from "react-day-picker";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
  */
 
 const monthYear = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { month: "long", year: "numeric" });
+const monthName = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { month: "long" });
 const weekday = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { weekday: "narrow" });
 const fullDay = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
@@ -26,29 +27,46 @@ export function dateToDay(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/**
+ * The month and the year are dropdowns (owner's request: pick a year directly), from January 2024 to
+ * December of next year unless `startMonth` / `endMonth` say otherwise. The arrows still step one
+ * month: in RTL the right one goes back, the left one forward.
+ */
 export function Calendar({ className, classNames, ...props }: DayPickerProps) {
+  const nextYear = new Date().getFullYear() + 1;
   return (
     <DayPicker
       dir="rtl"
       weekStartsOn={6}
       showOutsideDays
+      captionLayout="dropdown"
+      startMonth={new Date(2024, 0)}
+      endMonth={new Date(nextYear, 11)}
       formatters={{
         formatCaption: (date) => monthYear.format(date),
         formatWeekdayName: (date) => weekday.format(date),
         formatDay: (date) => String(date.getDate()),
+        formatMonthDropdown: (date) => monthName.format(date),
+        formatYearDropdown: (date) => String(date.getFullYear()),
       }}
       labels={{
         labelPrevious: () => "الشهر السابق",
         labelNext: () => "الشهر التالي",
         labelDayButton: (date, modifiers) => `${fullDay.format(date)}${modifiers.selected ? "، مختار" : ""}`,
         labelGrid: (date) => monthYear.format(date),
+        labelMonthDropdown: () => "الشهر",
+        labelYearDropdown: () => "السنة",
       }}
       className={cn("p-1", className)}
       classNames={{
         months: "relative",
         month: "grid gap-2",
         month_caption: "flex h-9 items-center justify-center",
-        caption_label: "text-sm font-semibold",
+        caption_label: "pointer-events-none flex h-8 items-center gap-1 rounded-lg px-2 text-sm font-semibold",
+        dropdowns: "flex items-center gap-1",
+        dropdown_root:
+          "relative rounded-lg border border-line bg-background hover:border-foreground/25 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+        dropdown: "absolute inset-0 w-full cursor-pointer opacity-0",
         nav: "absolute inset-x-0 top-0 flex h-9 items-center justify-between",
         button_previous:
           "flex size-9 items-center justify-center rounded-lg text-soft-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
@@ -74,7 +92,14 @@ export function Calendar({ className, classNames, ...props }: DayPickerProps) {
       components={{
         // In RTL "previous" sits on the right and points right.
         Chevron: ({ orientation }) =>
-          orientation === "left" ? <ChevronRight className="size-4.5" aria-hidden /> : <ChevronLeft className="size-4.5" aria-hidden />,
+          orientation === "left" ? (
+            <ChevronRight className="size-4.5" aria-hidden />
+          ) : orientation === "right" ? (
+            <ChevronLeft className="size-4.5" aria-hidden />
+          ) : (
+            // The month and year dropdowns.
+            <ChevronDown className="size-4 text-soft-foreground" aria-hidden />
+          ),
       }}
       {...props}
     />
