@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { adminT } from "@/features/admin/i18n";
-import { cn } from "@/lib/utils";
+import { Tabs } from "@/components/admin/Tabs";
 import { ordersHref, type OrderStatus, type OrdersQuery } from "../schemas";
 
 /**
@@ -24,28 +24,17 @@ const tabs: (OrderStatus | undefined)[] = [
 
 export function StatusTabs({ query }: { query: OrdersQuery }) {
   const t = adminT("Orders");
+  const active = query.status?.length === 1 ? query.status[0] : query.status ? "several" : "all";
   return (
-    <nav aria-label={t("tabsLabel")} className="-mx-4 overflow-x-auto px-4 md:-mx-6 md:px-6">
-      <ul className="flex min-w-max gap-1 border-b">
-        {tabs.map((status) => {
-          const active = status ? query.status?.length === 1 && query.status[0] === status : query.status === undefined;
-          return (
-            <li key={status ?? "all"}>
-              <Link
-                href={ordersHref({ ...query, status: status ? [status] : undefined, page: 1 })}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "-mb-px flex h-11 items-center border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors duration-200",
-                  active ? "border-primary text-primary" : "border-transparent text-soft-foreground hover:text-foreground",
-                )}
-              >
-                {status ? t(`tab.${status}`) : t("tab.all")}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      label={t("tabsLabel")}
+      active={active ?? "all"}
+      items={tabs.map((status) => ({
+        key: status ?? "all",
+        label: status ? t(`tab.${status}`) : t("tab.all"),
+        href: ordersHref({ ...query, status: status ? [status] : undefined, page: 1 }),
+      }))}
+    />
   );
 }
 

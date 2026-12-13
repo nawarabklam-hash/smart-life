@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable, type Row } from "@tanstack/react-table";
+import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import { formatDate, formatPrice, formatSyp, formatTime } from "@/lib/format";
@@ -37,7 +38,7 @@ function Phone({ phone }: { phone: string }) {
 function WholesaleTag({ order }: { order: AdminOrderListItem }) {
   const t = useTranslations("Orders");
   if (order.type !== "wholesale") return null;
-  return <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">{t("type.wholesale")}</span>;
+  return <span className="rounded-full bg-warning-soft px-2 py-[3px] text-xs/[1.4] font-semibold text-warning">{t("type.wholesale")}</span>;
 }
 
 /** Dollars first, then the order's own pounds below when it has them (FX1). A cancelled order's total is crossed out. */
@@ -50,7 +51,7 @@ function Total({ order }: { order: AdminOrderListItem }) {
       <span dir="ltr" className={cn("font-latin font-semibold tabular-nums", cancelled ? "text-soft-foreground line-through" : "text-foreground")}>
         {formatPrice(order.total)}
       </span>
-      {syp && !cancelled ? <bdi className="text-xs text-soft-foreground tabular-nums">{t("syp", { amount: syp })}</bdi> : null}
+      {syp && !cancelled ? <bdi className="text-[0.8125rem] text-soft-foreground tabular-nums">{t("syp", { amount: syp })}</bdi> : null}
     </span>
   );
 }
@@ -85,7 +86,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
       // The real link (keyboard, middle-click, "open in new tab"); the whole row is clickable too.
       cell: (c) => (
         <div className="grid justify-items-start gap-1">
-          <Link href={orderHref(c.row.original.id)} className="text-primary underline-offset-4 hover:underline">
+          <Link href={orderHref(c.row.original.id)} className="font-semibold text-primary underline-offset-4 hover:underline">
             <OrderNumber number={c.getValue()} />
           </Link>
           <OrderStatusBadge status={c.row.original.status} />
@@ -95,12 +96,15 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
     column.accessor("customer_name", {
       header: t("column.customer"),
       cell: (c) => (
-        <div className="grid justify-items-start">
+        <div className="flex items-center gap-3">
+          <InitialAvatar name={c.getValue()} className="size-9" />
+          <div className="grid justify-items-start">
           <span className="flex items-center gap-1.5 font-medium">
             {c.getValue()}
             <WholesaleTag order={c.row.original} />
           </span>
           <Phone phone={c.row.original.customer_phone} />
+        </div>
         </div>
       ),
     }),
@@ -131,15 +135,15 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
       <div className="space-y-4 md:hidden">
         {days.map(({ day, items }) => (
           <section key={day} aria-label={day} className="space-y-2">
-            <h3 className="px-1 text-sm font-semibold text-soft-foreground">{day}</h3>
-            <ul className="divide-y overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            <h3 className="px-1 text-[0.8125rem] font-semibold text-soft-foreground">{day}</h3>
+            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
               {items.map(({ original: order }) => {
                 const cancelled = isCancelled(order);
                 return (
                   <li key={order.id}>
                     <Link
                       href={orderHref(order.id)}
-                      className="block p-4 transition-colors duration-200 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                      className="block p-4 transition-colors duration-150 hover:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-none"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -174,11 +178,11 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
       </div>
 
       {/* From md up: the table, a light header row per day. */}
-      <div className="hidden overflow-hidden rounded-xl ring-1 ring-foreground/10 md:block">
+      <div className="hidden overflow-hidden rounded-xl border border-line bg-card md:block">
         <Table>
-          <TableHeader className="bg-muted/60">
+          <TableHeader className="bg-table-head">
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id} className="hover:bg-transparent">
+              <TableRow key={group.id} className="border-line hover:bg-transparent">
                 {group.headers.map((header) => (
                   <TableHead key={header.id} className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground">
                     {flexRender(header.column.columnDef.header, header.getContext())}
@@ -190,8 +194,8 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
           <TableBody>
             {days.map(({ day, items }) => (
               <Fragment key={day}>
-                <TableRow className="bg-muted/30 hover:bg-muted/30">
-                  <TableCell colSpan={columnCount} className="px-4 py-2 text-sm font-semibold text-soft-foreground">
+                <TableRow className="border-line bg-page/60 hover:bg-page/60">
+                  <TableCell colSpan={columnCount} className="px-4 py-2 text-[0.8125rem] font-semibold text-soft-foreground">
                     {day}
                   </TableCell>
                 </TableRow>
@@ -203,7 +207,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderListItem[] }) {
                       if ((event.target as HTMLElement).closest("a")) return;
                       router.push(orderHref(row.original.id));
                     }}
-                    className={cn("cursor-pointer", isCancelled(row.original) && "text-soft-foreground")}
+                    className={cn("cursor-pointer border-line transition-colors duration-150 hover:bg-row-hover", isCancelled(row.original) && "text-soft-foreground")}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="px-4 py-3 align-middle">

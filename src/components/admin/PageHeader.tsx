@@ -17,8 +17,9 @@ export function PageHeader({
   back,
   meta,
 }: {
-  icon: LucideIcon;
-  tone: Tone;
+  /** The section icon square; left out for a title alone (the home page). */
+  icon?: LucideIcon;
+  tone?: Tone;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -30,9 +31,11 @@ export function PageHeader({
     <header className="space-y-3">
       {back}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", tones[tone].soft)}>
-          <Icon className="size-5" aria-hidden />
-        </span>
+        {Icon && tone ? (
+          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", tones[tone].soft)}>
+            <Icon className="size-5" aria-hidden />
+          </span>
+        ) : null}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="min-w-0 text-[1.625rem]/[1.3] font-bold break-words">{title}</h1>
