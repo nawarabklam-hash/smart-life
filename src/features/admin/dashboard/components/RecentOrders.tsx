@@ -12,7 +12,7 @@ export function RecentOrders({ orders }: { orders: RecentOrder[] }) {
   return (
     <section aria-labelledby="recent-title" className="overflow-hidden rounded-xl border border-line bg-card">
       <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-        <h2 id="recent-title" className="text-lg/7 font-semibold">
+        <h2 id="recent-title" className="text-lg/[1.3] font-bold">
           {t("recentTitle")}
         </h2>
         <Link href="/admin/orders" className="text-sm font-medium text-primary hover:underline">
@@ -33,11 +33,14 @@ export function RecentOrders({ orders }: { orders: RecentOrder[] }) {
                   {order.number}
                 </bdi>
                 <span className="min-w-0 flex-1 truncate font-medium">{order.customer_name}</span>
-                <span className="hidden text-sm text-soft-foreground sm:inline">{formatDateTime(order.submitted_at)}</span>
-                <span dir="ltr" className="font-latin font-semibold tabular-nums">
+                <span className="hidden text-[0.8125rem] text-soft-foreground sm:inline">{formatDateTime(order.submitted_at)}</span>
+                <span dir="ltr" className="w-24 text-end font-latin font-semibold tabular-nums">
                   {formatPrice(order.total)}
                 </span>
-                <OrderStatusBadge status={order.status} />
+                {/* Fixed width, so the totals line up under each other. */}
+                <span className="flex w-28 justify-end">
+                  <OrderStatusBadge status={order.status} />
+                </span>
               </Link>
             </li>
           ))}

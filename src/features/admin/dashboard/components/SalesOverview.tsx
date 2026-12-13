@@ -47,19 +47,24 @@ export function SalesOverview({
       <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {/* The highlighted card: navy fill, light text (9:1 and more). */}
         <div className="grid content-between gap-3 rounded-xl bg-navy p-4 pt-5 text-white sm:col-span-2">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-sm text-nav-text">{t("salesTitle")}</p>
-            {sales.from && sales.to ? <p className="text-xs text-nav-label">{formatDateRange(sales.from, sales.to)}</p> : null}
+          <div className="grid gap-0.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-sm font-medium text-nav-text">{t("salesTitle")}</p>
+              {sales.from && sales.to ? <p className="text-[0.8125rem] text-nav-text">{formatDateRange(sales.from, sales.to)}</p> : null}
+            </div>
+            {previous ? (
+              <p className="text-[0.8125rem] text-nav-label">{t("comparedTo", { range: formatDateRange(previous.from, previous.to) })}</p>
+            ) : null}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="text-xs text-nav-label">{t("retailTotal")}</p>
+              <p className="text-[0.8125rem] text-nav-label">{t("retailTotal")}</p>
               <p dir="ltr" className="text-end font-latin text-3xl/10 font-bold tabular-nums">
                 {formatPrice(sales.retail_total ?? "0.00")}
               </p>
             </div>
             <div>
-              <p className="text-xs text-nav-label">{t("wholesaleTotal")}</p>
+              <p className="text-[0.8125rem] text-nav-label">{t("wholesaleTotal")}</p>
               <p dir="ltr" className="text-end font-latin text-3xl/10 font-bold tabular-nums">
                 {formatPrice(sales.wholesale_total ?? "0.00")}
               </p>
@@ -69,17 +74,14 @@ export function SalesOverview({
         <StatCard
           label={t("ordersCount")}
           value={sales.orders_count ?? 0}
-          tone="blue"
           hint={previous ? <Change now={sales.orders_count ?? 0} before={previous.orders} /> : undefined}
         />
         <StatCard
           label={t("delivered")}
           value={comparison.delivered}
-          tone="green"
           hint={previous ? <Change now={comparison.delivered} before={previous.delivered} /> : undefined}
         />
       </div>
-      {previous ? <p className="text-xs text-soft-foreground">{t("comparedTo", { range: formatDateRange(previous.from, previous.to) })}</p> : null}
     </section>
   );
 }

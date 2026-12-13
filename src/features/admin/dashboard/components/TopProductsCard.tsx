@@ -16,7 +16,7 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
   return (
     <section aria-labelledby="top-title" className="rounded-xl border border-line bg-card p-4 sm:p-5">
       <header className="flex items-center justify-between gap-3">
-        <h2 id="top-title" className="text-lg/7 font-semibold">
+        <h2 id="top-title" className="text-lg/[1.3] font-bold">
           {t("topProducts")}
         </h2>
         <Link href="/admin/products" className="text-sm font-medium text-primary hover:underline">
@@ -40,7 +40,7 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
                   ) : (
                     <span className="min-w-0 truncate font-medium">{product.name}</span>
                   )}
-                  <span className="shrink-0 text-sm text-soft-foreground tabular-nums">{t("pieces", { qty })}</span>
+                  <span className="shrink-0 text-[0.8125rem] text-soft-foreground tabular-nums">{t("pieces", { qty })}</span>
                 </div>
                 <progress
                   value={qty}

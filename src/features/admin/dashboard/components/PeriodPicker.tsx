@@ -37,7 +37,7 @@ export function PeriodPicker({ title, titleId, current }: { title: string; title
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={titleId} className="text-lg/7 font-semibold">
+        <h2 id={titleId} className="text-lg/[1.3] font-bold">
           {title}
         </h2>
         <nav aria-label={t("periodLabel")} className="flex items-center gap-1 rounded-lg bg-muted p-1">

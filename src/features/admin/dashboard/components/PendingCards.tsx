@@ -38,7 +38,7 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
     <section aria-labelledby="pending-title" className="space-y-3">
       <div className="overflow-hidden rounded-xl border border-line bg-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-          <h2 id="pending-title" className="text-lg/7 font-semibold">
+          <h2 id="pending-title" className="text-lg/[1.3] font-bold">
             {t("pendingTitle")}
           </h2>
           {total ? (
@@ -53,7 +53,7 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
               <li key={key}>
                 <Link
                   href={href}
-                  className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-none sm:px-5"
+                  className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-none sm:px-5"
                 >
                   <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", tones[tone].dot)} />
                   <span className="min-w-0 flex-1">
@@ -61,7 +61,8 @@ export function PendingCards({ pending }: { pending: Dashboard["pending"] }) {
                     <span className="block text-sm text-soft-foreground">{t(`pendingHint.${key}`)}</span>
                   </span>
                   <span className="text-2xl/8 font-bold tabular-nums">{formatCount(pending[key] ?? 0)}</span>
-                  <span className="flex w-16 shrink-0 items-center justify-end gap-0.5 text-sm font-medium text-primary">
+                  {/* A small button look (owner): brand-ink on a light tint of the primary, 6:1. */}
+                  <span className="flex min-h-10 shrink-0 items-center gap-1 rounded-[10px] bg-primary/10 px-3.5 py-2 text-sm font-semibold text-brand-ink transition-colors duration-150 group-hover:bg-primary/15">
                     {t(`pendingAction.${key}`)}
                     <ChevronLeft className="size-4" aria-hidden />
                   </span>

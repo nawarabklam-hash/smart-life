@@ -35,10 +35,10 @@ export function PageHeader({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="min-w-0 text-2xl/8 font-semibold break-words">{title}</h1>
+            <h1 className="min-w-0 text-[1.625rem]/[1.3] font-bold break-words">{title}</h1>
             {meta}
           </div>
-          {description ? <p className="mt-0.5 text-sm text-soft-foreground">{description}</p> : null}
+          {description ? <p className="mt-1 text-sm text-soft-foreground">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>

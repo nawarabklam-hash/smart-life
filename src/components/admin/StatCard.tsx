@@ -21,7 +21,8 @@ export function StatCard({
 }: {
   label: string;
   value: number;
-  tone: Tone;
+  /** The section's 3px top line; none for a plain white card. */
+  tone?: Tone;
   href?: string;
   hint?: ReactNode;
   /** An amount already formatted by lib/format (shown as is, no count-up). */
@@ -40,7 +41,7 @@ export function StatCard({
           formatCount(shown)
         )}
       </p>
-      {hint ? <p className="text-xs text-soft-foreground">{hint}</p> : null}
+      {hint ? <p className="text-[0.8125rem] text-soft-foreground">{hint}</p> : null}
     </div>
   );
   return (
