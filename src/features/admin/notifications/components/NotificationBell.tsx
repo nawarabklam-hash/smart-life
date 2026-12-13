@@ -122,7 +122,7 @@ export function NotificationBell() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 rounded-full bg-sidebar-accent px-3.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+                className="h-8 rounded-full bg-brand-soft px-3.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
                 onClick={() => markAllRead.mutate()}
               >
                 <CheckCheck className="size-4" aria-hidden />
@@ -184,13 +184,13 @@ function NotificationRow({ item, onOpen }: { item: AdminNotification; onOpen: ()
       onClick={onOpen}
       className={cn(
         "flex w-full items-start gap-3 px-4 py-3.5 text-start transition-colors duration-300 outline-none hover:bg-muted/70 focus-visible:bg-muted/70",
-        unread && "bg-sidebar-accent/70",
+        unread && "bg-brand-soft/70",
       )}
     >
       <span
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300",
-          unread ? "bg-primary text-primary-foreground shadow-sm" : "bg-sidebar-accent text-primary",
+          unread ? "bg-primary text-primary-foreground shadow-sm" : "bg-brand-soft text-primary",
         )}
       >
         <Icon className="size-5" aria-hidden />

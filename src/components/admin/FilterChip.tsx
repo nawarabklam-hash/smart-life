@@ -28,7 +28,7 @@ export function FilterChip({
       <PopoverTrigger
         className={cn(
           "flex h-10 max-w-full items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-          value ? "bg-sidebar-accent text-primary ring-primary/40" : "bg-background text-foreground ring-foreground/15 hover:bg-muted",
+          value ? "bg-brand-soft text-primary ring-primary/40" : "bg-background text-foreground ring-foreground/15 hover:bg-muted",
         )}
       >
         {icon}

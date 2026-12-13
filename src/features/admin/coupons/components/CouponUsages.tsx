@@ -41,7 +41,7 @@ export function CouponUsages({ couponId, usages }: { couponId: number; usages: L
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 text-xs font-semibold",
-                        usage.status === "active" ? "bg-sidebar-accent text-info" : "bg-muted text-soft-foreground",
+                        usage.status === "active" ? "bg-brand-soft text-info" : "bg-muted text-soft-foreground",
                       )}
                     >
                       {t(`status.${usage.status}`)}

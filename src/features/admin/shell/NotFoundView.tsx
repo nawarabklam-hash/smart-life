@@ -8,7 +8,7 @@ export function NotFoundView() {
   const t = adminT("NotFound");
   return (
     <div className="flex flex-col items-center py-16 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-sidebar-accent text-primary">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-primary">
         <FileQuestion className="size-7" aria-hidden />
       </span>
       <h1 className="mt-5 text-xl/8 font-semibold">{t("title")}</h1>
