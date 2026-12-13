@@ -10,7 +10,8 @@ export async function listOrders(token: string, query: OrdersQuery): Promise<Lis
     path: "/admin/orders",
     locale: adminLocale,
     token,
-    query: { ...query, per_page: ORDERS_PER_PAGE },
+    // The contract's array name: status[] (REQ7), like brand[] in the store.
+    query: { ...query, status: undefined, "status[]": query.status, per_page: ORDERS_PER_PAGE },
   });
 }
 

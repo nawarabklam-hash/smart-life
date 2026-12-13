@@ -37,8 +37,11 @@ export function OrdersFilters({ query, governorates }: { query: OrdersQuery; gov
       >
         {/* Without JS the form still keeps the tab and the filters. */}
         {Object.entries(query).map(([key, value]) =>
-          key === "q" || key === "page" || value === undefined ? null : <input key={key} type="hidden" name={key} value={String(value)} />,
+          key === "q" || key === "page" || key === "status" || value === undefined ? null : (
+            <input key={key} type="hidden" name={key} value={String(value)} />
+          ),
         )}
+        {query.status?.map((status) => <input key={status} type="hidden" name="status[]" value={status} />)}
         <label className="block">
           <span className="sr-only">{t("searchLabel")}</span>
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />

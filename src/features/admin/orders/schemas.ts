@@ -37,7 +37,8 @@ export const ORDERS_PER_PAGE = 25;
  */
 export type OrdersQuery = {
   q?: string;
-  status?: OrderStatus;
+  /** One status or more, joined with OR (REQ7): `status[]=CONFIRMED&status[]=PREPARING` in the URL and the API. */
+  status?: OrderStatus[];
   type?: PriceType;
   payment_method?: PaymentMethod;
   governorate_id?: number;
@@ -58,7 +59,7 @@ export function parseOrdersQuery(searchParams: Record<string, string | string[] 
 
   return {
     q: optional(z.string().trim().min(1).max(100)).parse(first("q")),
-    status: optional(z.enum(orderStatuses)).parse(first("status")),
+    status: parseStatuses(searchParams["status[]"] ?? searchParams.status),
     type: optional(z.enum(priceTypes)).parse(first("type")),
     payment_method: optional(z.enum(paymentMethods)).parse(first("payment_method")),
     governorate_id: optional(z.coerce.number().int().positive()).parse(first("governorate_id")),
@@ -68,11 +69,24 @@ export function parseOrdersQuery(searchParams: Record<string, string | string[] 
   };
 }
 
-/** The list URL for a query: empty values are left out, page 1 is the default. */
+/** Known statuses from `status[]` (or a single `status=`), each once, in the lifecycle order. */
+function parseStatuses(value: string | string[] | undefined): OrderStatus[] | undefined {
+  const given = (Array.isArray(value) ? value : value ? [value] : []).filter((item): item is OrderStatus =>
+    (orderStatuses as readonly string[]).includes(item),
+  );
+  const list = orderStatuses.filter((status) => given.includes(status));
+  return list.length ? list : undefined;
+}
+
+/** The list URL for a query: empty values are left out, page 1 is the default, statuses as `status[]`. */
 export function ordersHref(query: Partial<OrdersQuery>): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value === undefined || value === "" || (key === "page" && value === 1)) continue;
+    if (key === "status" && Array.isArray(value)) {
+      for (const status of value) params.append("status[]", status);
+      continue;
+    }
     params.set(key, String(value));
   }
   const search = params.toString();
