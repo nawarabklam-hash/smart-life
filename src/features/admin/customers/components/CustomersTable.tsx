@@ -33,13 +33,19 @@ function Orders({ count }: { count: number }) {
   return <span className="tabular-nums">{formatCount(count)}</span>;
 }
 
-/** The name with its initial, and the phone under it (the email is in the tooltip and the customer page). */
+/**
+ * The name with its initial, and the phone under it (the email is in the tooltip and the customer page).
+ * A blocked account gets its red badge beside the name; an active one shows nothing (owner's choice).
+ */
 function NameCell({ customer }: { customer: AdminCustomerListItem }) {
   return (
     <span className="flex min-w-0 items-center gap-3" title={customer.email}>
       <InitialAvatar name={customer.name} className="size-7.5 text-[0.8125rem]" />
       <span className="grid min-w-0 justify-items-start">
-        <span className="max-w-64 truncate text-[0.9375rem] font-semibold">{customer.name}</span>
+        <span className="flex max-w-full min-w-0 items-center gap-2">
+          <span className="max-w-64 truncate text-[0.9375rem] font-semibold">{customer.name}</span>
+          <AccountStatusBadge status={customer.status} quietActive />
+        </span>
         {customer.phone ? (
           <bdi dir="ltr" className="text-[0.8125rem] text-soft-foreground tabular-nums">
             {customer.phone}
@@ -52,7 +58,7 @@ function NameCell({ customer }: { customer: AdminCustomerListItem }) {
 
 /**
  * The customers list (SRS §6.7), owner's design: name with initial and phone, type, orders count,
- * confirmed purchases, sign-up date and, for blocked accounts only, the status. A table from `lg`,
+ * confirmed purchases and sign-up date; "blocked" beside the name, no status column. A table from `lg`,
  * cards below; both read the same TanStack Table rows. The whole row opens the customer.
  */
 export function CustomersTable({ customers }: { customers: AdminCustomerListItem[] }) {
@@ -69,7 +75,6 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
       header: t("column.created"),
       cell: (c) => <span className="text-sm tabular-nums">{formatDate(c.getValue())}</span>,
     }),
-    column.accessor("status", { header: t("column.status"), cell: (c) => <AccountStatusBadge status={c.getValue()} quietActive /> }),
   ];
 
   // eslint-disable-next-line react-hooks/incompatible-library -- known and handled by "use no memo" above.
@@ -124,10 +129,7 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
             <Link href={customerHref(customer.id)} className="block p-4 transition-colors duration-150 hover:bg-row-hover">
               <div className="flex items-start justify-between gap-3">
                 <NameCell customer={customer} />
-                <span className="flex shrink-0 items-center gap-1.5">
-                  <TypeBadge customer={customer} />
-                  <AccountStatusBadge status={customer.status} quietActive />
-                </span>
+                <TypeBadge customer={customer} />
               </div>
               <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
                 <div>
