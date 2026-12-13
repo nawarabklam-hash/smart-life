@@ -51,7 +51,7 @@ export function SalesOverview({
         </p>
       ) : null}
 
-      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {/* The highlighted card: navy fill, light text (9:1 and more). */}
         <div className="grid content-between gap-4 rounded-xl bg-navy p-5 text-white sm:col-span-2">
           <div className="grid gap-0.5">
