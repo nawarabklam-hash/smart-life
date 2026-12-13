@@ -9,6 +9,9 @@ export type AdminOrderListItem = Schemas["AdminOrderListItem"];
 export type AdminOrderDetail = Schemas["AdminOrderDetail"];
 export type ReceiptView = Schemas["ReceiptView"];
 export type OrderNote = Schemas["OrderNote"];
+/** GET /admin/orders: the page and, in meta, how many orders each status holds (REQ8). */
+export type OrdersList = paths["/admin/orders"]["get"]["responses"][200]["content"]["application/json"];
+export type StatusCounts = OrdersList["meta"]["status_counts"];
 export type OrderActionName = AdminOrderDetail["available_actions"][number];
 /** The statuses POST /admin/orders/{id}/advance accepts. */
 export type AdvanceTarget = paths["/admin/orders/{id}/advance"]["post"]["requestBody"]["content"]["application/json"]["to"];

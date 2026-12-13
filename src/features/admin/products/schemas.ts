@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { components } from "@/lib/api/schema";
+import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type AdminProductListItem = Schemas["AdminProductListItem"];
@@ -8,6 +8,9 @@ export type ProductInput = Schemas["AdminProductInput"];
 export type MissingRequirement = Schemas["MissingRequirement"];
 export type AdminCategory = Schemas["AdminCategory"];
 export type AdminBrand = Schemas["AdminBrand"];
+/** GET /admin/products: the page and, in meta, the tab counts (REQ8). */
+export type ProductsList = paths["/admin/products"]["get"]["responses"][200]["content"]["application/json"];
+export type ProductCounts = ProductsList["meta"]["counts"];
 
 /** The contract's admin page size limit. */
 export const PRODUCTS_PER_PAGE = 25;

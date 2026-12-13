@@ -2,11 +2,14 @@ import "server-only";
 import { apiGet } from "@/lib/api/server";
 import type { ItemResponse, ListResponse } from "@/lib/api/types";
 import { adminLocale } from "../i18n";
-import { ORDERS_PER_PAGE, type AdminOrderDetail, type AdminOrderListItem, type OrdersQuery } from "./schemas";
+import { ORDERS_PER_PAGE, type AdminOrderDetail, type AdminOrderListItem, type OrdersList, type OrdersQuery } from "./schemas";
 
-/** GET /admin/orders (SRS §6.4), newest first. Per request with the admin's token: never "use cache". */
-export async function listOrders(token: string, query: OrdersQuery): Promise<ListResponse<AdminOrderListItem>> {
-  return apiGet<ListResponse<AdminOrderListItem>>({
+/**
+ * GET /admin/orders (SRS §6.4), newest first, with `meta.status_counts` for the tabs (REQ8).
+ * Per request with the admin's token: never "use cache".
+ */
+export async function listOrders(token: string, query: OrdersQuery): Promise<OrdersList> {
+  return apiGet<OrdersList>({
     path: "/admin/orders",
     locale: adminLocale,
     token,

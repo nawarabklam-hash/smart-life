@@ -133,6 +133,18 @@
       "cancelled": "ملغاة هالشهر"
     },
     "emptyTitle": "ما في طلبات لسا",
+    "next": {
+      "column": "الخطوة الجاية",
+      "verb": {
+        "PREPARING": "جهِّز",
+        "OUT_FOR_DELIVERY": "اشحن",
+        "DELIVERED": "سلِّم"
+      },
+      "label": "نقل الطلب {number} إلى «{status}»",
+      "title": "نقل الطلب {number} إلى «{status}»؟",
+      "text": "بتتغيّر حالة الطلب فوراً، وبيشوفها الزبون بصفحة طلبه.",
+      "done": "صار الطلب {number}: {status}"
+    },
     "emptyFilteredTitle": "ما لقينا طلبات"
   },
   "PageError": {

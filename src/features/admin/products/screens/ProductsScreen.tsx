@@ -33,7 +33,7 @@ export async function ProductsScreen({ searchParams }: { searchParams: Promise<S
         </Link>
       </header>
 
-      <ProductTabs query={query} />
+      <ProductTabs query={query} counts={products.meta.counts} />
 
       <ProductsFilters
         key={JSON.stringify({ ...query, page: undefined })}
