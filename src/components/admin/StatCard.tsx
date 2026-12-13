@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Card } from "./Card";
 import type { Tone } from "./tones";
 
@@ -18,6 +19,7 @@ export function StatCard({
   href,
   hint,
   money,
+  valueClassName,
 }: {
   label: string;
   value: number;
@@ -27,12 +29,14 @@ export function StatCard({
   hint?: ReactNode;
   /** An amount already formatted by lib/format (shown as is, no count-up). */
   money?: string;
+  /** Extra classes for the number (e.g. the amber of "waiting"). */
+  valueClassName?: string;
 }) {
   const shown = useCountUp(value);
   const body = (
     <div className="grid gap-1 p-4 pt-5">
       <p className="text-sm text-soft-foreground">{label}</p>
-      <p className="text-2xl/8 font-bold tabular-nums">
+      <p className={cn("text-2xl/8 font-bold tabular-nums", valueClassName)}>
         {money ? (
           <span dir="ltr" className="inline-block font-latin">
             {money}

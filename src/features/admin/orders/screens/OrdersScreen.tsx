@@ -13,7 +13,7 @@ import { isApiError } from "@/lib/api/errors";
 import { OrdersFilters } from "../components/OrdersFilters";
 import { OrdersTable } from "../components/OrdersTable";
 import { StatusSet, StatusTabs } from "../components/StatusTabs";
-import { filterKeys, ordersHref, parseOrdersQuery, type OrdersQuery } from "../schemas";
+import { filterKeys, orderStatuses, ordersHref, parseOrdersQuery, type OrderStatus, type OrdersQuery } from "../schemas";
 import { countOrders, listOrders } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -35,6 +35,7 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
     getAllGovernorates(adminLocale),
     loadStats(token),
   ]);
+  const tabCounts = await loadTabCounts(token, query);
   const filtered = Boolean(query.q) || filterKeys.some((key) => query[key] !== undefined);
   // Remount the form when the URL changes (e.g. "clear all"), so its fields show the new values.
   const formKey = JSON.stringify({ ...query, page: undefined });
@@ -52,25 +53,29 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
       {/* Quick figures from the API (counts only), each opening the list it counts. */}
       <ul className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <li>
-          <StatCard label={t("stats.waiting")} value={stats.waiting} tone="amber" href={ordersHref({ status: ["PENDING_RECEIPT_REVIEW", "PENDING_CONFIRMATION"] })} />
+          <StatCard
+            label={t("stats.waiting")}
+            value={stats.waiting}
+            valueClassName="text-warning"
+            href={ordersHref({ status: ["PENDING_CONFIRMATION"] })}
+          />
         </li>
         <li>
-          <StatCard label={t("stats.today")} value={stats.today} tone="blue" href={ordersHref({ from: stats.day, to: stats.day })} />
+          <StatCard label={t("stats.today")} value={stats.today} href={ordersHref({ from: stats.day, to: stats.day })} />
         </li>
         <li>
-          <StatCard label={t("stats.month")} value={stats.month} tone="blue" href={ordersHref({ from: stats.monthStart, to: stats.day })} />
+          <StatCard label={t("stats.month")} value={stats.month} href={ordersHref({ from: stats.monthStart, to: stats.day })} />
         </li>
         <li>
           <StatCard
             label={t("stats.cancelled")}
             value={stats.cancelled}
-            tone="gray"
             href={ordersHref({ status: ["CANCELLED"], from: stats.monthStart, to: stats.day })}
           />
         </li>
       </ul>
 
-      <StatusTabs query={query} />
+      <StatusTabs query={query} counts={tabCounts} />
       <StatusSet query={query} />
 
       <OrdersFilters key={formKey} query={query} governorates={governorates} />
@@ -111,16 +116,31 @@ function damascusDays() {
   return { day, monthStart: `${day.slice(0, 8)}01` };
 }
 
-/** The four figures over the list: waiting for the team, today, this month, cancelled this month. */
+/** The four figures over the list: waiting for confirmation (its tab), today, this month, cancelled this month. */
 async function loadStats(token: string) {
   const { day, monthStart } = damascusDays();
   const [waiting, today, month, cancelled] = await Promise.all([
-    countOrders(token, { status: ["PENDING_RECEIPT_REVIEW", "PENDING_CONFIRMATION"] }),
+    countOrders(token, { status: ["PENDING_CONFIRMATION"] }),
     countOrders(token, { from: day, to: day }),
     countOrders(token, { from: monthStart, to: day }),
     countOrders(token, { status: ["CANCELLED"], from: monthStart, to: day }),
   ]);
   return { day, monthStart, waiting, today, month, cancelled };
+}
+
+/**
+ * How many orders each status tab holds, with the list's own search and filters (not its status).
+ * One small count request per status until the list sends them in one go (BACKEND_REQUESTS item 2).
+ */
+async function loadTabCounts(token: string, query: OrdersQuery): Promise<Partial<Record<OrderStatus | "all", number>>> {
+  const filter = { ...query, status: undefined, page: 1 };
+  const statuses = [undefined, ...orderStatuses] as const;
+  try {
+    const totals = await Promise.all(statuses.map((status) => countOrders(token, { ...filter, status: status ? [status] : undefined })));
+    return Object.fromEntries(statuses.map((status, index) => [status ?? "all", totals[index]]));
+  } catch {
+    return {}; // A bad date range: the list already says so; the tabs just show no counts.
+  }
 }
 
 /**

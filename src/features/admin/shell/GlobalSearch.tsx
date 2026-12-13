@@ -157,7 +157,7 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
             <Group title={t("orders")} all={`/admin/orders?q=${encodeURIComponent(q)}`} allLabel={t("all")} onPick={close}>
               {orders.data.map((order) => (
                 <Row key={order.id} href={`/admin/orders/${order.id}`} onPick={close}>
-                  <bdi dir="ltr" className="font-mono text-[0.8125rem] font-semibold text-primary">
+                  <bdi dir="ltr" className="text-sm font-semibold text-primary tabular-nums">
                     {order.number}
                   </bdi>
                   <span className="min-w-0 flex-1 truncate">{order.customer_name}</span>

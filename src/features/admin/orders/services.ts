@@ -2,7 +2,7 @@ import "server-only";
 import { apiGet } from "@/lib/api/server";
 import type { ItemResponse, ListResponse } from "@/lib/api/types";
 import { adminLocale } from "../i18n";
-import { ORDERS_PER_PAGE, type AdminOrderDetail, type AdminOrderListItem, type OrderStatus, type OrdersQuery } from "./schemas";
+import { ORDERS_PER_PAGE, type AdminOrderDetail, type AdminOrderListItem, type OrdersQuery } from "./schemas";
 
 /** GET /admin/orders (SRS §6.4), newest first. Per request with the admin's token: never "use cache". */
 export async function listOrders(token: string, query: OrdersQuery): Promise<ListResponse<AdminOrderListItem>> {
@@ -32,12 +32,13 @@ export async function getOrder(token: string, id: number): Promise<AdminOrderDet
  * How many orders match (GET /admin/orders with per_page=1, its meta.total), for the counts over the
  * list. A count from the API, never worked out on the client.
  */
-export async function countOrders(token: string, filter: { status?: OrderStatus[]; from?: string; to?: string }): Promise<number> {
+export async function countOrders(token: string, filter: Partial<OrdersQuery>): Promise<number> {
+  const { status, ...rest } = filter;
   const response = await apiGet<ListResponse<AdminOrderListItem>>({
     path: "/admin/orders",
     locale: adminLocale,
     token,
-    query: { "status[]": filter.status, from: filter.from, to: filter.to, per_page: 1 },
+    query: { ...rest, "status[]": status, page: 1, per_page: 1 },
   });
   return response.meta.total;
 }

@@ -41,11 +41,11 @@ export function Tabs({ items, active, label }: { items: TabItem[]; active: strin
                 )}
               >
                 {item.label}
-                {item.count !== undefined ? (
+                {item.count ? (
                   <span
                     className={cn(
-                      "rounded-full px-1.5 text-xs/5 font-semibold tabular-nums",
-                      current ? "bg-primary text-primary-foreground" : "bg-muted text-soft-foreground",
+                      "min-w-6 rounded-full px-2 text-center text-xs/5 font-semibold tabular-nums",
+                      current ? "bg-primary/12 text-brand-ink" : "bg-tab-count text-soft-foreground",
                     )}
                   >
                     {item.count}
