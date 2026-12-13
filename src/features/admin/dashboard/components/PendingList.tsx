@@ -48,7 +48,7 @@ export function PendingList({ pending }: { pending: Dashboard["pending"] }) {
                 <span
                   className={cn(
                     "flex h-9 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 text-base font-bold tabular-nums",
-                    urgent ? "bg-primary text-primary-foreground" : "bg-sidebar-accent text-primary ring-1 ring-primary/20",
+                    urgent ? "bg-primary text-primary-foreground" : "bg-brand-soft text-primary ring-1 ring-primary/20",
                   )}
                 >
                   {formatCount(pending[key] ?? 0)}

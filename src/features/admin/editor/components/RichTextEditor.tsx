@@ -205,7 +205,7 @@ function Tool({
       onClick={onClick}
       className={cn(
         "flex size-9 items-center justify-center rounded-md text-foreground transition-colors duration-200 hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:text-muted-foreground",
-        active && "bg-sidebar-accent text-primary hover:bg-sidebar-accent",
+        active && "bg-brand-soft text-primary hover:bg-brand-soft",
       )}
     >
       <Icon className={cn("size-4.5", mirror && "rtl:-scale-x-100")} aria-hidden />

@@ -14,9 +14,9 @@ const tone: Record<OrderStatus, string> = {
   PENDING_RECEIPT_REVIEW: "bg-warning-soft text-warning",
   PENDING_CONFIRMATION: "bg-warning-soft text-warning",
   RECEIPT_REJECTED: "bg-danger-soft text-danger",
-  CONFIRMED: "bg-sidebar-accent text-info",
-  PREPARING: "bg-sidebar-accent text-info",
-  OUT_FOR_DELIVERY: "bg-sidebar-accent text-info",
+  CONFIRMED: "bg-brand-soft text-info",
+  PREPARING: "bg-brand-soft text-info",
+  OUT_FOR_DELIVERY: "bg-brand-soft text-info",
   DELIVERED: "bg-success-soft text-success",
   CANCELLED: "bg-muted text-soft-foreground",
 };

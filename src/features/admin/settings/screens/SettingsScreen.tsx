@@ -31,7 +31,7 @@ export async function SettingsScreen() {
               <li key={section}>
                 <a
                   href={`#${anchors[section]}`}
-                  className="inline-flex h-9 items-center rounded-full bg-sidebar-accent px-3.5 text-sm font-semibold whitespace-nowrap text-primary ring-1 ring-primary/25 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="inline-flex h-9 items-center rounded-full bg-brand-soft px-3.5 text-sm font-semibold whitespace-nowrap text-primary ring-1 ring-primary/25 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
                   {t(`sections.${section}`)}
                 </a>

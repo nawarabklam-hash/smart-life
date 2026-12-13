@@ -244,7 +244,7 @@ export function ItemsSection({ order }: { order: Order }) {
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-xs font-semibold",
-                      item.price_type === "wholesale" ? "bg-sidebar-accent text-info" : "bg-muted text-soft-foreground",
+                      item.price_type === "wholesale" ? "bg-brand-soft text-info" : "bg-muted text-soft-foreground",
                     )}
                   >
                     {t(item.price_type)}

@@ -157,7 +157,7 @@ export async function CustomerScreen({
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       {address.label}
                       {address.is_default ? (
-                        <span className="rounded-full bg-sidebar-accent px-2 py-0.5 text-xs text-info">{t("addresses.default")}</span>
+                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs text-info">{t("addresses.default")}</span>
                       ) : null}
                     </p>
                     <p className="mt-0.5 text-soft-foreground">

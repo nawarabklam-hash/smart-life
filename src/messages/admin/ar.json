@@ -1984,5 +1984,21 @@
     "imageType": "الصورة لازم تكون JPEG أو PNG أو WebP.",
     "imageSize": "الصورة أكبر من 5 ميغا.",
     "imageError": "تعذّر رفع الصورة. حاول مرة ثانية."
+  },
+  "NavGroup": {
+    "main": "",
+    "catalog": "الكتالوج",
+    "marketing": "التسويق",
+    "store": "المتجر",
+    "admin": "الإدارة"
+  },
+  "Toast": {
+    "undo": "تراجع",
+    "close": "إغلاق"
+  },
+  "SaveBar": {
+    "unsaved": "في تغييرات ما انحفظت",
+    "allSaved": "كل التغييرات محفوظة",
+    "undo": "تراجع"
   }
 }

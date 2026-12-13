@@ -12,6 +12,22 @@
 @theme inline {
     --font-heading: var(--font-body), system-ui, sans-serif;
     --animate-bell-ring: bell-ring 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* Owner's motion rules: 150-250ms, ease-out, small distances. */
+    --animate-rise: rise 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-page-in: page-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-bump: bump 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes bump {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.25); }
+    }
     @keyframes bell-ring {
       0%, 100% { transform: rotate(0); }
       15% { transform: rotate(16deg); }
@@ -51,6 +67,27 @@
     --color-danger: var(--danger);
     --color-danger-soft: var(--danger-soft);
     --color-info: var(--info);
+    /* Admin identity (owner's design, 2026-12-13): navy sidebar, light page, white cards, section tones. */
+    --color-primary-hover: var(--primary-hover);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-soft-foreground: var(--brand-ink);
+    --color-brand-ink: var(--brand-ink);
+    --color-navy: var(--navy);
+    --color-navy-2: var(--navy-2);
+    --color-navy-line: var(--navy-line);
+    --color-nav-text: var(--nav-text);
+    --color-nav-label: var(--nav-label);
+    --color-nav-muted: var(--nav-muted);
+    --color-page: var(--page);
+    --color-line: var(--line);
+    --color-table-head: var(--table-head);
+    --color-row-hover: var(--row-hover);
+    --color-amber: var(--amber);
+    --color-violet: var(--violet);
+    --color-violet-soft: var(--violet-soft);
+    --color-violet-ink: var(--violet-ink);
+    --color-green: var(--green);
+    --color-red: var(--red);
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
@@ -68,21 +105,25 @@
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-xl: 0.75rem; /* cards: 12px (owner's design) */
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --background: #ffffff;
+    --foreground: #1b2b36; /* text */
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: #1b2b36;
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
+    --popover-foreground: #1b2b36;
     --primary: #007eb5; /* store primary, passes 4.5:1 */
     --primary-foreground: #ffffff;
+    --primary-hover: #006996;
+    /* Light blue behind dark or brand-ink text (was the sidebar accent before the navy sidebar). */
+    --brand-soft: #e5f7ff;
+    --brand-ink: #075a82; /* 6.7:1 on brand-soft */
     /* Exact logo blue, for fills only. White text on it is the owner's choice: 2.97:1, below WCAG AA,
        so only large text (24px+) goes on it, never pure-white dimmed with opacity. */
     --brand: #009fe3;
@@ -94,34 +135,52 @@
     --muted-foreground: oklch(0.556 0 0);
     /* Secondary text that must stay easy to read (times, numbers). Opaque on purpose: text with an
        alpha colour loses its sharp (subpixel) rendering on Windows. */
-    --soft-foreground: oklch(0.42 0 0);
+    --soft-foreground: #5f6b74; /* text-2: 5.5:1 on white, 5.1:1 on the page */
     /* Status tones (order badges). Each text colour passes 4.5:1 on its soft background. */
-    --success: #15803d; /* 4.76:1 on success-soft */
-    --success-soft: #ecfdf3;
-    --warning: #b45309; /* 4.61:1 on warning-soft */
-    --warning-soft: #fff4e0;
-    --danger: #b91c1c; /* 5.66:1 on danger-soft */
-    --danger-soft: #fdecec;
+    --success: #166534; /* green ink: 6.5:1 on success-soft */
+    --success-soft: #dcfce7;
+    --warning: #b45309; /* amber ink: 4.6:1 on warning-soft */
+    --warning-soft: #fef3e2;
+    --danger: #991b1b; /* red ink: 6.8:1 on danger-soft */
+    --danger-soft: #fee2e2;
+    --violet-ink: #6d28d9; /* 6.0:1 on violet-soft */
+    --violet-soft: #ede9fe;
+    /* Solid tones: fills and the 3px top line of stat cards only, never text. */
+    --amber: #f59e0b;
+    --violet: #8b5cf6;
+    --green: #16a34a;
+    --red: #dc2626;
     --info: #006996; /* primary-hover: 5.51:1 on sidebar-accent (brand-soft) */
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    --border: #e3e8ee; /* line */
+    --input: #dbe2e9;
+    --line: #e3e8ee;
+    --page: #f4f7fa; /* content area behind the white cards */
+    --table-head: #f8fafc;
+    --row-hover: #f8fbfd;
+    /* Navy sidebar. Group titles use nav-label (5.5:1 on navy); nav-muted (3.6:1) is decoration only. */
+    --navy: #0f2b3d;
+    --navy-2: #163a50;
+    --navy-line: #1e4157;
+    --nav-text: #b7cedb;
+    --nav-label: #7fa3b8;
+    --nav-muted: #5e8299;
     --ring: #009fe3; /* brand */
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
+    --radius: 0.5rem; /* small elements: 8px */
+    --sidebar: #0f2b3d; /* navy */
+    --sidebar-foreground: #b7cedb; /* nav-text: 9:1 */
     --sidebar-primary: #007eb5;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e5f7ff; /* brand-soft */
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-accent: #163a50; /* navy-2: hover */
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1e4157; /* navy-line */
     --sidebar-ring: #009fe3;
 }
 
@@ -160,5 +219,28 @@
       content: attr(data-placeholder);
       @apply pointer-events-none float-start h-0 text-muted-foreground;
     }
+  }
+}
+
+/*
+ * Cards appear one after the other (owner's design): put `stagger` on the parent, 40ms apart,
+ * up to the eighth child. Reduced motion: everything shows at once, only colours still change.
+ */
+@layer utilities {
+  .stagger > * { animation: var(--animate-rise); }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(6) { animation-delay: 200ms; }
+  .stagger > :nth-child(7) { animation-delay: 240ms; }
+  .stagger > :nth-child(8) { animation-delay: 280ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-property: color, background-color, border-color, fill, stroke !important;
   }
 }
