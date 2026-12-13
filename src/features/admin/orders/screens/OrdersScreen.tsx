@@ -1,4 +1,10 @@
-import { ReceiptText } from "lucide-react";
+import Link from "next/link";
+import { ReceiptText, X } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { StatCard } from "@/components/admin/StatCard";
+import { buttonVariants } from "@/components/admin/ui/button";
+import { cn } from "@/lib/utils";
 import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
 import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getAllGovernorates } from "@/features/locations/services";
@@ -8,7 +14,7 @@ import { OrdersFilters } from "../components/OrdersFilters";
 import { OrdersTable } from "../components/OrdersTable";
 import { StatusSet, StatusTabs } from "../components/StatusTabs";
 import { filterKeys, ordersHref, parseOrdersQuery, type OrdersQuery } from "../schemas";
-import { listOrders } from "../services";
+import { countOrders, listOrders } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -24,20 +30,45 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
   if (!token) return null; // requireAbility already redirected; keeps the type narrow.
 
   const query = parseOrdersQuery(await searchParams);
-  const [{ orders, rangeError, usedQuery }, governorates] = await Promise.all([
+  const [{ orders, rangeError, usedQuery }, governorates, stats] = await Promise.all([
     loadOrders(token, query),
     getAllGovernorates(adminLocale),
+    loadStats(token),
   ]);
   const filtered = Boolean(query.q) || filterKeys.some((key) => query[key] !== undefined);
   // Remount the form when the URL changes (e.g. "clear all"), so its fields show the new values.
   const formKey = JSON.stringify({ ...query, page: undefined });
 
   return (
-    <div className="space-y-5">
-      <header className="flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-        <p className="text-sm text-soft-foreground">{t("count", { count: orders.meta.total })}</p>
-      </header>
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <PageHeader
+        icon={ReceiptText}
+        tone="blue"
+        title={t("title")}
+        description={t("intro")}
+        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: orders.meta.total })}</span>}
+      />
+
+      {/* Quick figures from the API (counts only), each opening the list it counts. */}
+      <ul className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <li>
+          <StatCard label={t("stats.waiting")} value={stats.waiting} tone="amber" href={ordersHref({ status: ["PENDING_RECEIPT_REVIEW", "PENDING_CONFIRMATION"] })} />
+        </li>
+        <li>
+          <StatCard label={t("stats.today")} value={stats.today} tone="blue" href={ordersHref({ from: stats.day, to: stats.day })} />
+        </li>
+        <li>
+          <StatCard label={t("stats.month")} value={stats.month} tone="blue" href={ordersHref({ from: stats.monthStart, to: stats.day })} />
+        </li>
+        <li>
+          <StatCard
+            label={t("stats.cancelled")}
+            value={stats.cancelled}
+            tone="gray"
+            href={ordersHref({ status: ["CANCELLED"], from: stats.monthStart, to: stats.day })}
+          />
+        </li>
+      </ul>
 
       <StatusTabs query={query} />
       <StatusSet query={query} />
@@ -51,10 +82,20 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
       ) : null}
 
       {orders.data.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl bg-muted/60 px-4 py-12 text-center">
-          <ReceiptText className="size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-3 text-soft-foreground">{filtered ? t("emptyFiltered") : t("empty")}</p>
-        </div>
+        <EmptyState
+          icon={ReceiptText}
+          tone="blue"
+          title={filtered ? t("emptyFilteredTitle") : t("emptyTitle")}
+          text={filtered ? t("emptyFiltered") : t("empty")}
+          action={
+            filtered ? (
+              <Link href="/admin/orders" className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 rounded-lg bg-card px-4")}>
+                <X className="size-4" aria-hidden />
+                {t("clear")}
+              </Link>
+            ) : null
+          }
+        />
       ) : (
         <OrdersTable orders={orders.data} />
       )}
@@ -62,6 +103,24 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
       <ListPagination meta={orders.meta} href={(page) => ordersHref({ ...usedQuery, page })} />
     </div>
   );
+}
+
+/** Today and the first of the month as Damascus days (the API's dates are Damascus days). */
+function damascusDays() {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return { day, monthStart: `${day.slice(0, 8)}01` };
+}
+
+/** The four figures over the list: waiting for the team, today, this month, cancelled this month. */
+async function loadStats(token: string) {
+  const { day, monthStart } = damascusDays();
+  const [waiting, today, month, cancelled] = await Promise.all([
+    countOrders(token, { status: ["PENDING_RECEIPT_REVIEW", "PENDING_CONFIRMATION"] }),
+    countOrders(token, { from: day, to: day }),
+    countOrders(token, { from: monthStart, to: day }),
+    countOrders(token, { status: ["CANCELLED"], from: monthStart, to: day }),
+  ]);
+  return { day, monthStart, waiting, today, month, cancelled };
 }
 
 /**
