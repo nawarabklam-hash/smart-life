@@ -16,9 +16,10 @@ import { Textarea } from "@/components/admin/ui/textarea";
 import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
-import { useSaveProduct, useSaveVariants } from "../hooks";
+import { useSaveProduct, useSaveVariantsOf } from "../hooks";
 import {
   categoryChoices,
+  emptyProductForm,
   formToInput,
   isProductFormField,
   productFormSchema,
@@ -35,7 +36,7 @@ import { buildUpdate, draftsOf, serverRowErrors, type AdminOptionType, type Vari
 import { OptionsEditor } from "./OptionsEditor";
 import { VisibilitySwitch } from "./ProductSwitches";
 import { QuickBrandDialog } from "./QuickBrandDialog";
-import { MoneyField, SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
+import { SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
 
 const selectClass = "w-full [&_select]:h-11 [&_select]:rounded-lg [&_select]:text-base";
 const card = "rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5";
@@ -49,8 +50,22 @@ const requirements: MissingRequirement[] = ["name_ar", "category", "priced_varia
 
 type Status = { kind: "saved" | "error" | "info"; text: string } | undefined;
 
+/** The one variant a new product gets on the server, as an empty row to type its prices in. */
+const newDraft: VariantDraft = {
+  id: 0,
+  label: "",
+  valueIds: [],
+  valueNames: [],
+  retail_price: "",
+  compare_at_price: "",
+  wholesale_price: "",
+  effective_wholesale_price: null,
+  barcode: "",
+  is_available: true,
+};
+
 /**
- * A product's page (SRS §6.5), owner's design: the info (one language at a time) and the prices on the
+ * A product's page, and the new product page (SRS §6.5), owner's design: the info (one language at a time) and the prices on the
  * main side; publish readiness, "featured", wholesale and search settings on the side. One save bar
  * sends everything that changed: the product's fields (PATCH) and its variants (PUT), then the page is
  * read again from the server. Options and visibility save on their own, as they did.
@@ -62,7 +77,8 @@ export function ProductEditor({
   optionTypes,
   canPrices,
 }: {
-  product: AdminProductDetail;
+  /** Undefined on the new product page: saving creates it (POST), then sets its first price. */
+  product?: AdminProductDetail;
   categories: AdminCategory[];
   brands: AdminBrand[];
   optionTypes: AdminOptionType[];
@@ -73,33 +89,36 @@ export function ProductEditor({
   const tVariants = useTranslations("Products.variants");
   const router = useRouter();
   const ids = useId();
-  const saveProduct = useSaveProduct(product.id);
-  const saveVariants = useSaveVariants(product.id);
+  const creating = !product;
+  const saveProduct = useSaveProduct(product?.id);
+  const saveVariants = useSaveVariantsOf();
   const [refreshing, startRefresh] = useTransition();
   const [status, setStatus] = useState<Status>();
   const [lang, setLang] = useState<"ar" | "en">("ar");
-  const [openSection, setOpenSection] = useState<{ wholesale: boolean; seo: boolean }>({ wholesale: false, seo: false });
+  const [seoOpen, setSeoOpen] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   // Brands added with "new brand" join the list at once, before the page is refreshed.
   const [addedBrands, setAddedBrands] = useState<AdminBrand[]>([]);
   const brands = [...initialBrands, ...addedBrands.filter((added) => !initialBrands.some((brand) => brand.id === added.id))];
 
-  const form = useForm<FormValues>({ resolver: zodResolver(productFormSchema), defaultValues: productToForm(product) });
-  const savedDrafts = draftsOf(product.variants);
+  const initialForm = product ? productToForm(product) : emptyProductForm;
+  const form = useForm<FormValues>({ resolver: zodResolver(productFormSchema), defaultValues: initialForm });
+  const savedDrafts = product ? draftsOf(product.variants) : [newDraft];
   const [drafts, setDrafts] = useState<VariantDraft[]>(savedDrafts);
   const [rowErrors, setRowErrors] = useState<RowErrors>({});
   const [source, setSource] = useState(product);
-  if (source !== product) {
+  if (product && source !== product) {
     // The server's copy changed (saved, or options regenerated the variants): start from it again.
     setSource(product);
     setDrafts(draftsOf(product.variants));
     setRowErrors({});
   }
   useEffect(() => {
-    form.reset(productToForm(product));
+    if (product) form.reset(productToForm(product));
   }, [form, product]);
 
-  const single = product.option_types.length === 0 && drafts.length === 1 ? drafts[0] : undefined;
+  // A product without options has one variant: its prices sit in the card. A new product is one too.
+  const single = creating || (product.option_types.length === 0 && drafts.length === 1) ? drafts[0] : undefined;
   const variantsDirty = JSON.stringify(drafts) !== JSON.stringify(savedDrafts);
   const dirty = form.formState.isDirty || variantsDirty;
   const busy = saveProduct.isPending || saveVariants.isPending || refreshing;
@@ -133,28 +152,68 @@ export function ProductEditor({
   function reveal(field: ProductFormField) {
     if ((languageFields.en as readonly string[]).includes(field)) setLang("en");
     else if ((languageFields.ar as readonly string[]).includes(field)) setLang("ar");
-    if (wholesaleFields.has(field)) setOpenSection((open) => ({ ...open, wholesale: true }));
-    if (seoFields.has(field)) setOpenSection((open) => ({ ...open, seo: true }));
+    if (seoFields.has(field)) setSeoOpen(true);
   }
 
   function undo() {
-    form.reset(productToForm(product));
+    form.reset(initialForm);
     setDrafts(savedDrafts);
     setRowErrors({});
     setStatus(undefined);
   }
 
+  /**
+   * New product: POST every field (it starts hidden, with one unpriced "default" variant), then PUT
+   * that variant's typed prices, barcode and availability, then open its page. Once the product
+   * exists the page always opens, even if the prices fail: sending again would make a second product.
+   */
+  async function create(values: FormValues, fields: ProductFormField[]) {
+    let created: AdminProductDetail;
+    try {
+      created = await saveProduct.mutateAsync(formToInput(values, fields));
+    } catch (failure) {
+      const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
+      let placed = false;
+      for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
+        if (isProductFormField(field) && messages[0]) {
+          if (!placed) reveal(field);
+          form.setError(field, { type: "server", message: messages[0] });
+          placed = true;
+        }
+      }
+      setStatus({ kind: "error", text: placed ? tEdit("fixFields") : apiError.message || t("error.generic") });
+      if (apiError.status === 401) startRefresh(() => router.refresh());
+      return;
+    }
+    const saved = draftsOf(created.variants);
+    const first = saved[0];
+    const typed = drafts[0];
+    let pricesFailed = false;
+    if (first && typed) {
+      const update = buildUpdate(saved, [{ ...typed, id: first.id, label: first.label }], canPrices);
+      if ("variants" in update && update.variants.length) {
+        try {
+          await saveVariants.mutateAsync({ id: created.id, variants: update.variants });
+        } catch {
+          pricesFailed = true;
+        }
+      }
+    }
+    form.reset(values); // nothing unsaved is left: leaving the page asks no question
+    startRefresh(() => router.push(`/admin/products/${created.id}${pricesFailed ? "?prices=failed" : ""}`));
+  }
+
   const submit = form.handleSubmit(
     async (values) => {
       setStatus(undefined);
-      if (values.slug.trim() === "") {
+      if (!creating && values.slug.trim() === "") {
         reveal("slug");
         form.setError("slug", { type: "client", message: "slugRequired" });
         return;
       }
-      const initial = productToForm(product);
+      // New: every field. Edit: only what differs from the saved product. Wholesale only with prices.manage.
       const fields = (Object.keys(values) as ProductFormField[]).filter(
-        (key) => (canPrices || !wholesaleFields.has(key)) && values[key] !== initial[key],
+        (key) => (canPrices || !wholesaleFields.has(key)) && (creating || values[key] !== initialForm[key]),
       );
       const variants = buildUpdate(savedDrafts, drafts, canPrices);
       if ("errors" in variants) {
@@ -167,6 +226,10 @@ export function ProductEditor({
           ),
         );
         setStatus({ kind: "error", text: tVariants("error.rows") });
+        return;
+      }
+      if (creating) {
+        await create(values, fields);
         return;
       }
       if (fields.length === 0 && variants.variants.length === 0) {
@@ -198,7 +261,7 @@ export function ProductEditor({
       // 2. The variants: prices, barcodes, availability and order.
       if (variants.variants.length) {
         try {
-          await saveVariants.mutateAsync(variants.variants);
+          await saveVariants.mutateAsync({ id: product.id, variants: variants.variants });
         } catch (failure) {
           const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
           const rows = serverRowErrors(apiError.fieldErrors, variants.variants);
@@ -285,6 +348,51 @@ export function ProductEditor({
       <FieldError errors={message(field)} />
     </Field>
   );
+
+  /** Owner only: the product's wholesale rules, in the price card under the prices (owner's request). */
+  const wholesale = (
+    <div className="grid gap-3 rounded-lg bg-muted/40 p-3">
+      <p className="text-sm font-semibold">
+        {t("group.wholesale")} <span className="text-xs font-normal text-soft-foreground">{tEdit("ownerOnly")}</span>
+      </p>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-start">
+        <Controller
+          control={form.control}
+          name="wholesale_excluded"
+          render={({ field }) => (
+            <CheckRow label={t("wholesale_excluded")} hint={t("wholesaleExcludedHint")} checked={field.value} onChange={field.onChange} />
+          )}
+        />
+        <Field data-invalid={!!message("wholesale_min_qty")}>
+          <FieldLabel htmlFor={id("wholesale_min_qty")}>{t("wholesale_min_qty")}</FieldLabel>
+          <Input
+            placeholder={t("placeholder.wholesale_min_qty")}
+            id={id("wholesale_min_qty")}
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={6}
+            className={cn(formInputClass, "bg-background font-latin")}
+            aria-invalid={!!message("wholesale_min_qty")}
+            {...form.register("wholesale_min_qty")}
+          />
+          <FieldDescription>{t("wholesaleMinQtyHint")}</FieldDescription>
+          <FieldError errors={message("wholesale_min_qty")} />
+        </Field>
+      </div>
+      <FieldError errors={message("wholesale_excluded")} />
+    </div>
+  );
+
+  // New product: readiness from what is typed so far (the server decides once it exists). No pictures yet.
+  const typedName = useWatch({ control: form.control, name: "name_ar" });
+  const typedCategory = useWatch({ control: form.control, name: "category_id" });
+  const previewMissing: MissingRequirement[] = [
+    ...(typedName?.trim() ? [] : (["name_ar"] as const)),
+    ...(typedCategory ? [] : (["category"] as const)),
+    ...(drafts[0]?.retail_price.trim() ? [] : (["priced_variant"] as const)),
+    "image",
+  ];
 
   // A dot on "English" while its name is empty: the English store would show the Arabic one.
   const englishName = useWatch({ control: form.control, name: "name_en" });
@@ -411,7 +519,7 @@ export function ProductEditor({
                 <Switch
                   checked={single.is_available}
                   onCheckedChange={(checked) => editDraft(single.id, { is_available: checked })}
-                  aria-label={tVariants("availableLabel", { name: product.name_ar ?? "" })}
+                  aria-label={tVariants("availableLabel", { name: product?.name_ar ?? "" })}
                 />
               </label>
             ) : null}
@@ -420,8 +528,10 @@ export function ProductEditor({
           {single ? (
             <div className="grid gap-4">
               <SingleVariantFields draft={single} canPrices={canPrices} errors={rowErrors} onEdit={editDraft} />
-              {canPrices ? null : <p className="text-sm text-soft-foreground">{tVariants("pricesStaff")}</p>}
-              {showOptions ? (
+              {canPrices ? wholesale : <p className="text-sm text-soft-foreground">{tVariants("pricesStaff")}</p>}
+              {!product ? (
+                <p className="rounded-lg border border-dashed border-foreground/20 px-4 py-3 text-sm text-soft-foreground">{tEdit("optionsAfterCreate")}</p>
+              ) : showOptions ? (
                 <div className="rounded-lg p-3 ring-1 ring-foreground/10">
                   <OptionsEditor product={product} types={optionTypes} bare />
                 </div>
@@ -441,8 +551,8 @@ export function ProductEditor({
             </div>
           ) : (
             <div className="grid gap-5">
-              <OptionsEditor product={product} types={optionTypes} bare />
-              {drafts.length ? (
+              {product ? <OptionsEditor product={product} types={optionTypes} bare /> : null}
+              {product && drafts.length ? (
                 <VariantsTable
                   product={product}
                   drafts={drafts}
@@ -455,6 +565,7 @@ export function ProductEditor({
                   }}
                 />
               ) : null}
+              {canPrices ? wholesale : null}
             </div>
           )}
         </section>
@@ -462,7 +573,7 @@ export function ProductEditor({
 
       {/* Side: readiness, featured, wholesale, search. */}
       <aside className="grid min-w-0 gap-4">
-        <Readiness product={product} />
+        {product ? <Readiness product={product} /> : <Readiness preview={previewMissing} />}
 
         <div className="rounded-xl bg-card">
           <Controller
@@ -473,47 +584,11 @@ export function ProductEditor({
         </div>
 
         <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-          {canPrices ? (
-            <Section
-              title={t("group.wholesale")}
-              tag={tEdit("ownerOnly")}
-              open={openSection.wholesale}
-              onToggle={(open) => setOpenSection((all) => ({ ...all, wholesale: open }))}
-            >
-              {single ? (
-                <MoneyField draft={single} field="wholesale_price" canPrices={canPrices} error={rowErrors[single.id]?.wholesale_price} onEdit={editDraft} />
-              ) : null}
-              <Controller
-                control={form.control}
-                name="wholesale_excluded"
-                render={({ field }) => (
-                  <CheckRow label={t("wholesale_excluded")} hint={t("wholesaleExcludedHint")} checked={field.value} onChange={field.onChange} />
-                )}
-              />
-              <FieldError errors={message("wholesale_excluded")} />
-              <Field data-invalid={!!message("wholesale_min_qty")}>
-                <FieldLabel htmlFor={id("wholesale_min_qty")}>{t("wholesale_min_qty")}</FieldLabel>
-                <Input
-                  placeholder={t("placeholder.wholesale_min_qty")}
-                  id={id("wholesale_min_qty")}
-                  dir="ltr"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={6}
-                  className={cn(formInputClass, "font-latin")}
-                  aria-invalid={!!message("wholesale_min_qty")}
-                  {...form.register("wholesale_min_qty")}
-                />
-                <FieldDescription>{t("wholesaleMinQtyHint")}</FieldDescription>
-                <FieldError errors={message("wholesale_min_qty")} />
-              </Field>
-            </Section>
-          ) : null}
           <Section
             title={tEdit("seoSlug")}
-            open={openSection.seo}
-            onToggle={(open) => setOpenSection((all) => ({ ...all, seo: open }))}
-            first={!canPrices}
+            open={seoOpen}
+            onToggle={setSeoOpen}
+            first
           >
             <Field data-invalid={!!message("slug")}>
               <FieldLabel htmlFor={id("slug")}>{t("slug")}</FieldLabel>
@@ -529,7 +604,7 @@ export function ProductEditor({
                 aria-invalid={!!message("slug")}
                 {...form.register("slug")}
               />
-              <FieldDescription>{t("slugEditHint")}</FieldDescription>
+              <FieldDescription>{creating ? t("slugNewHint") : t("slugEditHint")}</FieldDescription>
               <FieldError errors={message("slug")} />
             </Field>
             {text("seo_title_ar", { max: 255 })}
@@ -555,6 +630,8 @@ export function ProductEditor({
                 {status.kind === "saved" ? <CircleCheck className="size-4.5 shrink-0" aria-hidden /> : null}
                 {status.text}
               </>
+            ) : creating ? (
+              tEdit("createHint")
             ) : dirty ? (
               <>
                 <span className="size-2 shrink-0 rounded-full bg-warning" aria-hidden />
@@ -565,14 +642,14 @@ export function ProductEditor({
             )}
           </p>
           <div className="flex gap-2">
-            {dirty ? (
+            {dirty && !creating ? (
               <Button type="button" variant="ghost" className="h-10 rounded-lg px-4" disabled={busy} onClick={undo}>
                 {tEdit("undo")}
               </Button>
             ) : null}
-            <Button type="submit" disabled={busy || !dirty} className="h-10 rounded-lg px-6">
+            <Button type="submit" disabled={busy || (!dirty && !creating)} className="h-10 rounded-lg px-6">
               {busy ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : null}
-              {busy ? t("saving") : tEdit("save")}
+              {busy ? t("saving") : creating ? t("create") : tEdit("save")}
             </Button>
           </div>
         </div>
@@ -586,16 +663,17 @@ export function ProductEditor({
  * server's saved copy, and the store switch. The switch stays off until the product is complete
  * (owner's decision); a product already shown can still be hidden.
  */
-function Readiness({ product }: { product: AdminProductDetail }) {
+function Readiness({ product, preview }: { product: AdminProductDetail; preview?: never } | { product?: never; preview: MissingRequirement[] }) {
   const t = useTranslations("Products.edit");
-  const missing = product.missing_requirements;
+  const missing = product ? product.missing_requirements : preview;
   const done = requirements.length - missing.length;
-  const locked = missing.length > 0 && !product.is_visible;
+  const locked = product ? missing.length > 0 && !product.is_visible : true;
+  const titleId = `ready-${product?.id ?? "new"}`;
 
   return (
-    <section aria-labelledby={`ready-${product.id}`} className={card}>
+    <section aria-labelledby={titleId} className={card}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={`ready-${product.id}`} className="text-base font-semibold">
+        <h2 id={titleId} className="text-base font-semibold">
           {t("readiness")}
         </h2>
         <span className="text-sm text-soft-foreground tabular-nums">{t("readyCount", { done, total: requirements.length })}</span>
@@ -624,9 +702,13 @@ function Readiness({ product }: { product: AdminProductDetail }) {
       <div className="mt-4 grid gap-1 border-t pt-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm">{t("showInStore")}</span>
-          <VisibilitySwitch id={product.id} name={product.name_ar ?? ""} visible={product.is_visible} disabled={locked} />
+          {product ? (
+            <VisibilitySwitch id={product.id} name={product.name_ar ?? ""} visible={product.is_visible} disabled={locked} />
+          ) : (
+            <Switch checked={false} disabled aria-label={t("showInStore")} />
+          )}
         </div>
-        {locked ? <p className="text-xs text-soft-foreground">{t("lockedHint")}</p> : null}
+        <p className="text-xs text-soft-foreground">{product ? (locked ? t("lockedHint") : null) : t("newHidden")}</p>
       </div>
     </section>
   );

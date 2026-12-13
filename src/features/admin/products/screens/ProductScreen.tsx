@@ -12,11 +12,19 @@ import { getProduct, listCatalogRefs, listOptionTypeRefs } from "../services";
  * "copy" and a "•••" menu (delete: owner only, a product no order has), then the editor: info and
  * prices on the main side, readiness and settings on the side, one save bar. Pictures come next.
  */
-export async function ProductScreen({ params }: { params: Promise<{ id: string }> }) {
+export async function ProductScreen({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const t = adminT("Products");
   const { token, canPrices, canDelete } = await productAccess();
   const id = await productId(params);
   const [product, refs, optionTypes] = await Promise.all([getProduct(token, id), listCatalogRefs(token), listOptionTypeRefs(token)]);
+  // Just created, but its first prices were not saved (see ProductEditor): say so once.
+  const pricesFailed = (await searchParams).prices === "failed";
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -32,6 +40,12 @@ export async function ProductScreen({ params }: { params: Promise<{ id: string }
           </div>
         </div>
       </header>
+
+      {pricesFailed ? (
+        <p role="alert" className="rounded-xl bg-warning-soft px-4 py-3 text-sm/6 font-medium text-warning">
+          {t("edit.pricesFailed")}
+        </p>
+      ) : null}
 
       <ProductEditor product={product} categories={refs.categories} brands={refs.brands} optionTypes={optionTypes} canPrices={canPrices} />
     </div>
