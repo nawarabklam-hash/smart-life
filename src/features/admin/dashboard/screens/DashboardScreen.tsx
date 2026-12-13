@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { getAdminToken, requireAdmin } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { isApiError } from "@/lib/api/errors";
+import { GlobalSearch } from "../components/GlobalSearch";
 import { PendingCards } from "../components/PendingCards";
 import { RecentOrders } from "../components/RecentOrders";
 import { SalesCard } from "../components/SalesCard";
@@ -29,6 +30,8 @@ export async function DashboardScreen({ searchParams }: { searchParams: Promise<
   return (
     <div data-page="themed" className="animate-page-in space-y-6">
       <PageHeader icon={LayoutDashboard} tone="blue" title={t("title")} description={t("welcome", { name: user.name })} />
+
+      <GlobalSearch abilities={user.abilities} />
 
       <PendingCards pending={dashboard.pending} />
 
