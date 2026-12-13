@@ -17,7 +17,7 @@ export function SalesCard({ sales, current, rangeError }: { sales: Sales; curren
   const t = adminT("Dashboard");
 
   return (
-    <section aria-labelledby="sales-title" className="rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section aria-labelledby="sales-title" className="rounded-xl border border-line bg-card p-4 sm:p-5">
       <PeriodPicker title={t("salesTitle")} titleId="sales-title" current={current} />
 
       {rangeError ? (

@@ -313,15 +313,6 @@
       "products_pending_pricing": "ما رح تظهر للزبائن قبل التسعير",
       "traders_pending": "بانتظار موافقتك على حساب الجملة"
     },
-    "pendingAction": {
-      "receipts_to_review": "مراجعة",
-      "cod_to_confirm": "تأكيد",
-      "out_for_delivery": "عرض",
-      "receipts_rejected": "عرض",
-      "products_pending_pricing": "تسعير",
-      "traders_pending": "مراجعة",
-      "confirmed_not_shipped": "عرض"
-    },
     "pendingShort": {
       "receipts_to_review": "وصولات المراجعة",
       "cod_to_confirm": "الدفع عند الاستلام",
@@ -336,7 +327,11 @@
     "periodLabel": "فترة المبيعات",
     "allProducts": "كل المنتجات",
     "piecesOf": "{name}: {qty, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}",
-    "closeRange": "إغلاق الفترة المحددة"
+    "closeRange": "إغلاق الفترة المحددة",
+    "recentTitle": "آخر الطلبات",
+    "allOrders": "كل الطلبات",
+    "recentEmptyTitle": "ما في طلبات لسا",
+    "recentEmptyText": "أول ما يطلب زبون من المتجر، بيطلع طلبه هون."
   },
   "Notifications": {
     "title": "التنبيهات",

@@ -14,7 +14,7 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
   const most = Math.max(1, ...products.map((product) => product.qty ?? 0));
 
   return (
-    <section aria-labelledby="top-title" className="rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section aria-labelledby="top-title" className="rounded-xl border border-line bg-card p-4 sm:p-5">
       <header className="flex items-center justify-between gap-3">
         <h2 id="top-title" className="text-lg/7 font-semibold">
           {t("topProducts")}

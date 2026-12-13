@@ -79,3 +79,16 @@ document it in the contract.
 orders tabs (item 2). Without it, the counts would need one extra request per tab on every page load.
 
 **Where:** `src/features/admin/products/components/ProductTabs.tsx`.
+
+## 7. Dashboard: sales per day for the chart
+
+**What:** `GET /admin/dashboard` → `sales` has the totals of the period only. Please add the sales of each
+day in the period, for example `sales.daily: [{ "date": "2026-12-01", "orders_count": 3, "total": "420.00" }, …]`
+(Damascus days, every day of the period even with no sales, the same orders and rounding as the totals),
+and document it in the contract.
+
+**Why:** the owner's design for the home page has a small bar chart of this month's sales, one bar per day,
+today in another colour. The web app cannot build it: it would need every order of the month and would add
+up prices itself, which it never does.
+
+**Where:** `src/features/admin/dashboard/components/SalesCard.tsx` (the chart goes under the totals).

@@ -20,3 +20,11 @@ export async function getDashboard(token: string, period: PeriodQuery): Promise<
   });
   return response.data;
 }
+
+export type RecentOrder = components["schemas"]["AdminOrderListItem"];
+
+/** GET /admin/orders?per_page=5: the five newest orders for the home page (same ability as the dashboard). */
+export async function listRecentOrders(token: string): Promise<RecentOrder[]> {
+  const response = await apiGet<{ data: RecentOrder[] }>({ path: "/admin/orders", locale: adminLocale, token, query: { per_page: 5 } });
+  return response.data;
+}
