@@ -6,7 +6,7 @@ import { ListPagination } from "@/components/admin/ListPagination";
 import { isApiError } from "@/lib/api/errors";
 import { OrdersFilters } from "../components/OrdersFilters";
 import { OrdersTable } from "../components/OrdersTable";
-import { StatusTabs } from "../components/StatusTabs";
+import { StatusSet, StatusTabs } from "../components/StatusTabs";
 import { filterKeys, ordersHref, parseOrdersQuery, type OrdersQuery } from "../schemas";
 import { listOrders } from "../services";
 
@@ -40,6 +40,7 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
       </header>
 
       <StatusTabs query={query} />
+      <StatusSet query={query} />
 
       <OrdersFilters key={formKey} query={query} governorates={governorates} />
 

@@ -8,9 +8,8 @@ import type { Dashboard } from "../services";
 type PendingKey = keyof Dashboard["pending"];
 
 /**
- * The "what needs action" items, most urgent first. `href`: where the row opens. Orders open the
- * list filtered to that status, only where one status is the whole count: confirmed_not_shipped counts
- * CONFIRMED and PREPARING, and the list filters one (BACKEND_REQUESTS item 1), so it has no link yet.
+ * The "what needs action" items, most urgent first. `href`: where the row opens: the orders list
+ * filtered to exactly what the row counts.
  * `urgent`: waits for the team's decision on an order (filled count).
  */
 const items: { key: PendingKey; href?: string; urgent?: boolean }[] = [
@@ -18,7 +17,8 @@ const items: { key: PendingKey; href?: string; urgent?: boolean }[] = [
   { key: "cod_to_confirm", href: "/admin/orders?status=PENDING_CONFIRMATION", urgent: true },
   { key: "traders_pending", href: "/admin/traders" },
   { key: "products_pending_pricing", href: "/admin/products?pending_pricing=1" },
-  { key: "confirmed_not_shipped" },
+  // CONFIRMED or PREPARING: the list takes both at once since REQ7, so the count and the list match.
+  { key: "confirmed_not_shipped", href: "/admin/orders?status[]=CONFIRMED&status[]=PREPARING" },
   { key: "out_for_delivery", href: "/admin/orders?status=OUT_FOR_DELIVERY" },
   { key: "receipts_rejected", href: "/admin/orders?status=RECEIPT_REJECTED" },
 ];

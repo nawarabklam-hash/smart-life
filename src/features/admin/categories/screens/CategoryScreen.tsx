@@ -46,7 +46,7 @@ export async function CategoryScreen({ params }: { params: Promise<{ id: string 
               </Link>
             )}
             {/* Owner only, and only an empty category: the others cannot be deleted anyway (409). */}
-            {canDelete && empty ? <DeleteCategory id={category.id} name={category.name_ar ?? ""} /> : null}
+            {canDelete && empty ? <DeleteCategory id={category.id} name={category.name_ar ?? ""} visible={category.is_visible !== false} /> : null}
           </div>
         </div>
         {placed?.parent ? (
