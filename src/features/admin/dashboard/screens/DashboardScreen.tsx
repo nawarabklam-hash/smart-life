@@ -1,4 +1,3 @@
-import { LayoutDashboard } from "lucide-react";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { getAdminToken, requireAdmin } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
@@ -19,7 +18,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export async function DashboardScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Dashboard");
-  const user = await requireAdmin();
+  await requireAdmin();
   const token = await getAdminToken();
   if (!token) return null; // requireAdmin already redirected; keeps the type narrow.
 
@@ -29,7 +28,7 @@ export async function DashboardScreen({ searchParams }: { searchParams: Promise<
 
   return (
     <div data-page="themed" className="animate-page-in space-y-6">
-      <PageHeader icon={LayoutDashboard} tone="blue" title={t("title")} description={t("welcome", { name: user.name })} />
+      <PageHeader title={t("title")} />
 
       {/* Owner only: the period and its figures, first thing on the page (owner's design). */}
       {dashboard.sales && comparison ? (

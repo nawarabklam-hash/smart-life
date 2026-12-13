@@ -286,7 +286,6 @@
   },
   "Dashboard": {
     "title": "الرئيسية",
-    "welcome": "أهلاً {name}",
     "pendingTitle": "ما ينتظر إجراء",
     "pending": {
       "receipts_to_review": "وصولات بانتظار المراجعة",

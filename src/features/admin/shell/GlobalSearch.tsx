@@ -118,11 +118,6 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
             aria-controls={listId}
             className="h-10 w-full rounded-lg border border-line bg-page ps-10 pe-10 text-base md:text-sm transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
           />
-          {!text && !loading ? (
-            <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-card px-1.5 font-latin text-xs text-soft-foreground md:block">
-              Ctrl K
-            </kbd>
-          ) : null}
           {loading ? (
             <LoaderCircle className="absolute end-3 top-1/2 size-5 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden />
           ) : text ? (
