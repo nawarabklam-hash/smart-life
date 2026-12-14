@@ -20,6 +20,7 @@ export function StateSwitch({
   errorText,
   mutation,
   disabled = false,
+  hideText = false,
 }: {
   checked: boolean;
   /** Read by screen readers, e.g. "إظهار «آيفون» في المتجر". */
@@ -30,6 +31,8 @@ export function StateSwitch({
   mutation: UseMutationResult<unknown, Error, boolean>;
   /** Not switchable now (e.g. a product that cannot be published yet). */
   disabled?: boolean;
+  /** The state is said by a badge beside it: the words are for screen readers only. */
+  hideText?: boolean;
 }) {
   const router = useRouter();
   const [shown, setShown] = useState(checked);
@@ -65,7 +68,7 @@ export function StateSwitch({
           aria-label={label}
           onClick={(event) => event.stopPropagation()}
         />
-        <span className={cn(shown ? "font-medium text-foreground" : "text-soft-foreground")}>{shown ? onText : offText}</span>
+        <span className={cn(shown ? "font-medium text-foreground" : "text-soft-foreground", hideText && "sr-only")}>{shown ? onText : offText}</span>
       </label>
       {error ? (
         <span role="alert" className="text-xs text-destructive">

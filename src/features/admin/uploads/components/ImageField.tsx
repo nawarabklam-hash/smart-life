@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ImageOff, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { ImageOff, ImagePlus, LoaderCircle, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { ApiError } from "@/lib/api/errors";
@@ -17,6 +17,8 @@ import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage, type UploadPurpose } fr
  * "Remove" empties the path (sent as null on save). A picture can also be dropped on the preview or
  * pasted (Ctrl+V) while the field has the focus, or anywhere on the page with `pasteAnywhere` (a form
  * with one image). Photos are made smaller in the browser first (lib/image-compress).
+ * `ratio`: a box the shape of where the picture goes (a banner), the whole picture shown in it, the
+ * suggested size under it, and a warning when the picture's own shape is more than 10% off.
  */
 export function ImageField({
   purpose,
@@ -30,6 +32,9 @@ export function ImageField({
   square = false,
   pasteAnywhere = false,
   backdrops = false,
+  ratio,
+  dropHint = true,
+  onSrc,
 }: {
   purpose: UploadPurpose;
   label: string;
@@ -48,6 +53,15 @@ export function ImageField({
   pasteAnywhere?: boolean;
   /** A logo: two 96px previews side by side, on white and on the dark navy (owner's design). */
   backdrops?: boolean;
+  /**
+   * A picture with a set shape (a banner): `box` gives the box that shape (e.g. "aspect-[16/5]"),
+   * `width` / `height` the shape itself for the warning, `size` the suggested size ("1920×600").
+   */
+  ratio?: { width: number; height: number; box: string; size: string };
+  /** The "drag or paste" line under the field; off when the form says it once for all its images. */
+  dropHint?: boolean;
+  /** The picture shown now (from the device or the server), for a preview elsewhere in the form. */
+  onSrc?: (url: string | undefined) => void;
 }) {
   const t = useTranslations("ImageField");
   const id = useId();
@@ -58,6 +72,8 @@ export function ImageField({
   const [broken, setBroken] = useState<string | undefined>();
   const [dragging, setDragging] = useState(false);
   const [compressing, setCompressing] = useState(false);
+  /** The shape (width / height) of the picture shown, measured when it loads. */
+  const [shape, setShape] = useState<{ src: string; value: number } | undefined>();
   const busy = upload.isPending || compressing;
 
   // The device preview is a blob URL: freed when it is replaced or the form goes away.
@@ -127,6 +143,119 @@ export function ImageField({
 
   const message = problem ?? error;
   const shown = Boolean(src && broken !== src && !busy);
+  const shownSrc = shown ? src : undefined;
+
+  const onSrcRef = useRef(onSrc);
+  useEffect(() => {
+    onSrcRef.current = onSrc;
+  });
+  useEffect(() => {
+    onSrcRef.current?.(shownSrc);
+  }, [shownSrc]);
+
+  if (ratio) {
+    const off = shape && shape.src === shownSrc && Math.abs(shape.value / (ratio.width / ratio.height) - 1) > 0.1;
+    return (
+      <div
+        className={cn("grid content-start gap-2", className)}
+        data-invalid={message ? true : undefined}
+        onPaste={(event) => {
+          const file = [...event.clipboardData.files].find((f) => f.type.startsWith("image/"));
+          if (!file) return;
+          event.preventDefault();
+          void pick(file);
+        }}
+      >
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <div
+          {...drop}
+          className={cn(
+            "relative flex w-full items-center justify-center overflow-hidden rounded-xl transition-colors duration-200",
+            ratio.box,
+            src || value ? "bg-muted ring-1 ring-line" : "border-[1.5px] border-dashed border-sec-solid/60 bg-card",
+            dragging && "border-sec-solid bg-sec-tint",
+          )}
+        >
+          {busy ? (
+            <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label={t("uploading")} />
+          ) : src && broken !== src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={src}
+              alt=""
+              ref={(img) => {
+                if (img?.complete && img.naturalWidth === 0) setBroken(src);
+              }}
+              onLoad={(event) => {
+                const img = event.currentTarget;
+                if (img.naturalHeight > 0) setShape({ src, value: img.naturalWidth / img.naturalHeight });
+              }}
+              onError={() => setBroken(src)}
+              className="size-full object-contain"
+            />
+          ) : value ? (
+            <span className="flex flex-col items-center gap-1 px-2 text-center text-xs text-soft-foreground">
+              <ImageOff className="size-6 text-muted-foreground" aria-hidden />
+              {t("noPreview")}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              className="flex size-full flex-col items-center justify-center gap-1.5 px-3 text-center text-sm font-medium text-sec-text focus-visible:outline-none"
+            >
+              <ImagePlus className="size-7 text-sec-solid" aria-hidden />
+              {t("choose")}
+            </button>
+          )}
+        </div>
+        <p className="text-[0.8125rem] text-soft-foreground">
+          {t("suggested")} <bdi dir="ltr" className="font-latin tabular-nums">{ratio.size}</bdi>
+        </p>
+        {off ? (
+          <p role="status" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[0.8125rem] font-medium text-warning">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t("ratioOff")}
+          </p>
+        ) : null}
+        {value ? (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()} className="h-9 gap-1.5 rounded-lg px-3">
+              <ImagePlus className="size-4" aria-hidden />
+              {t("replace")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                setProblem(undefined);
+                onChange("");
+              }}
+              className="h-9 gap-1.5 rounded-lg border-danger-line px-3 text-destructive hover:bg-danger-soft hover:text-destructive"
+            >
+              <Trash2 className="size-4" aria-hidden />
+              {t("delete")}
+            </Button>
+          </div>
+        ) : null}
+        <input
+          ref={input}
+          id={id}
+          type="file"
+          accept={UPLOAD_TYPES.join(",")}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(event) => {
+            void pick(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+        {dropHint ? <FieldDescription>{t("dropHint")}</FieldDescription> : null}
+        <FieldError errors={message ? [{ message }] : undefined} />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -222,10 +351,12 @@ export function ImageField({
         }}
       />
       {backdrops && shown ? <FieldDescription>{t("backdropsHint")}</FieldDescription> : null}
-      <FieldDescription>
-        {hint ? `${hint} ` : ""}
-        {t("dropHint")}
-      </FieldDescription>
+      {hint || dropHint ? (
+        <FieldDescription>
+          {hint ? `${hint} ` : ""}
+          {dropHint ? t("dropHint") : null}
+        </FieldDescription>
+      ) : null}
       <FieldError errors={message ? [{ message }] : undefined} />
     </div>
   );

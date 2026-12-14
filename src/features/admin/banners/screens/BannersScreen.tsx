@@ -41,16 +41,29 @@ export async function BannersScreen() {
         title={t("title")}
         count={t("count", { count: banners.length })}
         description={banners.length > 1 ? t("sortHint") : t("intro")}
+        // An empty list says it in its own box, with the button there (one primary per page).
         actions={
-          <Link href={`${bannersHref}/new`} className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
-            <Plus className="size-4.5" aria-hidden />
-            {t("new")}
-          </Link>
+          banners.length === 0 ? undefined : (
+            <Link href={`${bannersHref}/new`} className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
+              <Plus className="size-4.5" aria-hidden />
+              {t("new")}
+            </Link>
+          )
         }
       />
 
       {banners.length === 0 ? (
-        <EmptyState icon={Images} title={t("empty")} />
+        <EmptyState
+          icon={Images}
+          title={t("emptyTitle")}
+          text={t("empty")}
+          action={
+            <Link href={`${bannersHref}/new`} className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
+              <Plus className="size-4.5" aria-hidden />
+              {t("emptyAction")}
+            </Link>
+          }
+        />
       ) : (
         <BannersList banners={rows} />
       )}

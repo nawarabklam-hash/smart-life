@@ -11,12 +11,27 @@ import { ApiError } from "@/lib/api/errors";
 import { useDeleteBanner } from "../hooks";
 import { bannersHref } from "../schemas";
 
-/** Deletes a banner after a confirm, then opens the list. To hide it for a while, turn it off instead. */
-export function DeleteBanner({ id }: { id: number }) {
+/**
+ * Deletes a banner after a confirm, then opens the list (from its page) or refreshes it (from the
+ * list's ⋯ menu, which opens the dialog itself: `open` / `onOpenChange`, no button). To hide a banner
+ * for a while, turn it off instead.
+ */
+export function DeleteBanner({
+  id,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  id: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const t = useTranslations("Banners.delete");
   const router = useRouter();
   const remove = useDeleteBanner(id);
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const fromList = controlledOpen !== undefined;
+  const open = fromList ? controlledOpen : ownOpen;
+  const setOpen = (next: boolean) => (fromList ? onOpenChange?.(next) : setOwnOpen(next));
   const [error, setError] = useState<string | undefined>();
   const [leaving, startLeaving] = useTransition();
   const busy = remove.isPending || leaving;
@@ -24,7 +39,13 @@ export function DeleteBanner({ id }: { id: number }) {
   function confirm() {
     setError(undefined);
     remove.mutate(undefined, {
-      onSuccess: () => startLeaving(() => router.push(bannersHref)),
+      onSuccess: () =>
+        startLeaving(() => {
+          if (fromList) {
+            setOpen(false);
+            router.refresh();
+          } else router.push(bannersHref);
+        }),
       onError: (failure) => {
         const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
         setError(apiError.message || t("error"));
@@ -42,10 +63,12 @@ export function DeleteBanner({ id }: { id: number }) {
         if (next) setError(undefined);
       }}
     >
-      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive" />}>
-        <Trash2 className="size-4" aria-hidden />
-        {t("button")}
-      </DialogTrigger>
+      {fromList ? null : (
+        <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive" />}>
+          <Trash2 className="size-4" aria-hidden />
+          {t("button")}
+        </DialogTrigger>
+      )}
       <ActionDialog
         title={t("title")}
         description={t("text")}
