@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleCheck, FileText, Languages, LoaderCircle, Search } from "lucide-react";
 import { FormGroup, formInputClass } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -151,17 +151,17 @@ export function PageForm({ page, pageKey }: { page: AdminPage; pageKey: PageKey 
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
-      <FormGroup title={t("group.ar")}>
+      <FormGroup icon={FileText} title={t("group.ar")}>
         {text("title_ar", { max: 150 })}
         {content("content_ar", "rtl")}
       </FormGroup>
 
-      <FormGroup title={t("group.en")} hint={t("enHint")}>
+      <FormGroup icon={Languages} title={t("group.en")} hint={t("enHint")}>
         {text("title_en", { ltr: true, max: 150 })}
         {content("content_en", "ltr")}
       </FormGroup>
 
-      <FormGroup title={t("group.seo")} hint={t("seoHint")}>
+      <FormGroup icon={Search} title={t("group.seo")} hint={t("seoHint")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("seo_title_ar", { max: 255 })}
           {text("seo_title_en", { ltr: true, max: 255 })}

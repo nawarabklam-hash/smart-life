@@ -3,7 +3,8 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, CircleCheck, LoaderCircle, Plus, X } from "lucide-react";
+import { Check, CircleCheck, LoaderCircle, Plus, SlidersHorizontal, X } from "lucide-react";
+import { GroupHead } from "@/components/admin/GroupHead";
 import { Button } from "@/components/admin/ui/button";
 import {
   Dialog,
@@ -119,15 +120,16 @@ export function OptionsEditor({
 
   return (
     <section
-      className={bare ? "grid gap-4" : "grid gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5"}
+      className={bare ? "grid gap-4" : "grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-5"}
       aria-labelledby={`options-${product.id}`}
     >
-      <div className={bare ? "sr-only" : undefined}>
-        <h2 id={`options-${product.id}`} className="text-base font-semibold">
-          {t("title")}
-        </h2>
-        <p className="mt-0.5 text-sm text-soft-foreground">{t("hint")}</p>
-      </div>
+      <GroupHead
+        icon={SlidersHorizontal}
+        id={`options-${product.id}`}
+        title={t("title")}
+        hint={t("hint")}
+        className={bare ? "sr-only" : undefined}
+      />
 
       {picks.length === 0 ? <p className="rounded-lg bg-muted/60 px-3 py-3 text-sm text-soft-foreground">{t("none")}</p> : null}
 

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Eye, ImageIcon, Languages, Search } from "lucide-react";
+import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, SwitchRow, formInputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -168,7 +169,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
-      <FormGroup title={t("group.names")}>
+      <FormGroup icon={Languages} title={t("group.names")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("name_ar", { max: 120, required: true })}
           {text("name_en", { ltr: true, max: 120 })}
@@ -192,7 +193,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
         </Field>
       </FormGroup>
 
-      <FormGroup title={t("group.logo")}>
+      <FormGroup icon={ImageIcon} title={t("group.logo")}>
         <Controller
           control={form.control}
           name="logo_path"
@@ -212,7 +213,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
         />
       </FormGroup>
 
-      <FormGroup title={t("group.visibility")}>
+      <FormGroup icon={Eye} title={t("group.visibility")}>
         <Controller
           control={form.control}
           name="is_visible"
@@ -233,13 +234,14 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
       <details
         open={seoOpen}
         onToggle={(event) => setSeoOpen(event.currentTarget.open)}
-        className="group rounded-xl ring-1 ring-foreground/10"
+        className={foldClass}
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold select-none hover:bg-muted/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <summary className={foldSummaryClass}>
+          <GroupIcon icon={Search} />
           {t("group.seoOptional")}
           <ChevronDown className="ms-auto size-4.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="grid gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
+        <div className={foldBodyClass}>
           <p className="text-sm text-soft-foreground">{t("seoHint")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {text("seo_title_ar", { max: 255, limit: SEO_TITLE_LIMIT })}

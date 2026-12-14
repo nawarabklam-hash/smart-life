@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown, CircleCheck, CircleDashed, LoaderCircle, Plus } from "lucide-react";
+import { BadgeDollarSign, ChevronDown, CircleCheck, CircleDashed, Info, ListChecks, LoaderCircle, Plus } from "lucide-react";
 import { Checkbox } from "@/components/admin/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/ui/tooltip";
 import { CheckRow, formInputClass } from "@/components/admin/FormParts";
@@ -20,6 +20,7 @@ import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
 import { slugFrom } from "@/lib/slug";
 import { cn } from "@/lib/utils";
+import { GroupIcon, groupHeadClass } from "@/components/admin/GroupHead";
 import { useSaveProduct, useSaveVariantsOf, useUploadProductImages } from "../hooks";
 import {
   categoryChoices,
@@ -44,7 +45,7 @@ import { QuickBrandDialog } from "./QuickBrandDialog";
 import { MoneyField, SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
 
 const selectClass = "w-full [&_select]:h-11 [&_select]:rounded-lg [&_select]:text-base";
-const card = "rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5";
+const card = "rounded-xl border border-line bg-card p-4 sm:p-5";
 
 /** Fields shown per language in the info card (the language switch picks which). */
 const languageFields = { ar: ["name_ar", "warranty_ar", "description_ar"], en: ["name_en", "warranty_en", "description_en"] } as const;
@@ -479,8 +480,9 @@ export function ProductEditor({
       {/* Main side: info and prices. */}
       <div className="grid min-w-0 gap-5">
         <section aria-labelledby={`${ids}-info`} className={card}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id={`${ids}-info`} className="text-lg/7 font-semibold">
+          <div className={cn(groupHeadClass, "mb-4")}>
+            <GroupIcon icon={Info} />
+            <h2 id={`${ids}-info`} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
               {tEdit("info")}
             </h2>
             <div role="tablist" aria-label={tEdit("language")} className="flex rounded-lg bg-muted p-1">
@@ -593,8 +595,9 @@ export function ProductEditor({
         {product ? <ProductImages productId={product.id} images={product.images} /> : <ProductImages queue={queue} onQueue={setQueue} />}
 
         <section aria-labelledby={`${ids}-price`} className={card}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id={`${ids}-price`} className="text-lg/7 font-semibold">
+          <div className={cn(groupHeadClass, "mb-4")}>
+            <GroupIcon icon={BadgeDollarSign} />
+            <h2 id={`${ids}-price`} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
               {tEdit("priceStock")}
             </h2>
             {single ? (
@@ -764,8 +767,9 @@ function Readiness({
 
   return (
     <section aria-labelledby={titleId} className={card}>
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id={titleId} className="text-base font-semibold">
+      <div className={groupHeadClass}>
+        <GroupIcon icon={ListChecks} />
+        <h2 id={titleId} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
           {t("readiness")}
         </h2>
         <span className="text-sm text-soft-foreground tabular-nums">{t("readyCount", { done, total: requirements.length })}</span>

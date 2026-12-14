@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Shuffle, Sparkles } from "lucide-react";
+import { CalendarRange, Gauge, Power, Shuffle, Sparkles, Target, TicketPercent } from "lucide-react";
 import { DateField } from "@/components/admin/DateField";
 import { FormGroup, Required, Suffix, SwitchRow, formInputClass as inputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
@@ -135,7 +135,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
       {used ? <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">{t("usedHint")}</p> : null}
 
-      <FormGroup title={t("group.coupon")}>
+      <FormGroup icon={TicketPercent} title={t("group.coupon")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("code")}>
             <FieldLabel htmlFor={id("code")}>
@@ -201,7 +201,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         </div>
       </FormGroup>
 
-      <FormGroup title={t("group.period")} hint={t("periodHint")}>
+      <FormGroup icon={CalendarRange} title={t("group.period")} hint={t("periodHint")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("starts_on")}>
             <FieldLabel htmlFor={id("starts_on")}>{t("startsOn")}</FieldLabel>
@@ -247,7 +247,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         </div>
       </FormGroup>
 
-      <FormGroup title={t("group.limits")}>
+      <FormGroup icon={Gauge} title={t("group.limits")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("max_uses")}>
             <FieldLabel htmlFor={id("max_uses")}>{t("maxUses")}</FieldLabel>
@@ -299,7 +299,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         <FieldError errors={message("once_per_customer")} />
       </FormGroup>
 
-      <FormGroup title={t("group.scope")}>
+      <FormGroup icon={Target} title={t("group.scope")}>
         <Controller
           control={form.control}
           name="scope"
@@ -357,7 +357,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
 
       {/* New coupons only: an existing one is stopped or turned on with the button at the top of its page. */}
       {coupon ? null : (
-        <FormGroup title={t("group.status")}>
+        <FormGroup icon={Power} title={t("group.status")}>
           <Controller
             control={form.control}
             name="is_active"

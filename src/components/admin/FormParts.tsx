@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { GroupIcon, groupHeadClass } from "@/components/admin/GroupHead";
 import { Checkbox } from "@/components/admin/ui/checkbox";
 import { Switch } from "@/components/admin/ui/switch";
 import { cn } from "@/lib/utils";
@@ -10,14 +12,20 @@ import { cn } from "@/lib/utils";
 /** Text inputs in admin forms: tall enough for a thumb, 16px so phones do not zoom in. */
 export const formInputClass = "h-11 rounded-lg text-base md:text-base";
 
-/** A titled box of related fields: a white card with the #E2E7ED line (owner's system). */
-export function FormGroup({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/**
+ * A titled box of related fields: a white card with the #E2E7ED line, its head on a light strip of
+ * the section's colour with the group's icon (owner's system, GroupHead).
+ */
+export function FormGroup({ title, hint, icon, children }: { title: string; hint?: string; icon?: LucideIcon; children: ReactNode }) {
   return (
     <fieldset className="grid min-w-0 gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
       <legend className="sr-only">{title}</legend>
-      <div aria-hidden>
-        <p className="text-base font-semibold">{title}</p>
-        {hint ? <p className="mt-0.5 text-sm text-soft-foreground">{hint}</p> : null}
+      <div aria-hidden className={groupHeadClass}>
+        {icon ? <GroupIcon icon={icon} /> : null}
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.9375rem]/6 font-semibold text-sec-title">{title}</p>
+          {hint ? <p className="text-[0.8125rem] text-sec-text">{hint}</p> : null}
+        </div>
       </div>
       {children}
     </fieldset>

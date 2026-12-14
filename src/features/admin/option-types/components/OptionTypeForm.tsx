@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react";
+import { CircleCheck, ListChecks, LoaderCircle, Palette, SwatchBook, TriangleAlert } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { FormGroup, formInputClass } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
@@ -271,14 +271,14 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
   return (
     <>
       <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
-        <FormGroup title={t("group")}>
+        <FormGroup icon={SwatchBook} title={t("group")}>
           <div className="grid gap-4 sm:grid-cols-2">
             {text("name_ar")}
             {text("name_en", true)}
           </div>
         </FormGroup>
 
-        <FormGroup title={t("display")}>
+        <FormGroup icon={Palette} title={t("display")}>
           <Field data-invalid={!!message("display")}>
             <FieldLabel id={id("display")} className="sr-only">
               {t("display")}
@@ -315,7 +315,7 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
           <StorePreview name={nameAr} display={display} chips={chips} />
         </FormGroup>
 
-        <FormGroup title={t("values")} hint={type ? t("valuesLive") : t("valuesQueued")}>
+        <FormGroup icon={ListChecks} title={t("values")} hint={type ? t("valuesLive") : t("valuesQueued")}>
           {missingColors > 0 ? (
             <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

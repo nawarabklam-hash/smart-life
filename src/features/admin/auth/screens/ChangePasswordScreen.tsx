@@ -1,4 +1,5 @@
 import { KeyRound } from "lucide-react";
+import { GroupHead } from "@/components/admin/GroupHead";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
@@ -23,7 +24,8 @@ export async function ChangePasswordScreen() {
           </>
         }
       />
-      <section className="rounded-xl p-4 ring-1 ring-foreground/10 sm:p-6">
+      <section aria-labelledby="password-group" className="grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
+        <GroupHead icon={KeyRound} id="password-group" title={t("group")} />
         <ChangePasswordForm />
       </section>
     </div>

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CircleCheck, LoaderCircle, type LucideIcon } from "lucide-react";
+import { GroupHead } from "@/components/admin/GroupHead";
 import { Button } from "@/components/admin/ui/button";
 import { ApiError } from "@/lib/api/errors";
 
@@ -37,7 +38,7 @@ export function SettingsCard({
   const t = useTranslations("Settings.common");
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 rounded-xl border border-line bg-card p-4 sm:p-5">
       <form
         noValidate
         onSubmit={(event) => {
@@ -46,13 +47,7 @@ export function SettingsCard({
         }}
         className="grid gap-4"
       >
-        <div>
-          <h2 id={`${id}-title`} className="flex items-center gap-2 text-base font-semibold">
-            <Icon className="size-5 text-primary" aria-hidden />
-            {title}
-          </h2>
-          <p className="mt-0.5 text-sm text-soft-foreground">{hint}</p>
-        </div>
+        <GroupHead icon={Icon} id={`${id}-title`} title={title} hint={hint} />
         {children}
         {status ? (
           <p
