@@ -16,7 +16,9 @@ import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/compon
 import { Switch } from "@/components/admin/ui/switch";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
+import { slugFrom } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 import { useSaveProduct, useSaveVariantsOf, useUploadProductImages } from "../hooks";
 import {
@@ -53,13 +55,6 @@ const requirements: MissingRequirement[] = ["name_ar", "category", "priced_varia
 
 type Status = { kind: "saved" | "error" | "info"; text: string } | undefined;
 
-/** A link suggestion from the English name ("iPhone 15 Pro" -> "iphone-15-pro"), as the slug rule allows. */
-const slugFrom = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 220);
 
 /** The one variant a new product gets on the server, as an empty row to type its prices in. */
 const newDraft: VariantDraft = {
@@ -140,12 +135,7 @@ export function ProductEditor({
   const busy = saveProduct.isPending || saveVariants.isPending || uploadImages.isPending || refreshing;
 
   // A long form is easy to lose: the browser asks before closing or reloading with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useLeaveWarning(dirty);
 
   const message = (field: ProductFormField) => {
     const error = form.formState.errors[field];
@@ -336,7 +326,7 @@ export function ProductEditor({
         aria-required={options.required || undefined}
         {...form.register(field, {
           // New product: the link follows the English name until it is typed by hand.
-          onChange: field === "name_en" && creating && !slugTouched ? (event) => form.setValue("slug", slugFrom(event.target.value)) : undefined,
+          onChange: field === "name_en" && creating && !slugTouched ? (event) => form.setValue("slug", slugFrom(event.target.value, 220)) : undefined,
         })}
       />
       {options.hint ? <FieldDescription>{options.hint}</FieldDescription> : null}

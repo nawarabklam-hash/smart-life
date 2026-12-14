@@ -42,7 +42,13 @@ export function SaveBar({
           role={status?.kind === "error" ? "alert" : "status"}
           className={cn(
             "flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm",
-            status?.kind === "error" ? "text-destructive" : status?.kind === "saved" ? "font-medium text-success" : "text-soft-foreground",
+            status?.kind === "error"
+              ? "text-destructive"
+              : status?.kind === "saved"
+                ? "font-medium text-success"
+                : dirty
+                  ? "font-medium text-warning"
+                  : "text-soft-foreground",
           )}
         >
           {status ? (

@@ -29,6 +29,7 @@ export function ImageField({
   className,
   square = false,
   pasteAnywhere = false,
+  backdrops = false,
 }: {
   purpose: UploadPurpose;
   label: string;
@@ -45,6 +46,8 @@ export function ImageField({
   square?: boolean;
   /** Ctrl+V anywhere on the page adds the picture (outside text fields). */
   pasteAnywhere?: boolean;
+  /** A logo: two 96px previews side by side, on white and on the dark navy (owner's design). */
+  backdrops?: boolean;
 }) {
   const t = useTranslations("ImageField");
   const id = useId();
@@ -123,6 +126,7 @@ export function ImageField({
   };
 
   const message = problem ?? error;
+  const shown = Boolean(src && broken !== src && !busy);
 
   return (
     <div
@@ -142,7 +146,7 @@ export function ImageField({
           {...drop}
           className={cn(
             "flex h-24 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-colors duration-200",
-            square ? "w-24 rounded-xl" : "w-40",
+            square || backdrops ? "w-24 rounded-xl" : "w-40",
             src || value ? "bg-background ring-1 ring-foreground/10" : "border-[1.5px] border-dashed border-drop-line bg-drop",
             dragging && "border-primary bg-brand-soft",
           )}
@@ -171,6 +175,12 @@ export function ImageField({
             <ImagePlus className="size-7 text-muted-foreground" aria-hidden />
           )}
         </div>
+        {backdrops && shown ? (
+          <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-navy" title={t("onDark")}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- the same picture, on the dark sidebar colour. */}
+            <img src={src} alt="" className="size-full object-contain p-2" />
+          </div>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -211,6 +221,7 @@ export function ImageField({
           event.target.value = ""; // the same file can be picked again after an error
         }}
       />
+      {backdrops && shown ? <FieldDescription>{t("backdropsHint")}</FieldDescription> : null}
       <FieldDescription>
         {hint ? `${hint} ` : ""}
         {t("dropHint")}

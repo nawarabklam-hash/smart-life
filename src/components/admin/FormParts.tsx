@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Checkbox } from "@/components/admin/ui/checkbox";
+import { cn } from "@/lib/utils";
 
 /** Layout pieces shared by the admin forms (coupons, categories...). */
 
@@ -54,5 +55,28 @@ export function CheckRow({
         <span className="text-sm text-soft-foreground">{hint}</span>
       </span>
     </label>
+  );
+}
+
+/** The small red star of a required field (owner's design). */
+export function Required() {
+  return (
+    <span aria-hidden className="text-destructive">
+      {" "}*
+    </span>
+  );
+}
+
+/** SEO lengths Google shows before cutting (owner's counters); the server allows more. */
+export const SEO_TITLE_LIMIT = 60;
+export const SEO_DESC_LIMIT = 160;
+
+/** "42 / 60" under an SEO field; amber once it is longer than Google shows. */
+export function Counter({ value, limit }: { value: string; limit: number }) {
+  const length = value.trim().length;
+  return (
+    <span dir="ltr" className={cn("text-end text-xs tabular-nums", length > limit ? "font-semibold text-warning" : "text-soft-foreground")}>
+      {length} / {limit}
+    </span>
   );
 }
