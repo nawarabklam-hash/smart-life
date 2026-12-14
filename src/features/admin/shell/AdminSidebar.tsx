@@ -152,7 +152,7 @@ function UserMenu({ user, passwordOpen, onNavigate }: { user: AdminUser; passwor
           }}
           className={cn(item, passwordOpen && "bg-muted font-medium")}
         >
-          <KeyRound className="size-4.5 shrink-0 text-soft-foreground" aria-hidden />
+          <KeyRound className="size-4.5 shrink-0 text-sec-solid" aria-hidden />
           {t("password")}
         </Link>
         <form action={adminLogout}>

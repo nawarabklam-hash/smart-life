@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { Tone } from "./tones";
 import { tones } from "./tones";
 
-const palette: Tone[] = ["orders", "catalog", "people", "marketing", "home"];
+const palette: Tone[] = ["orders", "catalog", "people", "marketing", "store", "admin", "home"];
 
 /** The same name always gets the same colour (a small string hash), so a list stays stable. */
 function toneOf(name: string): Tone {
