@@ -13,13 +13,15 @@ export const isPageKey = (key: string): key is PageKey => (pageKeys as readonly 
 
 /*
  * The page form. Limits are the backend's PageRequest: titles up to 150, content up to 200,000
- * characters of HTML, SEO title 255 and description 500. Arabic title and content are required.
+ * characters of HTML, SEO title 255 and description 500. The Arabic title is required, and the
+ * Arabic content too (the form checks it, as the contact page may go without).
  * Messages are keys under Pages.form.error; the server checks again and its 422 shows under the field.
  */
 export const pageFormSchema = z.object({
   title_ar: z.string().trim().min(1, "titleRequired").max(150, "tooLong"),
   title_en: z.string().trim().max(150, "tooLong"),
-  content_ar: z.string().min(1, "contentRequired").max(200_000, "contentTooLong"),
+  // Required for every page but the contact one (its contact card is its content): checked on submit.
+  content_ar: z.string().max(200_000, "contentTooLong"),
   content_en: z.string().max(200_000, "contentTooLong"),
   seo_title_ar: z.string().trim().max(255, "tooLong"),
   seo_title_en: z.string().trim().max(255, "tooLong"),
@@ -63,3 +65,117 @@ export function formToInput(form: PageForm): PageInput {
 
 export const pagesHref = "/admin/content/pages";
 export const pageHref = (key: PageKey) => `${pagesHref}/${key}`;
+
+/** No text in the HTML (the editor keeps "<p></p>" for an empty box). An empty page is not shown in the store footer. */
+export const isEmptyHtml = (html: string | null | undefined) =>
+  !html ||
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .trim() === "";
+
+/** Words in the HTML's text, for the small counter under the editor. */
+export const wordCount = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+/** The page in the store: /{locale}/{key} (TD §8.1, app/[locale]/[page]). */
+export const storePagePath = (key: PageKey, locale: "ar" | "en" = "ar") => `/${locale}/${key}`;
+
+/** Pages that start from a ready template when their Arabic content is empty (owner's design). */
+export const templatePages = ["warranty", "terms"] as const satisfies readonly PageKey[];
+export type TemplatePage = (typeof templatePages)[number];
+export const hasTemplate = (key: PageKey): key is TemplatePage => (templatePages as readonly string[]).includes(key);
+
+/* ───────── The contact page's contact information (store settings, owner only, SRS §6.12) ───────── */
+
+export type StoreSettings = Schemas["StoreSettings"];
+
+/** The social links the API accepts (its settings rules), in the order of the form. */
+export const socialNetworks = ["facebook", "instagram", "telegram", "tiktok", "youtube"] as const;
+export type SocialNetwork = (typeof socialNetworks)[number];
+
+const httpsOrEmpty = z
+  .string()
+  .trim()
+  .max(255, "tooLong")
+  .refine((value) => value === "" || /^https:\/\/\S+\.\S+/.test(value), "url");
+
+/*
+ * The contact card. Rules are the backend's store settings rules: WhatsApp 8 to 15 digits without +,
+ * phone up to 30 (digits, spaces, dashes, a leading +), email, addresses up to 255, https links.
+ * Messages are keys under Pages.form.contact.error.
+ */
+export const contactFormSchema = z
+  .object({
+    phone: z
+      .string()
+      .trim()
+      .max(30, "tooLong")
+      .refine((value) => value === "" || /^\+?[\d\s-]{6,}$/.test(value), "phone"),
+    sameAsPhone: z.boolean(),
+    whatsapp: z.string().trim(),
+    email: z
+      .string()
+      .trim()
+      .max(190, "tooLong")
+      .refine((value) => value === "" || z.email().safeParse(value).success, "email"),
+    address_ar: z.string().trim().max(255, "tooLong"),
+    address_en: z.string().trim().max(255, "tooLong"),
+    social: z.object(Object.fromEntries(socialNetworks.map((network) => [network, httpsOrEmpty])) as Record<SocialNetwork, typeof httpsOrEmpty>),
+  })
+  .superRefine((value, context) => {
+    if (value.sameAsPhone) {
+      if (value.phone !== "" && !/^\d{8,15}$/.test(phoneDigits(value.phone))) {
+        context.addIssue({ code: "custom", path: ["phone"], message: "whatsappFromPhone" });
+      }
+    } else if (value.whatsapp !== "" && !/^\d{8,15}$/.test(value.whatsapp)) {
+      context.addIssue({ code: "custom", path: ["whatsapp"], message: "whatsapp" });
+    }
+  });
+export type ContactForm = z.infer<typeof contactFormSchema>;
+
+/** The phone as WhatsApp wants it: digits only, without + or spaces. */
+export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
+
+export function storeToContact(store: StoreSettings): ContactForm {
+  const phone = store.phone ?? "";
+  const whatsapp = store.whatsapp ?? "";
+  return {
+    phone,
+    // "Same as the phone" is on for a new store, and when the saved numbers already match.
+    sameAsPhone: whatsapp === "" ? phone === "" : whatsapp === phoneDigits(phone),
+    whatsapp,
+    email: store.email ?? "",
+    address_ar: store.address_ar ?? "",
+    address_en: store.address_en ?? "",
+    social: Object.fromEntries(socialNetworks.map((network) => [network, store.social?.[network] ?? ""])) as Record<SocialNetwork, string>,
+  };
+}
+
+/** The WhatsApp number the form will save. */
+export const contactWhatsapp = (form: ContactForm) => (form.sameAsPhone ? phoneDigits(form.phone) : form.whatsapp.trim());
+
+/**
+ * The whole store group for PUT /admin/settings/store, which replaces every field: the name, logo and
+ * map come back as the server has them, the contact fields from the form. Empty fields become null.
+ */
+export function contactToStore(form: ContactForm, store: StoreSettings): StoreSettings {
+  const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
+  const social = Object.fromEntries(socialNetworks.flatMap((network) => (form.social[network] ? [[network, form.social[network].trim()]] : [])));
+  return {
+    name_ar: store.name_ar,
+    name_en: store.name_en ?? null,
+    logo_path: store.logo_path ?? null,
+    map: store.map ?? null,
+    phone: orNull(form.phone),
+    whatsapp: orNull(contactWhatsapp(form)),
+    email: orNull(form.email),
+    address_ar: orNull(form.address_ar),
+    address_en: orNull(form.address_en),
+    social,
+  };
+}

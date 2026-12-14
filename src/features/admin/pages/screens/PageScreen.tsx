@@ -1,23 +1,44 @@
-import { FileText } from "lucide-react";
+import { ExternalLink, FileBadge, Phone, ShieldCheck, Store } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { SectionHeader } from "@/components/admin/SectionHeader";
+import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
+import { env } from "@/lib/env";
+import { cn } from "@/lib/utils";
 import { PageForm } from "../components/PageForm";
-import { pageKey, pagesToken } from "../load";
-import { pagesHref } from "../schemas";
-import { getPage } from "../services";
+import { pageKey, pagesAccess } from "../load";
+import { pagesHref, storePagePath, type PageKey } from "../schemas";
+import { getPage, getStoreContact } from "../services";
 
-/** /admin/content/pages/{key} (SRS §6.11): edit one static page. */
+const pageIcons: Record<PageKey, LucideIcon> = { about: Store, contact: Phone, warranty: ShieldCheck, terms: FileBadge };
+
+/**
+ * /admin/content/pages/{key} (SRS §6.11): edit one static page. The contact page also loads the
+ * store's contact information when the admin may edit it (the owner, settings.manage).
+ */
 export async function PageScreen({ params }: { params: Promise<{ key: string }> }) {
   const t = adminT("Pages");
-  const token = await pagesToken();
+  const { token, canContact } = await pagesAccess();
   const key = await pageKey(params);
-  const page = await getPage(token, key);
+  const [page, store] = await Promise.all([getPage(token, key), key === "contact" && canContact ? getStoreContact(token) : null]);
+  const path = storePagePath(key);
+  const url = `${env.NEXT_PUBLIC_SITE_URL}${path}`;
 
   return (
-    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <SectionHeader icon={FileText} title={page.title_ar || t(`default.${key}`)} back={<BackLink list={pagesHref} label={t("back")} />} />
-      <PageForm page={page} pageKey={key} />
+    <div data-page="themed" className="animate-page-in mx-auto max-w-6xl space-y-5">
+      <SectionHeader
+        icon={pageIcons[key]}
+        title={page.title_ar || t(`default.${key}`)}
+        back={<BackLink list={pagesHref} label={t("back")} />}
+        actions={
+          <a href={url} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 rounded-lg bg-card px-4")}>
+            <ExternalLink className="size-4" aria-hidden />
+            {t("viewInStore")}
+          </a>
+        }
+      />
+      <PageForm page={page} pageKey={key} store={store} storeUrl={url} storePath={path} />
     </div>
   );
 }

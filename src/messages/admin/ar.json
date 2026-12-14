@@ -1668,7 +1668,7 @@
       "error": "تعذّر الحفظ. حاول مرة ثانية."
     },
     "store": {
-      "hint": "تظهر في المتجر: الرأس والتذييل وصفحة «تواصل معنا» وزر واتساب.",
+      "hint": "الاسم والشعار بيظهروا برأس المتجر وتذييله.",
       "name_ar": "اسم المتجر بالعربية",
       "name_en": "اسم المتجر بالإنجليزية",
       "logo": "الشعار",
@@ -1703,7 +1703,9 @@
         "address_en": "e.g. Damascus, Hamra Street",
         "lat": "33.5138",
         "lng": "36.2765"
-      }
+      },
+      "contactMoved": "معلومات التواصل (الهاتف والواتساب والبريد والعنوان والسوشال) صارت بصفحة «تواصل معنا».",
+      "contactLink": "افتح تواصل معنا"
     },
     "payments": {
       "hint": "الطرق التي يختار منها الزبون عند الطلب. يجب أن تبقى طريقة واحدة مفعّلة على الأقل.",
@@ -2216,7 +2218,7 @@
   },
   "Pages": {
     "title": "الصفحات الثابتة",
-    "intro": "أربع صفحات بأسفل كل صفحة بالمتجر. ما بتنضاف ولا بتنحذف، بس بتتعدّل.",
+    "intro": "بتظهر بأسفل كل صفحة بالمتجر. بتتعدّل بس، ما بتنضاف ولا بتنحذف.",
     "back": "رجوع لكل الصفحات",
     "default": {
       "about": "من نحن",
@@ -2224,14 +2226,16 @@
       "warranty": "سياسة الضمان والاستبدال",
       "terms": "الشروط والخصوصية"
     },
-    "updated": "آخر حفظ: {date}",
+    "updated": "آخر تعديل {date}",
     "notWritten": "لسا ما انكتب محتواها",
     "empty": "فاضية",
     "form": {
       "group": {
         "ar": "بالعربية",
         "en": "بالإنجليزية",
-        "seo": "محركات البحث (SEO)"
+        "seo": "محركات البحث (SEO)",
+        "content": "المحتوى",
+        "extra": "نص إضافي — اختياري"
       },
       "enHint": "اختياري: إذا تركته فاضي، بتطلع الصفحة بالإنجليزي بلا محتوى.",
       "title_ar": "العنوان بالعربية",
@@ -2259,11 +2263,99 @@
       },
       "placeholder": {
         "title_ar": "مثلاً: من نحن",
-        "title_en": "e.g. About us",
+        "title_en": "مثلاً: About us",
         "seo_title_ar": "مثلاً: أفضل الأسعار في دمشق",
-        "seo_title_en": "e.g. Best prices in Damascus",
+        "seo_title_en": "مثلاً: Best prices in Damascus",
         "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
-        "seo_desc_en": "One or two sentences shown under the title on Google"
+        "seo_desc_en": "مثلاً: One or two sentences shown under the title on Google"
+      },
+      "lang": {
+        "label": "لغة المحتوى",
+        "ar": "عربي",
+        "en": "English",
+        "enMissing": "المحتوى الإنجليزي فاضي"
+      },
+      "wordCount": "{count, plural, =0 {ولا كلمة} one {كلمة وحدة} two {كلمتين} few {# كلمات} many {# كلمة} other {# كلمة}}",
+      "aboutPlaceholder": "احكي عن المحل: من وين بلّشتوا، شو بتبيعوا، وليش الزبون يثق فيكم…",
+      "seoCount": "{count} / {limit}",
+      "googlePreview": "هيك بتطلع بنتائج غوغل",
+      "status": {
+        "title": "الحالة",
+        "shown": "ظاهرة بأسفل المتجر",
+        "empty": "فاضية: ما بتظهر بأسفل المتجر",
+        "emptyHint": "بتظهر لحالها لما تكتب المحتوى العربي وتحفظ.",
+        "emptyHintContact": "بتظهر لحالها لما تضيف رقم هاتف أو واتساب وتحفظ.",
+        "updated": "آخر تعديل: {date}",
+        "neverSaved": "لسا ما انحفظت"
+      },
+      "link": {
+        "title": "رابط الصفحة",
+        "copy": "نسخ الرابط",
+        "copied": "انسخ الرابط"
+      },
+      "template": {
+        "title": "ابدأ من قالب جاهز",
+        "warranty": "قالب فيه عناوين: مدة الضمان، الاستبدال والإرجاع، شو ما بيشمله الضمان، طريقة تقديم الطلب، والتواصل. بتعبّي الفراغات بين [ ].",
+        "terms": "قالب فيه عناوين: الطلب والدفع، التوصيل، الأسعار والتوفر، البيانات اللي منجمعها وليش، مشاركة البيانات، حقوق الزبون، والتواصل. بتعبّي الفراغات بين [ ].",
+        "use": "استعمل القالب",
+        "blank": "صفحة فاضية",
+        "legal": "القالب نقطة بداية بس. راجعه مع محامي أو محاسب قبل النشر."
+      },
+      "contact": {
+        "title": "معلومات التواصل",
+        "hint": "بتظهر كمان بأسفل المتجر.",
+        "phone": "رقم الهاتف",
+        "whatsapp": "رقم واتساب",
+        "sameAsPhone": "نفس رقم الهاتف",
+        "email": "البريد الإلكتروني",
+        "address_ar": "العنوان بالعربية",
+        "address_en": "العنوان بالإنجليزية",
+        "social": "التواصل الاجتماعي",
+        "ownerOnly": "معلومات التواصل (الهاتف والواتساب والعنوان) بيعدّلها المالك بس.",
+        "error": {
+          "phone": "اكتب رقم هاتف صحيح: أرقام ومسافات، وممكن + بالأول.",
+          "whatsapp": "أرقام فقط من 8 لـ 15 رقم، بالصيغة الدولية بلا +.",
+          "whatsappFromPhone": "رقم الهاتف لازم يكون بالصيغة الدولية (مثلاً 963944123456) ليصير رقم واتساب.",
+          "email": "اكتب بريد إلكتروني صحيح.",
+          "url": "اكتب رابط كامل يبدأ بـ https://",
+          "tooLong": "النص أطول من المسموح."
+        },
+        "placeholder": {
+          "phone": "مثلاً: 963944123456+",
+          "whatsapp": "مثلاً: 963944123456",
+          "email": "مثلاً: info@example.com",
+          "address_ar": "مثلاً: دمشق، شارع الحمرا",
+          "address_en": "مثلاً: Damascus, Hamra Street"
+        }
+      },
+      "footer": {
+        "title": "معاينة بأسفل المتجر",
+        "empty": "لسا ما في معلومات تواصل.",
+        "contact": "تواصل معنا"
+      },
+      "barHint": "كل التعديلات محفوظة"
+    },
+    "ready": "{done} من {total} جاهزة",
+    "emptyWarning": "الصفحات الفاضية ما بتظهر بأسفل المتجر لحتى تكتب محتواها.",
+    "notWrittenBy": {
+      "about": "لسا ما انكتب محتواها",
+      "contact": "لسا ما انضافت معلومات التواصل",
+      "warranty": "في قالب جاهز تبدأ منه",
+      "terms": "في قالب جاهز تبدأ منه"
+    },
+    "writeIt": "اكتبها",
+    "published": "منشورة",
+    "englishMissing": "ناقص الإنجليزي",
+    "openInStore": "فتح {name} بالمتجر",
+    "viewInStore": "عرض بالمتجر",
+    "templates": {
+      "warranty": {
+        "ar": "<h2>مدة الضمان</h2><p>كل المنتجات اللي منبيعها عليها ضمان لمدة [المدة] من تاريخ الاستلام، إلا إذا انكتب غير هيك بصفحة المنتج. الضمان بيغطي [شو بيغطي].</p><h2>الاستبدال والإرجاع</h2><p>بتقدر تطلب استبدال أو إرجاع المنتج خلال [المدة] من الاستلام، بشرط [الشروط، مثلاً: يكون بعلبته الأصلية مع كل ملحقاته].</p><p>طريقة رجعة المبلغ: [الطريقة والمدة].</p><h2>شو ما بيشمله الضمان</h2><p>[مثلاً: الكسر، الكهربا الزايدة، فتح الجهاز عند جهة تانية…]</p><h2>كيف تقدّم طلب</h2><p>تواصل معنا على [رقم الهاتف أو الواتساب] واذكر رقم الطلب ووصف المشكلة. منرد عليك خلال [المدة].</p><h2>التواصل</h2><p>لأي سؤال عن الضمان: [طريقة التواصل].</p>",
+        "en": "<h2>Warranty period</h2><p>All products we sell carry a warranty of [period] from delivery, unless the product page says otherwise. The warranty covers [what it covers].</p><h2>Exchanges and returns</h2><p>You can ask to exchange or return a product within [period] of delivery, provided that [conditions, e.g. it is in its original box with all accessories].</p><p>Refunds: [how and how long].</p><h2>What the warranty does not cover</h2><p>[e.g. physical damage, power surges, repairs by others…]</p><h2>How to make a request</h2><p>Contact us on [phone or WhatsApp] with your order number and a description of the problem. We reply within [time].</p><h2>Contact</h2><p>For any warranty question: [how to reach us].</p>"
+      },
+      "terms": {
+        "ar": "<h2>الطلب والدفع</h2><p>لما تطلب من [اسم المتجر]، الطلب بيتأكد بعد [متى يتأكد الطلب]. طرق الدفع المتاحة: [طرق الدفع].</p><h2>التوصيل</h2><p>منوصّل لـ [المناطق]. مدة التوصيل المتوقعة [المدة]، وأجرة التوصيل [كيف بتنحسب].</p><h2>الأسعار والتوفر</h2><p>الأسعار بالموقع [بالعملة] وممكن تتغيّر. إذا صار منتج مش متوفر بعد الطلب، [شو منعمل].</p><h2>البيانات اللي منجمعها وليش</h2><p>منجمع [الاسم، رقم الهاتف، العنوان، البريد…] لـ [تجهيز الطلب وتوصيله والتواصل معك].</p><h2>مشاركة البيانات</h2><p>ما منبيع بياناتك. منشاركها بس مع [مثلاً: شركة التوصيل] بالقدر اللازم لـ [السبب].</p><h2>حقوقك</h2><p>بتقدر تطلب تشوف بياناتك أو تصحّحها أو تحذفها عن طريق [طريقة الطلب].</p><h2>التواصل</h2><p>لأي سؤال عن هالشروط: [طريقة التواصل].</p>",
+        "en": "<h2>Orders and payment</h2><p>When you order from [store name], your order is confirmed once [when it is confirmed]. Payment methods: [payment methods].</p><h2>Delivery</h2><p>We deliver to [areas]. Expected delivery time is [time], and the delivery fee is [how it is set].</p><h2>Prices and availability</h2><p>Prices on the site are in [currency] and may change. If a product becomes unavailable after you order, [what we do].</p><h2>The data we collect and why</h2><p>We collect [name, phone number, address, email…] to [prepare and deliver your order and contact you].</p><h2>Sharing data</h2><p>We do not sell your data. We share it only with [e.g. the delivery company] as needed to [reason].</p><h2>Your rights</h2><p>You can ask to see, correct or delete your data by [how to ask].</p><h2>Contact</h2><p>For any question about these terms: [how to reach us].</p>"
       }
     }
   },

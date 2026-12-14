@@ -223,3 +223,58 @@ banners list a badge "مجدول من {date}" before it starts and "منتهي" 
 "مفعّل" / "موقوف".
 
 **Where:** `src/features/admin/banners/components/BannerForm.tsx`, `BannersList.tsx`.
+
+## 15. Static pages: shown or hidden, and only filled pages in the footer
+
+**What:**
+- an `is_visible` boolean on `AdminPageInput` / `AdminPage`;
+- it turns on by itself **once**, on the first save that has Arabic content (for `contact`: the first
+  time the store has a phone or WhatsApp number). After that only the admin changes it;
+- the store gets only pages that are visible **and** have content: a list for the footer (for example
+  `pages: [{ key, title }]` in `GET /settings/public`, by language), the same rule in the sitemap, and
+  `GET /pages/{key}` returns 404 for a hidden or empty page.
+
+**Why:** the owner wants a "ظاهرة بأسفل المتجر" switch per page, and an empty page must not show in the
+footer. Today every page is served, even empty, and the web app cannot hide one.
+
+**Where:** `src/features/admin/pages/components/PageSide.tsx` (status card), the pages list, and the
+store footer.
+
+## 16. Static pages: who saved last
+
+**What:** `updated_by: { id, name } | null` on `AdminPage` (the staff member or owner of the last save).
+
+**Why:** the owner wants "آخر تعديل {date} · {name}" in the pages list and the editor.
+
+**Where:** `src/features/admin/pages/screens/PagesScreen.tsx`, `components/PageSide.tsx`.
+
+## 17. "About us": one picture
+
+**What:** on the `about` page only, `image_path` (string, nullable, from `POST /admin/uploads` with a new
+purpose `page`) in `AdminPageInput`, the picture (`Image`) in `AdminPage`, and in the store's
+`StaticPage` as `image` (nullable).
+
+**Why:** the owner wants an optional "صورة الصفحة" (the shop or the team) above the text, wide (16:4).
+
+**Where:** `src/features/admin/pages/components/PageForm.tsx`, and the store's about page.
+
+## 18. Warranty and terms: show "last updated" to the customer
+
+**What:** a `show_updated_at` boolean on `AdminPageInput` / `AdminPage` (default `true`), and in the
+store's `StaticPage` an `updated_at` (date-time) that is set only when that switch is on.
+
+**Why:** the owner wants the warranty and terms pages to print "آخر تحديث" with the date at the bottom,
+with a switch to hide it.
+
+**Where:** `src/features/admin/pages/components/PageSide.tsx`, and the store's page.
+
+## 19. Store contact: working hours and a Google Maps link
+
+**What:** in `StoreSettings` (and the store's `PublicSettings.store`): `hours_ar`, `hours_en` (text,
+nullable, up to 255) and `map_url` (https link to Google Maps, nullable, up to 500).
+
+**Why:** the owner wants "ساعات العمل" and a "رابط غوغل ماب" in the contact page's contact card, shown in
+the store footer and the contact page. The owner prefers a link to the `map` latitude and longitude
+(easier to copy from Google Maps). Please say whether `map` stays or is replaced.
+
+**Where:** `src/features/admin/pages/components/PageForm.tsx` (contact card), the store footer.
