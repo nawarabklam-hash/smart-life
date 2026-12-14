@@ -68,3 +68,31 @@ export function useSortOptionValues(typeId: number) {
       clientFetch<void>({ bff: "/api/admin", path: `/option-types/${typeId}/values/sort`, method: "PUT", body: { ids } }),
   });
 }
+
+/** POST /admin/option-types/{id}/values with the type given at call time (a new type's queue). */
+export function useCreateOptionValue() {
+  return useMutation({
+    mutationFn: async ({ typeId, input }: { typeId: number; input: OptionValueInput }) => {
+      const response = await clientFetch<ItemResponse<AdminOptionValue>>({
+        bff: "/api/admin",
+        path: `/option-types/${typeId}/values`,
+        method: "POST",
+        body: input,
+      });
+      return response.data;
+    },
+  });
+}
+
+/**
+ * A chip's X on a saved type: DELETE an unused value (owner only), or PATCH a used one to hidden
+ * (the server never deletes a value a product uses: 409 IN_USE).
+ */
+export function useRemoveOptionValue(typeId: number) {
+  return useMutation({
+    mutationFn: ({ valueId, hide }: { valueId: number; hide: boolean }) =>
+      hide
+        ? clientFetch<void>({ bff: "/api/admin", path: `/option-types/${typeId}/values/${valueId}`, method: "PATCH", body: { is_hidden: true } })
+        : clientFetch<void>({ bff: "/api/admin", path: `/option-types/${typeId}/values/${valueId}`, method: "DELETE" }),
+  });
+}
