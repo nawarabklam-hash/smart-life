@@ -197,3 +197,29 @@ wholesale order (is the coupon applied to the wholesale prices?). This changes t
 SRS §5.3, which is the owner's decision.
 
 **Where:** `src/features/admin/coupons/components/CouponForm.tsx` ("النطاق" group).
+
+## 13. Banners: alt text for the pictures
+
+**What:** two optional fields on `AdminBannerInput` / `AdminBanner`: `alt_ar` and `alt_en` (string,
+nullable, up to 255), and the one for the request's language in the store's `Banner`
+(`GET /home`) as `alt`.
+
+**Why:** the owner wants a "نص بديل للصورة (alt)" field in Arabic and English in the banner form.
+A screen reader reads it, and Google uses it for the picture (SRS §7.3, SEO). Today the store has
+nothing to put in the image's `alt`.
+
+**Where:** `src/features/admin/banners/components/BannerForm.tsx`, and the store's home banner.
+
+## 14. Banners: a schedule (show from / until)
+
+**What:** two optional fields on `AdminBannerInput` / `AdminBanner`: `starts_at` and `ends_at`
+(date-time, nullable, Damascus time like the coupons' dates). `GET /home` returns only the banners
+that are active **and** inside their dates, so a banner shows and hides by itself. `ends_at` must be
+after `starts_at` (422 otherwise). The home cache must be refreshed at those times too (the
+`home` tag sent to our `/api/revalidate`), or the banner shows late.
+
+**Why:** the owner wants a "الجدولة" card in the banner form (from / until, optional), and in the
+banners list a badge "مجدول من {date}" before it starts and "منتهي" after it ends, next to
+"مفعّل" / "موقوف".
+
+**Where:** `src/features/admin/banners/components/BannerForm.tsx`, `BannersList.tsx`.
