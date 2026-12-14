@@ -6,7 +6,6 @@ import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getPublicSettings } from "@/features/settings/services";
 import { formatDateTime, formatPct, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { OrderQr } from "../components/OrderQr";
 import { PrintButton } from "../components/PrintButton";
 import { Syp } from "../components/Syp";
 import { loadOrder } from "../load-order";
@@ -17,7 +16,7 @@ const sypLine = "text-xs text-soft-foreground";
 
 /**
  * The delivery slip that goes with the order (SRS §6.4), sized for A5: logo with the store's phone,
- * the order number with its QR code, the customer (phone large), the amount to collect, the lines and
+ * the order number and date, the customer (phone large), the amount to collect, the lines and
  * the amounts (dollars, then the order's own pounds, FX1), the payment method, the delivery notes, and
  * lines for the receiver's signature and the date. A delivery note, not a tax invoice.
  * A cancelled or fraud order says so in red on screen, asks before printing, and a cancelled one
@@ -101,21 +100,18 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
               </p>
             ) : null}
           </div>
-          <div className="flex items-start gap-3">
-            <div className="text-end">
-              <h1 className="text-lg/7 font-semibold">{t("title")}</h1>
-              <p>
-                <span className="text-soft-foreground">{t("number")}: </span>
-                <bdi dir="ltr" className="font-semibold tabular-nums">
-                  {order.number}
-                </bdi>
-              </p>
-              <p>
-                <span className="text-soft-foreground">{t("date")}: </span>
-                {formatDateTime(order.submitted_at)}
-              </p>
-            </div>
-            <OrderQr value={order.number} label={t("qr", { number: order.number })} className="block size-20 shrink-0 [&_svg]:size-full" />
+          <div className="text-end">
+            <h1 className="text-lg/7 font-semibold">{t("title")}</h1>
+            <p>
+              <span className="text-soft-foreground">{t("number")}: </span>
+              <bdi dir="ltr" className="font-semibold tabular-nums">
+                {order.number}
+              </bdi>
+            </p>
+            <p>
+              <span className="text-soft-foreground">{t("date")}: </span>
+              {formatDateTime(order.submitted_at)}
+            </p>
           </div>
         </header>
 
