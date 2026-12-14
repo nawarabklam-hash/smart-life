@@ -5,37 +5,42 @@ import { logoMark, logoText, type LogoTone } from "./logo-paths";
  * The Smart Life logo as inline SVG (no request, sharp at any size), from src/assets/brand/logo.svg.
  * - `color`: brand blue and brand gray, for light backgrounds.
  * - `mono`: one colour (`currentColor`), for coloured backgrounds: set it with a text-* class.
- * `withText={false}` draws the "S" mark only. Height comes from `className` (e.g. `h-10`).
+ * - `dark`: for dark backgrounds (the admin's navy sidebar): blue stays, the gray parts turn white.
+ * `withText={false}` draws the "S" mark only, `part="text"` the letters only (for a side-by-side
+ * lockup). Height comes from `className` (e.g. `h-10`).
  */
 export function Logo({
   variant = "color",
   withText = true,
+  part = "full",
   className,
   title = "Smart Life",
 }: {
-  variant?: "color" | "mono";
+  variant?: "color" | "mono" | "dark";
   withText?: boolean;
+  part?: "full" | "text";
   className?: string;
   /** Accessible name. Pass "" when the logo is decorative (it is then hidden from screen readers). */
   title?: string;
 }) {
   const fill = (tone: LogoTone) =>
-    variant === "mono" ? "fill-current" : tone === "blue" ? "fill-brand" : "fill-brand-gray";
+    variant === "mono" ? "fill-current" : tone === "blue" ? "fill-brand" : variant === "dark" ? "fill-white" : "fill-brand-gray";
+  const textOnly = part === "text";
   const decorative = title === "";
 
   return (
     <svg
-      viewBox={withText ? "430 298 340 299" : "430 298 340 230"}
+      viewBox={textOnly ? "430 548 340 49" : withText ? "430 298 340 299" : "430 298 340 230"}
       className={cn("w-auto shrink-0", className)}
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : title}
       aria-hidden={decorative || undefined}
       focusable="false"
     >
-      {logoMark.map((part) => (
-        <path key={part.d} d={part.d} className={fill(part.tone)} />
-      ))}
-      {withText
+      {textOnly
+        ? null
+        : logoMark.map((shape) => <path key={shape.d} d={shape.d} className={fill(shape.tone)} />)}
+      {withText || textOnly
         ? logoText.map((letter) => (
             <path
               key={`${letter.x}`}
