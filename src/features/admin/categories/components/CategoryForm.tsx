@@ -54,7 +54,7 @@ export function CategoryForm({
   tree: AdminCategory[];
   parentId?: number;
   canPrices: boolean;
-  /** The store's address (NEXT_PUBLIC_SITE_URL), for the link and Google previews. */
+  /** The store's address (NEXT_PUBLIC_SITE_URL), for the full link under the slug. */
   siteUrl: string;
 }) {
   const t = useTranslations("Categories.form");
