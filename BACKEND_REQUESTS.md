@@ -326,3 +326,47 @@ sheet. Prices and totals are computed only on the server.
 existing district; the merge and ignore buttons wait for this.
 
 **Where:** `src/features/admin/locations/components/CustomDistricts.tsx`.
+
+## 23. Staff: change the email of a waiting invite
+
+**What:** `PATCH /admin/staff/{id}` with `{ email }` (and `name`), allowed only while the account has no
+password yet (`has_password: false`); otherwise 409 STATE_CONFLICT. Changing the email ends the old
+invite link and sends a new one to the new address. Audit: `staff.email_changed` with before / after.
+
+**Why:** the owner sometimes types the email wrong (`ali@gmail.vom`). Today the only way out is to
+disable the account and add a new one, which leaves a dead account in the list.
+
+**Where:** `src/features/admin/staff/components/StaffRowActions.tsx` ("تعديل البريد").
+
+## 24. Staff: cancel a waiting invite
+
+**What:** `DELETE /admin/staff/{id}`, allowed only while the account has never set a password and never
+signed in (it has no audit history as an actor); otherwise 409 STATE_CONFLICT. It deletes the account
+and ends its invite link. Audit: `staff.invite_cancelled` (subject name and email kept in `before`).
+
+**Why:** an invite sent by mistake should go away without leaving a "disabled" account behind. Staff
+who worked are still never deleted (SRS §4.5).
+
+**Where:** `StaffRowActions.tsx` ("إلغاء الدعوة", with a confirm).
+
+## 25. Staff: when the invite was sent
+
+**What:** in `StaffMember`, `invite_sent_at` (date-time, nullable: null once the password is set),
+updated by `resend-invite`, and if easy `invite_expires_at` (sent + 48 hours).
+
+**Why:** the waiting row shows "انبعتت الدعوة منذ يومين", and the owner can see an expired link and send
+it again.
+
+**Where:** `src/features/admin/staff/components/StaffRow.tsx`.
+
+## 26. Staff: copy the invite link
+
+**What:** for example `POST /admin/staff/{id}/invite-link`, owner only (`staff.manage`), only while no
+password is set: makes a new set-password link (48 hours, ends the old one) and returns
+`{ url, expires_at }` without sending an email. Audit: `staff.invite_link_copied`.
+
+**Why:** the owner wants to send the link on WhatsApp when the email does not arrive. Note: the link
+lets whoever holds it set the account's password, so it must never be listed in `GET /admin/staff`;
+it is made on demand, owner only, and logged.
+
+**Where:** `StaffRowActions.tsx` ("نسخ رابط الدعوة").
