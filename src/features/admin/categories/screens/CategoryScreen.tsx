@@ -3,6 +3,7 @@ import { EyeOff, Plus } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
+import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { CategoryForm } from "../components/CategoryForm";
 import { DeleteCategory } from "../components/DeleteCategory";
@@ -61,7 +62,7 @@ export async function CategoryScreen({ params }: { params: Promise<{ id: string 
           </p>
         ) : null}
       </header>
-      <CategoryForm category={withChildren} tree={tree} canPrices={canPrices} />
+      <CategoryForm category={withChildren} tree={tree} canPrices={canPrices} siteUrl={env.NEXT_PUBLIC_SITE_URL} />
     </div>
   );
 }

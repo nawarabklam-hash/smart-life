@@ -570,7 +570,9 @@
         "names": "الاسم والرابط",
         "place": "المكان والظهور",
         "wholesale": "الجملة",
-        "seo": "محركات البحث (SEO)"
+        "seo": "محركات البحث (SEO)",
+        "image": "الصورة",
+        "seoOptional": "محركات البحث (SEO) — اختياري"
       },
       "name_ar": "الاسم بالعربية",
       "name_en": "الاسم بالإنجليزية",
@@ -584,7 +586,7 @@
       "parentFixed": "يُضاف فرعًا في «<parent></parent>».",
       "is_visible": "ظاهر في المتجر",
       "visibleHint": "إذا ألغيته لا يظهر التصنيف للزبائن.",
-      "wholesaleHint": "للمالك فقط. تغييرها يعيد حساب أسعار الجملة لمنتجات التصنيف.",
+      "wholesaleHint": "بتنطبق على منتجات التصنيف اللي ما إلها سعر جملة خاص.",
       "wholesale_discount_pct": "نسبة خصم الجملة",
       "pctHint": "من 0 إلى 90. فارغ: منتجات التصنيف بلا سعر جملة.",
       "wholesale_min_qty": "أقل كمية للجملة",
@@ -609,15 +611,28 @@
       },
       "placeholder": {
         "name_ar": "مثلاً: سماعات",
-        "name_en": "e.g. Headphones",
-        "slug": "e.g. headphones",
+        "name_en": "مثلاً: Headphones",
+        "slug": "مثلاً: headphones",
         "wholesale_discount_pct": "مثلاً: 10",
         "wholesale_min_qty": "مثلاً: 5",
         "seo_title_ar": "مثلاً: أفضل الأسعار في دمشق",
         "seo_title_en": "e.g. Best prices in Damascus",
         "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
         "seo_desc_en": "One or two sentences shown under the title on Google"
-      }
+      },
+      "image_path": "صورة التصنيف",
+      "imageHint": "مربعة أحسن. JPG أو PNG أو WebP، حتى 5MB.",
+      "visibleOn": "ظاهر",
+      "visibleOff": "مخفي",
+      "pctLive": "التاجر بياخد خصم {pct}% من سعر المفرق، والسيرفر بيحسب السعر النهائي وبيدوّره.",
+      "pctConfirmTitle": "تغيير نسبة الجملة؟",
+      "pctConfirmText": "رح يتغيّر سعر الجملة لكل منتجات التصنيف اللي ما إلها سعر جملة خاص. متأكد؟",
+      "pctConfirm": "إيه، احفظ",
+      "seoPreview": "معاينة بنتائج غوغل",
+      "seoPreviewTitle": "عنوان الصفحة",
+      "seoPreviewDesc": "الوصف اللي بيطلع تحت العنوان بنتائج البحث.",
+      "barHint": "التصنيف بيظهر بالمتجر إذا كان «ظاهر في المتجر» مفعّل.",
+      "unsaved": "في تغييرات ما انحفظت"
     },
     "delete": {
       "button": "حذف",
@@ -723,7 +738,8 @@
     "noPreview": "الصورة محفوظة، لكن لا تُعرض هنا.",
     "type": "الصورة لازم تكون JPEG أو PNG أو WebP.",
     "size": "الصورة أكبر من 5 ميغابايت.",
-    "error": "تعذّر رفع الصورة. حاول مرة ثانية."
+    "error": "تعذّر رفع الصورة. حاول مرة ثانية.",
+    "dropHint": "بتقدر كمان تسحب صورة على المربع أو تلصقها (Ctrl+V)."
   },
   "OptionTypes": {
     "title": "الخيارات",

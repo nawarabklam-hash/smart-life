@@ -98,3 +98,16 @@ and gets "no products" while it has 11.
 
 **Where:** `src/features/admin/products/components/ProductsFilters.tsx` and the product count link in
 `src/features/admin/categories/components/CategoryTree.tsx`.
+
+## 6. Category: how many products follow its wholesale percentage
+
+**What:** in `AdminCategory`, a count of the category's products whose wholesale price comes from the
+category's percentage: no manual `wholesale_price` on their variants and not `wholesale_excluded`
+(for a parent: its children's products too, as `products_count` does). For example
+`wholesale_from_pct_count` (integer), owner only (`prices.manage`) like the wholesale fields.
+
+**Why:** when the owner changes a category's wholesale %, the form asks first. The owner wants the
+question to say how many products it touches: "رح يتغيّر سعر الجملة لـ n منتج. متأكد؟". Today the
+dialog says "every product of the category without its own wholesale price", without a number.
+
+**Where:** `src/features/admin/categories/components/CategoryForm.tsx` (the confirm dialog).
