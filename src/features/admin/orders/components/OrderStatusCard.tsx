@@ -23,6 +23,7 @@ export function OrderStatusCard({
   status,
   isFraud,
   cancelledLine,
+  fraudLine,
   reason,
   userId,
   canBlock,
@@ -31,6 +32,8 @@ export function OrderStatusCard({
   isFraud: boolean;
   /** "ألغاه {name} · {date}", worded on the server. */
   cancelledLine: string;
+  /** Why the order is marked: the fraud option chosen at cancel (the only way to set it), worded on the server. */
+  fraudLine?: string;
   reason: string | null | undefined;
   userId: number;
   canBlock: boolean;
@@ -58,6 +61,7 @@ export function OrderStatusCard({
       <div className="space-y-0.5 text-[0.8125rem] text-soft-foreground">
         <p>{cancelledLine}</p>
         {reason ? <p className="whitespace-pre-line">{t("reason", { reason })}</p> : null}
+        {isFraud && fraudLine ? <p className="text-danger">{fraudLine}</p> : null}
       </div>
 
       {canBlock ? (

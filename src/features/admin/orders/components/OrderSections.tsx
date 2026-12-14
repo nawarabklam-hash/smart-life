@@ -77,6 +77,7 @@ export function OrderHeader({ order }: { order: Order }) {
           status={order.status}
           isFraud={order.is_fraud}
           cancelledLine={cancelledLine(order)}
+          fraudLine={order.is_fraud ? fraudLine(order) : undefined}
           reason={order.cancel_reason}
           userId={order.user_id}
           canBlock={order.available_actions.includes("block_customer")}
@@ -113,6 +114,18 @@ function cancelledLine(order: Order): string {
   if (!entry) return by;
   const date = formatDateTime(entry.at);
   return entry.actor?.name ? t("statusCard.cancelledBy", { name: entry.actor.name, date }) : t("statusCard.cancelledAt", { by, date });
+}
+
+/**
+ * Why the fraud mark is there. The API sets is_fraud only when an admin cancels with the fraud option
+ * (OrderStateMachine, `fraud=true` on POST /admin/orders/{id}/cancel): no automatic rule, no seed data.
+ * So the reason is that choice, by whoever cancelled the order.
+ */
+function fraudLine(order: Order): string {
+  const t = adminT("Order.statusCard");
+  const entries: TimelineEntry[] = order.admin_timeline ?? order.timeline;
+  const name = entries.findLast((item) => item.to_status === "CANCELLED")?.actor?.name;
+  return name ? t("fraudWhy", { name }) : t("fraudWhyNoName");
 }
 
 function Alert({ children, tone = "danger" }: { children: React.ReactNode; tone?: "danger" | "muted" }) {
