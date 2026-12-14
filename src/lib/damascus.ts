@@ -23,3 +23,16 @@ function damascusOffset(day: string, time: string): string {
 export function damascusMoment(day: string, time: "00:00:00" | "23:59:59"): string {
   return `${day}T${time}${damascusOffset(day, time)}`;
 }
+
+/**
+ * A calendar day moved by days or months: ("2026-12-10", { days: 7 }) -> "2026-12-17". Plain
+ * calendar arithmetic on `Y-m-d` (no time zone involved). A month past a short month's end lands
+ * on its last day ("2026-01-31" + 1 month -> "2026-02-28").
+ */
+export function shiftDay(day: string, by: { days?: number; months?: number }): string {
+  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+  const targetMonth = month - 1 + (by.months ?? 0);
+  const lastDay = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate();
+  const moved = new Date(Date.UTC(year, targetMonth, Math.min(date, lastDay) + (by.days ?? 0)));
+  return moved.toISOString().slice(0, 10);
+}

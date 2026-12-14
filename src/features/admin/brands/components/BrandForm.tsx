@@ -6,11 +6,10 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
-import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, formInputClass } from "@/components/admin/FormParts";
+import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, SwitchRow, formInputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
-import { Switch } from "@/components/admin/ui/switch";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
@@ -218,16 +217,14 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
           control={form.control}
           name="is_visible"
           render={({ field }) => (
-            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ring-foreground/10">
-              <span className="grid gap-0.5">
-                <span className="text-[0.9375rem] font-medium">{t("is_visible")}</span>
-                <span className="text-[0.8125rem] text-soft-foreground">{t("visibleHint")}</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2 text-sm">
-                <span className={field.value ? "font-medium" : "text-soft-foreground"}>{field.value ? t("visibleOn") : t("visibleOff")}</span>
-                <Switch checked={field.value} onCheckedChange={field.onChange} aria-label={t("is_visible")} />
-              </span>
-            </label>
+            <SwitchRow
+              label={t("is_visible")}
+              hint={t("visibleHint")}
+              on={t("visibleOn")}
+              off={t("visibleOff")}
+              checked={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
         <FieldError errors={message("is_visible")} />

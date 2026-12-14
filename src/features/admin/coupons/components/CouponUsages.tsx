@@ -16,22 +16,24 @@ export function CouponUsages({ couponId, usages }: { couponId: number; usages: L
   const t = adminT("Coupons.usages");
 
   return (
-    <section className="rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
-        <History className="size-5 text-primary" aria-hidden />
+        <span className="flex size-8 items-center justify-center rounded-lg bg-warning-soft text-warning">
+          <History className="size-4.5" aria-hidden />
+        </span>
         {t("title")}
         <span className="text-sm font-normal text-soft-foreground">({usages.meta.total})</span>
       </h2>
 
       {usages.data.length === 0 ? (
-        <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
+        <p className="rounded-lg border border-dashed border-line px-3 py-6 text-center text-sm text-soft-foreground">{t("empty")}</p>
       ) : (
-        <ul className="divide-y">
+        <ul className="divide-y divide-line">
           {usages.data.map((usage) => (
             <li key={`${usage.order_id}-${usage.created_at}`}>
               <Link
                 href={`/admin/orders/${usage.order_id}`}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 transition-colors duration-300 hover:bg-muted/40 sm:flex-nowrap"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 transition-colors duration-300 hover:bg-row-hover sm:flex-nowrap"
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">

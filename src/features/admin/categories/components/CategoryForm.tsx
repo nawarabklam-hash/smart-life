@@ -7,9 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ChevronDown, CircleCheck, LoaderCircle } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
-import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, Suffix, formInputClass } from "@/components/admin/FormParts";
+import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, SwitchRow, Suffix, formInputClass } from "@/components/admin/FormParts";
 import { Dialog } from "@/components/admin/ui/dialog";
-import { Switch } from "@/components/admin/ui/switch";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -261,16 +260,14 @@ export function CategoryForm({
           control={form.control}
           name="is_visible"
           render={({ field }) => (
-            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ring-foreground/10">
-              <span className="grid gap-0.5">
-                <span className="text-[0.9375rem] font-medium">{t("is_visible")}</span>
-                <span className="text-[0.8125rem] text-soft-foreground">{t("visibleHint")}</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2 text-sm">
-                <span className={field.value ? "font-medium" : "text-soft-foreground"}>{field.value ? t("visibleOn") : t("visibleOff")}</span>
-                <Switch checked={field.value} onCheckedChange={field.onChange} aria-label={t("is_visible")} />
-              </span>
-            </label>
+            <SwitchRow
+              label={t("is_visible")}
+              hint={t("visibleHint")}
+              on={t("visibleOn")}
+              off={t("visibleOff")}
+              checked={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
         <FieldError errors={message("is_visible")} />
