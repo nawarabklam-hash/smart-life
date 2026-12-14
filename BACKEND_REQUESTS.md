@@ -278,3 +278,51 @@ the store footer and the contact page. The owner prefers a link to the `map` lat
 (easier to copy from Google Maps). Please say whether `map` stays or is replaced.
 
 **Where:** `src/features/admin/pages/components/PageForm.tsx` (contact card), the store footer.
+
+## 20. Governorates: delivery fee and delivery time
+
+**What:** on `AdminGovernorate` and in the `PATCH /admin/governorates/{id}` body: `delivery_fee` (Money,
+USD, nullable), `delivery_days_min` and `delivery_days_max` (integer, nullable, min ≤ max). No default
+values: empty means "not set yet". The store's governorates list (checkout) returns them too.
+
+**Why:** the owner wants the fee and the time ("1 يوم", "1–2 يوم") in the locations list, editable in the
+row and on the governorate page, with an orange "حدّد الأجور" when it is missing.
+
+**Where:** `src/features/admin/locations/components/GovernoratesList.tsx`, `screens/GovernorateScreen.tsx`.
+
+## 21. Orders: the delivery fee in the order and its total
+
+**What:** this changes a business rule (today the delivery fee is agreed by phone and not in the
+total), the owner's decision:
+- when an order is created, the governorate's `delivery_fee` is copied onto the order (`delivery_fee`,
+  Money, nullable, with `delivery_fee_syp`), so a later change of the fee does not change old orders;
+- the order's `total` includes it when it is set; when the governorate has no fee, `delivery_fee` is
+  null and the total does not include it (the store says "أجور التوصيل بتتأكد معك بالتلفون");
+- the checkout summary (`POST` preview or the cart response) returns the fee and the time for the
+  chosen governorate, so the store shows "أجور التوصيل: $X · المدة: …" and the total with it;
+- the admin order detail and the delivery sheet get `delivery_fee` (USD and SYP), and the amount to
+  collect includes it. Old orders keep `delivery_fee: null`.
+
+**Why:** the owner wants the fee shown at checkout and added to the total, and printed on the delivery
+sheet. Prices and totals are computed only on the server.
+
+**Where:** the store's checkout, `src/features/admin/orders/` (detail and print screens).
+
+## 22. Districts customers typed: merge, ignore, and link the orders
+
+**What:**
+- grouping in `GET /admin/districts/custom` by governorate and the text after cleaning: trim, single
+  spaces, أ/إ/آ → ا, ة → ه, and "ال" at the start of a word ignored (for comparing only);
+- "add" (`POST /admin/districts` from a typed text) also links the orders that typed it to the new
+  district;
+- "merge": for example `POST /admin/districts/{id}/merge` with `{ text }`: links those orders to the
+  existing district and keeps the text as an alias, so the next order that types it is matched
+  automatically;
+- "ignore": for example `POST /admin/districts/custom/ignore` with `{ governorate_id, text }`, hides it
+  from the list, and `GET /admin/districts/custom?ignored=1` lists the ignored ones (with a way to undo).
+
+**Why:** the owner wants each typed district to be added, merged into an existing one ("مزة" →
+"المزة"), or ignored. The web app already shows "شكله نفس «المزة» الموجود" when a text looks like an
+existing district; the merge and ignore buttons wait for this.
+
+**Where:** `src/features/admin/locations/components/CustomDistricts.tsx`.
