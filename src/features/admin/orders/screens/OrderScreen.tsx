@@ -21,7 +21,7 @@ export async function OrderScreen({ params }: { params: Promise<{ id: string }> 
   const profileHref = user?.abilities.includes("customers.view") ? `/admin/customers/${order.user_id}` : undefined;
 
   return (
-    <div className="space-y-5">
+    <div data-page="themed" className="animate-page-in space-y-5">
       <OrderHeader order={order} />
       {/*
         Each section renders once. Phones: one column in the order the owner works through it
