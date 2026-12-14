@@ -73,8 +73,8 @@ deduplicates it within a request, and it keeps one way of calling the API and on
 everywhere. What axios gives
 (base URL, interceptors, timeout, JSON, throwing on errors) lives in our own wrapper:
 `lib/api/server.ts` and `lib/api/client.ts` (`AbortSignal.timeout` for timeouts).
-The same applies to the admin panel. Only possible exception: upload progress for image uploads in
-admin; decide it then, as one small upload helper.
+The same applies to the admin panel. One exception: `clientUpload` in `lib/api/client.ts` uses
+XMLHttpRequest, because `fetch` cannot report upload progress (product images).
 
 ## Rendering and caching (TD §1.2, §8.2, with Cache Components)
 

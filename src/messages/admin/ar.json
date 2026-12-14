@@ -868,8 +868,9 @@
         "generic": "تعذّر الحفظ. حاول مرة ثانية.",
         "rows": "راجع الحقول المعلَّمة بالأحمر."
       },
-      "barcodePlaceholder": "e.g. 6281234567890",
-      "compareShort": "قبل الخصم"
+      "barcodePlaceholder": "مثلاً: 6281234567890",
+      "compareShort": "قبل الخصم",
+      "compareHint": "اختياري · بيظهر مشطوب"
     },
     "visibility": {
       "visible": "ظاهر",
@@ -951,7 +952,7 @@
       "placeholder": {
         "name_ar": "مثلاً: آيفون 15 برو",
         "name_en": "e.g. iPhone 15 Pro",
-        "model_number": "e.g. A2848",
+        "model_number": "مثلاً: A2848",
         "slug": "e.g. iphone-15-pro",
         "warranty_ar": "مثلاً: سنة من الوكيل",
         "warranty_en": "e.g. 1 year agent warranty",
@@ -962,7 +963,8 @@
         "seo_title_en": "e.g. Best prices in Damascus",
         "seo_desc_ar": "جملة أو جملتين بيطلعوا تحت العنوان بنتائج غوغل",
         "seo_desc_en": "One or two sentences shown under the title on Google"
-      }
+      },
+      "wholesaleExcludedLine": "بلا سعر جملة — التاجر بيشوف سعر المفرق"
     },
     "quickBrand": {
       "title": "ماركة جديدة",
@@ -1130,7 +1132,11 @@
       "optionsAfterCreate": "ألوان أو سعات؟ بتضيفها بعد ما تنشئ المنتج.",
       "createHint": "المنتج بيبدأ مخفي، وبتظهره لما يكتمل.",
       "newHidden": "المنتج الجديد بيبدأ مخفي.",
-      "pricesFailed": "انعمل المنتج، بس الأسعار ما انحفظت. دخّلها هون واكبس «حفظ»."
+      "pricesFailed": "انعمل المنتج، بس الأسعار ما انحفظت. دخّلها هون واكبس «حفظ».",
+      "wholesaleBox": "إعدادات الجملة",
+      "uploadingImages": "عم ترتفع الصور…",
+      "lockedTip": "كمّل شروط النشر أول",
+      "imagesFailed": "انعمل المنتج، بس الصور ما ارتفعت. ضيفها من قسم «الصور»."
     },
     "intro": "كتالوج المتجر وجاهزية النشر.",
     "missingShort": {
@@ -1150,6 +1156,36 @@
       "invalid": "رقم مثل 1000 أو 4.50.",
       "error": "تعذّر الحفظ. حاول مرة ثانية.",
       "saved": "انحفظ سعر «{name}»."
+    },
+    "images": {
+      "title": "الصور",
+      "count": "{count} من {max}",
+      "emptyTitle": "ضيف صور المنتج",
+      "emptyText": "اسحب الصور لهون، أو الصقها (Ctrl+V). أول صورة بتكون الغلاف.",
+      "pick": "اختر صور",
+      "add": "إضافة",
+      "rules": "JPG أو PNG أو WebP، حتى 5MB للصورة، وحد أقصى 10 صور.",
+      "hint": "اسحب أي صورة لأول مكان لتصير الغلاف. بتقدر تسحب صور جديدة أو تلصقها (Ctrl+V).",
+      "cover": "الغلاف",
+      "remove": "حذف الصورة",
+      "retry": "إعادة المحاولة",
+      "uploading": "عم ترتفع الصورة",
+      "processing": "عم تتجهّز…",
+      "tileLabel": "الصورة {position}",
+      "errorType": "«{name}»: نوع الملف مو مدعوم. استعمل JPG أو PNG أو WebP.",
+      "errorSize": "«{name}»: أكبر من 5MB.",
+      "errorCount": "الحد الأقصى {max} صور، فما انضافت الزيادة.",
+      "errorUpload": "ما زبط الرفع.",
+      "errorSort": "ما انحفظ الترتيب. جرّب مرة تانية.",
+      "errorDelete": "ما انحذفت الصورة. جرّب مرة تانية.",
+      "deleteTitle": "حذف الصورة؟",
+      "deleteText": "بتنحذف من المنتج ومن المتجر، وما فيك ترجعها.",
+      "delete": "حذف",
+      "dragHelp": "للتحريك: اضغط مسافة، ثم الأسهم، ثم مسافة للإفلات، أو Escape للإلغاء.",
+      "dragStart": "بدأ تحريك الصورة {position}.",
+      "dragOver": "الصورة بالمكان {position}.",
+      "dragEnd": "انحطّت الصورة بالمكان {position}.",
+      "dragCancel": "انلغى التحريك."
     }
   },
   "TraderStatus": {
@@ -2125,7 +2161,7 @@
     "linkLabel": "الرابط",
     "linkSave": "حفظ الرابط",
     "linkInvalid": "اكتب رابطًا كاملًا يبدأ بـ https://، أو mailto: للبريد، أو tel: للهاتف.",
-    "image": "إضافة صورة",
+    "image": "صورة داخل الوصف",
     "imageUploading": "جارٍ رفع الصورة…",
     "imageType": "الصورة لازم تكون JPEG أو PNG أو WebP.",
     "imageSize": "الصورة أكبر من 5 ميغا.",

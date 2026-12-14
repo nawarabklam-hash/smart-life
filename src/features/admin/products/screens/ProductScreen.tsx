@@ -24,7 +24,9 @@ export async function ProductScreen({
   const id = await productId(params);
   const [product, refs, optionTypes] = await Promise.all([getProduct(token, id), listCatalogRefs(token), listOptionTypeRefs(token)]);
   // Just created, but its first prices were not saved (see ProductEditor): say so once.
-  const pricesFailed = (await searchParams).prices === "failed";
+  const flags = await searchParams;
+  const pricesFailed = flags.prices === "failed";
+  const imagesFailed = flags.images === "failed";
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -44,6 +46,11 @@ export async function ProductScreen({
       {pricesFailed ? (
         <p role="alert" className="rounded-xl bg-warning-soft px-4 py-3 text-sm/6 font-medium text-warning">
           {t("edit.pricesFailed")}
+        </p>
+      ) : null}
+      {imagesFailed ? (
+        <p role="alert" className="rounded-xl bg-warning-soft px-4 py-3 text-sm/6 font-medium text-warning">
+          {t("edit.imagesFailed")}
         </p>
       ) : null}
 

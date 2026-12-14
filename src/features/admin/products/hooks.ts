@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { clientFetch } from "@/lib/api/client";
+import { clientFetch, clientUpload } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import type { ItemResponse } from "@/lib/api/types";
-import type { AdminBrand, AdminProductDetail, ProductInput } from "./schemas";
+import type { AdminBrand, AdminProductDetail, AdminProductImage, ProductInput } from "./schemas";
 import type { VariantUpdate } from "./variants";
 
 type AdminOptionValue = components["schemas"]["AdminOptionValue"];
@@ -130,5 +130,46 @@ export function useQuickOptionType() {
       const response = await clientFetch<ItemResponse<AdminOptionType>>({ bff: "/api/admin", path: "/option-types", method: "POST", body: input });
       return response.data;
     },
+  });
+}
+
+/* ───────────── Images ───────────── */
+
+const imagesBody = (files: File[]) => {
+  const body = new FormData();
+  for (const file of files) body.append("images[]", file);
+  return body;
+};
+
+/**
+ * POST /admin/products/{id}/images with progress. `id` comes with the call: on the new product page
+ * the product only exists once it is created. The server turns them into WebP in its queue, so an
+ * image may come back with `processing: true` and no picture yet.
+ */
+export function useUploadProductImages() {
+  return useMutation({
+    mutationFn: async ({ id, files, onProgress }: { id: number; files: File[]; onProgress?: (fraction: number) => void }) => {
+      const response = await clientUpload<{ data: AdminProductImage[] }>({
+        bff: "/api/admin",
+        path: `/products/${id}/images`,
+        body: imagesBody(files),
+        onProgress: onProgress ?? (() => undefined),
+      });
+      return response.data;
+    },
+  });
+}
+
+/** PUT /admin/products/{id}/images/sort: the ids in their new order; the first is the cover. */
+export function useSortProductImages(id: number) {
+  return useMutation({
+    mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: `/products/${id}/images/sort`, method: "PUT", body: { ids } }),
+  });
+}
+
+/** DELETE /admin/products/{id}/images/{imageId}. */
+export function useDeleteProductImage(id: number) {
+  return useMutation({
+    mutationFn: (imageId: number) => clientFetch<void>({ bff: "/api/admin", path: `/products/${id}/images/${imageId}`, method: "DELETE" }),
   });
 }

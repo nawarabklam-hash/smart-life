@@ -1,4 +1,4 @@
-import { ApiError, readErrorBody } from "./errors";
+import { ApiError, parseErrorBody, readErrorBody } from "./errors";
 import { buildQuery, type Query } from "./query";
 
 /**
@@ -48,4 +48,44 @@ export async function clientFetch<T>({ bff, path, method = "GET", query, body }:
 /** GET shortcut. */
 export function clientGet<T>(request: Omit<ClientRequest, "method" | "body">): Promise<T> {
   return clientFetch<T>({ ...request, method: "GET" });
+}
+
+/**
+ * A file upload that reports its progress (0 to 1), for the product images. `fetch` cannot report
+ * upload progress, so this one helper uses XMLHttpRequest (CLAUDE.md: the only exception). Same BFF,
+ * same timeout and the same ApiError as `clientFetch`.
+ */
+export function clientUpload<T>({
+  bff,
+  path,
+  body,
+  onProgress,
+}: {
+  bff: Bff;
+  path: string;
+  body: FormData;
+  onProgress: (fraction: number) => void;
+}): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", `${bff}${path}`);
+    request.timeout = UPLOAD_TIMEOUT_MS;
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        try {
+          resolve((request.responseText ? JSON.parse(request.responseText) : undefined) as T);
+        } catch {
+          reject(new ApiError(0, null));
+        }
+        return;
+      }
+      reject(new ApiError(request.status, parseErrorBody(request.responseText)));
+    };
+    request.onerror = () => reject(new ApiError(0, null));
+    request.ontimeout = () => reject(new ApiError(0, null));
+    request.send(body);
+  });
 }

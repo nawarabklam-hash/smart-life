@@ -36,6 +36,17 @@ export function isApiError(error: unknown): error is ApiError {
 }
 
 /** Reads `{ code, message, details }` from a failed response, or null if it is not one. */
+/** An error body from raw text (an XMLHttpRequest upload has no Response to read). */
+export function parseErrorBody(text: string): ApiErrorBody | null {
+  try {
+    const body: unknown = JSON.parse(text);
+    if (isErrorBody(body)) return body;
+  } catch {
+    // Not JSON.
+  }
+  return null;
+}
+
 export async function readErrorBody(response: Response): Promise<ApiErrorBody | null> {
   try {
     const body: unknown = await response.json();
