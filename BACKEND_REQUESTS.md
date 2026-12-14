@@ -50,3 +50,35 @@ shows above the table: "n selected · hide · show · change category · delete"
 product would be slow, could half-fail, and spreads one action over many audit entries.
 
 **Where:** `src/features/admin/products/components/ProductsTable.tsx`.
+
+## 4. Stock quantity per variant (owner's decision, 2026-12-14)
+
+**What:** today a variant is only "available / not available" (`is_available`). The owner wants a real
+quantity. Their rules:
+1. **Who:** the owner enters and updates the quantity (`prices.manage`, like prices). Staff see it but
+   cannot change it. Each change is written to the audit log.
+2. **When it goes down:** when the order is **confirmed**, not when it is placed. Each item takes its
+   quantity off its variant.
+3. **At zero:** the variant becomes "not available" by itself (the same `is_available=false` the store
+   already understands). When the owner adds stock again, it becomes available again.
+4. **Cancelled order:** if it had already been confirmed, the quantities go back to the variants (and a
+   variant that was at zero becomes available again).
+
+Contract changes we need:
+- `AdminVariant` and `AdminVariantUpdate`: `stock_qty` (integer ≥ 0, nullable). `null` = not tracked,
+  like today, so existing products keep working until the owner fills them in.
+- `AdminProductListItem`: the quantity for the list. One number for a single-variant product
+  (`stock_qty`), and for several variants their total, or say what you suggest.
+- Never sent to the store or to customers (only available / not available, as today).
+
+5. **Not enough stock:** confirming an order that asks for more than a variant has left is
+   **refused**, with its own error code and `details` saying which items are short (for the order
+   page to show). Nothing is taken off in that case.
+6. **Bank transfer:** the order counts as confirmed (and the stock goes down) **when its receipt is
+   approved**.
+
+**Why:** the owner wants the products list to show the real count: "نفد" at 0 (red), "n قطع" from 1 to 4
+(amber), the number otherwise.
+
+**Where:** `src/features/admin/products/components/ProductRowParts.tsx` (stock column) and the product's
+variants table.
