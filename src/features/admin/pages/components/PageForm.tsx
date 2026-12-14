@@ -39,7 +39,7 @@ import {
   type PageKey,
   type StoreSettings,
 } from "../schemas";
-import { FooterPreview, LinkCard, StatusCard } from "./PageSide";
+import { FooterPreview, StatusCard } from "./PageSide";
 import { SocialIcon } from "./SocialIcon";
 
 type Lang = "ar" | "en";
@@ -49,7 +49,7 @@ const contactFields = ["phone", "whatsapp", "email", "address_ar", "address_en"]
 /**
  * Edit one static page (SRS §6.11), owner's design: the content on the main side, one language at a
  * time ("عربي / English", an orange dot when the English is empty); on the side, the page's state,
- * its link in the store and the search engine fields (folded, with counters and a Google preview).
+ * and the search engine fields (folded, with counters and a Google preview).
  * The save bar stays at the bottom; leaving with unsaved changes asks first.
  *
  * Per page: "about" counts words and has its own hint; "warranty" and "terms" start from a ready
@@ -61,15 +61,11 @@ export function PageForm({
   page,
   pageKey,
   store,
-  storeUrl,
-  storePath,
 }: {
   page: AdminPage;
   pageKey: PageKey;
   /** The contact information: only for the contact page, and only for the owner. */
   store: StoreSettings | null;
-  storeUrl: string;
-  storePath: string;
 }) {
   const t = useTranslations("Pages.form");
   const router = useRouter();
@@ -292,7 +288,6 @@ export function PageForm({
       <aside className="grid min-w-0 gap-5">
         {isContact && store ? <FooterPreview contact={contact} /> : null}
         <StatusCard shown={shown} contact={isContact} updated={page.updated_at ? formatDateTime(page.updated_at) : undefined} />
-        <LinkCard path={storePath} url={storeUrl} />
         <details open={seoOpen} onToggle={(event) => setSeoOpen(event.currentTarget.open)} className={foldClass}>
           <summary className={foldSummaryClass}>
             <GroupIcon icon={Search} />

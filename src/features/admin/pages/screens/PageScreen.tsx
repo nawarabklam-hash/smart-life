@@ -38,7 +38,7 @@ export async function PageScreen({ params }: { params: Promise<{ key: string }> 
           </a>
         }
       />
-      <PageForm page={page} pageKey={key} store={store} storeUrl={url} storePath={path} />
+      <PageForm page={page} pageKey={key} store={store} />
     </div>
   );
 }
