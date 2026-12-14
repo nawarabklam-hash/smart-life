@@ -22,7 +22,7 @@ type Pending = components["schemas"]["Dashboard"]["pending"];
 
 /**
  * The admin sidebar (owner's design): navy, the logo straight on the navy (mark and letters side by
- * side), items in titled groups, count badges, and the user's menu at the bottom. The open section's blue background slides to the item you go
+ * side), items in titled groups, count badges, and the user's menu at the bottom. The open section's background (its colour at 18%) slides to the item you go
  * to. Sections without the ability are not shown at all (SRS §6.1).
  */
 export function AdminSidebar({ user }: { user: AdminUser }) {
@@ -62,7 +62,9 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
           {marker ? (
             <span
               aria-hidden
-              className="absolute inset-x-0 rounded-lg bg-primary transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
+              data-section={active?.section}
+              // The open section's colour at 18% on the navy (owner's design).
+              className="absolute inset-x-0 rounded-lg bg-sec-solid/18 transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
               // Measured layout, not a colour: the only way to slide the background to the open item.
               style={{ top: marker.top, height: marker.height }}
             />
@@ -73,7 +75,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
             return (
               <div key={group} className="mb-3 last:mb-0">
                 {group === "main" ? null : (
-                  <p className="px-3 pt-3 pb-2 text-[0.8125rem] font-semibold text-nav-label">{t(`NavGroup.${group}`)}</p>
+                  <p className="px-3 pt-3 pb-2 text-xs font-semibold text-nav-label">{t(`NavGroup.${group}`)}</p>
                 )}
                 <ul className="grid gap-0.5">
                   {groupItems.map((item) => {
@@ -86,17 +88,19 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
                           onClick={() => setOpenMobile(false)}
                           aria-current={current ? "page" : undefined}
                           data-current={current ? "" : undefined}
+                          data-section={item.section}
                           className={cn(
                             "relative flex h-11 items-center gap-3 rounded-lg px-3 text-[0.9375rem] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
                             current
                               ? // Before the marker is measured (first paint), the item draws its own blue.
-                                "font-semibold text-white [[data-ready]_&]:bg-transparent bg-primary"
+                                "font-semibold text-white [[data-ready]_&]:bg-transparent bg-sec-solid/18"
                               : "text-nav-text hover:bg-navy-2 hover:text-white",
                           )}
                         >
-                          <item.icon className="size-5 shrink-0" aria-hidden />
+                          {/* Each icon in its section's light colour, made for the navy (owner's design). */}
+                          <item.icon className="size-5 shrink-0 text-sec-icon" aria-hidden />
                           <span className="min-w-0 flex-1 truncate">{t(`Nav.${item.key}`)}</span>
-                          {count ? <CountBadge count={count} current={current} /> : null}
+                          {count ? <CountBadge count={count} /> : null}
                         </Link>
                       </li>
                     );
@@ -148,7 +152,7 @@ function UserMenu({ user, passwordOpen, onNavigate }: { user: AdminUser; passwor
           }}
           className={cn(item, passwordOpen && "bg-muted font-medium")}
         >
-          <KeyRound className="size-4.5 shrink-0 text-soft-foreground" aria-hidden />
+          <KeyRound className="size-4.5 shrink-0 text-sec-solid" aria-hidden />
           {t("password")}
         </Link>
         <form action={adminLogout}>
@@ -162,8 +166,8 @@ function UserMenu({ user, passwordOpen, onNavigate }: { user: AdminUser; passwor
   );
 }
 
-/** A count next to a section; it bumps once when the number goes up. */
-function CountBadge({ count, current }: { count: number; current: boolean }) {
+/** A count next to a section, always amber (a meaning colour, owner's design); it bumps once when the number goes up. */
+function CountBadge({ count }: { count: number }) {
   const [seen, setSeen] = useState(count);
   const [bump, setBump] = useState(0);
   if (count !== seen) {
@@ -175,8 +179,8 @@ function CountBadge({ count, current }: { count: number; current: boolean }) {
       key={bump}
       className={cn(
         "min-w-6 rounded-full px-1.5 text-center text-[0.8125rem]/6 font-bold tabular-nums",
+        "bg-amber text-navy",
         bump > 0 && "animate-bump",
-        current ? "bg-white text-primary" : "bg-amber text-navy",
       )}
     >
       {count}

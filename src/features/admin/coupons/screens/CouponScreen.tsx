@@ -1,7 +1,7 @@
 import { TicketPercent } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { formatPct } from "@/lib/format";
 import { CouponCode, CouponTimingBadge } from "../components/CouponBits";
@@ -40,18 +40,17 @@ export async function CouponScreen({
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={TicketPercent}
-        tone="amber"
         title={<CouponCode code={coupon.code ?? ""} />}
         back={<BackLink list="/admin/coupons" label={t("back")} />}
         description={coupon.is_active ? t("status.activeHint") : t("status.stoppedHint")}
         meta={
           <>
-            <Badge tone="amber" className="font-latin">
+            <Badge tone="marketing" className="font-latin">
               <span dir="ltr">{formatPct(coupon.pct ?? "")}</span>
             </Badge>
-            <Badge tone={coupon.is_active ? "green" : "gray"} dot>
+            <Badge tone={coupon.is_active ? "success" : "neutral"} dot>
               {coupon.is_active ? t("active") : t("inactive")}
             </Badge>
             <CouponTimingBadge coupon={coupon} now={now} />

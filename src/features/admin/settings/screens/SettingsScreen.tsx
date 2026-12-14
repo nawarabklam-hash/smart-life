@@ -1,3 +1,5 @@
+import { Settings } from "lucide-react";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { ExchangeRateForm } from "../components/ExchangeRateForm";
 import { PaymentSettingsForm } from "../components/PaymentSettingsForm";
@@ -19,12 +21,9 @@ export async function SettingsScreen() {
   const { store, payments, shamcash, exchange } = await getSettings(token);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-          <p className="text-sm text-soft-foreground">{t("intro")}</p>
-        </div>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
+      <div className="space-y-3">
+        <SectionHeader icon={Settings} title={t("title")} description={t("intro")} />
         <nav aria-label={t("title")} className="-m-1 overflow-x-auto p-1">
           <ul className="flex w-max gap-2">
             {sections.map((section) => (
@@ -39,7 +38,7 @@ export async function SettingsScreen() {
             ))}
           </ul>
         </nav>
-      </header>
+      </div>
       <StoreSettingsForm store={store} />
       <PaymentSettingsForm payments={payments} />
       <ShamcashSettingsForm shamcash={shamcash} />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, FileText } from "lucide-react";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { formatDateTime } from "@/lib/format";
 import { pagesToken } from "../load";
@@ -16,11 +17,8 @@ export async function PagesScreen() {
   const pages = await listPages(token);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-        <p className="text-sm text-soft-foreground">{t("intro")}</p>
-      </header>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
+      <SectionHeader icon={FileText} title={t("title")} description={t("intro")} />
 
       <ul className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
         {pageKeys.map((key) => {

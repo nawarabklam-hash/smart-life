@@ -89,7 +89,7 @@ export function DeleteCategory({ id, name, visible }: { id: number; name: string
         }
       }}
     >
-      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive" />}>
+      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive" />}>
         <Trash2 className="size-4" aria-hidden />
         {t("button")}
       </DialogTrigger>

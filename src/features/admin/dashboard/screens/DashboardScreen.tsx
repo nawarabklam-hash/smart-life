@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { getAdminToken, requireAdmin } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { isApiError } from "@/lib/api/errors";
@@ -28,7 +28,7 @@ export async function DashboardScreen({ searchParams }: { searchParams: Promise<
 
   return (
     <div data-page="themed" className="animate-page-in space-y-6">
-      <PageHeader title={t("title")} />
+      <SectionHeader title={t("title")} />
 
       {/* Owner only: the period and its figures, first thing on the page (owner's design). */}
       {dashboard.sales && comparison ? (

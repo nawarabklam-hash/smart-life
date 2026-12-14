@@ -1,6 +1,8 @@
+import { MapPinned } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { Badge } from "@/components/admin/Badge";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
-import { cn } from "@/lib/utils";
 import { CustomDistricts } from "../components/CustomDistricts";
 import { DistrictsManager } from "../components/DistrictsManager";
 import { governorateId, locationsToken } from "../load";
@@ -21,21 +23,17 @@ export async function GovernorateScreen({ params }: { params: Promise<{ id: stri
   ]);
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-3">
-        <BackLink list="/admin/locations" label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl/8 font-semibold">{governorate.name_ar}</h1>
-          <span
-            className={cn(
-              "inline-flex h-7 items-center rounded-full px-3 text-sm/none font-semibold",
-              governorate.delivery_enabled ? "bg-success-soft text-success" : "bg-muted text-soft-foreground",
-            )}
-          >
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <SectionHeader
+        icon={MapPinned}
+        title={governorate.name_ar}
+        back={<BackLink list="/admin/locations" label={t("back")} />}
+        meta={
+          <Badge tone={governorate.delivery_enabled ? "success" : "neutral"}>
             {t("governorates.delivery")}: {governorate.delivery_enabled ? t("governorates.on") : t("governorates.off")}
-          </span>
-        </div>
-      </header>
+          </Badge>
+        }
+      />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <DistrictsManager governorate={governorate} districts={districts} />
         <CustomDistricts items={custom} showGovernorate={false} />

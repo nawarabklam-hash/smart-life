@@ -2,7 +2,7 @@ import Link from "next/link";
 import { EyeOff, Tag } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { BrandForm } from "../components/BrandForm";
 import { DeleteBrandCard } from "../components/DeleteBrand";
@@ -22,15 +22,14 @@ export async function BrandScreen({ params }: { params: Promise<{ id: string }> 
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={Tag}
-        tone="violet"
         title={brand.name_ar}
         back={<BackLink list="/admin/brands" label={t("back")} />}
         meta={
           <>
             {brand.is_visible === false ? (
-              <Badge tone="gray">
+              <Badge tone="neutral">
                 <EyeOff className="size-3.5" aria-hidden />
                 {t("hidden")}
               </Badge>

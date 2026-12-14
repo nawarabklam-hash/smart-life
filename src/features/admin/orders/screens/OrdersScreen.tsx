@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ReceiptText, X } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { StatCard } from "@/components/admin/StatCard";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,12 +43,11 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={ReceiptText}
-        tone="blue"
         title={t("title")}
         description={t("intro")}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: orders.meta.total })}</span>}
+        count={t("count", { count: orders.meta.total })}
       />
 
       {/* Quick figures from the API (counts only), each opening the list it counts. */}
@@ -90,7 +89,6 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
       {orders.data.length === 0 ? (
         <EmptyState
           icon={ReceiptText}
-          tone="blue"
           title={filtered ? t("emptyFilteredTitle") : t("emptyTitle")}
           text={filtered ? t("emptyFiltered") : t("empty")}
           action={

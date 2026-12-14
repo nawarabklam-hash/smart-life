@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { OptionTypeForm } from "../components/OptionTypeForm";
 import { optionTypeAccess } from "../load";
@@ -13,9 +13,8 @@ export async function NewOptionTypeScreen() {
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={SlidersHorizontal}
-        tone="violet"
         title={t("new")}
         back={<BackLink list="/admin/option-types" label={t("back")} />}
       />

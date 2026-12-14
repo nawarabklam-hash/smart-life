@@ -13,15 +13,15 @@ type PendingKey = keyof Dashboard["pending"];
  * exactly what it counts) and its tone (amber waits for a decision, the rest by section).
  */
 const items: { key: PendingKey; href: string; tone: Tone }[] = [
-  { key: "receipts_to_review", href: "/admin/orders?status[]=PENDING_RECEIPT_REVIEW", tone: "amber" },
-  { key: "cod_to_confirm", href: "/admin/orders?status[]=PENDING_CONFIRMATION", tone: "amber" },
-  { key: "traders_pending", href: "/admin/traders", tone: "green" },
-  { key: "products_pending_pricing", href: "/admin/products?pending_pricing=1", tone: "violet" },
+  { key: "receipts_to_review", href: "/admin/orders?status[]=PENDING_RECEIPT_REVIEW", tone: "warning" },
+  { key: "cod_to_confirm", href: "/admin/orders?status[]=PENDING_CONFIRMATION", tone: "warning" },
+  { key: "traders_pending", href: "/admin/traders", tone: "people" },
+  { key: "products_pending_pricing", href: "/admin/products?pending_pricing=1", tone: "catalog" },
   // Two rows since REQ8: accepted but not started, and being prepared, each opening its own tab.
-  { key: "confirmed", href: "/admin/orders?status[]=CONFIRMED", tone: "blue" },
-  { key: "preparing", href: "/admin/orders?status[]=PREPARING", tone: "blue" },
-  { key: "out_for_delivery", href: "/admin/orders?status[]=OUT_FOR_DELIVERY", tone: "violet" },
-  { key: "receipts_rejected", href: "/admin/orders?status[]=RECEIPT_REJECTED", tone: "red" },
+  { key: "confirmed", href: "/admin/orders?status[]=CONFIRMED", tone: "info" },
+  { key: "preparing", href: "/admin/orders?status[]=PREPARING", tone: "info" },
+  { key: "out_for_delivery", href: "/admin/orders?status[]=OUT_FOR_DELIVERY", tone: "info" },
+  { key: "receipts_rejected", href: "/admin/orders?status[]=RECEIPT_REJECTED", tone: "danger" },
 ];
 
 /**

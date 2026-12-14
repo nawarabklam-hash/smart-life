@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
@@ -17,12 +17,11 @@ export async function OptionTypesScreen() {
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={SlidersHorizontal}
-        tone="violet"
         title={t("title")}
         description={types.length > 0 ? `${t("intro")} ${types.length > 1 ? t("sortHint") : ""}`.trim() : undefined}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: types.length })}</span>}
+        count={t("count", { count: types.length })}
         actions={
           <Link href="/admin/option-types/new" className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
             <Plus className="size-4.5" aria-hidden />
@@ -31,7 +30,7 @@ export async function OptionTypesScreen() {
         }
       />
 
-      {types.length === 0 ? <EmptyState icon={SlidersHorizontal} tone="violet" title={t("empty")} /> : <OptionTypesList types={types} />}
+      {types.length === 0 ? <EmptyState icon={SlidersHorizontal} title={t("empty")} /> : <OptionTypesList types={types} />}
     </div>
   );
 }

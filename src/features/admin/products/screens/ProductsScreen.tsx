@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Package, Plus } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
@@ -24,12 +24,11 @@ export async function ProductsScreen({ searchParams }: { searchParams: Promise<S
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={Package}
-        tone="violet"
         title={t("title")}
         description={t("intro")}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: products.meta.total })}</span>}
+        count={t("count", { count: products.meta.total })}
         actions={
           <Link href="/admin/products/new" className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
             <Plus className="size-4.5" aria-hidden />
@@ -48,7 +47,7 @@ export async function ProductsScreen({ searchParams }: { searchParams: Promise<S
       />
 
       {products.data.length === 0 ? (
-        <EmptyState icon={Package} tone="violet" title={isFiltered(query) ? t("emptyFiltered") : t("empty")} />
+        <EmptyState icon={Package} title={isFiltered(query) ? t("emptyFiltered") : t("empty")} />
       ) : (
         <ProductsTable products={products.data} canPrices={canPrices} />
       )}

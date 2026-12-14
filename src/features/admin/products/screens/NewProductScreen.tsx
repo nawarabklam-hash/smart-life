@@ -1,4 +1,6 @@
+import { Package } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { adminT } from "@/features/admin/i18n";
 import { ProductEditor } from "../components/ProductEditor";
@@ -15,11 +17,8 @@ export async function NewProductScreen() {
   const { categories, brands } = await listCatalogRefs(token);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <header className="space-y-2">
-        <BackLink list="/admin/products" label={t("back")} />
-        <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
-      </header>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-6xl space-y-5">
+      <SectionHeader icon={Package} title={t("new")} back={<BackLink list="/admin/products" label={t("back")} />} />
       <FreshOnVisit>
         <ProductEditor categories={categories} brands={brands} optionTypes={[]} canPrices={canPrices} />
       </FreshOnVisit>

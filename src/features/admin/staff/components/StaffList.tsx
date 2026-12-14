@@ -121,7 +121,7 @@ export function StaffList({ staff }: { staff: StaffMember[] }) {
           <Button
             type="button"
             variant="outline"
-            className={cn("h-10 rounded-lg px-3", active && "text-destructive hover:text-destructive")}
+            className={cn("h-10 rounded-lg px-3", active && "border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive")}
             onClick={() => openDialog({ kind: active ? "disable" : "enable", member })}
           >
             {active ? t("actions.disable") : t("actions.enable")}

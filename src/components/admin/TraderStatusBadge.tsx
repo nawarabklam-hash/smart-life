@@ -11,7 +11,7 @@ const tone: Record<TraderStatus, string> = {
   pending: "bg-warning-soft text-warning",
   approved: "bg-success-soft text-success",
   rejected: "bg-danger-soft text-danger",
-  suspended: "bg-muted text-soft-foreground",
+  suspended: "bg-tab-count text-chip-ink",
 };
 
 /** A trader account's status (SRS §4.3), used by the customers and traders screens. */
