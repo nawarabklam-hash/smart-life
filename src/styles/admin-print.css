@@ -6,3 +6,13 @@
   size: A5 portrait;
   margin: 10mm;
 }
+
+/* Keep the slip's colours on paper (the "cancelled" mark, the amount box) when printing. */
+@media print {
+  html,
+  body {
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
