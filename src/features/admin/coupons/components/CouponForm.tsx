@@ -189,7 +189,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
                 dir="ltr"
                 inputMode="decimal"
                 autoComplete="off"
-                className={cn(inputClass, "ph-arabic pe-9 font-latin")}
+                className={cn(inputClass, "ph-arabic px-9 font-latin")}
                 aria-invalid={!!message("pct")}
                 aria-required
                 {...form.register("pct")}
@@ -273,7 +273,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
                 dir="ltr"
                 inputMode="decimal"
                 autoComplete="off"
-                className={cn(inputClass, "ph-arabic pe-9 font-latin")}
+                className={cn(inputClass, "ph-arabic px-9 font-latin")}
                 aria-invalid={!!message("min_subtotal")}
                 {...form.register("min_subtotal")}
               />
