@@ -328,11 +328,10 @@ export function ProductEditor({
       <Input
         placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
-        // "auto": a Latin value reads left to right, and the Arabic "مثلاً: …" placeholder stays readable.
-        dir={options.auto ? "auto" : options.ltr ? "ltr" : undefined}
+        dir={options.auto || options.ltr ? "ltr" : undefined}
         autoComplete="off"
         maxLength={options.max}
-        className={cn(formInputClass, options.mono && "font-mono")}
+        className={cn(formInputClass, options.mono && "font-mono", options.auto && "ph-arabic")}
         aria-invalid={!!message(field)}
         aria-required={options.required || undefined}
         {...form.register(field, {
@@ -414,11 +413,11 @@ export function ProductEditor({
           <Input
             placeholder={t("placeholder.wholesale_min_qty")}
             id={id("wholesale_min_qty")}
-            dir="auto"
+            dir="ltr"
             inputMode="numeric"
             autoComplete="off"
             maxLength={6}
-            className="h-10 rounded-lg bg-background font-latin text-base tabular-nums md:text-base"
+            className="ph-arabic h-10 rounded-lg bg-background font-latin text-base tabular-nums md:text-base"
             aria-invalid={!!message("wholesale_min_qty")}
             {...form.register("wholesale_min_qty")}
           />

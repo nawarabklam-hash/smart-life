@@ -265,3 +265,13 @@
     transition-property: color, background-color, border-color, fill, stroke !important;
   }
 }
+
+/*
+ * An LTR field (English name, link, model, barcode, numbers) with an Arabic "مثلاً: …" placeholder:
+ * while it is empty the placeholder reads right to left; typed text stays left to right.
+ */
+@utility ph-arabic {
+  &:placeholder-shown {
+    direction: rtl;
+  }
+}

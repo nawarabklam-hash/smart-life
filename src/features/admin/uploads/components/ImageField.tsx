@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
 import { ImageOff, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { ApiError } from "@/lib/api/errors";
+import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage, type UploadPurpose } from "../hooks";
 
@@ -13,7 +14,9 @@ import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage, type UploadPurpose } fr
  * One optional image for a form (brand logo, category image...). Picking a file uploads it at once
  * (POST /admin/uploads) and hands its `path` to the form, which sends it with the other fields on save.
  * The picked file shows from the device straight away; the saved one shows from the server.
- * "Remove" empties the path (sent as null on save).
+ * "Remove" empties the path (sent as null on save). A picture can also be dropped on the preview or
+ * pasted (Ctrl+V) while the field has the focus, or anywhere on the page with `pasteAnywhere` (a form
+ * with one image). Photos are made smaller in the browser first (lib/image-compress).
  */
 export function ImageField({
   purpose,
@@ -24,6 +27,8 @@ export function ImageField({
   onChange,
   error,
   className,
+  square = false,
+  pasteAnywhere = false,
 }: {
   purpose: UploadPurpose;
   label: string;
@@ -36,6 +41,10 @@ export function ImageField({
   /** A server error for the form field (422). */
   error?: string;
   className?: string;
+  /** A 96px square preview (category picture) instead of the wide logo box. */
+  square?: boolean;
+  /** Ctrl+V anywhere on the page adds the picture (outside text fields). */
+  pasteAnywhere?: boolean;
 }) {
   const t = useTranslations("ImageField");
   const id = useId();
@@ -44,6 +53,9 @@ export function ImageField({
   const [preview, setPreview] = useState<{ path: string; url: string } | undefined>();
   const [problem, setProblem] = useState<string | undefined>();
   const [broken, setBroken] = useState<string | undefined>();
+  const [dragging, setDragging] = useState(false);
+  const [compressing, setCompressing] = useState(false);
+  const busy = upload.isPending || compressing;
 
   // The device preview is a blob URL: freed when it is replaced or the form goes away.
   useEffect(() => {
@@ -55,10 +67,13 @@ export function ImageField({
   const src =
     preview && preview.path === value ? preview.url : saved && saved.path === value ? saved.url : undefined;
 
-  function pick(file: File | undefined) {
-    if (!file) return;
+  async function pick(original: File | undefined) {
+    if (!original) return;
     setProblem(undefined);
-    if (!(UPLOAD_TYPES as readonly string[]).includes(file.type)) return setProblem(t("type"));
+    if (!(UPLOAD_TYPES as readonly string[]).includes(original.type)) return setProblem(t("type"));
+    setCompressing(true);
+    const file = await compressImage(original);
+    setCompressing(false);
     if (file.size > UPLOAD_MAX_BYTES) return setProblem(t("size"));
 
     upload.mutate(file, {
@@ -73,14 +88,66 @@ export function ImageField({
     });
   }
 
+  const pickRef = useRef(pick);
+  useEffect(() => {
+    pickRef.current = pick;
+  });
+  useEffect(() => {
+    if (!pasteAnywhere) return;
+    function paste(event: ClipboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      const file = [...(event.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+      if (!file) return;
+      event.preventDefault();
+      void pickRef.current(file);
+    }
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  }, [pasteAnywhere]);
+
+  const drop = {
+    onDragOver: (event: DragEvent) => {
+      if (![...event.dataTransfer.types].includes("Files")) return;
+      event.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onDrop: (event: DragEvent) => {
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      event.preventDefault();
+      setDragging(false);
+      void pick(file);
+    },
+  };
+
   const message = problem ?? error;
 
   return (
-    <div className={cn("grid gap-2", className)} data-invalid={message ? true : undefined}>
+    <div
+      className={cn("grid gap-2", className)}
+      data-invalid={message ? true : undefined}
+      onPaste={(event) => {
+        if (pasteAnywhere) return; // handled by the page listener
+        const file = [...event.clipboardData.files].find((f) => f.type.startsWith("image/"));
+        if (!file) return;
+        event.preventDefault();
+        void pick(file);
+      }}
+    >
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-background ring-1 ring-foreground/10">
-          {upload.isPending ? (
+        <div
+          {...drop}
+          className={cn(
+            "flex h-24 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-colors duration-200",
+            square ? "w-24 rounded-xl" : "w-40",
+            src || value ? "bg-background ring-1 ring-foreground/10" : "border-[1.5px] border-dashed border-drop-line bg-drop",
+            dragging && "border-primary bg-brand-soft",
+          )}
+        >
+          {busy ? (
             <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-label={t("uploading")} />
           ) : src && broken !== src ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -92,7 +159,7 @@ export function ImageField({
                 if (img?.complete && img.naturalWidth === 0) setBroken(src);
               }}
               onError={() => setBroken(src)}
-              className="size-full object-contain p-2"
+              className={square ? "size-full object-cover" : "size-full object-contain p-2"}
             />
           ) : value ? (
             // A path the browser cannot show (the image server refused it): the path is still kept.
@@ -108,7 +175,7 @@ export function ImageField({
           <Button
             type="button"
             variant="outline"
-            disabled={upload.isPending}
+            disabled={busy}
             onClick={() => input.current?.click()}
             className="h-10 gap-1.5 rounded-lg px-3"
           >
@@ -119,7 +186,7 @@ export function ImageField({
             <Button
               type="button"
               variant="outline"
-              disabled={upload.isPending}
+              disabled={busy}
               onClick={() => {
                 setProblem(undefined);
                 onChange("");
@@ -140,11 +207,14 @@ export function ImageField({
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
-          pick(event.target.files?.[0]);
+          void pick(event.target.files?.[0]);
           event.target.value = ""; // the same file can be picked again after an error
         }}
       />
-      {hint ? <FieldDescription>{hint}</FieldDescription> : null}
+      <FieldDescription>
+        {hint ? `${hint} ` : ""}
+        {t("dropHint")}
+      </FieldDescription>
       <FieldError errors={message ? [{ message }] : undefined} />
     </div>
   );
