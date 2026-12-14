@@ -5,8 +5,8 @@ import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
 
-/** The traders page opens on its pending tab (no status in the URL). */
-const PENDING_TRADERS = "/admin/traders";
+/** The traders page on its pending tab. */
+const PENDING_TRADERS = "/admin/traders?status=pending";
 
 /**
  * Over the customers list (owner's design): all accounts, the ones who signed up this month (opens the
