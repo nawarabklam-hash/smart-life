@@ -146,3 +146,54 @@ values stay consistent (no `1t` next to `512GB`). The type form gets a "الوح
 
 **Where:** `src/features/admin/option-types/components/OptionTypeForm.tsx`, `ValueChips.tsx`
 (number check) and `OptionTypesList.tsx`.
+
+## 9. Coupons list: the total discount given
+
+**What:** in `Coupon` (`GET /admin/coupons` and `GET /admin/coupons/{id}`), a `discount_total` (Money):
+the sum of `discount_total` of the coupon's uses whose orders are **confirmed** (not cancelled or
+returned), already rounded, like the other Money fields.
+
+**Why:** the owner wants an "إجمالي الخصم" column in the coupons list, to see what each coupon cost.
+The web app never adds up money, and it cannot tell confirmed orders from the list anyway.
+
+**Where:** `src/features/admin/coupons/components/CouponsTable.tsx`.
+
+## 10. Coupon code: check if a code is taken while typing
+
+**What:** a light check, for example `GET /admin/coupons/code-available?code=RAMADAN10&except={id}`
+returning `{ "available": true }` (case does not matter, as the codes are stored in capitals).
+`except` leaves out the coupon being edited.
+
+**Why:** the owner wants the coupon form to say "الرمز مستخدم" as soon as the code is typed, not only
+after "save" (today the 422 on save already refuses a taken code: that stays the final check).
+
+**Where:** `src/features/admin/coupons/components/CouponForm.tsx`.
+
+## 11. Coupons: a fixed amount, and a cap on a percentage
+
+**What:** today a coupon is a percentage only (`pct`, 1 to 90, SRS §5.3). The owner wants:
+- a discount type: `type: pct | fixed`; with `fixed`, an `amount` (Money) in USD;
+- for `pct`, an optional `max_discount` (Money, nullable): the discount never goes above it.
+
+The server computes and rounds the discount as it does today, and returns these fields in `Coupon`
+and `CouponUsage`. Please say how `fixed` works with a category coupon (on the matching products
+only, never more than their total?) and with `min_subtotal`.
+
+**Why:** the owner's coupon form gets a "نسبة ٪ / مبلغ ثابت $" switch and an "أقصى خصم ($)" field,
+and the summary card reads for example "خصم 10٪ (حتى $20)". This changes the business rule in
+SRS §5.3, which is the owner's decision.
+
+**Where:** `src/features/admin/coupons/components/CouponForm.tsx`, `schemas.ts`, the coupons list
+and, later, the store's cart.
+
+## 12. Coupons: retail only, or retail and wholesale
+
+**What:** a field on `CouponInput` / `Coupon`, for example `applies_to: retail | all` (default
+`retail`, today's rule).
+
+**Why:** today a coupon applies only to retail-priced products with no `compare_at_price`. The owner
+wants to choose, per coupon, "المفرق فقط" or "المفرق والجملة". Please say what happens with a
+wholesale order (is the coupon applied to the wholesale prices?). This changes the business rule in
+SRS §5.3, which is the owner's decision.
+
+**Where:** `src/features/admin/coupons/components/CouponForm.tsx` ("النطاق" group).
