@@ -24,6 +24,22 @@ export function useSetBlocked(id: number) {
   });
 }
 
+/**
+ * POST /admin/traders/{id}/approve or /reject (with the reason) from the customers list (SRS §4.3).
+ * `id` is the account's id. A trader no longer pending is 409 STATE_CONFLICT.
+ */
+export function useDecideTrader(id: number) {
+  return useMutation({
+    mutationFn: (input: { approve: true } | { approve: false; reason: string }) =>
+      clientFetch<unknown>({
+        bff: "/api/admin",
+        path: `/traders/${id}/${input.approve ? "approve" : "reject"}`,
+        method: "POST",
+        body: input.approve ? undefined : { reason: input.reason },
+      }),
+  });
+}
+
 /** PUT /admin/customers/{id}/email: the owner fixes a wrong sign-up email. */
 export function useChangeEmail(id: number) {
   return useMutation({

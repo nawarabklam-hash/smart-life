@@ -64,6 +64,8 @@
     --color-success-soft: var(--success-soft);
     --color-warning: var(--warning);
     --color-warning-soft: var(--warning-soft);
+    --color-notice: var(--notice);
+    --color-notice-line: var(--notice-line);
     --color-danger: var(--danger);
     --color-danger-soft: var(--danger-soft);
     --color-danger-line: var(--danger-line);
@@ -145,6 +147,8 @@
     --success-soft: #dcfce7;
     --warning: #b45309; /* amber ink: 4.6:1 on warning-soft */
     --warning-soft: #fef3e2;
+    --notice: #fff7eb; /* a waiting-for-you bar (owner's design); warning text on it 4.7:1 */
+    --notice-line: #f3c98b; /* its border, decoration only */
     --danger: #991b1b; /* red ink: 6.8:1 on danger-soft */
     --danger-soft: #fee2e2;
     --danger-line: #f0c4c0; /* border of a warning card (decoration, not text) */

@@ -24,6 +24,28 @@ export function listCustomers(token: string, query: CustomersQuery): Promise<Lis
   });
 }
 
+/** How many accounts match (GET /admin/customers, per_page 1, its meta.total): a count from the API. */
+export async function countCustomers(token: string, query: Partial<CustomersQuery> = {}): Promise<number> {
+  const response = await apiGet<ListResponse<AdminCustomerListItem>>({
+    path: "/admin/customers",
+    locale: adminLocale,
+    token,
+    query: { ...query, page: 1, per_page: 1 },
+  });
+  return response.meta.total;
+}
+
+/** How many traders hold a status (GET /admin/traders?status=, per_page 1, its meta.total). Needs traders.manage. */
+export async function countTraders(token: string, status: "pending" | "approved"): Promise<number> {
+  const response = await apiGet<ListResponse<unknown>>({
+    path: "/admin/traders",
+    locale: adminLocale,
+    token,
+    query: { status, page: 1, per_page: 1 },
+  });
+  return response.meta.total;
+}
+
 /** GET /admin/customers/{id}: details and addresses. An unknown id renders the not-found page. */
 export async function getCustomer(token: string, id: number): Promise<AdminCustomerDetail> {
   const response = await apiGet<ItemResponse<AdminCustomerDetail>>({ path: `/admin/customers/${id}`, locale: adminLocale, token });

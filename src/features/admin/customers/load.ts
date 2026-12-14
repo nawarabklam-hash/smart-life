@@ -15,6 +15,8 @@ export async function customersAccess() {
     token,
     canBlock: user.abilities.includes("customers.block"),
     canConvert: user.abilities.includes("traders.manage"),
+    /** Trader counts, the pending bar and approve / reject in the list (SRS §4.3). */
+    canTraders: user.abilities.includes("traders.manage"),
     canOrders: user.abilities.includes("orders.manage"),
   };
 }
