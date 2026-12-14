@@ -71,11 +71,11 @@ Contract changes we need:
   (`stock_qty`), and for several variants their total, or say what you suggest.
 - Never sent to the store or to customers (only available / not available, as today).
 
-**Please decide and write in the contract:**
-- Confirming an order that asks for more than the stock left: refuse it with an error code, or allow it
-  and stop at zero?
-- An order paid by bank transfer: is it "confirmed" when the receipt is approved? Same moment as the
-  confirmed totals in the reports?
+5. **Not enough stock:** confirming an order that asks for more than a variant has left is
+   **refused**, with its own error code and `details` saying which items are short (for the order
+   page to show). Nothing is taken off in that case.
+6. **Bank transfer:** the order counts as confirmed (and the stock goes down) **when its receipt is
+   approved**.
 
 **Why:** the owner wants the products list to show the real count: "نفد" at 0 (red), "n قطع" from 1 to 4
 (amber), the number otherwise.
