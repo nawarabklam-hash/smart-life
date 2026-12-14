@@ -1,4 +1,7 @@
+import { Images } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { Badge } from "@/components/admin/Badge";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { BannerForm } from "../components/BannerForm";
 import { DeleteBanner } from "../components/DeleteBanner";
@@ -16,21 +19,14 @@ export async function BannerScreen({ params }: { params: Promise<{ id: string }>
   const name = Number.isInteger(target) ? await productName(token, target) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-3">
-        <BackLink list={bannersHref} label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl/8 font-semibold">{t("name", { id: banner.id })}</h1>
-          {banner.is_active === false ? (
-            <span className="inline-flex h-7 items-center rounded-full bg-muted px-3 text-sm/none font-semibold text-soft-foreground">
-              {t("inactive")}
-            </span>
-          ) : null}
-          <div className="flex w-full sm:ms-auto sm:w-auto">
-            <DeleteBanner id={banner.id} />
-          </div>
-        </div>
-      </header>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
+      <SectionHeader
+        icon={Images}
+        title={t("name", { id: banner.id })}
+        back={<BackLink list={bannersHref} label={t("back")} />}
+        meta={banner.is_active === false ? <Badge tone="neutral">{t("inactive")}</Badge> : null}
+        actions={<DeleteBanner id={banner.id} />}
+      />
       <BannerForm banner={banner} refs={refs} productName={name} />
     </div>
   );

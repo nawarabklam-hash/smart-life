@@ -2,13 +2,13 @@ import { cn } from "@/lib/utils";
 import type { Tone } from "./tones";
 import { tones } from "./tones";
 
-const palette: Tone[] = ["blue", "violet", "green", "amber", "navy"];
+const palette: Tone[] = ["orders", "catalog", "people", "marketing", "home"];
 
 /** The same name always gets the same colour (a small string hash), so a list stays stable. */
 function toneOf(name: string): Tone {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
-  return palette[hash % palette.length] ?? "blue";
+  return palette[hash % palette.length] ?? "orders";
 }
 
 /** A name's first letter in a coloured circle, for rows without a picture (owner's design). */

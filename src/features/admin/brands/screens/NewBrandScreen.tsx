@@ -1,7 +1,7 @@
 import { Tag } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { BrandForm } from "../components/BrandForm";
 import { brandAccess } from "../load";
@@ -13,7 +13,7 @@ export async function NewBrandScreen() {
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <PageHeader icon={Tag} tone="violet" title={t("new")} back={<BackLink list="/admin/brands" label={t("back")} />} />
+      <SectionHeader icon={Tag} title={t("new")} back={<BackLink list="/admin/brands" label={t("back")} />} />
       <FreshOnVisit>
         <BrandForm />
       </FreshOnVisit>

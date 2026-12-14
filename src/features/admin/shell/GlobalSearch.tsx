@@ -144,7 +144,7 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
             <Group title={t("sections")}>
               {sections.map((item) => (
                 <Row key={item.key} href={item.href} onPick={close}>
-                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", tones[item.tone].soft)}>
+                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", tones[item.section].soft)}>
                     <item.icon className="size-4.5" aria-hidden />
                   </span>
                   <span className="font-medium">{tNav(item.key)}</span>

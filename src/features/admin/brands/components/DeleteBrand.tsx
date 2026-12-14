@@ -77,7 +77,7 @@ function DeleteBrand({ id, name }: { id: number; name: string }) {
         if (next) setError(undefined);
       }}
     >
-      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg border-destructive/60 px-3 text-destructive hover:bg-destructive/5 hover:text-destructive" />}>
+      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg border-danger-line px-3 text-destructive hover:bg-danger-soft hover:text-destructive" />}>
         <Trash2 className="size-4" aria-hidden />
         {t("button")}
       </DialogTrigger>

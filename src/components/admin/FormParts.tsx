@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 /** Text inputs in admin forms: tall enough for a thumb, 16px so phones do not zoom in. */
 export const formInputClass = "h-11 rounded-lg text-base md:text-base";
 
-/** A titled box of related fields. */
+/** A titled box of related fields: a white card with the #E2E7ED line (owner's system). */
 export function FormGroup({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <fieldset className="grid gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
+    <fieldset className="grid min-w-0 gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
       <legend className="sr-only">{title}</legend>
       <div aria-hidden>
         <p className="text-base font-semibold">{title}</p>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { UsersRound, X } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { isApiError } from "@/lib/api/errors";
 import { damascusDays, formatDateRange } from "@/lib/format";
@@ -39,12 +39,11 @@ export async function CustomersScreen({ searchParams }: { searchParams: Promise<
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={UsersRound}
-        tone="blue"
         title={t("title")}
         description={t("intro")}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: customers.meta.total })}</span>}
+        count={t("count", { count: customers.meta.total })}
       />
 
       <CustomersOverview total={total} newThisMonth={newThisMonth} newHref={newHref} pending={pending} />
@@ -69,7 +68,6 @@ export async function CustomersScreen({ searchParams }: { searchParams: Promise<
       {customers.data.length === 0 ? (
         <EmptyState
           icon={UsersRound}
-          tone="blue"
           title={filtered ? t("emptyFilteredTitle") : t("emptyTitle")}
           text={filtered ? t("emptyFiltered") : t("empty")}
         />

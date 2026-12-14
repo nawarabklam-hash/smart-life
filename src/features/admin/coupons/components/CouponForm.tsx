@@ -375,10 +375,10 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
         </FormGroup>
       )}
 
-      <section aria-live="polite" className="flex items-start gap-3 rounded-xl border border-notice-line bg-notice px-4 py-3.5">
-        <Sparkles className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+      <section aria-live="polite" className="flex items-start gap-3 rounded-xl bg-sec-tint px-4 py-3.5">
+        <Sparkles className="mt-0.5 size-5 shrink-0 text-sec-solid" aria-hidden />
         <div className="grid gap-0.5">
-          <h2 className="text-sm font-semibold text-warning">{t("summary.title")}</h2>
+          <h2 className="text-sm font-semibold text-sec-text">{t("summary.title")}</h2>
           <CouponSummary values={values} categoryName={categoryName} showStatus={!coupon} />
         </div>
       </section>

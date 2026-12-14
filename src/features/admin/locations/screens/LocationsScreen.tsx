@@ -1,3 +1,5 @@
+import { MapPinned } from "lucide-react";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { CustomDistricts } from "../components/CustomDistricts";
 import { GovernoratesList } from "../components/GovernoratesList";
@@ -14,11 +16,8 @@ export async function LocationsScreen() {
   const [governorates, custom] = await Promise.all([listGovernorates(token), listCustomDistricts(token)]);
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-        <p className="text-sm text-soft-foreground">{t("intro")}</p>
-      </header>
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <SectionHeader icon={MapPinned} title={t("title")} description={t("intro")} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <GovernoratesList governorates={governorates} />
         <CustomDistricts items={custom} showGovernorate />

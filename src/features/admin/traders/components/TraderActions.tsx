@@ -81,7 +81,7 @@ export function TraderActions({ id, shop, status }: { id: number; shop: string; 
               key={action}
               type="button"
               variant={negative ? "outline" : "default"}
-              className={cn("h-10 gap-1.5 rounded-lg px-4", negative && "text-destructive hover:text-destructive")}
+              className={cn("h-10 gap-1.5 rounded-lg px-4", negative && "border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive")}
               onClick={() => openDialog(action)}
             >
               <Icon className="size-4" aria-hidden />

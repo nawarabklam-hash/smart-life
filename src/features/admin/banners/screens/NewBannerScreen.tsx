@@ -1,4 +1,6 @@
+import { Images } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { BannerForm } from "../components/BannerForm";
 import { bannerToken } from "../load";
@@ -12,11 +14,8 @@ export async function NewBannerScreen() {
   const refs = await listLinkRefs(token);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-3">
-        <BackLink list={bannersHref} label={t("back")} />
-        <h1 className="text-2xl/8 font-semibold">{t("new")}</h1>
-      </header>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
+      <SectionHeader icon={Images} title={t("new")} back={<BackLink list={bannersHref} label={t("back")} />} />
       <BannerForm refs={refs} />
     </div>
   );

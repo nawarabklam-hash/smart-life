@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { FileImage, History, ShieldAlert, Store } from "lucide-react";
 import { AccountOrders } from "@/components/admin/AccountOrders";
 import { BackLink } from "@/components/admin/BackLink";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { TraderStatusBadge } from "@/components/admin/TraderStatusBadge";
 import { listCustomerOrders } from "@/features/admin/customers/services";
 import { adminT } from "@/features/admin/i18n";
@@ -18,7 +19,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 function Card({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) {
   return (
-    <section className="rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
         <Icon className="size-5 text-primary" aria-hidden />
         {title}
@@ -65,15 +66,14 @@ export async function TraderScreen({
   const history = [...trader.history].reverse().flatMap((entry) => (entry.to_status ? [{ ...entry, to_status: entry.to_status }] : []));
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-3">
-        <BackLink list={tradersHref({ status: trader.status })} label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="min-w-0 text-2xl/8 font-semibold break-words">{trader.shop_name}</h1>
-          <TraderStatusBadge status={trader.status} />
-        </div>
-        <TraderActions id={trader.id} shop={trader.shop_name} status={trader.status} />
-      </header>
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <SectionHeader
+        icon={Store}
+        title={trader.shop_name}
+        back={<BackLink list={tradersHref({ status: trader.status })} label={t("back")} />}
+        meta={<TraderStatusBadge status={trader.status} />}
+        actions={<TraderActions id={trader.id} shop={trader.shop_name} status={trader.status} />}
+      />
 
       {/* A blocked account. (phone_matches_blocked is always false since one phone = one account, REQ9.) */}
       {trader.user_status === "blocked" ? (

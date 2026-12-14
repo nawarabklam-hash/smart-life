@@ -113,7 +113,7 @@ export function CustomerActions({
             <Button
               type="button"
               variant="outline"
-              className={cn(actionButton, "text-destructive hover:text-destructive")}
+              className={cn(actionButton, "border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive")}
               onClick={() => openDialog("block")}
             >
               <Ban className="size-4" aria-hidden />

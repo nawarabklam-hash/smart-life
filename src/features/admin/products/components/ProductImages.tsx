@@ -254,11 +254,11 @@ export function ProductImages(props: Props) {
       {count === 0 ? (
         <div
           className={cn(
-            "flex flex-col items-center gap-2 rounded-xl border-[1.5px] border-dashed border-drop-line bg-drop px-4 py-8 text-center transition-colors duration-200",
-            dragging && "border-primary bg-brand-soft",
+            "flex flex-col items-center gap-2 rounded-xl border-[1.5px] border-dashed border-sec-solid/60 bg-card px-4 py-8 text-center transition-colors duration-200",
+            dragging && "border-sec-solid bg-sec-tint",
           )}
         >
-          <ImagePlus className="size-8 text-primary" aria-hidden />
+          <ImagePlus className="size-8 text-sec-solid" aria-hidden />
           <p className="font-semibold">{t("emptyTitle")}</p>
           <p className="max-w-sm text-[0.8125rem] text-soft-foreground">{t("emptyText")}</p>
           <button
@@ -291,8 +291,8 @@ export function ProductImages(props: Props) {
                 type="button"
                 onClick={pick}
                 className={cn(
-                  "flex aspect-square size-full flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-drop-line bg-drop text-sm font-medium text-primary transition-colors duration-200 hover:bg-brand-soft focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  dragging && "border-primary bg-brand-soft",
+                  "flex aspect-square size-full flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-sec-solid/60 bg-card text-sm font-medium text-primary transition-colors duration-200 hover:bg-brand-soft focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                  dragging && "border-sec-solid bg-sec-tint",
                 )}
               >
                 <Plus className="size-5" aria-hidden />

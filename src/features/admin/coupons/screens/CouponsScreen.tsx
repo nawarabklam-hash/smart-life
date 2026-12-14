@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus, TicketPercent } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
@@ -32,12 +32,11 @@ export async function CouponsScreen({ searchParams }: { searchParams: Promise<Se
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={TicketPercent}
-        tone="amber"
         title={t("title")}
         description={t("intro")}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: coupons.meta.total })}</span>}
+        count={t("count", { count: coupons.meta.total })}
         actions={newButton}
       />
 
@@ -46,7 +45,6 @@ export async function CouponsScreen({ searchParams }: { searchParams: Promise<Se
       {coupons.data.length === 0 ? (
         <EmptyState
           icon={TicketPercent}
-          tone="amber"
           title={filtered ? t("emptyFilteredTitle") : t("emptyTitle")}
           text={filtered ? t("emptyFiltered") : t("empty")}
           action={filtered ? undefined : newButton}

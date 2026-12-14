@@ -147,8 +147,8 @@ export function ImageField({
           className={cn(
             "flex h-24 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-colors duration-200",
             square || backdrops ? "w-24 rounded-xl" : "w-40",
-            src || value ? "bg-background ring-1 ring-foreground/10" : "border-[1.5px] border-dashed border-drop-line bg-drop",
-            dragging && "border-primary bg-brand-soft",
+            src || value ? "bg-background ring-1 ring-foreground/10" : "border-[1.5px] border-dashed border-sec-solid/60 bg-card",
+            dragging && "border-sec-solid bg-sec-tint",
           )}
         >
           {busy ? (
@@ -172,7 +172,7 @@ export function ImageField({
               {t("noPreview")}
             </span>
           ) : (
-            <ImagePlus className="size-7 text-muted-foreground" aria-hidden />
+            <ImagePlus className="size-7 text-sec-solid" aria-hidden />
           )}
         </div>
         {backdrops && shown ? (
@@ -201,7 +201,7 @@ export function ImageField({
                 setProblem(undefined);
                 onChange("");
               }}
-              className="h-10 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive"
+              className="h-10 gap-1.5 rounded-lg px-3 border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive"
             >
               <Trash2 className="size-4" aria-hidden />
               {t("remove")}

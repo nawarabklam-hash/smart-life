@@ -98,7 +98,7 @@ export function OptionTypesList({ types }: { types: AdminOptionType[] }) {
                     ))}
                     {type.values.length > SHOWN_VALUES ? (
                       <span
-                        className="inline-flex h-7 items-center rounded-full bg-violet-soft px-2.5 text-sm font-semibold text-violet-ink tabular-nums"
+                        className="inline-flex h-7 items-center rounded-full bg-sec-tint px-2.5 text-sm font-semibold text-sec-text tabular-nums"
                         aria-label={t("moreValues", { count: type.values.length - SHOWN_VALUES })}
                       >
                         <bdi dir="ltr">+{type.values.length - SHOWN_VALUES}</bdi>

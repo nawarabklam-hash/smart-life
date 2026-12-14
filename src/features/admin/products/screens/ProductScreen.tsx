@@ -1,4 +1,6 @@
+import { Package } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { ProductMoreMenu } from "../components/DeleteProduct";
 import { DuplicateProduct } from "../components/DuplicateProduct";
@@ -29,19 +31,20 @@ export async function ProductScreen({
   const imagesFailed = flags.images === "failed";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <header className="space-y-2">
-        <BackLink list="/admin/products" label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="min-w-0 text-2xl/8 font-semibold break-words">{product.name_ar}</h1>
-          <StoreStateBadge product={product} />
-          <div className="ms-auto flex items-start gap-2">
+    <div data-page="themed" className="animate-page-in mx-auto max-w-6xl space-y-5">
+      <SectionHeader
+        icon={Package}
+        title={product.name_ar}
+        back={<BackLink list="/admin/products" label={t("back")} />}
+        meta={<StoreStateBadge product={product} />}
+        actions={
+          <>
             <DuplicateProduct id={product.id} />
             {/* Owner only, and only a product no order has: the others cannot be deleted anyway (409). */}
             {canDelete && !product.has_orders ? <ProductMoreMenu id={product.id} name={product.name_ar ?? ""} /> : null}
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {pricesFailed ? (
         <p role="alert" className="rounded-xl bg-warning-soft px-4 py-3 text-sm/6 font-medium text-warning">

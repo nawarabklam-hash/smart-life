@@ -187,7 +187,7 @@ function DistrictFormBody({
           <Button
             type="button"
             variant="outline"
-            className="h-11 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive"
+            className="h-11 gap-1.5 rounded-lg px-3 border-danger-line text-destructive hover:bg-danger-soft hover:text-destructive"
             disabled={busy}
             onClick={() => {
               setServerMessage(undefined);

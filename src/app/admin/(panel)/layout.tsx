@@ -8,6 +8,7 @@ import { SoundToggle } from "@/features/admin/notifications/components/SoundTogg
 import { adminT } from "@/features/admin/i18n";
 import { GlobalSearch } from "@/features/admin/shell/GlobalSearch";
 import { AdminSidebar } from "@/features/admin/shell/AdminSidebar";
+import { SectionScope } from "@/features/admin/shell/SectionScope";
 
 /**
  * Every page under (panel) is protected here, on the server (CLAUDE.md, Admin panel):
@@ -47,7 +48,8 @@ async function ProtectedPanel({ children }: { children: ReactNode }) {
             <NotificationBell />
           </div>
         </header>
-        <div className="p-4 md:p-6">{children}</div>
+        {/* The open section's colour for the page (reads the URL; a client component, no data). */}
+        <SectionScope className="p-4 md:p-6">{children}</SectionScope>
       </SidebarInset>
     </SidebarProvider>
   );

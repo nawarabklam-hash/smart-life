@@ -90,10 +90,31 @@
     --color-row-hover: var(--row-hover);
     --color-drop: var(--drop);
     --color-drop-line: var(--drop-line);
+    /* Sections (owner's colour system, 2026-12-14): solid, tint, text, title, sidebar icon. */
+    --color-orders: var(--sec-orders-solid);
+    --color-orders-tint: var(--sec-orders-tint);
+    --color-orders-text: var(--sec-orders-text);
+    --color-people: var(--sec-people-solid);
+    --color-people-tint: var(--sec-people-tint);
+    --color-people-text: var(--sec-people-text);
+    --color-catalog: var(--sec-catalog-solid);
+    --color-catalog-tint: var(--sec-catalog-tint);
+    --color-catalog-text: var(--sec-catalog-text);
+    --color-marketing: var(--sec-marketing-solid);
+    --color-marketing-tint: var(--sec-marketing-tint);
+    --color-marketing-text: var(--sec-marketing-text);
+    --color-home: var(--sec-home-solid);
+    --color-home-tint: var(--sec-home-tint);
+    --color-home-text: var(--sec-home-text);
+    /* The open section (data-section on the content area). */
+    --color-sec-solid: var(--sec-solid);
+    --color-sec-tint: var(--sec-tint);
+    --color-sec-text: var(--sec-text);
+    --color-sec-title: var(--sec-title);
+    --color-sec-icon: var(--sec-icon-dark);
+    --color-info-soft: var(--info-soft);
+    --color-stat-ink: var(--stat-ink);
     --color-amber: var(--amber);
-    --color-violet: var(--violet);
-    --color-violet-soft: var(--violet-soft);
-    --color-violet-ink: var(--violet-ink);
     --color-green: var(--green);
     --color-red: var(--red);
     --color-muted: var(--muted);
@@ -126,12 +147,7 @@
     --card-foreground: #1b2b36;
     --popover: oklch(1 0 0);
     --popover-foreground: #1b2b36;
-    --primary: #007eb5; /* store primary, passes 4.5:1 */
     --primary-foreground: #ffffff;
-    --primary-hover: #006996;
-    /* Light blue behind dark or brand-ink text (was the sidebar accent before the navy sidebar). */
-    --brand-soft: #e5f7ff;
-    --brand-ink: #075a82; /* 6.7:1 on brand-soft */
     /* Exact logo blue, for fills only. White text on it is the owner's choice: 2.97:1, below WCAG AA,
        so only large text (24px+) goes on it, never pure-white dimmed with opacity. */
     --brand: #009fe3;
@@ -145,30 +161,30 @@
        alpha colour loses its sharp (subpixel) rendering on Windows. */
     --soft-foreground: #5a6672; /* text-2 (owner): 5.9:1 on white, 5.5:1 on the page */
     /* Status tones (order badges). Each text colour passes 4.5:1 on its soft background. */
-    --success: #166534; /* green ink: 6.5:1 on success-soft */
-    --success-soft: #dcfce7;
-    --warning: #b45309; /* amber ink: 4.6:1 on warning-soft */
-    --warning-soft: #fef3e2;
+    /* Meaning colours (owner, 2026-12-14): the same in every section. */
+    --success: #1a7048; /* status-success-text: active, delivered */
+    --success-soft: #e5f5ee;
+    --warning: #8a4b00; /* status-warning-text: waiting for you, missing */
+    --warning-soft: #fff1db;
     --notice: #fff7eb; /* a waiting-for-you bar (owner's design); warning text on it 4.7:1 */
     --notice-line: #f3c98b; /* its border, decoration only */
-    --danger: #991b1b; /* red ink: 6.8:1 on danger-soft */
-    --danger-soft: #fee2e2;
+    --danger: #a8322b; /* status-danger-text: cancelled, fraud, delete */
+    --danger-soft: #fcebea;
     --danger-line: #f0c4c0; /* border of a warning card (decoration, not text) */
-    --violet-ink: #6d28d9; /* 6.0:1 on violet-soft */
-    --violet-soft: #ede9fe;
     /* Solid tones: fills and the 3px top line of stat cards only, never text. */
     --amber: #f59e0b;
-    --violet: #8b5cf6;
     --green: #16a34a;
     --red: #dc2626;
-    --info: #006996; /* primary-hover: 5.51:1 on sidebar-accent (brand-soft) */
+    --info: #0e5f8e; /* status-info-text: preparing, on the way */
+    --info-soft: #e3eff7;
+    --stat-ink: #14212b; /* the number of a plain stat card (owner) */
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
+    --destructive: #a8322b; /* = danger */
     --border: #e2e7ed; /* line (owner: #E2E7ED) */
     --input: #dbe2e9;
     --line: #e2e7ed;
-    --page: #f4f7fa; /* content area behind the white cards */
+    --page: #f4f6f9; /* page-bg (owner): behind the white cards */
     --table-head: #f8fafc;
     --tab-count: #eef1f4; /* count pill on a tab */
     --row-hover: #f8f9fb; /* owner */
@@ -177,20 +193,19 @@
     --empty-value: #8a94a3; /* "—" for a zero: decoration only, 3.1:1 */
     --chip-ink: #3e4a56; /* text on a tab-count / neutral chip: 8:1 */
     /* Navy sidebar. Group titles use nav-label (5.5:1 on navy); nav-muted (3.6:1) is decoration only. */
-    --navy: #0f2b3d;
+    --navy: #0f2a3f; /* = sec-home-solid */
     --navy-2: #163a50;
     --navy-line: #1e4157;
     --nav-text: #b7cedb;
-    --nav-label: #7fa3b8;
+    --nav-label: #7f95a8; /* group titles, 12px/600: 5.0:1 on navy */
     --nav-muted: #5e8299;
-    --ring: #009fe3; /* brand */
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     --radius: 0.5rem; /* small elements: 8px */
-    --sidebar: #0f2b3d; /* navy */
+    --sidebar: #0f2a3f; /* navy */
     --sidebar-foreground: #b7cedb; /* nav-text: 9:1 */
     --sidebar-primary: #007eb5;
     --sidebar-primary-foreground: #ffffff;
@@ -274,4 +289,40 @@
   &:placeholder-shown {
     direction: rtl;
   }
+}
+
+/*
+ * One colour per section (owner's system, 2026-12-14). The colour shows only in set places: the
+ * sidebar, the page header, the page's primary button, text links, focus rings, checked controls,
+ * empty states and upload zones. Tables, cards and forms stay white. Meaning colours (success,
+ * warning, danger, info, neutral) never change with the section.
+ */
+:root {
+  --sec-orders-solid: #1279b5; --sec-orders-tint: #e3eff7; --sec-orders-text: #0e5f8e; --sec-orders-title: #0b3a57; --sec-orders-icon-dark: #5fb4e6;
+  --sec-people-solid: #1a7048; --sec-people-tint: #e5f5ee; --sec-people-text: #1a6b43; --sec-people-title: #0f4229; --sec-people-icon-dark: #5ed29a;
+  --sec-catalog-solid: #5b3fc4; --sec-catalog-tint: #eeeafd; --sec-catalog-text: #4a34b8; --sec-catalog-title: #2a1e73; --sec-catalog-icon-dark: #b5a6fa;
+  --sec-marketing-solid: #b5560f; --sec-marketing-tint: #fdeee3; --sec-marketing-text: #9a4a0b; --sec-marketing-title: #5c2b05; --sec-marketing-icon-dark: #f5a66b;
+  --sec-home-solid: #0f2a3f; --sec-home-tint: #e8eef3; --sec-home-text: #3e4a56; --sec-home-title: #0f2a3f; --sec-home-icon-dark: #c9d6e2;
+}
+
+[data-section="orders"] { --sec-solid: var(--sec-orders-solid); --sec-tint: var(--sec-orders-tint); --sec-text: var(--sec-orders-text); --sec-title: var(--sec-orders-title); --sec-icon-dark: var(--sec-orders-icon-dark); }
+[data-section="people"] { --sec-solid: var(--sec-people-solid); --sec-tint: var(--sec-people-tint); --sec-text: var(--sec-people-text); --sec-title: var(--sec-people-title); --sec-icon-dark: var(--sec-people-icon-dark); }
+[data-section="catalog"] { --sec-solid: var(--sec-catalog-solid); --sec-tint: var(--sec-catalog-tint); --sec-text: var(--sec-catalog-text); --sec-title: var(--sec-catalog-title); --sec-icon-dark: var(--sec-catalog-icon-dark); }
+[data-section="marketing"] { --sec-solid: var(--sec-marketing-solid); --sec-tint: var(--sec-marketing-tint); --sec-text: var(--sec-marketing-text); --sec-title: var(--sec-marketing-title); --sec-icon-dark: var(--sec-marketing-icon-dark); }
+:root,
+[data-section="home"] { --sec-solid: var(--sec-home-solid); --sec-tint: var(--sec-home-tint); --sec-text: var(--sec-home-text); --sec-title: var(--sec-home-title); --sec-icon-dark: var(--sec-home-icon-dark); }
+
+/*
+ * Outside any section (the login page) the colour is home's. Inside a section, the shared "primary"
+ * is the section's colour: the page's primary button (hover
+ * 8% darker), text links, focus rings, checked checkboxes and radios, the chosen chip or tab, and
+ * the light accents built on brand-soft / brand-ink. Statuses use their own tokens, never these.
+ */
+:root,
+[data-section] {
+  --primary: var(--sec-solid);
+  --primary-hover: color-mix(in oklab, var(--sec-solid) 92%, black);
+  --ring: var(--sec-solid);
+  --brand-soft: var(--sec-tint);
+  --brand-ink: var(--sec-text);
 }

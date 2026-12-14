@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, Tag } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
@@ -23,17 +23,16 @@ export async function BrandsScreen() {
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={Tag}
-        tone="violet"
         title={t("title")}
         description={brands.length > 1 ? t("sortHint") : undefined}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: brands.length })}</span>}
+        count={t("count", { count: brands.length })}
         actions={brands.length > 0 ? newButton : undefined}
       />
 
       {brands.length === 0 ? (
-        <EmptyState icon={Tag} tone="violet" title={t("emptyTitle")} text={t("empty")} action={newButton} />
+        <EmptyState icon={Tag} title={t("emptyTitle")} text={t("empty")} action={newButton} />
       ) : (
         <BrandsList brands={brands} />
       )}

@@ -20,7 +20,7 @@ export function RecentOrders({ orders }: { orders: RecentOrder[] }) {
         </Link>
       </header>
       {orders.length === 0 ? (
-        <EmptyState icon={ReceiptText} tone="blue" title={t("recentEmptyTitle")} text={t("recentEmptyText")} className="m-4 mt-0" />
+        <EmptyState icon={ReceiptText} title={t("recentEmptyTitle")} text={t("recentEmptyText")} className="m-4 mt-0" />
       ) : (
         <ul className="divide-y divide-line border-t border-line">
           {orders.map((order) => (

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { History } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { listStaff } from "@/features/admin/staff/services";
@@ -29,14 +31,8 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
   const filtered = auditFilterKeys.some((key) => query[key] !== undefined);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <header className="space-y-1">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
-          <p className="text-sm text-soft-foreground">{t("count", { count: logs.meta.total })}</p>
-        </div>
-        <p className="text-sm text-soft-foreground">{t("intro")}</p>
-      </header>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-4xl space-y-5">
+      <SectionHeader icon={History} title={t("title")} count={t("count", { count: logs.meta.total })} description={t("intro")} />
 
       {/* Remount when the URL changes (e.g. "clear"), so the fields show the new values. */}
       <AuditFilters key={JSON.stringify({ ...query, page: undefined })} query={query} actors={actors} />
@@ -48,10 +44,7 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
       ) : null}
 
       {logs.data.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl bg-muted/60 px-4 py-12 text-center">
-          <History className="size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-3 text-soft-foreground">{filtered ? t("emptyFiltered") : t("empty")}</p>
-        </div>
+        <EmptyState icon={History} title={filtered ? t("emptyFiltered") : t("empty")} />
       ) : (
         <AuditList logs={logs.data} />
       )}

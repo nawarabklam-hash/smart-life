@@ -1,7 +1,7 @@
 import { Store } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { TradersSearch } from "../components/TradersSearch";
 import { TradersTable } from "../components/TradersTable";
@@ -28,12 +28,11 @@ export async function TradersScreen({ searchParams }: { searchParams: Promise<Se
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={Store}
-        tone="blue"
         title={t("title")}
         description={t("intro")}
-        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: traders.meta.total })}</span>}
+        count={t("count", { count: traders.meta.total })}
       />
 
       <TradersTabs query={query} counts={counts} />
@@ -42,7 +41,6 @@ export async function TradersScreen({ searchParams }: { searchParams: Promise<Se
       {traders.data.length === 0 ? (
         <EmptyState
           icon={Store}
-          tone="blue"
           title={query.q ? t("emptyFiltered") : t(`empty.${query.status}`)}
           text={query.q ? t("emptyFilteredText") : t("emptyText")}
         />

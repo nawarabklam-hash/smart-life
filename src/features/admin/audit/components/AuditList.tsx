@@ -21,7 +21,7 @@ import { subjectHref, type AuditLog, type AuditType } from "../schemas";
 
 /** Icon and colour per type: the same icons as the sidebar. Every tone passes 4.5:1 (admin.css). */
 const types: Record<AuditType, { icon: LucideIcon; tone: string }> = {
-  order: { icon: ReceiptText, tone: "bg-brand-soft text-info" },
+  order: { icon: ReceiptText, tone: "bg-info-soft text-info" },
   product: { icon: Package, tone: "bg-muted text-foreground" },
   price: { icon: BadgeDollarSign, tone: "bg-success-soft text-success" },
   catalog: { icon: FolderTree, tone: "bg-muted text-foreground" },

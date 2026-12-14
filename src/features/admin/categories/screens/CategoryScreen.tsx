@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { EyeOff, Plus } from "lucide-react";
+import { EyeOff, FolderTree, Plus } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { Badge } from "@/components/admin/Badge";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
@@ -23,23 +25,37 @@ export async function CategoryScreen({ params }: { params: Promise<{ id: string 
   const empty = (category.products_count ?? 0) === 0 && children.length === 0;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-3">
-        <BackLink list="/admin/categories" label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl/8 font-semibold">{category.name_ar}</h1>
-          {category.is_visible === false ? (
-            <span className="inline-flex h-7 items-center gap-1 rounded-full bg-muted px-3 text-sm/none font-semibold text-soft-foreground">
-              <EyeOff className="size-4" aria-hidden />
+    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
+      <SectionHeader
+        icon={FolderTree}
+        title={category.name_ar}
+        back={<BackLink list="/admin/categories" label={t("back")} />}
+        count={t("products", { count: category.products_count ?? 0 })}
+        meta={
+          category.is_visible === false ? (
+            <Badge tone="neutral">
+              <EyeOff className="size-3.5" aria-hidden />
               {t("hidden")}
-            </span>
-          ) : null}
-          <span className="text-sm text-soft-foreground">{t("products", { count: category.products_count ?? 0 })}</span>
-          <div className="flex w-full items-start gap-2 sm:ms-auto sm:w-auto">
+            </Badge>
+          ) : null
+        }
+        description={
+          placed?.parent
+            ? t.rich("childOf", {
+                parent: () => (
+                  <Link href={`/admin/categories/${placed.parent?.id}`} className="font-semibold text-sec-solid hover:underline">
+                    {placed.parent?.name_ar}
+                  </Link>
+                ),
+              })
+            : undefined
+        }
+        actions={
+          <>
             {placed?.parent ? null : (
               <Link
                 href={`/admin/categories/new?parent=${category.id}`}
-                className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 rounded-lg px-3")}
+                className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 rounded-lg bg-card px-3")}
               >
                 <Plus className="size-4" aria-hidden />
                 {t("addChild")}
@@ -47,20 +63,9 @@ export async function CategoryScreen({ params }: { params: Promise<{ id: string 
             )}
             {/* Owner only, and only an empty category: the others cannot be deleted anyway (409). */}
             {canDelete && empty ? <DeleteCategory id={category.id} name={category.name_ar ?? ""} visible={category.is_visible !== false} /> : null}
-          </div>
-        </div>
-        {placed?.parent ? (
-          <p className="text-sm text-soft-foreground">
-            {t.rich("childOf", {
-              parent: () => (
-                <Link href={`/admin/categories/${placed.parent?.id}`} className="font-medium text-primary hover:underline">
-                  {placed.parent?.name_ar}
-                </Link>
-              ),
-            })}
-          </p>
-        ) : null}
-      </header>
+          </>
+        }
+      />
       <CategoryForm category={withChildren} tree={tree} canPrices={canPrices} />
     </div>
   );

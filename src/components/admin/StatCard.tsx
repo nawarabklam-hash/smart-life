@@ -5,17 +5,16 @@ import Link from "next/link";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Card } from "./Card";
-import type { Tone } from "./tones";
 
 /**
- * A small figure above a list (owner's design): label, number, the section's 3px top line. The number
+ * A small figure above a list (owner's design): label and number on a white card; the number is
+ * dark, or a meaning colour through `valueClassName` ("waiting for you"). The number
  * counts up from 0 in 600ms the first time it shows (not with reduced motion). With `href` the whole
  * card is a link that lifts on hover. `value` must come from the API: never a made-up number.
  */
 export function StatCard({
   label,
   value,
-  tone,
   href,
   hint,
   money,
@@ -23,8 +22,6 @@ export function StatCard({
 }: {
   label: string;
   value: number;
-  /** The section's 3px top line; none for a plain white card. */
-  tone?: Tone;
   href?: string;
   hint?: ReactNode;
   /** An amount already formatted by lib/format (shown as is, no count-up). */
@@ -36,7 +33,7 @@ export function StatCard({
   const body = (
     <div className="grid gap-1 p-4 pt-5">
       <p className="text-sm text-soft-foreground">{label}</p>
-      <p className={cn("text-2xl/8 font-bold tabular-nums", valueClassName)}>
+      <p className={cn("text-2xl/8 font-bold text-stat-ink tabular-nums", valueClassName)}>
         {money ? (
           <span dir="ltr" className="inline-block font-latin">
             {money}
@@ -49,7 +46,7 @@ export function StatCard({
     </div>
   );
   return (
-    <Card tone={tone} interactive={Boolean(href)}>
+    <Card interactive={Boolean(href)}>
       {href ? (
         <Link href={href} className="block focus-visible:bg-row-hover focus-visible:outline-none">
           {body}

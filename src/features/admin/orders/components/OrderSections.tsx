@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { InitialAvatar } from "@/components/admin/InitialAvatar";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { formatDateTime, formatPct, formatPrice, formatRate } from "@/lib/format";
@@ -39,10 +39,9 @@ export function OrderHeader({ order }: { order: Order }) {
 
   return (
     <div className="space-y-3">
-      <PageHeader
+      <SectionHeader
         back={<BackLink list="/admin/orders" label={t("back")} />}
         icon={ReceiptText}
-        tone="blue"
         title={
           <bdi dir="ltr" className="tabular-nums">
             {order.number}

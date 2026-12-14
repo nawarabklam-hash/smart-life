@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
-import { PageHeader } from "@/components/admin/PageHeader";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { DeleteOptionType } from "../components/DeleteOptionType";
 import { OptionTypeForm } from "../components/OptionTypeForm";
@@ -27,9 +27,8 @@ export async function OptionTypeScreen({
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
-      <PageHeader
+      <SectionHeader
         icon={SlidersHorizontal}
-        tone="violet"
         title={type.name_ar}
         back={<BackLink list="/admin/option-types" label={t("back")} />}
         meta={

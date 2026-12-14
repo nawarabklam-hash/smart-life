@@ -79,8 +79,8 @@ export function CouponUses({ coupon }: { coupon: Coupon }) {
 export function CouponTimingBadge({ coupon, now }: { coupon: Coupon; now: string }) {
   const t = useTranslations("Coupons");
   const timing = couponTiming(coupon, now);
-  if (timing === "ended") return <Badge tone="gray">{t("ended")}</Badge>;
-  if (timing === "upcoming" && coupon.starts_at) return <Badge tone="blue">{t("startsOn", { date: formatDate(coupon.starts_at) })}</Badge>;
+  if (timing === "ended") return <Badge tone="neutral">{t("ended")}</Badge>;
+  if (timing === "upcoming" && coupon.starts_at) return <Badge tone="info">{t("startsOn", { date: formatDate(coupon.starts_at) })}</Badge>;
   return null;
 }
 

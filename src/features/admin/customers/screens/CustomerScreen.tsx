@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { MapPin, ShieldAlert, Store, UserRound } from "lucide-react";
 import { AccountOrders } from "@/components/admin/AccountOrders";
 import { BackLink } from "@/components/admin/BackLink";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { TraderStatusBadge } from "@/components/admin/TraderStatusBadge";
 import { adminT } from "@/features/admin/i18n";
 import { formatCount, formatDate, formatDateTime, formatPrice } from "@/lib/format";
@@ -17,7 +18,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 function Card({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) {
   return (
-    <section className="rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
+    <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
         <Icon className="size-5 text-primary" aria-hidden />
         {title}
@@ -64,16 +65,19 @@ export async function CustomerScreen({
   const trader = customer.trader;
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-3">
-        <BackLink list="/admin/customers" label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="min-w-0 text-2xl/8 font-semibold break-words">{customer.name}</h1>
-          <TypeBadge customer={customer} />
-          <AccountStatusBadge status={customer.status} />
-        </div>
-        <CustomerActions customer={customer} canBlock={canBlock} canConvert={canConvert} governorates={governorates} />
-      </header>
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <SectionHeader
+        icon={UserRound}
+        title={customer.name}
+        back={<BackLink list="/admin/customers" label={t("back")} />}
+        meta={
+          <>
+            <TypeBadge customer={customer} />
+            <AccountStatusBadge status={customer.status} />
+          </>
+        }
+        actions={<CustomerActions customer={customer} canBlock={canBlock} canConvert={canConvert} governorates={governorates} />}
+      />
 
       {customer.status === "blocked" ? (
         <div role="note" className="flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm/6 text-danger">
@@ -157,7 +161,7 @@ export async function CustomerScreen({
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       {address.label}
                       {address.is_default ? (
-                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs text-info">{t("addresses.default")}</span>
+                        <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs text-info">{t("addresses.default")}</span>
                       ) : null}
                     </p>
                     <p className="mt-0.5 text-soft-foreground">

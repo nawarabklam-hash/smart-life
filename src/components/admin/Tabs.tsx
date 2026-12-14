@@ -38,7 +38,7 @@ export function Tabs({ items, active, label }: { items: TabItem[]; active: strin
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "flex h-11 items-center gap-1.5 px-3 text-sm font-medium whitespace-nowrap transition-colors duration-200",
-                  current ? "text-primary" : "text-soft-foreground hover:text-foreground",
+                  current ? "font-semibold text-sec-text" : "text-chip-ink hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -46,7 +46,8 @@ export function Tabs({ items, active, label }: { items: TabItem[]; active: strin
                   <span
                     className={cn(
                       "min-w-6 rounded-full px-2 text-center text-xs/5 font-semibold tabular-nums",
-                      item.tone === "warning" ? "bg-warning-soft text-warning" : current ? "bg-primary/12 text-brand-ink" : "bg-tab-count text-soft-foreground",
+                      // A count with a meaning ("waiting") stays amber, chosen or not (owner's system).
+                      item.tone === "warning" ? "bg-warning-soft text-warning" : current ? "bg-sec-tint text-sec-text" : "bg-tab-count text-chip-ink",
                     )}
                   >
                     {item.count}
@@ -59,7 +60,7 @@ export function Tabs({ items, active, label }: { items: TabItem[]; active: strin
         {bar ? (
           <span
             aria-hidden
-            className="absolute -bottom-px h-0.5 rounded-full bg-primary transition-[left,width] duration-200 ease-out motion-reduce:transition-none"
+            className="absolute -bottom-px h-0.5 rounded-full bg-sec-solid transition-[left,width] duration-200 ease-out motion-reduce:transition-none"
             // Measured layout, not a colour: the only way to slide the line to the chosen tab without a library.
             style={{ left: bar.left, width: bar.width }}
           />

@@ -1,4 +1,6 @@
+import { FileText } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { PageForm } from "../components/PageForm";
 import { pageKey, pagesToken } from "../load";
@@ -13,11 +15,8 @@ export async function PageScreen({ params }: { params: Promise<{ key: string }> 
   const page = await getPage(token, key);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-3">
-        <BackLink list={pagesHref} label={t("back")} />
-        <h1 className="text-2xl/8 font-semibold">{page.title_ar || t(`default.${key}`)}</h1>
-      </header>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
+      <SectionHeader icon={FileText} title={page.title_ar || t(`default.${key}`)} back={<BackLink list={pagesHref} label={t("back")} />} />
       <PageForm page={page} pageKey={key} />
     </div>
   );
