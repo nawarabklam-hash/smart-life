@@ -38,7 +38,7 @@ import {
 /**
  * Create or edit a category (SRS §6.6), owner's design: names and link (the link follows the English
  * name on a new category, with the store address under it), picture, place and the store switch,
- * wholesale (owner), SEO folded with counters and a Google preview, and a save bar fixed at the bottom.
+ * wholesale (owner), SEO folded with length counters, and a save bar fixed at the bottom.
  * New: POST, then the category's page. Edit: PATCH with only the fields that changed; a changed
  * wholesale % asks first. The wholesale group shows only with prices.manage, and its fields are never
  * sent without it. A 422 shows under its field; the server's message is shown as is.
@@ -189,8 +189,6 @@ export function CategoryForm({
   );
 
   const pct = watched.wholesale_discount_pct?.trim() ?? "";
-  const seoTitle = watched.seo_title_ar?.trim() || watched.name_ar?.trim() || t("seoPreviewTitle");
-  const seoDesc = watched.seo_desc_ar?.trim() || t("seoPreviewDesc");
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
@@ -348,15 +346,6 @@ export function CategoryForm({
             {text("seo_title_en", { ltr: true, max: 255, limit: SEO_TITLE_LIMIT })}
             {longText("seo_desc_ar", { limit: SEO_DESC_LIMIT })}
             {longText("seo_desc_en", { ltr: true, limit: SEO_DESC_LIMIT })}
-          </div>
-          {/* A small Google result, from the Arabic fields (or the name when the SEO title is empty). */}
-          <div className="grid gap-0.5 rounded-lg bg-background p-3 ring-1 ring-foreground/10" aria-label={t("seoPreview")}>
-            <span className="text-xs text-soft-foreground">{t("seoPreview")}</span>
-            <span className="truncate text-lg/6 text-primary">{seoTitle}</span>
-            <bdi dir="ltr" className="truncate text-start text-[0.8125rem] text-success">
-              {storeUrl}
-            </bdi>
-            <span className="line-clamp-2 text-[0.8125rem] text-soft-foreground">{seoDesc}</span>
           </div>
         </div>
       </details>
