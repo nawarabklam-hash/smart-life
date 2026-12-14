@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown, CircleCheck, LoaderCircle } from "lucide-react";
+import { ChevronDown, CircleCheck, FolderTree, ImageIcon, Languages, LoaderCircle, Search, Store } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
+import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, SwitchRow, Suffix, formInputClass } from "@/components/admin/FormParts";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
@@ -184,7 +185,7 @@ export function CategoryForm({
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
-      <FormGroup title={t("group.names")}>
+      <FormGroup icon={Languages} title={t("group.names")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("name_ar", { max: 120, required: true })}
           {text("name_en", { ltr: true, max: 120 })}
@@ -208,7 +209,7 @@ export function CategoryForm({
         </Field>
       </FormGroup>
 
-      <FormGroup title={t("group.image")}>
+      <FormGroup icon={ImageIcon} title={t("group.image")}>
         <Controller
           control={form.control}
           name="image_path"
@@ -228,7 +229,7 @@ export function CategoryForm({
         />
       </FormGroup>
 
-      <FormGroup title={t("group.place")}>
+      <FormGroup icon={FolderTree} title={t("group.place")}>
         {/* Two levels only: a category with children stays at the top, so there is nothing to pick. */}
         {hasChildren ? (
           <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">{t("parentLocked")}</p>
@@ -274,7 +275,7 @@ export function CategoryForm({
       </FormGroup>
 
       {canPrices ? (
-        <FormGroup title={t("group.wholesale")} hint={t("wholesaleHint")}>
+        <FormGroup icon={Store} title={t("group.wholesale")} hint={t("wholesaleHint")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!message("wholesale_discount_pct")}>
               <FieldLabel htmlFor={id("wholesale_discount_pct")}>{t("wholesale_discount_pct")}</FieldLabel>
@@ -318,13 +319,14 @@ export function CategoryForm({
       <details
         open={seoOpen}
         onToggle={(event) => setSeoOpen(event.currentTarget.open)}
-        className="group rounded-xl ring-1 ring-foreground/10"
+        className={foldClass}
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold select-none hover:bg-muted/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <summary className={foldSummaryClass}>
+          <GroupIcon icon={Search} />
           {t("group.seoOptional")}
           <ChevronDown className="ms-auto size-4.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="grid gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
+        <div className={foldBodyClass}>
           <p className="text-sm text-soft-foreground">{t("seoHint")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {text("seo_title_ar", { max: 255, limit: SEO_TITLE_LIMIT })}

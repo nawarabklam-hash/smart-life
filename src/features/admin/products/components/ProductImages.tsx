@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type Announcements, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ImagePlus, LoaderCircle, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ImagePlus, Images, LoaderCircle, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { useToast } from "@/components/admin/Toast";
 import { Dialog } from "@/components/admin/ui/dialog";
@@ -14,6 +14,7 @@ import { UPLOAD_MAX_BYTES, UPLOAD_TYPES } from "@/features/admin/uploads/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
+import { GroupIcon, groupHeadClass } from "@/components/admin/GroupHead";
 import { useDeleteProductImage, useSortProductImages, useUploadProductImages } from "../hooks";
 import type { AdminProductImage } from "../schemas";
 
@@ -230,9 +231,10 @@ export function ProductImages(props: Props) {
   const busyUploading = uploads.some((u) => !u.error);
 
   return (
-    <section aria-labelledby={titleId} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5" {...dropProps}>
-      <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="text-lg/7 font-semibold">
+    <section aria-labelledby={titleId} className="rounded-xl border border-line bg-card p-4 sm:p-5" {...dropProps}>
+      <div className={cn(groupHeadClass, "mb-4")}>
+        <GroupIcon icon={Images} />
+        <h2 id={titleId} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
           {t("title")}
         </h2>
         <span className="text-sm text-soft-foreground tabular-nums">{t("count", { count, max: MAX_PRODUCT_IMAGES })}</span>

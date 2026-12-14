@@ -1811,7 +1811,8 @@
     "emailPlaceholder": "name@example.com",
     "currentPlaceholder": "كلمة المرور اللي عم تدخل فيها",
     "newPlaceholder": "8 أحرف على الأقل",
-    "confirmPlaceholder": "نفس كلمة المرور الجديدة"
+    "confirmPlaceholder": "نفس كلمة المرور الجديدة",
+    "group": "كلمة المرور الجديدة"
   },
   "Staff": {
     "title": "الموظفون",

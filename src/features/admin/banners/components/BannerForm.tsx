@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Images, Languages, Link2, Power } from "lucide-react";
+import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { FormGroup, SwitchRow, formInputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -169,7 +170,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
-      <FormGroup title={t("group.ar")} hint={t("imagesHint")}>
+      <FormGroup icon={Images} title={t("group.ar")} hint={t("imagesHint")}>
         <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_12rem]">
           {image("image_desktop_ar", "desktop")}
           {image("image_mobile_ar", "mobile", "w-full max-w-48 sm:max-w-none")}
@@ -179,13 +180,14 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
       <details
         open={englishOpen}
         onToggle={(event) => setEnglishOpen(event.currentTarget.open)}
-        className="group rounded-xl border border-line bg-card"
+        className={foldClass}
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-4 font-semibold select-none hover:bg-muted/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <summary className={foldSummaryClass}>
+          <GroupIcon icon={Languages} />
           {t("group.enOptional")}
           <ChevronDown className="ms-auto size-4.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="grid gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
+        <div className={foldBodyClass}>
           <p className="text-sm text-soft-foreground">{t("enHint")}</p>
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_12rem]">
             {image("image_desktop_en", "desktop")}
@@ -194,7 +196,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
         </div>
       </details>
 
-      <FormGroup title={t("group.link")} hint={t("linkHint")}>
+      <FormGroup icon={Link2} title={t("group.link")} hint={t("linkHint")}>
         <Field data-invalid={!!message("link_type")}>
           <FieldLabel>{t("link_type")}</FieldLabel>
           <div role="radiogroup" aria-label={t("link_type")} className="flex flex-wrap gap-1.5">
@@ -278,7 +280,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
 
       <BannerPreview desktop={shown.desktop} mobile={shown.mobile} />
 
-      <FormGroup title={t("group.state")}>
+      <FormGroup icon={Power} title={t("group.state")}>
         <Controller
           control={form.control}
           name="is_active"

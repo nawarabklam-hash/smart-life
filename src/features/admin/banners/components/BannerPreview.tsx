@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ImageIcon, Monitor, Smartphone } from "lucide-react";
+import { Eye, ImageIcon, Monitor, Smartphone } from "lucide-react";
+import { GroupIcon, groupHeadClass } from "@/components/admin/GroupHead";
 import { cn } from "@/lib/utils";
 
 const views = ["desktop", "mobile"] as const;
@@ -20,9 +21,10 @@ export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: 
 
   return (
     <section className="grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{t("title")}</h2>
-        <div role="group" aria-label={t("title")} className="flex gap-1 rounded-lg bg-muted p-1">
+      <div className={groupHeadClass}>
+        <GroupIcon icon={Eye} />
+        <h2 className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">{t("title")}</h2>
+        <div role="group" aria-label={t("title")} className="flex gap-1 rounded-lg bg-card p-1 ring-1 ring-line">
           {views.map((item) => {
             const Icon = item === "desktop" ? Monitor : Smartphone;
             const chosen = item === view;
