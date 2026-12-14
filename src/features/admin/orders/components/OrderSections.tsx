@@ -18,12 +18,13 @@ import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
-import { formatDateTime, formatPrice, formatRate } from "@/lib/format";
+import { formatDateTime, formatPct, formatPrice, formatRate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail } from "../schemas";
 import { AddNoteForm } from "./AddNoteForm";
 import { Thumb } from "@/components/admin/Thumb";
 import { OrderActions } from "./OrderActions";
+import { OrderStatusCard } from "./OrderStatusCard";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { Section } from "./OrderSection";
 import { Syp } from "./Syp";
@@ -47,7 +48,8 @@ export function OrderHeader({ order }: { order: Order }) {
             {order.number}
           </bdi>
         }
-        meta={<OrderStatusBadge status={order.status} className="px-3 py-1 text-sm/[1.4]" />}
+        // A cancelled order shows its status in the status card under the header, not twice.
+        meta={order.status === "CANCELLED" ? undefined : <OrderStatusBadge status={order.status} className="px-3 py-1 text-sm/[1.4]" />}
         description={
           <span className="flex flex-wrap gap-x-2">
             <span>{tOrders(`type.${order.type}`)}</span>
@@ -70,14 +72,17 @@ export function OrderHeader({ order }: { order: Order }) {
         }
       />
 
-      {order.is_fraud ? <Alert>{t("fraud")}</Alert> : null}
-      {order.status === "CANCELLED" && order.cancel_reason ? (
-        <Alert tone="muted">
-          {t("cancelled", {
-            by: order.cancelled_by ? t(`cancelledBy.${order.cancelled_by}`) : t("cancelledBy.admin"),
-            reason: order.cancel_reason,
-          })}
-        </Alert>
+      {order.status === "CANCELLED" ? (
+        <OrderStatusCard
+          status={order.status}
+          isFraud={order.is_fraud}
+          cancelledLine={cancelledLine(order)}
+          reason={order.cancel_reason}
+          userId={order.user_id}
+          canBlock={order.available_actions.includes("block_customer")}
+        />
+      ) : order.is_fraud ? (
+        <Alert>{t("fraud")}</Alert>
       ) : null}
       {/* refund_due covers refund_notice (accepted receipt) and a receipt still pending at cancel (AUDIT1). */}
       {(order.refund_due ?? order.refund_notice) ? <Alert>{t("refundDue")}</Alert> : null}
@@ -94,6 +99,20 @@ export function OrderHeader({ order }: { order: Order }) {
       />
     </div>
   );
+}
+
+/**
+ * "ألغاه {name} · {date}": the name and time from the timeline's cancel entry (admin_timeline says who),
+ * else who cancelled it (admin or customer) as the order says.
+ */
+function cancelledLine(order: Order): string {
+  const t = adminT("Order");
+  const entries: TimelineEntry[] = order.admin_timeline ?? order.timeline;
+  const entry = entries.findLast((item) => item.to_status === "CANCELLED");
+  const by = order.cancelled_by ? t(`cancelledBy.${order.cancelled_by}`) : t("cancelledBy.admin");
+  if (!entry) return by;
+  const date = formatDateTime(entry.at);
+  return entry.actor?.name ? t("statusCard.cancelledBy", { name: entry.actor.name, date }) : t("statusCard.cancelledAt", { by, date });
 }
 
 function Alert({ children, tone = "danger" }: { children: React.ReactNode; tone?: "danger" | "muted" }) {
@@ -135,7 +154,7 @@ export function CustomerSection({ order, profileHref }: { order: Order; profileH
       <div className="flex items-center gap-3">
         <InitialAvatar name={order.customer.name} className="size-10" />
         <div className="grid min-w-0 justify-items-start">
-          <p className="max-w-full truncate text-[0.9375rem] font-semibold">
+          <p className="max-w-full truncate text-[0.9375rem] font-semibold" title={order.customer.email ?? undefined}>
             {profileHref ? (
               <Link href={profileHref} className="text-primary underline-offset-4 hover:underline">
                 {order.customer.name}
@@ -147,15 +166,12 @@ export function CustomerSection({ order, profileHref }: { order: Order; profileH
           <bdi dir="ltr" className="text-[0.8125rem] text-soft-foreground tabular-nums">
             {order.customer.phone}
           </bdi>
-          {order.customer.email ? (
-            <bdi dir="ltr" className="max-w-full truncate text-[0.8125rem] text-soft-foreground">
-              {order.customer.email}
-            </bdi>
-          ) : null}
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <p className="mt-3 text-xs text-soft-foreground">{t("snapshot")}</p>
+
+      <div className="mt-3 flex flex-wrap gap-2">
         <a href={`tel:${order.customer.phone}`} className={action}>
           <Phone className="size-4" aria-hidden />
           {t("call")}
@@ -212,6 +228,9 @@ export function DeliverySection({ order }: { order: Order }) {
   );
 }
 
+/** Pounds under a dollar amount (owner's design): 13px, text-2, tabular figures (Syp adds tabular-nums). */
+const syp = "text-[0.8125rem] font-normal text-soft-foreground";
+
 /** The lines as frozen at submission (SRS §6.4), the price type per line on wholesale orders, then the amounts. */
 export function ItemsSection({ order }: { order: Order }) {
   const t = adminT("Order.items");
@@ -220,7 +239,7 @@ export function ItemsSection({ order }: { order: Order }) {
     <Section
       title={t("title")}
       icon={Package}
-      end={<span className="rounded-full bg-tab-count px-2 py-0.5 text-xs font-semibold text-chip-ink tabular-nums">{order.items.length}</span>}
+      end={<span className="rounded-full bg-tab-count px-2.5 py-0.5 text-xs font-semibold text-chip-ink">{t("count", { count: order.items.length })}</span>}
     >
       <ul className="divide-y divide-line">
         {order.items.map((item, index) => (
@@ -249,7 +268,7 @@ export function ItemsSection({ order }: { order: Order }) {
               <span dir="ltr" className="font-latin font-semibold tabular-nums">
                 {formatPrice(item.line_total)}
               </span>
-              <Syp value={item.line_total_syp} className="text-xs text-soft-foreground" />
+              <Syp value={item.line_total_syp} className={syp} />
             </span>
           </li>
         ))}
@@ -259,7 +278,7 @@ export function ItemsSection({ order }: { order: Order }) {
         <Amount label={t("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
         {order.coupon?.code ? (
           <Amount
-            label={t("coupon", { code: order.coupon.code, pct: order.coupon.pct ?? "" })}
+            label={t("coupon", { code: order.coupon.code, pct: order.coupon.pct ? formatPct(order.coupon.pct) : "" })}
             value={`-${formatPrice(order.discount_total)}`}
             syp={order.discount_total_syp}
             negative
@@ -273,7 +292,7 @@ export function ItemsSection({ order }: { order: Order }) {
             <span dir="ltr" className="font-latin text-xl font-bold text-foreground tabular-nums">
               {formatPrice(order.total)}
             </span>
-            <Syp value={order.total_syp} className="text-[0.9375rem] font-semibold text-foreground" />
+            <Syp value={order.total_syp} className={syp} />
           </dd>
         </div>
       </dl>
@@ -284,7 +303,7 @@ export function ItemsSection({ order }: { order: Order }) {
   );
 }
 
-function Amount({ label, value, syp, negative }: { label: string; value: string; syp: string | null | undefined; negative?: boolean }) {
+function Amount({ label, value, syp: sypValue, negative }: { label: string; value: string; syp: string | null | undefined; negative?: boolean }) {
   return (
     <div className="flex items-start justify-between text-soft-foreground">
       <dt>{label}</dt>
@@ -292,7 +311,7 @@ function Amount({ label, value, syp, negative }: { label: string; value: string;
         <span dir="ltr" className="font-latin tabular-nums">
           {value}
         </span>
-        <Syp value={syp} negative={negative} className="text-xs" />
+        <Syp value={sypValue} negative={negative} className={syp} />
       </dd>
     </div>
   );

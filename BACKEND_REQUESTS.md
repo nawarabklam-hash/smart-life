@@ -48,3 +48,19 @@ accounts with +963955333444). The owner wants a phone number to belong to one ac
 
 **Where:** the store's sign-up form (shows the server's message under the phone field); no change in
 the admin.
+
+## 4. Orders: remove the fraud mark
+
+**What:** an order is marked as fraud only when it is cancelled (`fraud=true` on
+`POST /admin/orders/{id}/cancel`), and nothing can take the mark off. Please add
+`POST /admin/orders/{id}/unmark-fraud` (or a field on an existing endpoint, as you prefer):
+- sets `is_fraud` to false; 409 STATE_CONFLICT if the order is not marked;
+- who may do it (owner only, like `orders.revert`?) and its ability in `x-ability`;
+- an audit entry (`order.fraud_removed` or similar) and a line in `admin_timeline` if you think it fits;
+- `available_actions` lists it (for example `unmark_fraud`) when the user may do it, so the panel
+  shows the button only then.
+
+**Why:** the owner's design puts a "remove the fraud mark" button on a cancelled order's status card,
+for an order marked by mistake.
+
+**Where:** `src/features/admin/orders/components/OrderStatusCard.tsx`.

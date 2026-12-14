@@ -75,6 +75,17 @@ export function useOrderAction(orderId: number) {
   });
 }
 
+/**
+ * POST /admin/customers/{id}/block for the order's account (SRS §4.4), from a cancelled order's card.
+ * The reason is required and only the admins see it.
+ */
+export function useBlockOrderCustomer(userId: number) {
+  return useMutation({
+    mutationFn: (reason: string) =>
+      clientFetch<unknown>({ bff: "/api/admin", path: `/customers/${userId}/block`, method: "POST", body: { reason } }),
+  });
+}
+
 /** POST /admin/orders/{id}/notes: a staff-only note (SRS §6.4). */
 export function useAddOrderNote(orderId: number) {
   return useMutation({
