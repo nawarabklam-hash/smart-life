@@ -5,6 +5,6 @@ import { OptionTypeScreen } from "@/features/admin/option-types/screens/OptionTy
 export const metadata: Metadata = { title: adminT("OptionTypes")("title") };
 
 /** /admin/option-types/{id}: one option type and its values (SRS §6.6). */
-export default function AdminOptionTypePage({ params }: PageProps<"/admin/option-types/[id]">) {
-  return <OptionTypeScreen params={params} />;
+export default function AdminOptionTypePage({ params, searchParams }: PageProps<"/admin/option-types/[id]">) {
+  return <OptionTypeScreen params={params} searchParams={searchParams} />;
 }

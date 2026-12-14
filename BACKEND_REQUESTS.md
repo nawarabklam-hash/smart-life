@@ -111,3 +111,38 @@ question to say how many products it touches: "رح يتغيّر سعر الجم
 dialog says "every product of the category without its own wholesale price", without a number.
 
 **Where:** `src/features/admin/categories/components/CategoryForm.tsx` (the confirm dialog).
+
+## 7. Option type: how many products use it
+
+**What:** in `AdminOptionType` (`GET /admin/option-types`), a `products_count`: the number of
+**distinct** products with a variant using any value of the type. Adding up the values'
+`products_count` counts a product twice when it has two values of the type (black and white), so the
+web app cannot compute it.
+
+**Why:** the owner wants each card on the option types page to say "مستخدم بـ n منتج", or
+"غير مستخدم" when it is 0.
+
+**Where:** `src/features/admin/option-types/components/OptionTypesList.tsx`.
+
+## 8. Option type: a unit, with number values
+
+**What:** an optional `unit` on `AdminOptionType` / `AdminOptionTypeInput` (for example `GB`, `TB`,
+`إنش`, `متر`, `MP`), max length to agree. When a type has a unit:
+- its values are **numbers only** (`name_ar` like `128`, `2.5`), with 422 `VALIDATION_FAILED` under
+  `name_ar` otherwise;
+- the store and the admin show a value as "{number} {unit}". Some units are joined without a space
+  (`128GB`, `1TB`), others with one (`55 إنش`): a setting per unit, or a flag on the type, as you prefer;
+- the API returns the value's display text ready to show (for example `label`), so the web app never
+  joins number and unit itself.
+
+Plus a **migration** for the types that exist: suggest the unit from the current values (today
+"السعة" has `128GB`, `256GB`, `512GB`, `1t`; "المقاس" has `43 إنش`, `55 إنش`) without changing what
+the store shows today. A value that does not fit (like `1t`) stays as it is and is listed for the
+owner to fix.
+
+**Why:** the owner wants the unit typed once on the type, and each value to be a plain number, so the
+values stay consistent (no `1t` next to `512GB`). The type form gets a "الوحدة" field
+(«مثلاً: GB، إنش، متر»), and the cards show the unit with each value.
+
+**Where:** `src/features/admin/option-types/components/OptionTypeForm.tsx`, `ValueChips.tsx`
+(number check) and `OptionTypesList.tsx`.

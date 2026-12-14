@@ -43,7 +43,7 @@ export function typeFormToInput(form: TypeForm, fields: Iterable<TypeFormField>)
   return body as OptionTypeInput;
 }
 
-const hexPattern = /^#[0-9A-Fa-f]{6}$/;
+export const hexPattern = /^#[0-9A-Fa-f]{6}$/;
 
 /** The value form. A colour is required only for a swatch type, so the schema depends on it. */
 export function valueFormSchema(swatch: boolean) {
@@ -95,3 +95,17 @@ export function valueFormToInput(form: ValueForm, fields: Iterable<ValueFormFiel
 
 /** A type no product uses: none of its values is in a product. The server has the last word (409). */
 export const typeUnused = (type: AdminOptionType) => type.values.every((value) => (value.products_count ?? 0) === 0);
+
+/** One value as a chip in the type form: a saved value, or one queued on a new type (negative id). */
+export type Chip = { id: number; name_ar: string; color_hex: string | null; is_hidden: boolean; products_count: number };
+
+export const valueToChip = (value: AdminOptionValue): Chip => ({
+  id: value.id,
+  name_ar: value.name_ar ?? "",
+  color_hex: value.color_hex ?? null,
+  is_hidden: value.is_hidden ?? false,
+  products_count: value.products_count ?? 0,
+});
+
+/** The same value name, as the server compares them (unique Arabic name within a type). */
+export const sameValueName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();

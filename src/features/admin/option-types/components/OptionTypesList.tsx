@@ -7,9 +7,13 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, EyeOff } from "lucide-react";
 import { SortableList } from "@/components/admin/SortableList";
 import { ApiError } from "@/lib/api/errors";
+import { cn } from "@/lib/utils";
 import { useSortOptionTypes } from "../hooks";
 import type { AdminOptionType } from "../schemas";
 import { Swatch } from "./Swatch";
+
+/** Values shown on a card; the rest is a "+n" badge (owner's design). */
+const SHOWN_VALUES = 6;
 
 /**
  * The option types with their values (SRS §6.6), sorted by dragging the handle. Each card opens the
@@ -55,38 +59,51 @@ export function OptionTypesList({ types }: { types: AdminOptionType[] }) {
         items={items}
         onReorder={reorder}
         className="space-y-3"
-        itemClassName="flex items-stretch overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
+        itemClassName="flex items-stretch overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-colors hover:bg-row-hover"
         renderItem={(type, handle) => (
           <>
             {handle}
             <Link
               href={`/admin/option-types/${type.id}`}
-              className="flex min-w-0 flex-1 items-center gap-3 py-3 pe-3 hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:outline-none"
+              className="flex min-w-0 flex-1 items-center gap-3 py-3 pe-3 focus-visible:bg-row-hover focus-visible:outline-none"
             >
               <span className="min-w-0 flex-1 space-y-2">
-                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-base font-semibold">{type.name_ar}</span>
                   {type.name_en ? (
                     <span className="text-sm text-soft-foreground">
                       <bdi dir="ltr">{type.name_en}</bdi>
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">{t("missingEnglish")}</span>
+                  )}
                   <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-soft-foreground">
                     {t(`display.${type.display ?? "button"}`)}
                   </span>
                 </span>
                 {type.values.length ? (
                   <span className="flex flex-wrap gap-1.5">
-                    {type.values.map((value) => (
+                    {type.values.slice(0, SHOWN_VALUES).map((value) => (
                       <span
                         key={value.id}
-                        className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted/70 px-2.5 text-sm"
+                        className={cn(
+                          "inline-flex h-7 items-center gap-1.5 rounded-full bg-muted/70 px-2.5 text-sm",
+                          value.is_hidden && "text-soft-foreground",
+                        )}
                       >
                         <Swatch color={value.color_hex} className="size-3.5" />
                         {value.name_ar}
                         {value.is_hidden ? <EyeOff className="size-3.5 text-soft-foreground" aria-label={t("hidden")} /> : null}
                       </span>
                     ))}
+                    {type.values.length > SHOWN_VALUES ? (
+                      <span
+                        className="inline-flex h-7 items-center rounded-full bg-violet-soft px-2.5 text-sm font-semibold text-violet-ink tabular-nums"
+                        aria-label={t("moreValues", { count: type.values.length - SHOWN_VALUES })}
+                      >
+                        <bdi dir="ltr">+{type.values.length - SHOWN_VALUES}</bdi>
+                      </span>
+                    ) : null}
                   </span>
                 ) : (
                   <span className="block text-sm text-soft-foreground">{t("noValues")}</span>
