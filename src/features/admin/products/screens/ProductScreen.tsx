@@ -3,7 +3,7 @@ import { adminT } from "@/features/admin/i18n";
 import { ProductMoreMenu } from "../components/DeleteProduct";
 import { DuplicateProduct } from "../components/DuplicateProduct";
 import { ProductEditor } from "../components/ProductEditor";
-import { PublishBadge } from "../components/ProductRowParts";
+import { StoreStateBadge } from "../components/ProductRowParts";
 import { productAccess, productId } from "../load";
 import { getProduct, listCatalogRefs, listOptionTypeRefs } from "../services";
 
@@ -32,7 +32,7 @@ export async function ProductScreen({
         <BackLink list="/admin/products" label={t("back")} />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="min-w-0 text-2xl/8 font-semibold break-words">{product.name_ar}</h1>
-          <PublishBadge product={product} />
+          <StoreStateBadge product={product} />
           <div className="ms-auto flex items-start gap-2">
             <DuplicateProduct id={product.id} />
             {/* Owner only, and only a product no order has: the others cannot be deleted anyway (409). */}

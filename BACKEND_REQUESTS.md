@@ -23,3 +23,30 @@ every tab.
 
 **Where:** `src/features/admin/traders/components/TradersTable.tsx` (columns),
 `src/features/admin/traders/screens/TradersScreen.tsx` (tab counts).
+
+## 2. Products list: the wholesale price next to the retail price
+
+**What:** `GET /admin/products` (`AdminProductListItem`) has `display_retail_price` only. Add
+`display_wholesale_price` (Money, nullable): the wholesale price actually applied to the same variant
+(`effective_wholesale_price`: the manual one or the category's percentage). Owner only
+(`prices.manage`), dropped for staff like the other wholesale fields (SRS §6.1).
+
+**Why:** the owner wants the price column to show "retail $X" and, under it, "wholesale $Y" (or "—").
+
+**Where:** `src/features/admin/products/components/QuickPrice.tsx`.
+
+## 3. Products list: actions on several products at once
+
+**What:** one call for many products, with a list of ids, for example:
+- `PATCH /admin/products/visibility` `{ids: [..], is_visible}` (products.manage);
+- `PATCH /admin/products/category` `{ids: [..], category_id}` (products.manage, a leaf category);
+- `DELETE /admin/products` `{ids: [..]}` (catalog.delete, owner only). A product that is in an order
+  cannot be deleted (409 `IN_USE` today): say which ids were not deleted, e.g. in `details`.
+
+The response says how many changed. One audit entry per product, as for single changes.
+
+**Why:** the owner wants a checkbox on each row and in the header. When products are picked, a bar
+shows above the table: "n selected · hide · show · change category · delete". Sending one request per
+product would be slow, could half-fail, and spreads one action over many audit entries.
+
+**Where:** `src/features/admin/products/components/ProductsTable.tsx`.
