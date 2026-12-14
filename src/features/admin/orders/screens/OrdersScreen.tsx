@@ -10,6 +10,7 @@ import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getAllGovernorates } from "@/features/locations/services";
 import { ListPagination } from "@/components/admin/ListPagination";
 import { isApiError } from "@/lib/api/errors";
+import { damascusDays } from "@/lib/format";
 import { OrdersFilters } from "../components/OrdersFilters";
 import { OrdersTable } from "../components/OrdersTable";
 import { StatusSet, StatusTabs } from "../components/StatusTabs";
@@ -108,12 +109,6 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
       <ListPagination meta={orders.meta} href={(page) => ordersHref({ ...usedQuery, page })} />
     </div>
   );
-}
-
-/** Today and the first of the month as Damascus days (the API's dates are Damascus days). */
-function damascusDays() {
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  return { day, monthStart: `${day.slice(0, 8)}01` };
 }
 
 /** The four figures over the list: waiting for confirmation (its tab), today, this month, cancelled this month. */

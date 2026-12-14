@@ -5,43 +5,50 @@ import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
 
-/** The traders page's tabs: pending is its default tab (no status in the URL). */
+/** The traders page opens on its pending tab (no status in the URL). */
 const PENDING_TRADERS = "/admin/traders";
-const APPROVED_TRADERS = "/admin/traders?status=approved";
 
 /**
- * Over the customers list (owner's design): the total, and for an admin with traders.manage the
- * traders waiting for approval (amber when there are some) and the approved ones, each opening its
- * list; then a bar while traders wait. Counts come from the API. `traders` is null without the ability.
+ * Over the customers list (owner's design): all accounts, the ones who signed up this month (opens the
+ * list filtered to them), and, for an admin with traders.manage, the traders waiting for approval
+ * (amber when there are some); then a bar while traders wait. Counts come from the API.
+ * `pending` is null without the ability.
  */
-export function CustomersOverview({ total, traders }: { total: number; traders: { pending: number; approved: number } | null }) {
+export function CustomersOverview({
+  total,
+  newThisMonth,
+  newHref,
+  pending,
+}: {
+  total: number;
+  newThisMonth: number;
+  newHref: string;
+  pending: number | null;
+}) {
   const t = adminT("Customers");
-  const pending = traders?.pending ?? 0;
 
   return (
     <>
-      <ul className="stagger grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <li className="col-span-2 lg:col-span-1">
+      <ul className={cn("stagger grid grid-cols-2 gap-3", pending === null ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
+        <li className={cn(pending !== null && "col-span-2 lg:col-span-1")}>
           <StatCard label={t("stats.total")} value={total} href="/admin/customers" />
         </li>
-        {traders ? (
-          <>
-            <li>
-              <StatCard
-                label={t("stats.pending")}
-                value={pending}
-                valueClassName={pending > 0 ? "text-warning" : undefined}
-                href={PENDING_TRADERS}
-              />
-            </li>
-            <li>
-              <StatCard label={t("stats.approved")} value={traders.approved} href={APPROVED_TRADERS} />
-            </li>
-          </>
+        {pending !== null ? (
+          <li>
+            <StatCard
+              label={t("stats.pending")}
+              value={pending}
+              valueClassName={pending > 0 ? "text-warning" : undefined}
+              href={PENDING_TRADERS}
+            />
+          </li>
         ) : null}
+        <li>
+          <StatCard label={t("stats.new")} value={newThisMonth} href={newHref} />
+        </li>
       </ul>
 
-      {pending > 0 ? (
+      {pending ? (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-notice-line bg-notice px-4 py-3">
           <Hourglass className="size-5 shrink-0 text-warning" aria-hidden />
           <p className="flex-1 font-semibold text-warning">{t("pendingBar", { count: pending })}</p>

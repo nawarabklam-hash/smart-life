@@ -101,3 +101,9 @@ export function formatDateRange(from: string, to: string): string {
 export function formatPct(value: string): string {
   return `${value.includes(".") ? value.replace(/\.?0+$/, "") : value}%`;
 }
+
+/** Today and the first of the month as Damascus days (`Y-m-d`), the days the API's date filters use. */
+export function damascusDays(): { day: string; monthStart: string } {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return { day, monthStart: `${day.slice(0, 8)}01` };
+}
