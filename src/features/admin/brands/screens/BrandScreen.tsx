@@ -4,7 +4,6 @@ import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { adminT } from "@/features/admin/i18n";
-import { env } from "@/lib/env";
 import { BrandForm } from "../components/BrandForm";
 import { DeleteBrandCard } from "../components/DeleteBrand";
 import { brandAccess, brandId } from "../load";
@@ -46,7 +45,7 @@ export async function BrandScreen({ params }: { params: Promise<{ id: string }> 
           </>
         }
       />
-      <BrandForm brand={brand} siteUrl={env.NEXT_PUBLIC_SITE_URL} />
+      <BrandForm brand={brand} />
       {canDelete ? <DeleteBrandCard id={brand.id} name={brand.name_ar ?? ""} productsCount={count} /> : null}
     </div>
   );

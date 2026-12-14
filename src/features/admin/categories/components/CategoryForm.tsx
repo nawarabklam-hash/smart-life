@@ -35,7 +35,7 @@ import {
 
 /**
  * Create or edit a category (SRS §6.6), owner's design: names and link (the link follows the English
- * name on a new category, with the store address under it), picture, place and the store switch,
+ * name on a new category), picture, place and the store switch,
  * wholesale (owner), SEO folded with length counters, and a save bar fixed at the bottom.
  * New: POST, then the category's page. Edit: PATCH with only the fields that changed; a changed
  * wholesale % asks first. The wholesale group shows only with prices.manage, and its fields are never
@@ -46,14 +46,11 @@ export function CategoryForm({
   tree,
   parentId,
   canPrices,
-  siteUrl,
 }: {
   category?: AdminCategory;
   tree: AdminCategory[];
   parentId?: number;
   canPrices: boolean;
-  /** The store's address (NEXT_PUBLIC_SITE_URL), for the full link under the slug. */
-  siteUrl: string;
 }) {
   const t = useTranslations("Categories.form");
   const router = useRouter();
@@ -140,8 +137,6 @@ export function CategoryForm({
   }
 
   const watched = useWatch({ control: form.control });
-  const slugValue = watched.slug?.trim() || slugFrom(watched.name_en ?? "", 140) || "…";
-  const storeUrl = `${siteUrl.replace(/\/+$/, "")}/ar/c/${slugValue}`;
 
   const text = (field: CategoryFormField, options: { ltr?: boolean; max: number; required?: boolean; limit?: number }) => (
     <Field data-invalid={!!message(field)}>
@@ -209,11 +204,6 @@ export function CategoryForm({
             aria-invalid={!!message("slug")}
             {...form.register("slug", { onChange: () => setSlugTouched(true) })}
           />
-          <FieldDescription>
-            <bdi dir="ltr" className="break-all">
-              {storeUrl}
-            </bdi>
-          </FieldDescription>
           <FieldDescription>{category ? t("slugEditHint") : t("slugNewHint")}</FieldDescription>
           <FieldError errors={message("slug")} />
         </Field>
