@@ -14,7 +14,7 @@ export function Thumb({ src, className }: { src: string | undefined; className?:
 
   if (!src || failed) {
     return (
-      <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted", className)}>
+      <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-input bg-muted", className)}>
         <Package className="size-6 text-muted-foreground" aria-hidden />
       </span>
     );
