@@ -39,7 +39,7 @@ import {
   type PageKey,
   type StoreSettings,
 } from "../schemas";
-import { FooterPreview, LinkCard, StatusCard } from "./PageSide";
+import { FooterPreview, StatusCard } from "./PageSide";
 import { SocialIcon } from "./SocialIcon";
 
 type Lang = "ar" | "en";
@@ -49,7 +49,7 @@ const contactFields = ["phone", "whatsapp", "email", "address_ar", "address_en"]
 /**
  * Edit one static page (SRS §6.11), owner's design: the content on the main side, one language at a
  * time ("عربي / English", an orange dot when the English is empty); on the side, the page's state,
- * its link in the store and the search engine fields (folded, with counters and a Google preview).
+ * and the search engine fields (folded, with counters and a Google preview).
  * The save bar stays at the bottom; leaving with unsaved changes asks first.
  *
  * Per page: "about" counts words and has its own hint; "warranty" and "terms" start from a ready
@@ -61,15 +61,11 @@ export function PageForm({
   page,
   pageKey,
   store,
-  storeUrl,
-  storePath,
 }: {
   page: AdminPage;
   pageKey: PageKey;
   /** The contact information: only for the contact page, and only for the owner. */
   store: StoreSettings | null;
-  storeUrl: string;
-  storePath: string;
 }) {
   const t = useTranslations("Pages.form");
   const router = useRouter();
@@ -292,7 +288,6 @@ export function PageForm({
       <aside className="grid min-w-0 gap-5">
         {isContact && store ? <FooterPreview contact={contact} /> : null}
         <StatusCard shown={shown} contact={isContact} updated={page.updated_at ? formatDateTime(page.updated_at) : undefined} />
-        <LinkCard path={storePath} url={storeUrl} />
         <details open={seoOpen} onToggle={(event) => setSeoOpen(event.currentTarget.open)} className={foldClass}>
           <summary className={foldSummaryClass}>
             <GroupIcon icon={Search} />
@@ -307,7 +302,6 @@ export function PageForm({
             <SeoField form={form} field="seo_desc_en" limit={SEO_DESC_LIMIT} id={id} message={message} long />
             <GooglePreview
               title={values.seo_title_ar?.trim() || values.title_ar?.trim() || ""}
-              url={storeUrl}
               description={values.seo_desc_ar?.trim() ?? ""}
             />
             <FieldDescription>{t("seoEmpty")}</FieldDescription>
@@ -543,15 +537,12 @@ function SeoField({
   );
 }
 
-/** Roughly how Google shows the Arabic page: link, title, description. */
-function GooglePreview({ title, url, description }: { title: string; url: string; description: string }) {
+/** Roughly how Google shows the Arabic page: title and description (no link line: owner, 2026-12-14). */
+function GooglePreview({ title, description }: { title: string; description: string }) {
   const t = useTranslations("Pages.form");
   return (
     <div className="grid gap-1 rounded-lg bg-muted/60 p-3">
       <p className="text-xs font-medium text-soft-foreground">{t("googlePreview")}</p>
-      <bdi dir="ltr" className="truncate text-xs text-soft-foreground">
-        {url}
-      </bdi>
       <p className="line-clamp-1 text-base text-info">{title}</p>
       {description ? <p className="line-clamp-2 text-[0.8125rem] text-chip-ink">{description}</p> : null}
     </div>

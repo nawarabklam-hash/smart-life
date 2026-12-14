@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, CircleDot, Copy, Link2, Mail, MapPin, MessageCircle, Phone, PanelBottom } from "lucide-react";
+import { CircleDot, Mail, MapPin, MessageCircle, Phone, PanelBottom } from "lucide-react";
 import { GroupHead } from "@/components/admin/GroupHead";
 import { Badge } from "@/components/admin/Badge";
 import { cn } from "@/lib/utils";
@@ -28,36 +27,6 @@ export function StatusCard({ shown, contact, updated }: { shown: boolean; contac
       </div>
       {shown ? null : <p className="text-[0.8125rem] text-soft-foreground">{contact ? t("emptyHintContact") : t("emptyHint")}</p>}
       <p className="text-xs text-soft-foreground">{updated ? t("updated", { date: updated }) : t("neverSaved")}</p>
-    </section>
-  );
-}
-
-/** "Page link": the page's path in the store, left to right, and a button that copies the full link. */
-export function LinkCard({ path, url }: { path: string; url: string }) {
-  const t = useTranslations("Pages.form.link");
-  const [copied, setCopied] = useState(false);
-  return (
-    <section className={card} aria-labelledby="page-link">
-      <GroupHead icon={Link2} id="page-link" title={t("title")} />
-      <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2">
-        <bdi dir="ltr" className="min-w-0 flex-1 truncate font-mono text-sm">
-          {path}
-        </bdi>
-        <button
-          type="button"
-          onClick={() => {
-            void navigator.clipboard.writeText(url).then(() => {
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 2000);
-            });
-          }}
-          aria-label={t("copy")}
-          className="flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-card px-2.5 text-sm font-medium text-sec-solid ring-1 ring-line hover:bg-sec-tint focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-          <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
-        </button>
-      </div>
     </section>
   );
 }
