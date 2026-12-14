@@ -9,6 +9,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useReceiptUrl } from "../hooks";
 import type { ReceiptView } from "../schemas";
+import { Section } from "./OrderSection";
 
 const statusTone: Record<ReceiptView["status"], string> = {
   pending: "bg-warning-soft text-warning",
@@ -26,22 +27,17 @@ export function ReceiptsSection({ orderId, receipts }: { orderId: number; receip
   const [open, setOpen] = useState<ReceiptView | null>(null);
 
   return (
-    <section className="rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5">
-      <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
-        <ReceiptText className="size-5 text-primary" aria-hidden />
-        {t("title")}
-      </h2>
-
+    <Section title={t("title")} icon={ReceiptText}>
       {receipts.length === 0 ? (
-        <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
+        <p className="rounded-lg bg-page px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
       ) : (
         <ol className="space-y-2.5">
           {receipts.map((receipt, index) => (
-            <li key={receipt.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/60 px-3 py-2.5">
+            <li key={receipt.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-page px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-medium">
                   {t("label", { n: index + 1 })}
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", statusTone[receipt.status])}>
+                  <span className={cn("rounded-full px-2 py-[3px] text-xs/[1.4] font-semibold", statusTone[receipt.status])}>
                     {t(`status.${receipt.status}`)}
                   </span>
                 </p>
@@ -50,7 +46,7 @@ export function ReceiptsSection({ orderId, receipts }: { orderId: number; receip
                   <p className="mt-1 text-sm text-danger">{t("rejectReason", { reason: receipt.reject_reason })}</p>
                 ) : null}
               </div>
-              <Button variant="outline" className="h-10 gap-1.5 rounded-lg bg-background px-3" onClick={() => setOpen(receipt)}>
+              <Button variant="outline" className="h-10 gap-1.5 rounded-lg bg-card px-3" onClick={() => setOpen(receipt)}>
                 <Eye className="size-4" aria-hidden />
                 {t("view")}
               </Button>
@@ -68,7 +64,7 @@ export function ReceiptsSection({ orderId, receipts }: { orderId: number; receip
           />
         ) : null}
       </Dialog>
-    </section>
+    </Section>
   );
 }
 

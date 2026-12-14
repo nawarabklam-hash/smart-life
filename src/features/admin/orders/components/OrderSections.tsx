@@ -7,13 +7,15 @@ import {
   Package,
   Phone,
   Printer,
+  ReceiptText,
   ShieldAlert,
   StickyNote,
   Truck,
   UserRound,
-  type LucideIcon,
 } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { InitialAvatar } from "@/components/admin/InitialAvatar";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { formatDateTime, formatPrice, formatRate } from "@/lib/format";
@@ -23,33 +25,11 @@ import { AddNoteForm } from "./AddNoteForm";
 import { Thumb } from "@/components/admin/Thumb";
 import { OrderActions } from "./OrderActions";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
+import { Section } from "./OrderSection";
 import { Syp } from "./Syp";
 
 type Order = AdminOrderDetail;
 type TimelineEntry = NonNullable<Order["admin_timeline"]>[number];
-
-/** A titled block of the order page. */
-export function Section({
-  title,
-  icon: Icon,
-  children,
-  className,
-}: {
-  title: string;
-  icon: LucideIcon;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section className={cn("rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5", className)}>
-      <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
-        <Icon className="size-5 text-primary" aria-hidden />
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 /** Order number, status, type, payment and date; plus the warnings that must be seen first. */
 export function OrderHeader({ order }: { order: Order }) {
@@ -57,32 +37,38 @@ export function OrderHeader({ order }: { order: Order }) {
   const tOrders = adminT("Orders");
 
   return (
-    <header className="space-y-3">
-      <BackLink list="/admin/orders" label={t("back")} />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl/8 font-semibold">
-          <bdi dir="ltr" className="font-mono">
+    <div className="space-y-3">
+      <PageHeader
+        back={<BackLink list="/admin/orders" label={t("back")} />}
+        icon={ReceiptText}
+        tone="blue"
+        title={
+          <bdi dir="ltr" className="tabular-nums">
             {order.number}
           </bdi>
-        </h1>
-        <OrderStatusBadge status={order.status} className="h-7 px-3 text-sm/none" />
-        {/* The A5 delivery slip opens in its own tab, so the order page stays where it was. */}
-        <Link
-          href={`/admin/orders/${order.id}/print`}
-          target="_blank"
-          className={cn(buttonVariants({ variant: "outline" }), "ms-auto h-9 gap-1.5 rounded-lg px-3")}
-        >
-          <Printer className="size-4" aria-hidden />
-          {adminT("Order.print")("button")}
-        </Link>
-      </div>
-      <p className="flex flex-wrap gap-x-2 text-sm text-soft-foreground">
-        <span>{tOrders(`type.${order.type}`)}</span>
-        <span aria-hidden>·</span>
-        <span>{tOrders(`payment.${order.payment_method}`)}</span>
-        <span aria-hidden>·</span>
-        <span>{t("submittedAt", { date: formatDateTime(order.submitted_at) })}</span>
-      </p>
+        }
+        meta={<OrderStatusBadge status={order.status} className="px-3 py-1 text-sm/[1.4]" />}
+        description={
+          <span className="flex flex-wrap gap-x-2">
+            <span>{tOrders(`type.${order.type}`)}</span>
+            <span aria-hidden>·</span>
+            <span>{tOrders(`payment.${order.payment_method}`)}</span>
+            <span aria-hidden>·</span>
+            <span className="whitespace-nowrap">{t("submittedAt", { date: formatDateTime(order.submitted_at) })}</span>
+          </span>
+        }
+        actions={
+          // The A5 delivery slip opens in its own tab, so the order page stays where it was.
+          <Link
+            href={`/admin/orders/${order.id}/print`}
+            target="_blank"
+            className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 rounded-lg bg-card px-4")}
+          >
+            <Printer className="size-4" aria-hidden />
+            {adminT("Order.print")("button")}
+          </Link>
+        }
+      />
 
       {order.is_fraud ? <Alert>{t("fraud")}</Alert> : null}
       {order.status === "CANCELLED" && order.cancel_reason ? (
@@ -106,7 +92,7 @@ export function OrderHeader({ order }: { order: Order }) {
           revert_to: order.revert_to,
         }}
       />
-    </header>
+    </div>
   );
 }
 
@@ -116,7 +102,7 @@ function Alert({ children, tone = "danger" }: { children: React.ReactNode; tone?
       role="alert"
       className={cn(
         "flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm/6 font-medium",
-        tone === "danger" ? "bg-danger-soft text-danger" : "bg-muted text-soft-foreground",
+        tone === "danger" ? "bg-danger-soft text-danger" : "border border-line bg-card text-soft-foreground",
       )}
     >
       <ShieldAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
@@ -136,7 +122,7 @@ function whatsappHref(phone: string) {
  */
 export function CustomerSection({ order, profileHref }: { order: Order; profileHref?: string }) {
   const t = adminT("Order.customer");
-  const action = cn(buttonVariants({ variant: "outline" }), "h-10 flex-1 gap-1.5 rounded-lg px-3 sm:flex-none");
+  const action = cn(buttonVariants({ variant: "outline" }), "h-10 flex-1 gap-1.5 rounded-lg bg-card px-3 sm:flex-none");
 
   return (
     <Section title={t("title")} icon={UserRound}>
@@ -146,25 +132,28 @@ export function CustomerSection({ order, profileHref }: { order: Order; profileH
           {t("blocked")}
         </p>
       ) : null}
-      <p className="font-semibold">
-        {profileHref ? (
-          <Link href={profileHref} className="text-primary hover:underline">
-            {order.customer.name}
-          </Link>
-        ) : (
-          order.customer.name
-        )}
-      </p>
-      <p className="mt-0.5 text-soft-foreground">
-        <bdi dir="ltr" className="tabular-nums">
-          {order.customer.phone}
-        </bdi>
-      </p>
-      {order.customer.email ? (
-        <p className="mt-0.5 truncate text-sm text-soft-foreground">
-          <bdi dir="ltr">{order.customer.email}</bdi>
-        </p>
-      ) : null}
+      <div className="flex items-center gap-3">
+        <InitialAvatar name={order.customer.name} className="size-10" />
+        <div className="grid min-w-0 justify-items-start">
+          <p className="max-w-full truncate text-[0.9375rem] font-semibold">
+            {profileHref ? (
+              <Link href={profileHref} className="text-primary underline-offset-4 hover:underline">
+                {order.customer.name}
+              </Link>
+            ) : (
+              order.customer.name
+            )}
+          </p>
+          <bdi dir="ltr" className="text-[0.8125rem] text-soft-foreground tabular-nums">
+            {order.customer.phone}
+          </bdi>
+          {order.customer.email ? (
+            <bdi dir="ltr" className="max-w-full truncate text-[0.8125rem] text-soft-foreground">
+              {order.customer.email}
+            </bdi>
+          ) : null}
+        </div>
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={`tel:${order.customer.phone}`} className={action}>
@@ -205,8 +194,8 @@ export function DeliverySection({ order }: { order: Order }) {
           .filter(([, value]) => Boolean(value))
           .map(([label, value]) => (
             <div key={label}>
-              <dt className="text-sm text-soft-foreground">{label}</dt>
-              <dd className="whitespace-pre-line">{value}</dd>
+              <dt className="text-[0.8125rem] text-soft-foreground">{label}</dt>
+              <dd className="font-medium whitespace-pre-line">{value}</dd>
             </div>
           ))}
       </dl>
@@ -214,7 +203,7 @@ export function DeliverySection({ order }: { order: Order }) {
         href={order.map_url}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-10 w-full gap-1.5 rounded-lg sm:w-auto sm:px-4")}
+        className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-10 w-full gap-1.5 rounded-lg bg-card sm:w-auto sm:px-4")}
       >
         <MapPin className="size-4" aria-hidden />
         {t("map")}
@@ -228,13 +217,17 @@ export function ItemsSection({ order }: { order: Order }) {
   const t = adminT("Order.items");
 
   return (
-    <Section title={t("title")} icon={Package}>
-      <ul className="divide-y">
+    <Section
+      title={t("title")}
+      icon={Package}
+      end={<span className="rounded-full bg-tab-count px-2 py-0.5 text-xs font-semibold text-chip-ink tabular-nums">{order.items.length}</span>}
+    >
+      <ul className="divide-y divide-line">
         {order.items.map((item, index) => (
           <li key={`${item.product_id ?? "deleted"}-${index}`} className="flex gap-3 py-3 first:pt-0">
             <Thumb src={item.image?.sm} />
             <div className="min-w-0 flex-1">
-              <p className="font-medium">{item.product_name || t("deleted")}</p>
+              <p className="font-semibold">{item.product_name || t("deleted")}</p>
               {item.variant_label ? <p className="text-sm text-soft-foreground">{item.variant_label}</p> : null}
               <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-soft-foreground">
                 <span dir="ltr" className="tabular-nums">
@@ -243,8 +236,8 @@ export function ItemsSection({ order }: { order: Order }) {
                 {order.type === "wholesale" ? (
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-semibold",
-                      item.price_type === "wholesale" ? "bg-brand-soft text-info" : "bg-muted text-soft-foreground",
+                      "rounded-full px-2 py-[3px] text-xs/[1.4] font-semibold",
+                      item.price_type === "wholesale" ? "bg-warning-soft text-warning" : "bg-tab-count text-chip-ink",
                     )}
                   >
                     {t(item.price_type)}
@@ -262,7 +255,7 @@ export function ItemsSection({ order }: { order: Order }) {
         ))}
       </ul>
 
-      <dl className="mt-3 space-y-1.5 border-t pt-3 text-sm">
+      <dl className="mt-3 space-y-1.5 rounded-lg bg-page p-3 text-sm sm:p-4">
         <Amount label={t("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
         {order.coupon?.code ? (
           <Amount
@@ -274,10 +267,10 @@ export function ItemsSection({ order }: { order: Order }) {
         ) : Number(order.discount_total) > 0 ? (
           <Amount label={t("discount")} value={`-${formatPrice(order.discount_total)}`} syp={order.discount_total_syp} negative />
         ) : null}
-        <div className="flex items-start justify-between pt-1.5 text-base font-semibold">
+        <div className="flex items-start justify-between border-t border-line pt-2.5 text-base font-semibold">
           <dt>{t("total")}</dt>
           <dd className="grid justify-items-end gap-0.5">
-            <span dir="ltr" className="font-latin text-lg text-primary tabular-nums">
+            <span dir="ltr" className="font-latin text-xl font-bold text-foreground tabular-nums">
               {formatPrice(order.total)}
             </span>
             <Syp value={order.total_syp} className="text-[0.9375rem] font-semibold text-foreground" />
@@ -314,19 +307,19 @@ export function TimelineSection({ order }: { order: Order }) {
 
   return (
     <Section title={t("title")} icon={History}>
-      <ol className="relative space-y-4 ps-5 before:absolute before:inset-y-1.5 before:start-1.5 before:w-px before:bg-border">
+      <ol className="relative space-y-4 ps-5 before:absolute before:inset-y-1.5 before:start-1.5 before:w-px before:bg-line">
         {entries.map((entry, index) => {
           const { actor, actor_type: actorType } = entry;
           return (
             <li key={`${entry.at}-${index}`} className="relative">
               <span
                 className={cn(
-                  "absolute -start-5 top-1.5 size-3 rounded-full ring-4 ring-background",
-                  index === entries.length - 1 ? "bg-primary" : "bg-border",
+                  "absolute -start-5 top-1.5 size-3 rounded-full ring-4 ring-card",
+                  index === entries.length - 1 ? "bg-primary" : "bg-line",
                 )}
                 aria-hidden
               />
-              <p className="font-medium">
+              <p className={cn("font-medium", index === entries.length - 1 && "font-semibold")}>
                 {entry.from_status ? t("to", { status: tStatus(entry.to_status) }) : t("created")}
               </p>
               <p className="text-sm text-soft-foreground">
@@ -351,11 +344,11 @@ export function NotesSection({ order }: { order: Order }) {
       <p className="-mt-1 mb-3 text-sm text-soft-foreground">{t("hint")}</p>
       <AddNoteForm orderId={order.id} />
       {order.notes.length === 0 ? (
-        <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
+        <p className="rounded-lg bg-page px-3 py-4 text-center text-sm text-soft-foreground">{t("empty")}</p>
       ) : (
         <ul className="space-y-3">
           {order.notes.map((note) => (
-            <li key={note.id} className="rounded-lg bg-muted/70 px-3 py-2.5">
+            <li key={note.id} className="rounded-lg bg-page px-3 py-2.5">
               <p className="whitespace-pre-line">{note.body}</p>
               <p className="mt-1 text-xs text-soft-foreground">
                 {note.author.name ?? ""} · {formatDateTime(note.created_at)}
