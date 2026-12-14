@@ -120,6 +120,8 @@
     --color-sec-icon: var(--sec-icon-dark);
     --color-info-soft: var(--info-soft);
     --color-stat-ink: var(--stat-ink);
+    /* The store footer preview (contact page): light text on stat-ink, home's light icon colour. */
+    --color-footer-ink: var(--sec-home-icon-dark);
     --color-amber: var(--amber);
     --color-green: var(--green);
     --color-red: var(--red);

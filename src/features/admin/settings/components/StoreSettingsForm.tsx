@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,15 +12,16 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ad
 import { Input } from "@/components/admin/ui/input";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useSaveStore } from "../hooks";
-import { socialNetworks, storeFormSchema, storeFormToInput, storeToForm, type StoreForm, type StoreSettings } from "../schemas";
+import { storeFormSchema, storeFormToInput, storeToForm, type StoreForm, type StoreSettings } from "../schemas";
 import { SettingsCard, failureStatus, useFieldMessage, type SaveStatus } from "./SettingsCard";
 
 /** The server's field names to this form's: map.lat → lat, social.facebook stays as is. */
 const formField = (field: string) => (field === "map.lat" ? "lat" : field === "map.lng" ? "lng" : field === "map" ? "lat" : field);
 
 /**
- * Store information (SRS §6.12): names, logo, WhatsApp and phone, address, the reply-to email, the
- * shop's place on the map and the social links. Saved whole with PUT /admin/settings/store.
+ * Store information (SRS §6.12): the names and the logo. The contact information of the same group
+ * (WhatsApp, phone, email, address, social links) is edited on the contact page (owner, 2026-12-14);
+ * it still travels with this form unchanged, as PUT /admin/settings/store replaces the whole group.
  */
 export function StoreSettingsForm({ store }: { store: StoreSettings }) {
   const t = useTranslations("Settings");
@@ -54,7 +56,7 @@ export function StoreSettingsForm({ store }: { store: StoreSettings }) {
   });
 
   const text = (
-    field: "name_ar" | "name_en" | "whatsapp" | "phone" | "email" | "address_ar" | "address_en" | "lat" | "lng",
+    field: "name_ar" | "name_en",
     options: { ltr?: boolean; maxLength?: number; hint?: string; inputMode?: "numeric" | "decimal" | "email" | "tel"; label?: string } = {},
   ) => {
     const error = fieldMessage(errors[field]);
@@ -107,50 +109,12 @@ export function StoreSettingsForm({ store }: { store: StoreSettings }) {
           />
         )}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
-        {text("whatsapp", { ltr: true, inputMode: "numeric", maxLength: 15, hint: t("store.whatsappHint") })}
-        {text("phone", { ltr: true, inputMode: "tel", maxLength: 30 })}
-      </div>
-      {text("email", { ltr: true, inputMode: "email", maxLength: 190, hint: t("store.emailHint") })}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {text("address_ar", { maxLength: 255 })}
-        {text("address_en", { ltr: true, maxLength: 255 })}
-      </div>
-      <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium">{t("store.map")}</legend>
-        <div className="grid grid-cols-2 gap-4">
-          {text("lat", { ltr: true, inputMode: "decimal", label: t("store.lat") })}
-          {text("lng", { ltr: true, inputMode: "decimal", label: t("store.lng") })}
-        </div>
-        <p className="text-sm text-soft-foreground">{t("store.mapHint")}</p>
-      </fieldset>
-      <fieldset className="grid gap-3">
-        <legend className="mb-1 text-sm font-medium">{t("store.social")}</legend>
-        <p className="-mt-1 text-sm text-soft-foreground">{t("store.socialHint")}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {socialNetworks.map((network) => {
-            const error = fieldMessage(errors.social?.[network]);
-            return (
-              <Field key={network} data-invalid={!!error}>
-                <FieldLabel htmlFor={id(network)}>{t(`store.networks.${network}`)}</FieldLabel>
-                <Input
-                  id={id(network)}
-                  dir="ltr"
-                  type="url"
-                  inputMode="url"
-                  autoComplete="off"
-                  maxLength={255}
-                  placeholder="https://"
-                  className={formInputClass}
-                  aria-invalid={!!error}
-                  {...form.register(`social.${network}`)}
-                />
-                <FieldError errors={error} />
-              </Field>
-            );
-          })}
-        </div>
-      </fieldset>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-info-soft px-3 py-2.5 text-sm/6 text-info">
+        {t("store.contactMoved")}
+        <Link href="/admin/content/pages/contact" className="font-semibold underline underline-offset-2">
+          {t("store.contactLink")}
+        </Link>
+      </p>
     </SettingsCard>
   );
 }
