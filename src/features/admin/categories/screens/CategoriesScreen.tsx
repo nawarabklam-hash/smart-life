@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { FolderTree, Plus } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
@@ -12,28 +14,25 @@ export async function CategoriesScreen() {
   const t = adminT("Categories");
   const { token } = await categoryAccess();
   const tree = await listCategoryTree(token);
+  const total = tree.reduce((sum, top) => sum + 1 + (top.children?.length ?? 0), 0);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl/8 font-semibold">{t("title")}</h1>
+    <div data-page="themed" className="animate-page-in mx-auto max-w-4xl space-y-5">
+      <PageHeader
+        icon={FolderTree}
+        tone="violet"
+        title={t("title")}
+        description={tree.length > 0 ? t("intro") : undefined}
+        meta={<span className="text-sm text-soft-foreground tabular-nums">{t("count", { count: total })}</span>}
+        actions={
           <Link href="/admin/categories/new" className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
             <Plus className="size-4.5" aria-hidden />
             {t("new")}
           </Link>
-        </div>
-        {tree.length > 0 ? <p className="text-sm text-soft-foreground">{t("sortHint")}</p> : null}
-      </header>
+        }
+      />
 
-      {tree.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl bg-muted/60 px-4 py-12 text-center">
-          <FolderTree className="size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-3 text-soft-foreground">{t("empty")}</p>
-        </div>
-      ) : (
-        <CategoryTree tree={tree} />
-      )}
+      {tree.length === 0 ? <EmptyState icon={FolderTree} tone="violet" title={t("empty")} /> : <CategoryTree tree={tree} />}
     </div>
   );
 }

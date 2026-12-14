@@ -82,3 +82,19 @@ Contract changes we need:
 
 **Where:** `src/features/admin/products/components/ProductRowParts.tsx` (stock column) and the product's
 variants table.
+
+## 5. Products list: filtering by a parent category returns nothing
+
+**What:** in `GET /admin/categories` a parent's `products_count` adds up its children
+(`CategoryService.php:172`): "موبايلات" shows 11 (iPhone 5 + Samsung 5 + Xiaomi 1). But
+`GET /admin/products?category_id=1` returns 0, because the filter matches the exact category only
+(`ProductService.php:115`, `where('category_id', ...)`), and products always sit in a leaf category.
+
+Please make `category_id` on `/admin/products` include the children of a parent category, so it
+matches the count, and write it in the contract. A leaf category stays as today.
+
+**Why:** the owner picks "موبايلات" in the products filter (or clicks its count on the categories page)
+and gets "no products" while it has 11.
+
+**Where:** `src/features/admin/products/components/ProductsFilters.tsx` and the product count link in
+`src/features/admin/categories/components/CategoryTree.tsx`.
