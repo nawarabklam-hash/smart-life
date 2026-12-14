@@ -86,6 +86,13 @@ export function useBlockOrderCustomer(userId: number) {
   });
 }
 
+/** POST /admin/orders/{id}/unmark-fraud (REQ9, owner): no body; the order comes back with is_fraud false. */
+export function useUnmarkFraud(orderId: number) {
+  return useMutation({
+    mutationFn: () => clientFetch<ItemResponse<AdminOrderDetail>>({ bff: "/api/admin", path: `/orders/${orderId}/unmark-fraud`, method: "POST" }),
+  });
+}
+
 /** POST /admin/orders/{id}/notes: a staff-only note (SRS §6.4). */
 export function useAddOrderNote(orderId: number) {
   return useMutation({

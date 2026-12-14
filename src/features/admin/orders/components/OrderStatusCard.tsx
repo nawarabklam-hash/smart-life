@@ -11,6 +11,7 @@ import { Button } from "@/components/admin/ui/button";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { isApiError } from "@/lib/api/errors";
 import { useBlockOrderCustomer } from "../hooks";
+import { UnmarkFraudButton } from "./UnmarkFraudButton";
 import type { OrderStatus } from "../schemas";
 
 /**
@@ -27,6 +28,8 @@ export function OrderStatusCard({
   reason,
   userId,
   canBlock,
+  canUnmark,
+  orderId,
 }: {
   status: OrderStatus;
   isFraud: boolean;
@@ -37,6 +40,9 @@ export function OrderStatusCard({
   reason: string | null | undefined;
   userId: number;
   canBlock: boolean;
+  /** `available_actions` has `unmark_fraud` (owner, marked order). */
+  canUnmark: boolean;
+  orderId: number;
 }) {
   const t = useTranslations("Order.statusCard");
   const router = useRouter();
@@ -64,54 +70,59 @@ export function OrderStatusCard({
         {isFraud && fraudLine ? <p className="text-danger">{fraudLine}</p> : null}
       </div>
 
-      {canBlock ? (
-        <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-9 gap-1.5 rounded-lg border-danger/40 bg-card px-3 text-danger hover:bg-danger-soft hover:text-danger"
-            onClick={() => {
-              setError(undefined);
-              setOpen(true);
-            }}
-          >
-            <Ban className="size-4" aria-hidden />
-            {t("block")}
-          </Button>
-          {open ? (
-            <ReasonDialog
-              title={t("blockTitle")}
-              description={t("blockText")}
-              label={t("blockReason")}
-              submitLabel={t("block")}
-              destructive
-              busy={busy}
-              error={error}
-              onSubmit={(value, setFieldError) =>
-                block.mutate(value, {
-                  onSuccess: () => {
-                    toast.show({ kind: "success", text: t("blocked") });
-                    startRefresh(() => {
-                      setOpen(false);
-                      router.refresh();
-                    });
-                  },
-                  onError: (cause) => {
-                    if (isApiError(cause)) {
-                      const message = cause.fieldErrors.reason?.[0];
-                      if (message && setFieldError("reason", message)) return;
-                      setError(cause.message || t("error"));
-                      if (cause.status === 409) startRefresh(() => router.refresh());
-                      return;
-                    }
-                    setError(t("error"));
-                  },
-                })
-              }
-            />
+      {canUnmark || canBlock ? (
+        <div className="flex flex-wrap gap-2">
+          {canUnmark ? <UnmarkFraudButton orderId={orderId} /> : null}
+          {canBlock ? (
+            <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 rounded-lg border-danger/40 bg-card px-3 text-danger hover:bg-danger-soft hover:text-danger"
+                onClick={() => {
+                  setError(undefined);
+                  setOpen(true);
+                }}
+              >
+                <Ban className="size-4" aria-hidden />
+                {t("block")}
+              </Button>
+              {open ? (
+                <ReasonDialog
+                  title={t("blockTitle")}
+                  description={t("blockText")}
+                  label={t("blockReason")}
+                  submitLabel={t("block")}
+                  destructive
+                  busy={busy}
+                  error={error}
+                  onSubmit={(value, setFieldError) =>
+                    block.mutate(value, {
+                      onSuccess: () => {
+                        toast.show({ kind: "success", text: t("blocked") });
+                        startRefresh(() => {
+                          setOpen(false);
+                          router.refresh();
+                        });
+                      },
+                      onError: (cause) => {
+                        if (isApiError(cause)) {
+                          const message = cause.fieldErrors.reason?.[0];
+                          if (message && setFieldError("reason", message)) return;
+                          setError(cause.message || t("error"));
+                          if (cause.status === 409) startRefresh(() => router.refresh());
+                          return;
+                        }
+                        setError(t("error"));
+                      },
+                    })
+                  }
+                />
+              ) : null}
+            </Dialog>
           ) : null}
-        </Dialog>
+        </div>
       ) : null}
     </div>
   );

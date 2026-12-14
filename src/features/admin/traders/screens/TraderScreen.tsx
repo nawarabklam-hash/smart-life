@@ -75,21 +75,12 @@ export async function TraderScreen({
         <TraderActions id={trader.id} shop={trader.shop_name} status={trader.status} />
       </header>
 
-      {trader.phone_matches_blocked || trader.user_status === "blocked" ? (
-        <div role="note" className="space-y-1 rounded-xl bg-danger-soft px-4 py-3 text-sm/6 font-medium text-danger">
-          {trader.user_status === "blocked" ? (
-            <p className="flex items-start gap-2">
-              <ShieldAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
-              {t("accountBlocked")}
-            </p>
-          ) : null}
-          {trader.phone_matches_blocked ? (
-            <p className="flex items-start gap-2">
-              <ShieldAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
-              {t("phoneBlocked")}
-            </p>
-          ) : null}
-        </div>
+      {/* A blocked account. (phone_matches_blocked is always false since one phone = one account, REQ9.) */}
+      {trader.user_status === "blocked" ? (
+        <p role="note" className="flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm/6 font-medium text-danger">
+          <ShieldAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
+          {t("accountBlocked")}
+        </p>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[22rem_minmax(0,1fr)]">

@@ -81,6 +81,8 @@ export function OrderHeader({ order }: { order: Order }) {
           reason={order.cancel_reason}
           userId={order.user_id}
           canBlock={order.available_actions.includes("block_customer")}
+          canUnmark={order.available_actions.includes("unmark_fraud")}
+          orderId={order.id}
         />
       ) : order.is_fraud ? (
         <Alert>{t("fraud")}</Alert>

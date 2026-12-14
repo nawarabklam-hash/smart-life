@@ -8,7 +8,15 @@ import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
-import { accountStatuses, customersHref, customerTypes, type CustomersQuery } from "../schemas";
+import {
+  DEFAULT_CUSTOMER_SORT,
+  accountStatuses,
+  customerSorts,
+  customersHref,
+  customerTypes,
+  type CustomerSort,
+  type CustomersQuery,
+} from "../schemas";
 
 const selectClass = "w-full sm:w-40 [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-card";
 
@@ -89,6 +97,25 @@ export function CustomersFilters({ query }: { query: CustomersQuery }) {
           ))}
         </NativeSelect>
       </label>
+      {/* Phones and tablets have no column headers to click: the same server sort as a menu. */}
+      <label className="min-w-0 flex-1 basis-full sm:flex-none sm:basis-auto lg:hidden">
+        <span className="sr-only">{t("sortLabel")}</span>
+        <NativeSelect
+          name="sort"
+          defaultValue={query.sort ?? DEFAULT_CUSTOMER_SORT}
+          onChange={(event) => go({ sort: event.target.value as CustomerSort })}
+          className={selectClass}
+        >
+          {customerSorts.map((sort) => (
+            <NativeSelectOption key={sort} value={sort}>
+              {t(`sort.${sort}`)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      {/* Kept when the form is sent without JS (Enter before the page is ready). */}
+      {query.from ? <input type="hidden" name="from" value={query.from} /> : null}
+      {query.to ? <input type="hidden" name="to" value={query.to} /> : null}
     </form>
   );
 }

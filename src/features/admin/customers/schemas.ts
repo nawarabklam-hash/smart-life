@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { components } from "@/lib/api/schema";
+import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type AdminCustomerListItem = Schemas["AdminCustomerListItem"];
@@ -18,8 +18,23 @@ export const CUSTOMERS_PER_PAGE = 25;
 export const customerTypes = ["customer", "trader"] as const satisfies readonly CustomerType[];
 export const accountStatuses = ["active", "blocked"] as const satisfies readonly AccountStatus[];
 
-/** List filters (SRS §6.7), read from the URL with the API's own param names. */
-export type CustomersQuery = { q?: string; type?: CustomerType; status?: AccountStatus; page: number };
+/** The list's sort values (REQ9): "-" is descending; the API's default is "-created" (newest first). */
+export const customerSorts = ["orders", "-orders", "total", "-total", "created", "-created"] as const satisfies readonly NonNullable<
+  paths["/admin/customers"]["get"]["parameters"]["query"]
+>["sort"][];
+export type CustomerSort = (typeof customerSorts)[number];
+export const DEFAULT_CUSTOMER_SORT: CustomerSort = "-created";
+
+/** List filters (SRS §6.7), read from the URL with the API's own param names. `from` / `to`: sign-up days. */
+export type CustomersQuery = {
+  q?: string;
+  type?: CustomerType;
+  status?: AccountStatus;
+  sort?: CustomerSort;
+  from?: string;
+  to?: string;
+  page: number;
+};
 
 export function parseCustomersQuery(searchParams: Record<string, string | string[] | undefined>): CustomersQuery {
   const first = (key: string) => {
@@ -30,6 +45,9 @@ export function parseCustomersQuery(searchParams: Record<string, string | string
     q: z.string().trim().min(1).max(100).optional().catch(undefined).parse(first("q")),
     type: z.enum(customerTypes).optional().catch(undefined).parse(first("type")),
     status: z.enum(accountStatuses).optional().catch(undefined).parse(first("status")),
+    sort: z.enum(customerSorts).optional().catch(undefined).parse(first("sort")),
+    from: z.iso.date().optional().catch(undefined).parse(first("from")),
+    to: z.iso.date().optional().catch(undefined).parse(first("to")),
     page: z.coerce.number().int().min(1).catch(1).parse(first("page") ?? 1),
   };
 }
@@ -40,6 +58,9 @@ export function customersHref(query: Partial<CustomersQuery>): string {
   if (query.q) params.set("q", query.q);
   if (query.type) params.set("type", query.type);
   if (query.status) params.set("status", query.status);
+  if (query.sort && query.sort !== DEFAULT_CUSTOMER_SORT) params.set("sort", query.sort);
+  if (query.from) params.set("from", query.from);
+  if (query.to) params.set("to", query.to);
   if (query.page && query.page > 1) params.set("page", String(query.page));
   const search = params.toString();
   return search ? `/admin/customers?${search}` : "/admin/customers";

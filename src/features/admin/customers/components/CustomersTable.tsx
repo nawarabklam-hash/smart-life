@@ -8,11 +8,20 @@ import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import { formatCount, formatDate, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { customerHref, type AdminCustomerListItem } from "../schemas";
+import { customerHref, type AdminCustomerListItem, type CustomersQuery } from "../schemas";
 import { AccountStatusBadge, TypeBadge } from "./CustomerBadges";
+import { SortHeader, currentSort } from "./SortHeader";
 import { TraderDecision } from "./TraderDecision";
 
 const column = createColumnHelper<AdminCustomerListItem>();
+
+/** Which column the list is sorted by, for screen readers. */
+const sortColumn: Record<string, string> = { orders_count: "orders", confirmed_total: "total", created_at: "created" };
+function ariaSort(columnId: string, sort: string): "ascending" | "descending" | undefined {
+  const key = sortColumn[columnId];
+  if (!key || sort.replace("-", "") !== key) return undefined;
+  return sort.startsWith("-") ? "descending" : "ascending";
+}
 
 /** A zero shows as a quiet dash (owner's choice): nothing bought, nothing ordered. */
 function None() {
@@ -62,7 +71,15 @@ function NameCell({ customer }: { customer: AdminCustomerListItem }) {
  * confirmed purchases and sign-up date; "blocked" beside the name, no status column. A table from `lg`,
  * cards below; both read the same TanStack Table rows. The whole row opens the customer.
  */
-export function CustomersTable({ customers, canTraders = false }: { customers: AdminCustomerListItem[]; canTraders?: boolean }) {
+export function CustomersTable({
+  customers,
+  query,
+  canTraders = false,
+}: {
+  customers: AdminCustomerListItem[];
+  query: CustomersQuery;
+  canTraders?: boolean;
+}) {
   "use no memo";
   const t = useTranslations("Customers");
   const router = useRouter();
@@ -70,10 +87,10 @@ export function CustomersTable({ customers, canTraders = false }: { customers: A
   const columns = [
     column.accessor("name", { header: t("column.name"), cell: (c) => <NameCell customer={c.row.original} /> }),
     column.display({ id: "type", header: t("column.type"), cell: (c) => <TypeBadge customer={c.row.original} /> }),
-    column.accessor("orders_count", { header: t("column.orders"), cell: (c) => <Orders count={c.getValue()} /> }),
-    column.accessor("confirmed_total", { header: t("column.total"), cell: (c) => <Total value={c.getValue()} /> }),
+    column.accessor("orders_count", { header: () => <SortHeader label={t("column.orders")} sortKey="orders" query={query} />, cell: (c) => <Orders count={c.getValue()} /> }),
+    column.accessor("confirmed_total", { header: () => <SortHeader label={t("column.total")} sortKey="total" query={query} />, cell: (c) => <Total value={c.getValue()} /> }),
     column.accessor("created_at", {
-      header: t("column.created"),
+      header: () => <SortHeader label={t("column.created")} sortKey="created" query={query} />,
       cell: (c) => <span className="text-sm tabular-nums">{formatDate(c.getValue())}</span>,
     }),
     // Approve / reject a pending trader in place (owner's design): only for an admin with traders.manage.
@@ -99,7 +116,11 @@ export function CustomersTable({ customers, canTraders = false }: { customers: A
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="border-line hover:bg-transparent">
                 {group.headers.map((header) => (
-                  <TableHead key={header.id} className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground">
+                  <TableHead
+                    key={header.id}
+                    aria-sort={ariaSort(header.column.id, currentSort(query))}
+                    className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground"
+                  >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
