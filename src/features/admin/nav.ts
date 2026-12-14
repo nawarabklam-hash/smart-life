@@ -15,7 +15,7 @@ export type NavGroup = "main" | "sales" | "catalog" | "marketing" | "store" | "a
  * The colour family of a page (owner's system, 2026-12-14): each sidebar section belongs to one, and
  * every page under it takes its colour (admin.css, data-section). Pages outside every section: home.
  */
-export type Section = "orders" | "people" | "catalog" | "marketing" | "admin" | "home";
+export type Section = "orders" | "people" | "catalog" | "marketing" | "home";
 
 /** What a sidebar badge counts (from the dashboard's pending counts). */
 export type NavCount = "orders" | "products" | "traders";
@@ -50,9 +50,9 @@ export const navItems: NavItem[] = [
   { key: "content", href: "/admin/content/banners", icon: Images, ability: "content.manage", group: "marketing", section: "marketing" },
   { key: "pages", href: "/admin/content/pages", icon: FileText, ability: "content.manage", group: "marketing", section: "marketing" },
   { key: "locations", href: "/admin/locations", icon: MapPin, ability: "locations.manage", group: "store", section: "home" },
-  { key: "staff", href: "/admin/staff", icon: UserCog, ability: "staff.manage", group: "admin", section: "admin" },
-  { key: "audit", href: "/admin/audit", icon: History, ability: "audit.view", group: "admin", section: "admin" },
-  { key: "settings", href: "/admin/settings", icon: Settings, ability: "settings.manage", group: "admin", section: "admin" },
+  { key: "staff", href: "/admin/staff", icon: UserCog, ability: "staff.manage", group: "admin", section: "home" },
+  { key: "audit", href: "/admin/audit", icon: History, ability: "audit.view", group: "admin", section: "home" },
+  { key: "settings", href: "/admin/settings", icon: Settings, ability: "settings.manage", group: "admin", section: "home" },
 ];
 
 export function visibleNav(abilities: readonly Ability[]): NavItem[] {

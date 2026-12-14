@@ -103,9 +103,6 @@
     --color-marketing: var(--sec-marketing-solid);
     --color-marketing-tint: var(--sec-marketing-tint);
     --color-marketing-text: var(--sec-marketing-text);
-    --color-admin: var(--sec-admin-solid);
-    --color-admin-tint: var(--sec-admin-tint);
-    --color-admin-text: var(--sec-admin-text);
     --color-home: var(--sec-home-solid);
     --color-home-tint: var(--sec-home-tint);
     --color-home-text: var(--sec-home-text);
@@ -307,8 +304,6 @@
   --sec-people-solid: #1a7048; --sec-people-tint: #e5f5ee; --sec-people-text: #1a6b43; --sec-people-title: #0f4229; --sec-people-icon-dark: #5ed29a;
   --sec-catalog-solid: #5b3fc4; --sec-catalog-tint: #eeeafd; --sec-catalog-text: #4a34b8; --sec-catalog-title: #2a1e73; --sec-catalog-icon-dark: #b5a6fa;
   --sec-marketing-solid: #b5560f; --sec-marketing-tint: #fdeee3; --sec-marketing-text: #9a4a0b; --sec-marketing-title: #5c2b05; --sec-marketing-icon-dark: #f5a66b;
-  /* Admin (staff, audit, settings): owner, 2026-12-14. White on solid 6.3:1, text on tint 6.4:1, icon on navy 7.2:1. */
-  --sec-admin-solid: #a8326e; --sec-admin-tint: #fbe8f1; --sec-admin-text: #962a60; --sec-admin-title: #561637; --sec-admin-icon-dark: #f39ac3;
   --sec-home-solid: #0f2a3f; --sec-home-tint: #e8eef3; --sec-home-text: #3e4a56; --sec-home-title: #0f2a3f; --sec-home-icon-dark: #c9d6e2;
 }
 
@@ -316,7 +311,6 @@
 [data-section="people"] { --sec-solid: var(--sec-people-solid); --sec-tint: var(--sec-people-tint); --sec-text: var(--sec-people-text); --sec-title: var(--sec-people-title); --sec-icon-dark: var(--sec-people-icon-dark); }
 [data-section="catalog"] { --sec-solid: var(--sec-catalog-solid); --sec-tint: var(--sec-catalog-tint); --sec-text: var(--sec-catalog-text); --sec-title: var(--sec-catalog-title); --sec-icon-dark: var(--sec-catalog-icon-dark); }
 [data-section="marketing"] { --sec-solid: var(--sec-marketing-solid); --sec-tint: var(--sec-marketing-tint); --sec-text: var(--sec-marketing-text); --sec-title: var(--sec-marketing-title); --sec-icon-dark: var(--sec-marketing-icon-dark); }
-[data-section="admin"] { --sec-solid: var(--sec-admin-solid); --sec-tint: var(--sec-admin-tint); --sec-text: var(--sec-admin-text); --sec-title: var(--sec-admin-title); --sec-icon-dark: var(--sec-admin-icon-dark); }
 :root,
 [data-section="home"] { --sec-solid: var(--sec-home-solid); --sec-tint: var(--sec-home-tint); --sec-text: var(--sec-home-text); --sec-title: var(--sec-home-title); --sec-icon-dark: var(--sec-home-icon-dark); }
 
