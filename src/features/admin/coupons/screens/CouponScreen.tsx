@@ -1,7 +1,10 @@
+import { TicketPercent } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { Badge } from "@/components/admin/Badge";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { adminT } from "@/features/admin/i18n";
 import { formatPct } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { CouponCode, CouponTimingBadge } from "../components/CouponBits";
 import { CouponForm } from "../components/CouponForm";
 import { CouponStatusToggle } from "../components/CouponStatusToggle";
 import { CouponUsages } from "../components/CouponUsages";
@@ -33,36 +36,35 @@ export async function CouponScreen({
     listCouponUsages(token, id, page),
     listCategories(token),
   ]);
+  const now = new Date().toISOString();
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-3">
-        <BackLink list="/admin/coupons" label={t("back")} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl/8 font-semibold">
-            <bdi dir="ltr" className="font-mono">
-              {coupon.code}
-            </bdi>
-          </h1>
-          <span dir="ltr" className="font-latin text-lg font-semibold text-primary">
-            {formatPct(coupon.pct ?? "")}
-          </span>
-          <span
-            className={cn(
-              "inline-flex h-7 items-center rounded-full px-3 text-sm/none font-semibold",
-              coupon.is_active ? "bg-success-soft text-success" : "bg-muted text-soft-foreground",
-            )}
-          >
-            {coupon.is_active ? t("active") : t("inactive")}
-          </span>
-          <div className="flex w-full items-start gap-2 sm:ms-auto sm:w-auto">
+    <div data-page="themed" className="animate-page-in space-y-5">
+      <PageHeader
+        icon={TicketPercent}
+        tone="amber"
+        title={<CouponCode code={coupon.code ?? ""} />}
+        back={<BackLink list="/admin/coupons" label={t("back")} />}
+        description={coupon.is_active ? t("status.activeHint") : t("status.stoppedHint")}
+        meta={
+          <>
+            <Badge tone="amber" className="font-latin">
+              <span dir="ltr">{formatPct(coupon.pct ?? "")}</span>
+            </Badge>
+            <Badge tone={coupon.is_active ? "green" : "gray"} dot>
+              {coupon.is_active ? t("active") : t("inactive")}
+            </Badge>
+            <CouponTimingBadge coupon={coupon} now={now} />
+          </>
+        }
+        actions={
+          <>
             <CouponStatusToggle id={coupon.id} active={coupon.is_active ?? false} />
             {/* Delete only for a coupon nobody used; a used one is stopped instead. */}
             {coupon.uses_count === 0 ? <DeleteCoupon id={coupon.id} code={coupon.code ?? ""} /> : null}
-          </div>
-        </div>
-        <p className="text-sm text-soft-foreground">{coupon.is_active ? t("status.activeHint") : t("status.stoppedHint")}</p>
-      </header>
+          </>
+        }
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <CouponForm coupon={coupon} categories={categories} />

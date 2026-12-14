@@ -5,15 +5,19 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { Shuffle, Sparkles } from "lucide-react";
 import { DateField } from "@/components/admin/DateField";
-import { CheckRow, FormGroup, Suffix, formInputClass as inputClass } from "@/components/admin/FormParts";
+import { FormGroup, Required, Suffix, SwitchRow, formInputClass as inputClass } from "@/components/admin/FormParts";
+import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/admin/ui/radio-group";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
+import { shiftDay } from "@/lib/damascus";
+import { damascusDays } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useSaveCoupon } from "../hooks";
 import {
@@ -22,16 +26,20 @@ import {
   emptyCouponForm,
   formFieldOf,
   formToInput,
+  randomCouponCode,
   type AdminCategory,
   type Coupon,
   type CouponForm as FormValues,
   type CouponFormField,
 } from "../schemas";
+import { CouponSummary } from "./CouponSummary";
 
 /**
- * Create or edit a coupon (SRS §5.3, §6.9). New: POST, then the coupon's own page. Edit: PATCH with
- * only the fields that changed, then the page is refreshed from the server. A 422 shows under its
- * field; the server's message is shown as is.
+ * Create or edit a coupon (SRS §5.3, §6.9), owner's design: the code (capitals as typed, or a random
+ * one), the percentage, the period with shortcuts, the limits and the scope, switches for the yes / no
+ * settings, a live one-sentence summary, and the save bar fixed at the bottom. New: POST, then the
+ * coupon's own page. Edit: PATCH with only the fields that changed. A 422 shows under its field; the
+ * server's message as is. The browser asks before leaving with unsaved changes.
  */
 export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories: AdminCategory[] }) {
   const t = useTranslations("Coupons.form");
@@ -42,13 +50,13 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
   const [saved, setSaved] = useState(false);
   const [refreshing, startRefresh] = useTransition();
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(couponFormSchema),
-    defaultValues: coupon ? couponToForm(coupon) : emptyCouponForm,
-  });
-  const scope = useWatch({ control: form.control, name: "scope" });
+  const initial = coupon ? couponToForm(coupon) : emptyCouponForm;
+  const form = useForm<FormValues>({ resolver: zodResolver(couponFormSchema), defaultValues: initial });
+  const values = useWatch({ control: form.control }) as FormValues;
   const busy = save.isPending || refreshing;
+  const dirty = form.formState.isDirty;
   const used = (coupon?.uses_count ?? 0) > 0;
+  useLeaveWarning(dirty && !busy);
 
   const message = (field: CouponFormField) => {
     const error = form.formState.errors[field];
@@ -56,13 +64,12 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
     return [{ message: error.type === "server" ? error.message : t(`error.${error.message}` as Parameters<typeof t>[0]) }];
   };
   const id = (field: CouponFormField) => `${ids}-${field}`;
+  const set = (field: CouponFormField, value: string) => form.setValue(field, value, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
 
   const submit = form.handleSubmit((values) => {
     setServerMessage(undefined);
     setSaved(false);
-    // Compared with the saved coupon itself (not the form's dirty state, which only tracks what was
-    // read while rendering): a field typed back to its saved value is not sent.
-    const initial = coupon ? couponToForm(coupon) : emptyCouponForm;
+    // Compared with the saved coupon itself: a field typed back to its saved value is not sent.
     const changed = new Set(
       (Object.keys(values) as CouponFormField[]).filter(
         // On edit the status is not in the form (it has its own button), so it is never sent from here.
@@ -103,33 +110,78 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
     });
   });
 
+  const status: SaveStatus = serverMessage
+    ? { kind: "error", text: serverMessage }
+    : saved && !dirty
+      ? { kind: "saved", text: t("saved") }
+      : undefined;
+
+  // The code is shown and kept in capitals as it is typed (the server stores it so), cursor kept in place.
+  const code = form.register("code");
+
+  // Period shortcuts count from the start day, or from today (Damascus) without one.
+  const base = values.starts_on || damascusDays().day;
+  const shortcuts = [
+    { key: "week", end: shiftDay(base, { days: 6 }) },
+    { key: "month", end: shiftDay(base, { months: 1, days: -1 }) },
+    { key: "noEnd", end: "" },
+  ] as const;
+
+  const categoryName = categories
+    .flatMap((parent) => [parent, ...(parent.children ?? [])])
+    .find((category) => String(category.id) === values.category_id)?.name_ar;
+
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
-      {used ? (
-        <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">{t("usedHint")}</p>
-      ) : null}
+      {used ? <p className="rounded-lg bg-muted px-3 py-2.5 text-sm/6 text-soft-foreground">{t("usedHint")}</p> : null}
 
       <FormGroup title={t("group.coupon")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("code")}>
-            <FieldLabel htmlFor={id("code")}>{t("code")}</FieldLabel>
-            <Input
-              placeholder={t("placeholder.code")}
-              id={id("code")}
-              dir="ltr"
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={40}
-              className={cn(inputClass, "font-mono uppercase")}
-              aria-invalid={!!message("code")}
-              {...form.register("code")}
-            />
+            <FieldLabel htmlFor={id("code")}>
+              {t("code")}
+              <Required />
+            </FieldLabel>
+            <div className="flex gap-2">
+              <Input
+                placeholder="RAMADAN10"
+                id={id("code")}
+                dir="ltr"
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={40}
+                className={cn(inputClass, "min-w-0 flex-1 font-mono uppercase placeholder:normal-case")}
+                aria-invalid={!!message("code")}
+                aria-required
+                {...code}
+                onChange={(event) => {
+                  const input = event.target;
+                  const start = input.selectionStart;
+                  const end = input.selectionEnd;
+                  input.value = input.value.toUpperCase();
+                  input.setSelectionRange(start, end);
+                  void code.onChange(event);
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 shrink-0 gap-1.5 rounded-lg px-3"
+                onClick={() => set("code", randomCouponCode())}
+              >
+                <Shuffle className="size-4" aria-hidden />
+                {t("generate")}
+              </Button>
+            </div>
             <FieldDescription>{t("codeHint")}</FieldDescription>
             <FieldError errors={message("code")} />
           </Field>
           <Field data-invalid={!!message("pct")}>
-            <FieldLabel htmlFor={id("pct")}>{t("pct")}</FieldLabel>
+            <FieldLabel htmlFor={id("pct")}>
+              {t("pct")}
+              <Required />
+            </FieldLabel>
             <Suffix suffix="%">
               <Input
                 placeholder={t("placeholder.pct")}
@@ -137,8 +189,9 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
                 dir="ltr"
                 inputMode="decimal"
                 autoComplete="off"
-                className={cn(inputClass, "pe-9 font-latin")}
+                className={cn(inputClass, "ph-arabic px-9 font-latin")}
                 aria-invalid={!!message("pct")}
+                aria-required
                 {...form.register("pct")}
               />
             </Suffix>
@@ -170,6 +223,25 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
                 <DateField id={id("ends_on")} value={field.value} onChange={field.onChange} invalid={!!message("ends_on")} />
               )}
             />
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("shortcuts")}>
+              {shortcuts.map((shortcut) => {
+                const chosen = values.ends_on === shortcut.end;
+                return (
+                  <button
+                    key={shortcut.key}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => set("ends_on", shortcut.end)}
+                    className={cn(
+                      "h-8 rounded-full px-3 text-sm font-medium ring-1 transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                      chosen ? "bg-brand-soft text-brand-ink ring-primary/40" : "bg-card text-foreground ring-foreground/15 hover:bg-muted",
+                    )}
+                  >
+                    {t(`shortcut.${shortcut.key}`)}
+                  </button>
+                );
+              })}
+            </div>
             <FieldError errors={message("ends_on")} />
           </Field>
         </div>
@@ -185,7 +257,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
               dir="ltr"
               inputMode="numeric"
               autoComplete="off"
-              className={cn(inputClass, "font-latin")}
+              className={cn(inputClass, "ph-arabic font-latin")}
               aria-invalid={!!message("max_uses")}
               {...form.register("max_uses")}
             />
@@ -201,7 +273,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
                 dir="ltr"
                 inputMode="decimal"
                 autoComplete="off"
-                className={cn(inputClass, "pe-9 font-latin")}
+                className={cn(inputClass, "ph-arabic px-9 font-latin")}
                 aria-invalid={!!message("min_subtotal")}
                 {...form.register("min_subtotal")}
               />
@@ -214,7 +286,14 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
           control={form.control}
           name="once_per_customer"
           render={({ field }) => (
-            <CheckRow label={t("oncePerCustomer")} hint={t("oncePerCustomerHint")} checked={field.value} onChange={field.onChange} />
+            <SwitchRow
+              label={t("oncePerCustomer")}
+              hint={t("oncePerCustomerHint")}
+              on={t("onceOn")}
+              off={t("onceOff")}
+              checked={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
         <FieldError errors={message("once_per_customer")} />
@@ -236,7 +315,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
               {(["all", "category"] as const).map((value) => (
                 <label
                   key={value}
-                  className="flex h-12 cursor-pointer items-center gap-3 rounded-lg px-3 text-base ring-1 ring-foreground/10 has-data-checked:bg-primary/5 has-data-checked:ring-primary"
+                  className="flex h-12 cursor-pointer items-center gap-3 rounded-lg px-3 text-base ring-1 ring-foreground/10 has-data-checked:bg-primary/5 has-data-checked:ring-2 has-data-checked:ring-primary"
                 >
                   <RadioGroupItem value={value} />
                   {t(`scope.${value}`)}
@@ -245,9 +324,12 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             </RadioGroup>
           )}
         />
-        {scope === "category" ? (
+        {values.scope === "category" ? (
           <Field data-invalid={!!message("category_id")}>
-            <FieldLabel htmlFor={id("category_id")}>{t("category")}</FieldLabel>
+            <FieldLabel htmlFor={id("category_id")}>
+              {t("category")}
+              <Required />
+            </FieldLabel>
             <NativeSelect
               id={id("category_id")}
               className="w-full [&_select]:h-11 [&_select]:rounded-lg [&_select]:text-base"
@@ -277,33 +359,46 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
       {coupon ? null : (
         <FormGroup title={t("group.status")}>
           <Controller
-          control={form.control}
-          name="is_active"
-          render={({ field }) => (
-              <CheckRow label={t("isActive")} hint={t("isActiveHint")} checked={field.value} onChange={field.onChange} />
+            control={form.control}
+            name="is_active"
+            render={({ field }) => (
+              <SwitchRow
+                label={t("isActive")}
+                hint={t("isActiveHint")}
+                on={t("activeOn")}
+                off={t("activeOff")}
+                checked={field.value}
+                onChange={field.onChange}
+              />
             )}
           />
         </FormGroup>
       )}
 
-      {serverMessage ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm/6 text-destructive">
-          {serverMessage}
-        </p>
-      ) : null}
-      {saved ? (
-        <p role="status" className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2.5 text-sm/6 font-medium text-success">
-          <CircleCheck className="size-4.5 shrink-0" aria-hidden />
-          {t("saved")}
-        </p>
-      ) : null}
+      <section aria-live="polite" className="flex items-start gap-3 rounded-xl border border-notice-line bg-notice px-4 py-3.5">
+        <Sparkles className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+        <div className="grid gap-0.5">
+          <h2 className="text-sm font-semibold text-warning">{t("summary.title")}</h2>
+          <CouponSummary values={values} categoryName={categoryName} showStatus={!coupon} />
+        </div>
+      </section>
 
-      <div className="flex justify-end">
-        <Button type="submit" disabled={busy} className="h-11 w-full rounded-lg px-5 text-[0.9375rem] sm:w-auto">
-          {busy ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : null}
-          {busy ? t("saving") : coupon ? t("save") : t("create")}
-        </Button>
-      </div>
+      <SaveBar
+        always
+        dirty={dirty}
+        busy={busy}
+        status={status}
+        onUndo={
+          coupon
+            ? () => {
+                form.reset(initial);
+                setServerMessage(undefined);
+              }
+            : undefined
+        }
+        submitLabel={busy ? t("saving") : coupon ? t("save") : t("create")}
+        idleText={coupon ? undefined : t("barHintNew")}
+      />
     </form>
   );
 }

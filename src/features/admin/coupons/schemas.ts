@@ -37,6 +37,17 @@ export function couponsHref(query: Partial<CouponsQuery>): string {
   return search ? `/admin/coupons?${search}` : "/admin/coupons";
 }
 
+/**
+ * Where a coupon stands in time at `now`: "ended" (its end passed), "upcoming" (its start is ahead)
+ * or "running". From the coupon's own dates, for a badge only: the server decides if a code works.
+ */
+export function couponTiming(coupon: Coupon, now: string): "ended" | "upcoming" | "running" {
+  const moment = Date.parse(now);
+  if (coupon.ends_at && Date.parse(coupon.ends_at) < moment) return "ended";
+  if (coupon.starts_at && Date.parse(coupon.starts_at) > moment) return "upcoming";
+  return "running";
+}
+
 /** Usages of one coupon are paged in the coupon page's own URL. */
 export function couponHref(id: number, page = 1): string {
   return page > 1 ? `/admin/coupons/${id}?page=${page}` : `/admin/coupons/${id}`;
@@ -48,6 +59,22 @@ export function couponHref(id: number, page = 1): string {
  */
 const money = /^\d{1,8}(\.\d{1,2})?$/;
 
+/** The percentage, 1 to 90 with two decimals at most (also read by the live summary). */
+export const pctSchema = z
+  .string()
+  .trim()
+  .regex(money, "pctRange")
+  .refine((value) => Number(value) >= 1 && Number(value) <= 90, "pctRange");
+
+/** Letters and digits easy to read aloud and type: no O / 0 or I / 1. */
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** A random 8-character code for the "generate" button; the server still refuses one already taken. */
+export function randomCouponCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(bytes, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
+}
+
 export const couponFormSchema = z
   .object({
     code: z
@@ -56,11 +83,7 @@ export const couponFormSchema = z
       .min(3, "codeLength")
       .max(40, "codeLength")
       .regex(/^[A-Za-z0-9-]+$/, "codeChars"),
-    pct: z
-      .string()
-      .trim()
-      .regex(money, "pctRange")
-      .refine((value) => Number(value) >= 1 && Number(value) <= 90, "pctRange"),
+    pct: pctSchema,
     starts_on: z.union([z.literal(""), z.iso.date()]),
     ends_on: z.union([z.literal(""), z.iso.date()]),
     max_uses: z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,8}$/, "maxUses")]),

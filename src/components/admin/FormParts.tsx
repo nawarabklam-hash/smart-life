@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Checkbox } from "@/components/admin/ui/checkbox";
+import { Switch } from "@/components/admin/ui/switch";
 import { cn } from "@/lib/utils";
 
 /** Layout pieces shared by the admin forms (coupons, categories...). */
@@ -78,5 +79,39 @@ export function Counter({ value, limit }: { value: string; limit: number }) {
     <span dir="ltr" className={cn("text-end text-xs tabular-nums", length > limit ? "font-semibold text-warning" : "text-soft-foreground")}>
       {length} / {limit}
     </span>
+  );
+}
+
+/**
+ * A yes / no setting as a switch row (owner's design, every admin form): label and hint at the start,
+ * the current state in words and the switch at the end. The whole row toggles it.
+ */
+export function SwitchRow({
+  label,
+  hint,
+  on,
+  off,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  /** The state in words: "ظاهرة" / "مخفية", "مفعّل" / "موقوف". */
+  on: string;
+  off: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ring-foreground/10">
+      <span className="grid gap-0.5">
+        <span className="text-[0.9375rem] font-medium">{label}</span>
+        <span className="text-[0.8125rem] text-soft-foreground">{hint}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2 text-sm">
+        <span className={checked ? "font-medium" : "text-soft-foreground"}>{checked ? on : off}</span>
+        <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
+      </span>
+    </label>
   );
 }
