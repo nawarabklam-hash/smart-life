@@ -32,6 +32,9 @@ export function MoneyField({
   error,
   onEdit,
   label,
+  hint,
+  required,
+  disabled,
 }: {
   draft: VariantDraft;
   field: "retail_price" | "compare_at_price" | "wholesale_price";
@@ -39,6 +42,10 @@ export function MoneyField({
   error?: string;
   onEdit: EditProps["onEdit"];
   label?: string;
+  hint?: string;
+  /** Shows the red star (the retail price is a publish condition). */
+  required?: boolean;
+  disabled?: boolean;
 }) {
   const t = useTranslations("Products.variants");
   const inputId = `variant-${draft.id}-${field}`;
@@ -46,6 +53,11 @@ export function MoneyField({
     <div className="grid min-w-0 content-start gap-1">
       <label htmlFor={inputId} className="text-xs font-medium text-soft-foreground">
         {label ?? t(field)}
+        {required ? (
+          <span aria-hidden className="text-destructive">
+            {" "}*
+          </span>
+        ) : null}
       </label>
       {canPrices ? (
         <div dir="ltr" className="relative">
@@ -59,6 +71,7 @@ export function MoneyField({
             autoComplete="off"
             placeholder="0.00"
             value={draft[field]}
+            disabled={disabled}
             aria-invalid={!!error}
             onChange={(event) => onEdit(draft.id, { [field]: event.target.value })}
             className="h-10 rounded-lg ps-7 font-latin text-base tabular-nums md:text-base"
@@ -69,10 +82,10 @@ export function MoneyField({
           {draft[field] ? formatPrice(draft[field]) : <span className="text-sm text-soft-foreground">{t("noPrice")}</span>}
         </span>
       )}
-      {field === "wholesale_price" && canPrices ? (
-        <span className="text-xs text-soft-foreground">
-          {draft.effective_wholesale_price ? t("effective", { price: formatPrice(draft.effective_wholesale_price) }) : t("effectiveNone")}
-        </span>
+      {hint ? <span className="text-xs text-soft-foreground">{hint}</span> : null}
+      {/* The price a trader really pays (typed, or from the category's percentage). Nothing when there is none. */}
+      {field === "wholesale_price" && canPrices && !disabled && draft.effective_wholesale_price ? (
+        <span className="text-xs text-soft-foreground">{t("effective", { price: formatPrice(draft.effective_wholesale_price) })}</span>
       ) : null}
       {error ? <span className="text-xs text-destructive">{error}</span> : null}
     </div>
@@ -94,14 +107,14 @@ export function BarcodeField({ draft, error, onEdit }: { draft: VariantDraft; er
         <Input
           placeholder={t("barcodePlaceholder")}
           id={inputId}
-          dir="ltr"
+          dir="auto"
           inputMode="numeric"
           autoComplete="off"
           maxLength={20}
           value={draft.barcode}
           aria-invalid={!!error}
           onChange={(event) => onEdit(draft.id, { barcode: event.target.value })}
-          className="h-10 min-w-0 rounded-lg pe-11 font-mono text-base md:text-base"
+          className="h-10 min-w-0 rounded-lg pe-11 text-base tabular-nums md:text-base"
         />
         <BarcodeScanButton
           label={tScan("field", { name: draft.label })}
@@ -115,31 +128,23 @@ export function BarcodeField({ draft, error, onEdit }: { draft: VariantDraft; er
 }
 
 /**
- * The prices of a product with no options (one variant): retail, before discount and wholesale
- * (owner) in a row, the barcode under them. Its availability sits in the card's title row.
+ * The prices of a product with no options (one variant): retail, before discount and the barcode in
+ * a row. The wholesale price sits in the wholesale settings box; availability in the card's title row.
  */
 export function SingleVariantFields({ draft, canPrices, errors, onEdit }: EditProps & { draft: VariantDraft }) {
   const t = useTranslations("Products.variants");
   return (
-    <div className="grid gap-3">
-      <div className={cn("grid grid-cols-2 gap-3", canPrices && "sm:grid-cols-3")}>
-        <MoneyField draft={draft} field="retail_price" canPrices={canPrices} error={errors[draft.id]?.retail_price} onEdit={onEdit} />
-        <MoneyField
-          draft={draft}
-          field="compare_at_price"
-          label={t("compareShort")}
-          canPrices={canPrices}
-          error={errors[draft.id]?.compare_at_price}
-          onEdit={onEdit}
-        />
-        {/* Owner only: the wholesale price sits with the other prices (owner's request). */}
-        {canPrices ? (
-          <div className="col-span-2 sm:col-span-1">
-            <MoneyField draft={draft} field="wholesale_price" canPrices={canPrices} error={errors[draft.id]?.wholesale_price} onEdit={onEdit} />
-          </div>
-        ) : null}
-      </div>
-      <div className="sm:max-w-sm">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <MoneyField draft={draft} field="retail_price" required canPrices={canPrices} error={errors[draft.id]?.retail_price} onEdit={onEdit} />
+      <MoneyField
+        draft={draft}
+        field="compare_at_price"
+        hint={canPrices ? t("compareHint") : undefined}
+        canPrices={canPrices}
+        error={errors[draft.id]?.compare_at_price}
+        onEdit={onEdit}
+      />
+      <div className="col-span-2 sm:col-span-1">
         <BarcodeField draft={draft} error={errors[draft.id]?.barcode} onEdit={onEdit} />
       </div>
     </div>

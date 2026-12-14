@@ -6,6 +6,7 @@ export type AdminProductListItem = Schemas["AdminProductListItem"];
 export type AdminProductDetail = Schemas["AdminProductDetail"];
 export type ProductInput = Schemas["AdminProductInput"];
 export type MissingRequirement = Schemas["MissingRequirement"];
+export type AdminProductImage = Schemas["AdminProductImage"];
 export type AdminCategory = Schemas["AdminCategory"];
 export type AdminBrand = Schemas["AdminBrand"];
 /** GET /admin/products: the page and, in meta, the tab counts (REQ8). */

@@ -6,6 +6,8 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ChevronDown, CircleCheck, CircleDashed, LoaderCircle, Plus } from "lucide-react";
+import { Checkbox } from "@/components/admin/ui/checkbox";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/ui/tooltip";
 import { CheckRow, formInputClass } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -16,7 +18,7 @@ import { Textarea } from "@/components/admin/ui/textarea";
 import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
-import { useSaveProduct, useSaveVariantsOf } from "../hooks";
+import { useSaveProduct, useSaveVariantsOf, useUploadProductImages } from "../hooks";
 import {
   categoryChoices,
   emptyProductForm,
@@ -34,9 +36,10 @@ import {
 } from "../schemas";
 import { buildUpdate, draftsOf, serverRowErrors, type AdminOptionType, type VariantDraft } from "../variants";
 import { OptionsEditor } from "./OptionsEditor";
+import { IMAGES_ADD_ID, ProductImages, type QueuedImage } from "./ProductImages";
 import { VisibilitySwitch } from "./ProductSwitches";
 import { QuickBrandDialog } from "./QuickBrandDialog";
-import { SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
+import { MoneyField, SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
 
 const selectClass = "w-full [&_select]:h-11 [&_select]:rounded-lg [&_select]:text-base";
 const card = "rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5";
@@ -49,6 +52,14 @@ const seoFields = new Set<ProductFormField>(["slug", "seo_title_ar", "seo_title_
 const requirements: MissingRequirement[] = ["name_ar", "category", "priced_variant", "image"];
 
 type Status = { kind: "saved" | "error" | "info"; text: string } | undefined;
+
+/** A link suggestion from the English name ("iPhone 15 Pro" -> "iphone-15-pro"), as the slug rule allows. */
+const slugFrom = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 220);
 
 /** The one variant a new product gets on the server, as an empty row to type its prices in. */
 const newDraft: VariantDraft = {
@@ -97,6 +108,11 @@ export function ProductEditor({
   const [lang, setLang] = useState<"ar" | "en">("ar");
   const [seoOpen, setSeoOpen] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
+  // New product: the pictures wait here until "create product" (they need the product's id).
+  const [queue, setQueue] = useState<QueuedImage[]>([]);
+  const uploadImages = useUploadProductImages();
+  // New product: the link follows the English name until it is typed by hand.
+  const [slugTouched, setSlugTouched] = useState(false);
   // Brands added with "new brand" join the list at once, before the page is refreshed.
   const [addedBrands, setAddedBrands] = useState<AdminBrand[]>([]);
   const brands = [...initialBrands, ...addedBrands.filter((added) => !initialBrands.some((brand) => brand.id === added.id))];
@@ -120,8 +136,8 @@ export function ProductEditor({
   // A product without options has one variant: its prices sit in the card. A new product is one too.
   const single = creating || (product.option_types.length === 0 && drafts.length === 1) ? drafts[0] : undefined;
   const variantsDirty = JSON.stringify(drafts) !== JSON.stringify(savedDrafts);
-  const dirty = form.formState.isDirty || variantsDirty;
-  const busy = saveProduct.isPending || saveVariants.isPending || refreshing;
+  const dirty = form.formState.isDirty || variantsDirty || queue.length > 0;
+  const busy = saveProduct.isPending || saveVariants.isPending || uploadImages.isPending || refreshing;
 
   // A long form is easy to lose: the browser asks before closing or reloading with unsaved changes.
   useEffect(() => {
@@ -199,8 +215,22 @@ export function ProductEditor({
         }
       }
     }
+    let imagesFailed = false;
+    if (queue.length) {
+      setStatus({ kind: "info", text: tEdit("uploadingImages") });
+      try {
+        await uploadImages.mutateAsync({ id: created.id, files: queue.map((item) => item.file) });
+      } catch {
+        imagesFailed = true;
+      }
+    }
     form.reset(values); // nothing unsaved is left: leaving the page asks no question
-    startRefresh(() => router.push(`/admin/products/${created.id}${pricesFailed ? "?prices=failed" : ""}`));
+    setQueue([]);
+    const flags = new URLSearchParams();
+    if (pricesFailed) flags.set("prices", "failed");
+    if (imagesFailed) flags.set("images", "failed");
+    const search = flags.size ? `?${flags}` : "";
+    startRefresh(() => router.push(`/admin/products/${created.id}${search}`));
   }
 
   const submit = form.handleSubmit(
@@ -289,18 +319,26 @@ export function ProductEditor({
     },
   );
 
-  const text = (field: ProductFormField, options: { ltr?: boolean; max: number; hint?: string; mono?: boolean }) => (
+  const text = (field: ProductFormField, options: { ltr?: boolean; auto?: boolean; max: number; hint?: string; mono?: boolean; required?: boolean }) => (
     <Field data-invalid={!!message(field)}>
-      <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
+      <FieldLabel htmlFor={id(field)}>
+        {t(field)}
+        {options.required ? <Required /> : null}
+      </FieldLabel>
       <Input
         placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
-        dir={options.ltr ? "ltr" : undefined}
+        // "auto": a Latin value reads left to right, and the Arabic "مثلاً: …" placeholder stays readable.
+        dir={options.auto ? "auto" : options.ltr ? "ltr" : undefined}
         autoComplete="off"
         maxLength={options.max}
         className={cn(formInputClass, options.mono && "font-mono")}
         aria-invalid={!!message(field)}
-        {...form.register(field)}
+        aria-required={options.required || undefined}
+        {...form.register(field, {
+          // New product: the link follows the English name until it is typed by hand.
+          onChange: field === "name_en" && creating && !slugTouched ? (event) => form.setValue("slug", slugFrom(event.target.value)) : undefined,
+        })}
       />
       {options.hint ? <FieldDescription>{options.hint}</FieldDescription> : null}
       <FieldError errors={message(field)} />
@@ -349,30 +387,38 @@ export function ProductEditor({
     </Field>
   );
 
-  /** Owner only: the product's wholesale rules, in the price card under the prices (owner's request). */
+  /**
+   * Owner only: the wholesale settings (owner's design): the wholesale price (one variant; several
+   * variants have it per row), the minimum quantity, and "no wholesale price", which empties and
+   * locks the wholesale price because the trader then pays the retail price.
+   */
+  const excluded = useWatch({ control: form.control, name: "wholesale_excluded" });
   const wholesale = (
-    <div className="grid gap-3 rounded-lg bg-muted/40 p-3">
-      <p className="text-sm font-semibold">
-        {t("group.wholesale")} <span className="text-xs font-normal text-soft-foreground">{tEdit("ownerOnly")}</span>
-      </p>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-start">
-        <Controller
-          control={form.control}
-          name="wholesale_excluded"
-          render={({ field }) => (
-            <CheckRow label={t("wholesale_excluded")} hint={t("wholesaleExcludedHint")} checked={field.value} onChange={field.onChange} />
-          )}
-        />
-        <Field data-invalid={!!message("wholesale_min_qty")}>
-          <FieldLabel htmlFor={id("wholesale_min_qty")}>{t("wholesale_min_qty")}</FieldLabel>
+    <div className="grid gap-3 rounded-xl bg-row-hover p-4 ring-1 ring-foreground/5">
+      <p className="text-[0.9375rem] font-semibold">{tEdit("wholesaleBox")}</p>
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
+        {single ? (
+          <MoneyField
+            draft={single}
+            field="wholesale_price"
+            canPrices={canPrices}
+            disabled={excluded}
+            error={rowErrors[single.id]?.wholesale_price}
+            onEdit={editDraft}
+          />
+        ) : null}
+        <Field data-invalid={!!message("wholesale_min_qty")} className="gap-1">
+          <FieldLabel htmlFor={id("wholesale_min_qty")} className="text-xs font-medium text-soft-foreground">
+            {t("wholesale_min_qty")}
+          </FieldLabel>
           <Input
             placeholder={t("placeholder.wholesale_min_qty")}
             id={id("wholesale_min_qty")}
-            dir="ltr"
+            dir="auto"
             inputMode="numeric"
             autoComplete="off"
             maxLength={6}
-            className={cn(formInputClass, "bg-background font-latin")}
+            className="h-10 rounded-lg bg-background font-latin text-base tabular-nums md:text-base"
             aria-invalid={!!message("wholesale_min_qty")}
             {...form.register("wholesale_min_qty")}
           />
@@ -380,6 +426,24 @@ export function ProductEditor({
           <FieldError errors={message("wholesale_min_qty")} />
         </Field>
       </div>
+      <Controller
+        control={form.control}
+        name="wholesale_excluded"
+        render={({ field }) => (
+          <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
+            <Checkbox
+              checked={field.value}
+              onCheckedChange={(value) => {
+                const on = value === true;
+                field.onChange(on);
+                if (on && single) editDraft(single.id, { wholesale_price: "" });
+              }}
+              className="size-5"
+            />
+            <span>{t("wholesaleExcludedLine")}</span>
+          </label>
+        )}
+      />
       <FieldError errors={message("wholesale_excluded")} />
     </div>
   );
@@ -391,8 +455,30 @@ export function ProductEditor({
     ...(typedName?.trim() ? [] : (["name_ar"] as const)),
     ...(typedCategory ? [] : (["category"] as const)),
     ...(drafts[0]?.retail_price.trim() ? [] : (["priced_variant"] as const)),
-    "image",
+    ...(queue.length ? [] : (["image"] as const)),
   ];
+
+  /** The readiness items lead to their field: scrolled to and focused (the name: in Arabic). */
+  function jump(item: MissingRequirement) {
+    if (item === "name_ar") setLang("ar");
+    const target =
+      item === "name_ar"
+        ? id("name_ar")
+        : item === "category"
+          ? id("category_id")
+          : item === "image"
+            ? IMAGES_ADD_ID
+            : drafts[0]
+              ? `variant-${drafts[0].id}-retail_price`
+              : undefined;
+    if (!target) return;
+    // After the language switch has shown the field.
+    requestAnimationFrame(() => {
+      const element = document.getElementById(target);
+      element?.scrollIntoView({ behavior: "smooth", block: "center" });
+      element?.focus({ preventScroll: true });
+    });
+  }
 
   // A dot on "English" while its name is empty: the English store would show the Arabic one.
   const englishName = useWatch({ control: form.control, name: "name_en" });
@@ -430,13 +516,22 @@ export function ProductEditor({
 
           <div className="grid gap-4">
             {/* Both languages stay in the form (hidden, not removed), so nothing typed is lost when switching. */}
-            <div className={en ? "hidden" : "grid gap-4"}>{text("name_ar", { max: 200 })}</div>
+            <div className={en ? "hidden" : "grid gap-4"}>{text("name_ar", { max: 200, required: true })}</div>
             <div className={en ? "grid gap-4" : "hidden"}>{text("name_en", { ltr: true, max: 200 })}</div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!message("category_id")}>
-                <FieldLabel htmlFor={id("category_id")}>{t("category_id")}</FieldLabel>
-                <NativeSelect id={id("category_id")} className={selectClass} aria-invalid={!!message("category_id")} {...form.register("category_id")}>
+                <FieldLabel htmlFor={id("category_id")}>
+                  {t("category_id")}
+                  <Required />
+                </FieldLabel>
+                <NativeSelect
+                  id={id("category_id")}
+                  className={selectClass}
+                  aria-invalid={!!message("category_id")}
+                  aria-required
+                  {...form.register("category_id")}
+                >
                   <NativeSelectOption value="" disabled>
                     {t("categoryPick")}
                   </NativeSelectOption>
@@ -496,7 +591,7 @@ export function ProductEditor({
                 <FieldError errors={message("brand_id")} />
               </Field>
 
-              {text("model_number", { ltr: true, max: 80 })}
+              {text("model_number", { auto: true, max: 80 })}
               <div className={en ? "hidden" : "grid"}>{text("warranty_ar", { max: 120 })}</div>
               <div className={en ? "grid" : "hidden"}>{text("warranty_en", { ltr: true, max: 120 })}</div>
             </div>
@@ -505,6 +600,8 @@ export function ProductEditor({
             <div className={en ? "grid" : "hidden"}>{richText("description_en", "ltr")}</div>
           </div>
         </section>
+
+        {product ? <ProductImages productId={product.id} images={product.images} /> : <ProductImages queue={queue} onQueue={setQueue} />}
 
         <section aria-labelledby={`${ids}-price`} className={card}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -573,7 +670,7 @@ export function ProductEditor({
 
       {/* Side: readiness, featured, wholesale, search. */}
       <aside className="grid min-w-0 gap-4">
-        {product ? <Readiness product={product} /> : <Readiness preview={previewMissing} />}
+        {product ? <Readiness product={product} onJump={jump} /> : <Readiness preview={previewMissing} onJump={jump} />}
 
         <div className="rounded-xl bg-card">
           <Controller
@@ -602,7 +699,7 @@ export function ProductEditor({
                 maxLength={220}
                 className={cn(formInputClass, "font-mono")}
                 aria-invalid={!!message("slug")}
-                {...form.register("slug")}
+                {...form.register("slug", { onChange: () => setSlugTouched(true) })}
               />
               <FieldDescription>{creating ? t("slugNewHint") : t("slugEditHint")}</FieldDescription>
               <FieldError errors={message("slug")} />
@@ -663,7 +760,13 @@ export function ProductEditor({
  * server's saved copy, and the store switch. The switch stays off until the product is complete
  * (owner's decision); a product already shown can still be hidden.
  */
-function Readiness({ product, preview }: { product: AdminProductDetail; preview?: never } | { product?: never; preview: MissingRequirement[] }) {
+function Readiness({
+  product,
+  preview,
+  onJump,
+}: ({ product: AdminProductDetail; preview?: never } | { product?: never; preview: MissingRequirement[] }) & {
+  onJump: (item: MissingRequirement) => void;
+}) {
   const t = useTranslations("Products.edit");
   const missing = product ? product.missing_requirements : preview;
   const done = requirements.length - missing.length;
@@ -683,18 +786,24 @@ function Readiness({ product, preview }: { product: AdminProductDetail; preview?
           <span key={item} className={cn("h-1.5 rounded-full", index < done ? "bg-primary" : "bg-muted")} />
         ))}
       </div>
-      <ul className="mt-3 grid gap-2 text-sm">
+      <ul className="mt-2 grid gap-0.5 text-sm">
         {requirements.map((item) => {
           const lacking = missing.includes(item);
           return (
-            <li key={item} className="flex items-center gap-2">
-              {lacking ? (
-                <CircleDashed className="size-4.5 shrink-0 text-warning" aria-hidden />
-              ) : (
-                <CircleCheck className="size-4.5 shrink-0 text-success" aria-hidden />
-              )}
-              <span className={lacking ? "font-medium" : "text-soft-foreground"}>{t(`requirement.${item}`)}</span>
-              <span className="sr-only">{lacking ? t("lacking") : t("done")}</span>
+            <li key={item}>
+              <button
+                type="button"
+                onClick={() => onJump(item)}
+                className="flex min-h-10 w-full items-center gap-2 rounded-md px-1 text-start transition-colors duration-200 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                {lacking ? (
+                  <CircleDashed className="size-4.5 shrink-0 text-warning" aria-hidden />
+                ) : (
+                  <CircleCheck className="size-4.5 shrink-0 text-success" aria-hidden />
+                )}
+                <span className={lacking ? "font-medium" : "text-soft-foreground"}>{t(`requirement.${item}`)}</span>
+                <span className="sr-only">{lacking ? t("lacking") : t("done")}</span>
+              </button>
             </li>
           );
         })}
@@ -702,15 +811,33 @@ function Readiness({ product, preview }: { product: AdminProductDetail; preview?
       <div className="mt-4 grid gap-1 border-t pt-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm">{t("showInStore")}</span>
-          {product ? (
-            <VisibilitySwitch id={product.id} name={product.name_ar ?? ""} visible={product.is_visible} disabled={locked} />
-          ) : (
-            <Switch checked={false} disabled aria-label={t("showInStore")} />
-          )}
+          {locked ? (
+            <Tooltip>
+              <TooltipTrigger render={<span tabIndex={0} className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" />}>
+                {product ? (
+                  <VisibilitySwitch id={product.id} name={product.name_ar ?? ""} visible={product.is_visible} disabled />
+                ) : (
+                  <Switch checked={false} disabled aria-label={t("showInStore")} />
+                )}
+              </TooltipTrigger>
+              <TooltipContent>{t("lockedTip")}</TooltipContent>
+            </Tooltip>
+          ) : product ? (
+            <VisibilitySwitch id={product.id} name={product.name_ar ?? ""} visible={product.is_visible} />
+          ) : null}
         </div>
         <p className="text-xs text-soft-foreground">{product ? (locked ? t("lockedHint") : null) : t("newHidden")}</p>
       </div>
     </section>
+  );
+}
+
+/** The small red star of a required field (owner's design). */
+function Required() {
+  return (
+    <span aria-hidden className="text-destructive">
+      *
+    </span>
   );
 }
 
