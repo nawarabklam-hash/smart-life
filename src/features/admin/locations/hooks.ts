@@ -78,3 +78,17 @@ export function useDistrictVisibility(id: number) {
       clientFetch<ItemResponse<AdminDistrict>>({ bff: "/api/admin", path: `/districts/${id}`, method: "PATCH", body: { is_visible: visible } }),
   });
 }
+
+/**
+ * "Enable all": the delivery switch on for every disabled governorate. The contract has no bulk
+ * call, so each one gets its own PATCH (there are 14 at most), one by one.
+ */
+export function useEnableAllGovernorates() {
+  return useMutation({
+    mutationFn: async (ids: number[]) => {
+      for (const id of ids) {
+        await clientFetch<ItemResponse<AdminGovernorate>>({ bff: "/api/admin", path: `/governorates/${id}`, method: "PATCH", body: { delivery_enabled: true } });
+      }
+    },
+  });
+}

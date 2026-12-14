@@ -1,11 +1,12 @@
-import { MapPinned } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
-import { CustomDistricts } from "../components/CustomDistricts";
+import { CustomDistricts, type CustomDistrictRow } from "../components/CustomDistricts";
 import { DistrictsManager } from "../components/DistrictsManager";
 import { governorateId, locationsToken } from "../load";
+import { closestDistrict } from "../match";
 import { getGovernorate, listCustomDistricts, listDistricts } from "../services";
 
 /**
@@ -22,10 +23,12 @@ export async function GovernorateScreen({ params }: { params: Promise<{ id: stri
     listCustomDistricts(token, id),
   ]);
 
+  const rows: CustomDistrictRow[] = custom.map((item) => ({ ...item, same: closestDistrict(item.text, districts)?.name_ar }));
+
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
       <SectionHeader
-        icon={MapPinned}
+        icon={MapPin}
         title={governorate.name_ar}
         back={<BackLink list="/admin/locations" label={t("back")} />}
         meta={
@@ -36,7 +39,7 @@ export async function GovernorateScreen({ params }: { params: Promise<{ id: stri
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <DistrictsManager governorate={governorate} districts={districts} />
-        <CustomDistricts items={custom} showGovernorate={false} />
+        <CustomDistricts items={rows} showGovernorate={false} />
       </div>
     </div>
   );

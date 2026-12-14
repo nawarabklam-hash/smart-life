@@ -1,26 +1,42 @@
-import { MapPinned } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
-import { CustomDistricts } from "../components/CustomDistricts";
+import { CustomDistricts, type CustomDistrictRow } from "../components/CustomDistricts";
 import { GovernoratesList } from "../components/GovernoratesList";
 import { locationsToken } from "../load";
-import { listCustomDistricts, listGovernorates } from "../services";
+import { closestDistrict } from "../match";
+import { listCustomDistricts, listDistricts, listGovernorates } from "../services";
 
 /**
- * /admin/locations (SRS §6.10): the governorates with their delivery switch and order, and the
- * districts customers typed, to add to the official lists. Wide screens put the two side by side.
+ * /admin/locations (SRS §6.10), owner's design: the governorates (enabled ones in their order,
+ * disabled ones folded), and the districts customers typed, each with the official district it
+ * probably means. Wide screens put the two side by side.
  */
 export async function LocationsScreen() {
   const t = adminT("Locations");
   const token = await locationsToken();
   const [governorates, custom] = await Promise.all([listGovernorates(token), listCustomDistricts(token)]);
 
+  // The official districts of the governorates that have typed ones, to spot a copy.
+  const ids = [...new Set(custom.map((item) => item.governorate_id))];
+  const districts = new Map(await Promise.all(ids.map(async (id) => [id, await listDistricts(token, id)] as const)));
+  const rows: CustomDistrictRow[] = custom.map((item) => ({
+    ...item,
+    same: closestDistrict(item.text, districts.get(item.governorate_id) ?? [])?.name_ar,
+  }));
+  const enabled = governorates.filter((item) => item.delivery_enabled).length;
+
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
-      <SectionHeader icon={MapPinned} title={t("title")} description={t("intro")} />
+      <SectionHeader
+        icon={MapPin}
+        title={t("title")}
+        count={t("count", { enabled, total: governorates.length })}
+        description={t("intro")}
+      />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <GovernoratesList governorates={governorates} />
-        <CustomDistricts items={custom} showGovernorate />
+        <CustomDistricts items={rows} showGovernorate />
       </div>
     </div>
   );
