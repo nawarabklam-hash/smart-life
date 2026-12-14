@@ -4,7 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export type TabItem = { key: string; label: string; href: string; count?: number };
+/** `tone: "warning"`: the count pill is amber, for a tab that waits for the admin (pending traders). */
+export type TabItem = { key: string; label: string; href: string; count?: number; tone?: "warning" };
 
 /**
  * Link tabs over a list (owner's design): the chosen tab's underline slides between tabs (200ms,
@@ -45,7 +46,7 @@ export function Tabs({ items, active, label }: { items: TabItem[]; active: strin
                   <span
                     className={cn(
                       "min-w-6 rounded-full px-2 text-center text-xs/5 font-semibold tabular-nums",
-                      current ? "bg-primary/12 text-brand-ink" : "bg-tab-count text-soft-foreground",
+                      item.tone === "warning" ? "bg-warning-soft text-warning" : current ? "bg-primary/12 text-brand-ink" : "bg-tab-count text-soft-foreground",
                     )}
                   >
                     {item.count}

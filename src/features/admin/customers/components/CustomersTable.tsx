@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { InitialAvatar } from "@/components/admin/InitialAvatar";
+import { TraderRowActions } from "@/components/admin/TraderRowActions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import { formatCount, formatDate, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { customerHref, type AdminCustomerListItem, type CustomersQuery } from "../schemas";
 import { AccountStatusBadge, TypeBadge } from "./CustomerBadges";
 import { SortHeader, currentSort } from "./SortHeader";
-import { TraderDecision } from "./TraderDecision";
 
 const column = createColumnHelper<AdminCustomerListItem>();
 
@@ -21,6 +21,12 @@ function ariaSort(columnId: string, sort: string): "ascending" | "descending" | 
   const key = sortColumn[columnId];
   if (!key || sort.replace("-", "") !== key) return undefined;
   return sort.startsWith("-") ? "descending" : "ascending";
+}
+
+/** Approve / reject a pending trader in place (the "⋯" menu of approved traders lives on the traders page). */
+function TraderDecisionCell({ customer, className }: { customer: AdminCustomerListItem; className?: string }) {
+  if (customer.type !== "trader" || customer.trader_status !== "pending") return null;
+  return <TraderRowActions id={customer.id} name={customer.name} status={customer.trader_status} className={className} />;
 }
 
 /** A zero shows as a quiet dash (owner's choice): nothing bought, nothing ordered. */
@@ -82,6 +88,7 @@ export function CustomersTable({
 }) {
   "use no memo";
   const t = useTranslations("Customers");
+  const tRow = useTranslations("TraderRow");
   const router = useRouter();
 
   const columns = [
@@ -98,8 +105,8 @@ export function CustomersTable({
       ? [
           column.display({
             id: "decide",
-            header: () => <span className="sr-only">{t("decide.column")}</span>,
-            cell: (c) => <TraderDecision customer={c.row.original} className="justify-end" />,
+            header: () => <span className="sr-only">{tRow("column")}</span>,
+            cell: (c) => <TraderDecisionCell customer={c.row.original} className="justify-end" />,
           }),
         ]
       : []),
@@ -183,7 +190,7 @@ export function CustomersTable({
               </dl>
             </Link>
             {/* Outside the link: a button cannot sit inside a link. */}
-            {canTraders ? <TraderDecision customer={customer} className="-mt-1 justify-end px-4 pb-4" /> : null}
+            {canTraders ? <TraderDecisionCell customer={customer} className="-mt-1 justify-end px-4 pb-4" /> : null}
           </li>
         ))}
       </ul>

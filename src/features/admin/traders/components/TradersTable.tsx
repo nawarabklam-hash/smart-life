@@ -4,52 +4,82 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { InitialAvatar } from "@/components/admin/InitialAvatar";
+import { TraderRowActions } from "@/components/admin/TraderRowActions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import { formatDate } from "@/lib/format";
 import { traderHref, type AdminTraderListItem, type TraderStatus } from "../schemas";
 
 const column = createColumnHelper<AdminTraderListItem>();
 
-function Phone({ phone }: { phone: string | null | undefined }) {
-  if (!phone) return <span className="text-soft-foreground">—</span>;
+/** A missing value shows as a quiet dash (same as the customers list). */
+function None() {
+  return <span className="text-empty-value">—</span>;
+}
+
+/** The person with their initial and the phone under it; the email is in the tooltip (owner's design). */
+function NameCell({ trader }: { trader: AdminTraderListItem }) {
   return (
-    <bdi dir="ltr" className="tabular-nums">
-      {phone}
-    </bdi>
+    <span className="flex min-w-0 items-center gap-3" title={trader.email}>
+      <InitialAvatar name={trader.name} className="size-7.5 text-[0.8125rem]" />
+      <span className="grid min-w-0 justify-items-start">
+        <span className="max-w-56 truncate text-[0.9375rem] font-semibold">{trader.name}</span>
+        {trader.phone ? (
+          <bdi dir="ltr" className="text-[0.8125rem] text-soft-foreground tabular-nums">
+            {trader.phone}
+          </bdi>
+        ) : null}
+      </span>
+    </span>
   );
 }
 
-const dateOrDash = (value: string | null | undefined) => (value ? formatDate(value) : "—");
+/** How they became a trader, as a small grey chip. */
+function Source({ trader }: { trader: AdminTraderListItem }) {
+  const t = useTranslations("Traders");
+  return (
+    <span className="inline-flex shrink-0 items-center rounded-full bg-tab-count px-2.5 py-[3px] text-xs/[1.4] font-semibold whitespace-nowrap text-chip-ink">
+      {t(`source.${trader.source}`)}
+    </span>
+  );
+}
+
+function DateCell({ value }: { value: string | null | undefined }) {
+  return value ? <span className="text-sm tabular-nums">{formatDate(value)}</span> : <None />;
+}
 
 /**
- * One tab of the traders list (SRS §6.8): trader and email, shop, governorate, phone, how they
- * became a trader, and the request date (pending) or the decision date (the other tabs).
- * A table from `lg`, cards below. Both read the same TanStack Table rows.
+ * One tab of the traders list (SRS §6.8), owner's design like the customers list: the person (initial,
+ * name, phone; email in the tooltip), the shop, the governorate, how they became a trader, and the
+ * request date (pending) or the decision date. Pending rows get approve / reject, approved rows a "⋯"
+ * menu with suspend. The whole row opens the trader. A table from `lg`, cards below.
  */
 export function TradersTable({ traders, status }: { traders: AdminTraderListItem[]; status: TraderStatus }) {
   "use no memo";
   const t = useTranslations("Traders");
+  const tRow = useTranslations("TraderRow");
   const router = useRouter();
   const dateKey = status === "pending" ? "submitted_at" : "decided_at";
   const dateLabel = status === "pending" ? t("column.submitted") : t("column.decided");
+  const withActions = status === "pending" || status === "approved";
 
   const columns = [
-    column.accessor("name", {
-      header: t("column.name"),
-      cell: (c) => (
-        <span className="block min-w-0">
-          <span className="block truncate font-semibold">{c.getValue()}</span>
-          <bdi dir="ltr" className="block truncate text-sm text-soft-foreground">
-            {c.row.original.email}
-          </bdi>
-        </span>
-      ),
-    }),
-    column.accessor("shop_name", { header: t("column.shop") }),
+    column.accessor("name", { header: t("column.name"), cell: (c) => <NameCell trader={c.row.original} /> }),
+    column.accessor("shop_name", { header: t("column.shop"), cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
     column.accessor("governorate_name", { header: t("column.governorate") }),
-    column.accessor("phone", { header: t("column.phone"), cell: (c) => <Phone phone={c.getValue()} /> }),
-    column.accessor("source", { header: t("column.source"), cell: (c) => t(`source.${c.getValue()}`) }),
-    column.accessor(dateKey, { header: dateLabel, cell: (c) => dateOrDash(c.getValue()) }),
+    column.accessor("source", { header: t("column.source"), cell: (c) => <Source trader={c.row.original} /> }),
+    column.accessor(dateKey, { header: dateLabel, cell: (c) => <DateCell value={c.getValue()} /> }),
+    ...(withActions
+      ? [
+          column.display({
+            id: "actions",
+            header: () => <span className="sr-only">{tRow("column")}</span>,
+            cell: (c) => (
+              <TraderRowActions id={c.row.original.id} name={c.row.original.name} status={c.row.original.status} className="justify-end" />
+            ),
+          }),
+        ]
+      : []),
   ];
 
   // eslint-disable-next-line react-hooks/incompatible-library -- known and handled by "use no memo" above.
@@ -57,13 +87,13 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-xl ring-1 ring-foreground/10 lg:block">
+      <div className="hidden overflow-hidden rounded-xl border border-line bg-card lg:block">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-table-head">
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id} className="bg-muted/50 hover:bg-muted/50">
+              <TableRow key={group.id} className="border-line hover:bg-transparent">
                 {group.headers.map((header) => (
-                  <TableHead key={header.id} className="h-11 px-4 text-start text-soft-foreground">
+                  <TableHead key={header.id} className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground">
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -72,16 +102,19 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} className="cursor-pointer" onClick={() => router.push(traderHref(row.original.id))}>
+              <TableRow
+                key={row.id}
+                className="cursor-pointer border-line transition-colors duration-150 hover:bg-row-hover"
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("a")) return;
+                  router.push(traderHref(row.original.id));
+                }}
+              >
                 {row.getVisibleCells().map((cell, index) => (
-                  <TableCell key={cell.id} className="h-16 px-4">
+                  <TableCell key={cell.id} className="px-4 py-3">
                     {index === 0 ? (
                       // The name is a real link: keyboard, middle click and "open in new tab" work.
-                      <Link
-                        href={traderHref(row.original.id)}
-                        onClick={(event) => event.stopPropagation()}
-                        className="block max-w-64 hover:underline"
-                      >
+                      <Link href={traderHref(row.original.id)} className="block hover:[&_.font-semibold]:underline">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </Link>
                     ) : (
@@ -95,28 +128,33 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
         </Table>
       </div>
 
-      <ul className="grid gap-3 lg:hidden">
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card lg:hidden">
         {table.getRowModel().rows.map(({ original: trader }) => (
           <li key={trader.id}>
-            <Link
-              href={traderHref(trader.id)}
-              className="block rounded-xl p-4 ring-1 ring-foreground/10 transition-colors duration-300 hover:bg-muted/40"
-            >
-              <p className="truncate font-semibold">{trader.shop_name}</p>
-              <p className="truncate text-sm text-soft-foreground">{trader.name}</p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t pt-3 text-sm">
-                <dt className="text-soft-foreground">{t("column.governorate")}</dt>
-                <dd>{trader.governorate_name}</dd>
-                <dt className="text-soft-foreground">{t("column.phone")}</dt>
-                <dd>
-                  <Phone phone={trader.phone} />
-                </dd>
-                <dt className="text-soft-foreground">{t("column.source")}</dt>
-                <dd>{t(`source.${trader.source}`)}</dd>
-                <dt className="text-soft-foreground">{dateLabel}</dt>
-                <dd>{dateOrDash(trader[dateKey])}</dd>
+            <Link href={traderHref(trader.id)} className="block p-4 transition-colors duration-150 hover:bg-row-hover">
+              <div className="flex items-start justify-between gap-3">
+                <NameCell trader={trader} />
+                <Source trader={trader} />
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.shop")}</dt>
+                  <dd className="truncate font-medium">{trader.shop_name}</dd>
+                </div>
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.governorate")}</dt>
+                  <dd className="truncate">{trader.governorate_name}</dd>
+                </div>
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{dateLabel}</dt>
+                  <dd>
+                    <DateCell value={trader[dateKey]} />
+                  </dd>
+                </div>
               </dl>
             </Link>
+            {/* Outside the link: a button cannot sit inside a link. */}
+            {withActions ? <TraderRowActions id={trader.id} name={trader.name} status={trader.status} className="-mt-1 justify-end px-4 pb-4" /> : null}
           </li>
         ))}
       </ul>
