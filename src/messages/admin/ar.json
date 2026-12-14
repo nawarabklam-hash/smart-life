@@ -1841,16 +1841,36 @@
       "cannot": "ما بيقدر:",
       "note": "الموظف ما بينحذف، بيتوقف، عشان يضل اسمه بسجل العمليات.",
       "names": {
-        "orders.manage": "الطلبات",
-        "products.manage": "المنتجات",
-        "catalog.manage": "التصنيفات والماركات",
-        "customers.view": "الزبائن (عرض)",
-        "locations.manage": "المناطق",
-        "content.manage": "المحتوى",
-        "prices.manage": "الأسعار",
-        "traders.manage": "التجار",
-        "coupons.manage": "الكوبونات",
-        "settings.manage": "الإعدادات"
+        "orders": {
+          "manage": "الطلبات"
+        },
+        "products": {
+          "manage": "المنتجات"
+        },
+        "catalog": {
+          "manage": "التصنيفات والماركات"
+        },
+        "customers": {
+          "view": "الزبائن (عرض)"
+        },
+        "locations": {
+          "manage": "المناطق"
+        },
+        "content": {
+          "manage": "المحتوى"
+        },
+        "prices": {
+          "manage": "الأسعار"
+        },
+        "traders": {
+          "manage": "التجار"
+        },
+        "coupons": {
+          "manage": "الكوبونات"
+        },
+        "settings": {
+          "manage": "الإعدادات"
+        }
       }
     },
     "owner": {
