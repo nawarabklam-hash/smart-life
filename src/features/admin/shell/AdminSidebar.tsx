@@ -5,8 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { KeyRound, LogOut } from "lucide-react";
+import { ChevronUp, KeyRound, LogOut } from "lucide-react";
 import { InitialAvatar } from "@/components/admin/InitialAvatar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/admin/ui/popover";
 import { Logo } from "@/components/ui/Logo";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } from "@/components/admin/ui/sidebar";
 import { clientGet } from "@/lib/api/client";
@@ -20,8 +21,8 @@ import { navGroups, visibleNav, type NavCount, type NavItem } from "../nav";
 type Pending = components["schemas"]["Dashboard"]["pending"];
 
 /**
- * The admin sidebar (owner's design): navy, the logo on a white tile, items in titled groups, count
- * badges, and the user at the bottom. The open section's blue background slides to the item you go
+ * The admin sidebar (owner's design): navy, the logo straight on the navy (mark and letters side by
+ * side), items in titled groups, count badges, and the user's menu at the bottom. The open section's blue background slides to the item you go
  * to. Sections without the ability are not shown at all (SRS §6.1).
  */
 export function AdminSidebar({ user }: { user: AdminUser }) {
@@ -49,9 +50,11 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
     // The admin is RTL: the sidebar sits on the start side, which is the right.
     <Sidebar side="right" collapsible="offcanvas">
       <SidebarHeader className="px-4 pt-5 pb-4">
-        <div className="flex items-center justify-center rounded-xl bg-white px-3 py-3">
-          <Logo className="h-14" />
-        </div>
+        <Link href="/admin" onClick={() => setOpenMobile(false)} className="flex items-center gap-3 rounded-lg px-2 py-1 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none">
+          <Logo variant="dark" withText={false} title="" className="h-10" />
+          {/* The letters are a picture of the logo font, never typed text (CLAUDE.md "Design"). */}
+          <Logo variant="dark" part="text" className="h-4" />
+        </Link>
       </SidebarHeader>
 
       <SidebarContent className="px-3 pb-3">
@@ -106,36 +109,56 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-navy-line p-3">
-        <div className="flex items-center gap-3 px-1 py-1">
-          <InitialAvatar name={user.name} className="size-10" />
-          <div className="min-w-0 text-sm">
-            <p className="truncate text-[0.9375rem] font-semibold text-white">{user.name}</p>
-            <p className="text-[0.8125rem] text-nav-label">{t(user.type === "owner" ? "Shell.owner" : "Shell.staff")}</p>
-          </div>
-        </div>
-        <Link
-          href="/admin/password"
-          onClick={() => setOpenMobile(false)}
-          aria-current={pathname === "/admin/password" ? "page" : undefined}
-          className={cn(
-            "flex h-10 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors duration-200 hover:bg-navy-2 hover:text-white",
-            pathname === "/admin/password" ? "bg-navy-2 text-white" : "text-nav-text",
-          )}
-        >
-          <KeyRound className="size-4.5 shrink-0" aria-hidden />
-          {t("Shell.password")}
-        </Link>
-        <form action={adminLogout}>
-          <button
-            type="submit"
-            className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[0.9375rem] text-nav-text transition-colors duration-200 hover:bg-navy-2 hover:text-white"
-          >
-            <LogOut className="size-4.5 shrink-0" aria-hidden />
-            {t("Shell.logout")}
-          </button>
-        </form>
+        <UserMenu user={user} passwordOpen={pathname === "/admin/password"} onNavigate={() => setOpenMobile(false)} />
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+/**
+ * Who is signed in, at the bottom of the sidebar: name and role with an arrow. A tap opens a small
+ * menu above it with "change password" and "log out" (owner's design: they are rarely used).
+ */
+function UserMenu({ user, passwordOpen, onNavigate }: { user: AdminUser; passwordOpen: boolean; onNavigate: () => void }) {
+  const t = useTranslations("Shell");
+  const [open, setOpen] = useState(false);
+  const item =
+    "flex h-10 w-full items-center gap-3 rounded-md px-3 text-start text-[0.9375rem] transition-colors duration-200 hover:bg-muted focus-visible:bg-muted focus-visible:outline-none";
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        aria-label={t("account", { name: user.name })}
+        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-start transition-colors duration-200 hover:bg-navy-2 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none data-popup-open:bg-navy-2"
+      >
+        <InitialAvatar name={user.name} className="size-10" />
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block truncate text-[0.9375rem] font-semibold text-white">{user.name}</span>
+          <span className="block text-[0.8125rem] text-nav-label">{t(user.type === "owner" ? "owner" : "staff")}</span>
+        </span>
+        <ChevronUp className={cn("size-4.5 shrink-0 text-nav-text transition-transform duration-200", open ? "" : "rotate-180")} aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent side="top" align="start" className="w-(--anchor-width) gap-0 p-1.5">
+        <Link
+          href="/admin/password"
+          aria-current={passwordOpen ? "page" : undefined}
+          onClick={() => {
+            setOpen(false);
+            onNavigate();
+          }}
+          className={cn(item, passwordOpen && "bg-muted font-medium")}
+        >
+          <KeyRound className="size-4.5 shrink-0 text-soft-foreground" aria-hidden />
+          {t("password")}
+        </Link>
+        <form action={adminLogout}>
+          <button type="submit" className={cn(item, "text-danger")}>
+            <LogOut className="size-4.5 shrink-0" aria-hidden />
+            {t("logout")}
+          </button>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
 
