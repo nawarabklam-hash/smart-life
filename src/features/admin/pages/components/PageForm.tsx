@@ -307,7 +307,6 @@ export function PageForm({
             <SeoField form={form} field="seo_desc_en" limit={SEO_DESC_LIMIT} id={id} message={message} long />
             <GooglePreview
               title={values.seo_title_ar?.trim() || values.title_ar?.trim() || ""}
-              url={storeUrl}
               description={values.seo_desc_ar?.trim() ?? ""}
             />
             <FieldDescription>{t("seoEmpty")}</FieldDescription>
@@ -543,15 +542,12 @@ function SeoField({
   );
 }
 
-/** Roughly how Google shows the Arabic page: link, title, description. */
-function GooglePreview({ title, url, description }: { title: string; url: string; description: string }) {
+/** Roughly how Google shows the Arabic page: title and description (no link line: owner, 2026-12-14). */
+function GooglePreview({ title, description }: { title: string; description: string }) {
   const t = useTranslations("Pages.form");
   return (
     <div className="grid gap-1 rounded-lg bg-muted/60 p-3">
       <p className="text-xs font-medium text-soft-foreground">{t("googlePreview")}</p>
-      <bdi dir="ltr" className="truncate text-xs text-soft-foreground">
-        {url}
-      </bdi>
       <p className="line-clamp-1 text-base text-info">{title}</p>
       {description ? <p className="line-clamp-2 text-[0.8125rem] text-chip-ink">{description}</p> : null}
     </div>
