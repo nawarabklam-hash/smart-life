@@ -51,6 +51,12 @@ export function brandToForm(brand: AdminBrand): BrandForm {
   };
 }
 
+/** No English name, or the Arabic one copied: the store's English pages would show Arabic. */
+export const englishMissing = (brand: AdminBrand) => !brand.name_en?.trim() || brand.name_en.trim() === brand.name_ar?.trim();
+
+/** The admin products list filtered on one brand (its own `brand_id` param). */
+export const brandProductsHref = (id: number) => `/admin/products?brand_id=${id}`;
+
 /** Form field and API field have the same names: a 422 lands under the field it names. */
 export const isBrandFormField = (field: string): field is BrandFormField => Object.hasOwn(emptyBrandForm, field);
 

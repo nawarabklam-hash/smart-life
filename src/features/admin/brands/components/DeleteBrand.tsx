@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LoaderCircle, Trash2 } from "lucide-react";
@@ -17,12 +18,36 @@ import {
 } from "@/components/admin/ui/dialog";
 import { ApiError } from "@/lib/api/errors";
 import { useDeleteBrand } from "../hooks";
+import { brandProductsHref } from "../schemas";
 
 /**
- * Deletes a brand no product uses (owner only, SRS §6.1). One in use answers 409 IN_USE:
- * the server's message stays in the dialog. After a delete the list opens.
+ * The last card of a brand's page (owner only, SRS §6.1, owner's design): "delete the brand". The
+ * server deletes only a brand no product uses (409 IN_USE), so with products the card says why it
+ * cannot, and links to them, instead of offering a button that always fails.
  */
-export function DeleteBrand({ id, name }: { id: number; name: string }) {
+export function DeleteBrandCard({ id, name, productsCount }: { id: number; name: string; productsCount: number }) {
+  const t = useTranslations("Brands.delete");
+  return (
+    <section className="space-y-3 rounded-xl border border-danger-line bg-card p-4 sm:p-5">
+      <div>
+        <h2 className="text-base font-semibold">{t("cardTitle")}</h2>
+        <p className="mt-0.5 text-sm/6 text-soft-foreground">
+          {productsCount > 0 ? t("inUse", { count: productsCount }) : t("cardText")}
+        </p>
+      </div>
+      {productsCount > 0 ? (
+        <Link href={brandProductsHref(id)} className="inline-block text-sm font-medium text-primary hover:underline">
+          {t("seeProducts")}
+        </Link>
+      ) : (
+        <DeleteBrand id={id} name={name} />
+      )}
+    </section>
+  );
+}
+
+/** The red button and its confirm dialog. After a delete the list opens. */
+function DeleteBrand({ id, name }: { id: number; name: string }) {
   const t = useTranslations("Brands.delete");
   const router = useRouter();
   const remove = useDeleteBrand(id);
@@ -52,7 +77,7 @@ export function DeleteBrand({ id, name }: { id: number; name: string }) {
         if (next) setError(undefined);
       }}
     >
-      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive" />}>
+      <DialogTrigger render={<Button variant="outline" className="h-10 gap-1.5 rounded-lg border-destructive/60 px-3 text-destructive hover:bg-destructive/5 hover:text-destructive" />}>
         <Trash2 className="size-4" aria-hidden />
         {t("button")}
       </DialogTrigger>

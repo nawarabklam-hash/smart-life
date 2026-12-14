@@ -38,17 +38,7 @@ export const categoryFormSchema = z.object({
 export type CategoryForm = z.infer<typeof categoryFormSchema>;
 export type CategoryFormField = keyof CategoryForm;
 
-/** SEO lengths Google shows before cutting (owner's counters); the server allows more. */
-export const SEO_TITLE_LIMIT = 60;
-export const SEO_DESC_LIMIT = 160;
 
-/** A link suggestion from the English name ("Wireless Headphones" -> "wireless-headphones"). */
-export const slugFrom = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 140);
 
 /** The wholesale fields need prices.manage (the owner): never sent, never shown without it. */
 export const wholesaleFields: ReadonlySet<CategoryFormField> = new Set(["wholesale_discount_pct", "wholesale_min_qty"]);

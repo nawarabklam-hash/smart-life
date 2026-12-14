@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +12,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ad
 import { Input } from "@/components/admin/ui/input";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
 import { useSavePage } from "../hooks";
 import {
@@ -44,12 +45,7 @@ export function PageForm({ page, pageKey }: { page: AdminPage; pageKey: PageKey 
   const busy = save.isPending || refreshing;
 
   // A long text is easy to lose: the browser asks before closing or reloading with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useLeaveWarning(dirty);
 
   const message = (field: PageFormField) => {
     const error = form.formState.errors[field];

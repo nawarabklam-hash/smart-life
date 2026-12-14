@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useState, useTransition, type ReactNode } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ChevronDown, CircleCheck, LoaderCircle } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
-import { FormGroup, Suffix, formInputClass } from "@/components/admin/FormParts";
+import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, Suffix, formInputClass } from "@/components/admin/FormParts";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { Switch } from "@/components/admin/ui/switch";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
@@ -17,6 +17,7 @@ import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { ApiError } from "@/lib/api/errors";
+import { slugFrom } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 import { useSaveCategory } from "../hooks";
 import {
@@ -26,9 +27,6 @@ import {
   formToInput,
   isCategoryFormField,
   parentChoices,
-  SEO_DESC_LIMIT,
-  SEO_TITLE_LIMIT,
-  slugFrom,
   wholesaleFields,
   type AdminCategory,
   type CategoryForm as FormValues,
@@ -142,7 +140,7 @@ export function CategoryForm({
   }
 
   const watched = useWatch({ control: form.control });
-  const slugValue = watched.slug?.trim() || slugFrom(watched.name_en ?? "") || "…";
+  const slugValue = watched.slug?.trim() || slugFrom(watched.name_en ?? "", 140) || "…";
   const storeUrl = `${siteUrl.replace(/\/+$/, "")}/ar/c/${slugValue}`;
 
   const text = (field: CategoryFormField, options: { ltr?: boolean; max: number; required?: boolean; limit?: number }) => (
@@ -162,7 +160,7 @@ export function CategoryForm({
         aria-required={options.required || undefined}
         {...form.register(field, {
           // New category: the link follows the English name until it is typed by hand.
-          onChange: field === "name_en" && !category && !slugTouched ? (event) => form.setValue("slug", slugFrom(event.target.value)) : undefined,
+          onChange: field === "name_en" && !category && !slugTouched ? (event) => form.setValue("slug", slugFrom(event.target.value, 140)) : undefined,
         })}
       />
       {options.limit ? <Counter value={String(watched[field] ?? "")} limit={options.limit} /> : null}
@@ -400,24 +398,5 @@ export function CategoryForm({
         ) : null}
       </Dialog>
     </form>
-  );
-}
-
-/** The small red star of a required field (owner's design). */
-function Required() {
-  return (
-    <span aria-hidden className="text-destructive">
-      {" "}*
-    </span>
-  );
-}
-
-/** "42 / 60" under an SEO field; amber once it is longer than Google shows. */
-function Counter({ value, limit }: { value: string; limit: number }): ReactNode {
-  const length = value.trim().length;
-  return (
-    <span dir="ltr" className={cn("text-end text-xs tabular-nums", length > limit ? "font-semibold text-warning" : "text-soft-foreground")}>
-      {length} / {limit}
-    </span>
   );
 }
