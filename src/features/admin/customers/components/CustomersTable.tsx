@@ -10,6 +10,7 @@ import { formatCount, formatDate, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { customerHref, type AdminCustomerListItem } from "../schemas";
 import { AccountStatusBadge, TypeBadge } from "./CustomerBadges";
+import { TraderDecision } from "./TraderDecision";
 
 const column = createColumnHelper<AdminCustomerListItem>();
 
@@ -61,7 +62,7 @@ function NameCell({ customer }: { customer: AdminCustomerListItem }) {
  * confirmed purchases and sign-up date; "blocked" beside the name, no status column. A table from `lg`,
  * cards below; both read the same TanStack Table rows. The whole row opens the customer.
  */
-export function CustomersTable({ customers }: { customers: AdminCustomerListItem[] }) {
+export function CustomersTable({ customers, canTraders = false }: { customers: AdminCustomerListItem[]; canTraders?: boolean }) {
   "use no memo";
   const t = useTranslations("Customers");
   const router = useRouter();
@@ -75,6 +76,16 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
       header: t("column.created"),
       cell: (c) => <span className="text-sm tabular-nums">{formatDate(c.getValue())}</span>,
     }),
+    // Approve / reject a pending trader in place (owner's design): only for an admin with traders.manage.
+    ...(canTraders
+      ? [
+          column.display({
+            id: "decide",
+            header: () => <span className="sr-only">{t("decide.column")}</span>,
+            cell: (c) => <TraderDecision customer={c.row.original} className="justify-end" />,
+          }),
+        ]
+      : []),
   ];
 
   // eslint-disable-next-line react-hooks/incompatible-library -- known and handled by "use no memo" above.
@@ -150,6 +161,8 @@ export function CustomersTable({ customers }: { customers: AdminCustomerListItem
                 </div>
               </dl>
             </Link>
+            {/* Outside the link: a button cannot sit inside a link. */}
+            {canTraders ? <TraderDecision customer={customer} className="-mt-1 justify-end px-4 pb-4" /> : null}
           </li>
         ))}
       </ul>
