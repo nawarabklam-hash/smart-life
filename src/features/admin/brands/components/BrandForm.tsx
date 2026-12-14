@@ -34,13 +34,13 @@ const SLUG_MAX = 140;
 
 /**
  * Create or edit a brand (SRS §6.6), owner's design, laid out like the category form: names and link
- * (the link follows the English name on a new brand, with the store address under it), the logo with
+ * (the link follows the English name on a new brand), the logo with
  * previews on white and on dark, the store switch, SEO folded with length counters, and the save bar
  * fixed at the bottom. The browser asks before leaving with unsaved changes.
  * New: POST, then the brand's page. Edit: PATCH with only the fields that changed. The logo is uploaded
  * when picked and its path saved with the form. A 422 shows under its field; the server's message as is.
  */
-export function BrandForm({ brand, siteUrl }: { brand?: AdminBrand; siteUrl: string }) {
+export function BrandForm({ brand }: { brand?: AdminBrand }) {
   const t = useTranslations("Brands.form");
   const router = useRouter();
   const save = useSaveBrand(brand?.id);
@@ -114,9 +114,6 @@ export function BrandForm({ brand, siteUrl }: { brand?: AdminBrand; siteUrl: str
   );
 
   const watched = useWatch({ control: form.control });
-  const slugValue = watched.slug?.trim() || slugFrom(watched.name_en ?? "", SLUG_MAX) || "…";
-  // The store's brand page (TD §8.1: /{locale}/b/{slug}).
-  const storeUrl = `${siteUrl.replace(/\/+$/, "")}/ar/b/${slugValue}`;
 
   const status: SaveStatus = serverMessage
     ? { kind: "error", text: serverMessage }
@@ -191,11 +188,6 @@ export function BrandForm({ brand, siteUrl }: { brand?: AdminBrand; siteUrl: str
             aria-invalid={!!message("slug")}
             {...form.register("slug", { onChange: () => setSlugTouched(true) })}
           />
-          <FieldDescription>
-            <bdi dir="ltr" className="break-all">
-              {storeUrl}
-            </bdi>
-          </FieldDescription>
           <FieldDescription>{brand ? t("slugEditHint") : t("slugNewHint")}</FieldDescription>
           <FieldError errors={message("slug")} />
         </Field>
