@@ -114,7 +114,7 @@ export function BarcodeField({ draft, error, onEdit }: { draft: VariantDraft; er
           value={draft.barcode}
           aria-invalid={!!error}
           onChange={(event) => onEdit(draft.id, { barcode: event.target.value })}
-          className="ph-arabic h-10 min-w-0 rounded-lg pe-11 text-base tabular-nums md:text-base"
+          className="ph-arabic h-10 min-w-0 rounded-lg px-11 text-base tabular-nums md:text-base"
         />
         <BarcodeScanButton
           label={tScan("field", { name: draft.label })}
