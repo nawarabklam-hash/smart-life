@@ -66,6 +66,7 @@
     --color-warning-soft: var(--warning-soft);
     --color-danger: var(--danger);
     --color-danger-soft: var(--danger-soft);
+    --color-danger-line: var(--danger-line);
     --color-info: var(--info);
     /* Admin identity (owner's design, 2026-12-13): navy sidebar, light page, white cards, section tones. */
     --color-primary-hover: var(--primary-hover);
@@ -146,6 +147,7 @@
     --warning-soft: #fef3e2;
     --danger: #991b1b; /* red ink: 6.8:1 on danger-soft */
     --danger-soft: #fee2e2;
+    --danger-line: #f0c4c0; /* border of a warning card (decoration, not text) */
     --violet-ink: #6d28d9; /* 6.0:1 on violet-soft */
     --violet-soft: #ede9fe;
     /* Solid tones: fills and the 3px top line of stat cards only, never text. */
