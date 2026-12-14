@@ -1,10 +1,6 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
-import { navItemFor } from "@/features/admin/nav";
+import { SectionName } from "./SectionName";
 
 /**
  * The top of every admin page (owner's system, 2026-12-14): a card in the open section's tint (14px
@@ -12,6 +8,8 @@ import { navItemFor } from "@/features/admin/nav";
  * name above the title, the count beside it, a short description, and the page's primary action at
  * the end (left in RTL). `back` (a BackLink) sits above the card, outside it. All colours come from
  * data-section (admin.css), so a page never names its colour.
+ * Not a client component: pages pass the icon (a component), which cannot cross to the client.
+ * Only the section's name, read from the URL, is client (SectionName).
  */
 export function SectionHeader({
   icon: Icon,
@@ -33,11 +31,6 @@ export function SectionHeader({
   actions?: ReactNode;
   back?: ReactNode;
 }) {
-  const t = useTranslations();
-  const item = navItemFor(usePathname());
-  // The sidebar group's name ("التسويق"); the home page's own name; nothing for a page outside them.
-  const section = item ? (item.group === "main" ? t(`Nav.${item.key}`) : t(`NavGroup.${item.group}`)) : undefined;
-
   return (
     <header className="space-y-3">
       {back}
@@ -48,7 +41,7 @@ export function SectionHeader({
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          {section ? <p className="text-[0.6875rem]/4 font-semibold text-sec-text">{section}</p> : null}
+          <SectionName />
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1 className="min-w-0 text-[1.375rem]/[1.35] font-bold break-words text-sec-title">{title}</h1>
             {count !== undefined ? <span className="text-[0.8125rem] text-sec-text tabular-nums">{count}</span> : null}
