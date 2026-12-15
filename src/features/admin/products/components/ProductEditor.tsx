@@ -69,6 +69,7 @@ const newDraft: VariantDraft = {
   effective_wholesale_price: null,
   barcode: "",
   is_available: true,
+  stock_qty: "",
 };
 
 /**

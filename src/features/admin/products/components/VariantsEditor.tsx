@@ -92,6 +92,47 @@ export function MoneyField({
   );
 }
 
+/**
+ * A variant's pieces in stock (REQ11). The owner types it (prices.manage); staff read it. Empty: not
+ * tracked. Confirming an order takes from it and zero makes the variant unavailable; cancelling gives
+ * it back. The store never sees the number.
+ */
+export function StockField({ draft, canPrices, error, onEdit }: { draft: VariantDraft; canPrices: boolean; error?: string; onEdit: EditProps["onEdit"] }) {
+  const t = useTranslations("Products.variants");
+  const inputId = `variant-${draft.id}-stock`;
+  const zero = draft.stock_qty.trim() === "0";
+  return (
+    <div className="grid min-w-0 content-start gap-1">
+      <label htmlFor={inputId} className="text-xs font-medium text-soft-foreground">
+        {t("stock")}
+      </label>
+      {canPrices ? (
+        <Input
+          id={inputId}
+          dir="ltr"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={t("stockPlaceholder")}
+          maxLength={7}
+          value={draft.stock_qty}
+          aria-invalid={!!error}
+          aria-describedby={`${inputId}-hint`}
+          onChange={(event) => onEdit(draft.id, { stock_qty: event.target.value })}
+          className="ph-arabic h-10 rounded-lg font-latin text-base tabular-nums md:text-base"
+        />
+      ) : (
+        <span id={inputId} className="flex h-10 items-center font-latin tabular-nums">
+          {draft.stock_qty === "" ? <span className="font-sans text-sm text-soft-foreground">{t("stockNone")}</span> : draft.stock_qty}
+        </span>
+      )}
+      <span id={`${inputId}-hint`} className={cn("text-xs", zero ? "font-medium text-danger" : "text-soft-foreground")}>
+        {zero ? t("stockZero") : draft.stock_qty === "" ? t("stockEmptyHint") : t("stockHint")}
+      </span>
+      {error ? <span className="text-xs text-destructive">{error}</span> : null}
+    </div>
+  );
+}
+
 /** A variant's box barcode, typed or scanned with the camera. Not a price: staff edit it too. */
 export function BarcodeField({ draft, error, onEdit }: { draft: VariantDraft; error?: string; onEdit: EditProps["onEdit"] }) {
   const t = useTranslations("Products.variants");
@@ -128,13 +169,13 @@ export function BarcodeField({ draft, error, onEdit }: { draft: VariantDraft; er
 }
 
 /**
- * The prices of a product with no options (one variant): retail, before discount and the barcode in
+ * The prices of a product with no options (one variant): retail, before discount, stock and the barcode in
  * a row. The wholesale price sits in the wholesale settings box; availability in the card's title row.
  */
 export function SingleVariantFields({ draft, canPrices, errors, onEdit }: EditProps & { draft: VariantDraft }) {
   const t = useTranslations("Products.variants");
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <MoneyField draft={draft} field="retail_price" required canPrices={canPrices} error={errors[draft.id]?.retail_price} onEdit={onEdit} />
       <MoneyField
         draft={draft}
@@ -144,6 +185,7 @@ export function SingleVariantFields({ draft, canPrices, errors, onEdit }: EditPr
         error={errors[draft.id]?.compare_at_price}
         onEdit={onEdit}
       />
+      <StockField draft={draft} canPrices={canPrices} error={errors[draft.id]?.stock_qty} onEdit={onEdit} />
       <div className="col-span-2 sm:col-span-1">
         <BarcodeField draft={draft} error={errors[draft.id]?.barcode} onEdit={onEdit} />
       </div>
@@ -153,7 +195,7 @@ export function SingleVariantFields({ draft, canPrices, errors, onEdit }: EditPr
 
 /**
  * The generated variants (SRS §6.5, §3): retail price, price before discount, wholesale price (owner),
- * availability, barcode and order (drag the handle: the first available one is the product's face,
+ * availability, stock (owner), barcode and order (drag the handle: the first available one is the product's face,
  * SRS §2.5). "Apply to a value" fills the retail price of every variant with that value. Nothing is
  * saved here: the page's save button sends the changes.
  */
@@ -202,13 +244,14 @@ export function VariantsTable({
                   </span>
                 </label>
               </div>
-              <div className={cn("grid gap-3", canPrices ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3")}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <MoneyField draft={draft} field="retail_price" canPrices={canPrices} error={errors[draft.id]?.retail_price} onEdit={onEdit} />
                 <MoneyField draft={draft} field="compare_at_price" canPrices={canPrices} error={errors[draft.id]?.compare_at_price} onEdit={onEdit} />
                 {canPrices ? (
                   <MoneyField draft={draft} field="wholesale_price" canPrices={canPrices} error={errors[draft.id]?.wholesale_price} onEdit={onEdit} />
                 ) : null}
-                <div className="col-span-2 sm:col-span-1">
+                <StockField draft={draft} canPrices={canPrices} error={errors[draft.id]?.stock_qty} onEdit={onEdit} />
+                <div className={canPrices ? "col-span-2" : "col-span-2 sm:col-span-1"}>
                   <BarcodeField draft={draft} error={errors[draft.id]?.barcode} onEdit={onEdit} />
                 </div>
               </div>
