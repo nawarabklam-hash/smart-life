@@ -1862,27 +1862,46 @@
     "backToLogin": "رجوع لتسجيل الدخول",
     "invalidLink": "الرابط ناقص أو غير صالح. اطلب رابطًا جديدًا.",
     "newLink": "طلب رابط جديد",
-    "showPassword": "إظهار كلمة المرور",
-    "hidePassword": "إخفاء كلمة المرور",
+    "showPassword": "أظهر كلمة المرور",
+    "hidePassword": "أخفِ كلمة المرور",
     "error": {
       "emailRequired": "اكتب البريد الإلكتروني.",
       "emailInvalid": "اكتب بريدًا صحيحًا، مثل name@example.com.",
       "passwordMin": "8 أحرف على الأقل.",
       "mismatch": "كلمتا المرور غير متطابقتين.",
       "generic": "تعذّر الطلب. حاول مرة ثانية.",
-      "currentRequired": "اكتب كلمة المرور الحالية."
+      "currentRequired": "اكتب كلمة المرور الحالية.",
+      "needDigit": "لازم يكون فيها رقم.",
+      "sameAsCurrent": "لازم تكون مختلفة عن الحالية.",
+      "confirmRequired": "أكّد كلمة المرور الجديدة."
     },
     "changeTitle": "تغيير كلمة المرور",
-    "changeText": "اكتب كلمة المرور الحالية ثم الجديدة. بعد الحفظ يخرج حسابك من كل الأجهزة الثانية، ويبقى هذا الجهاز داخلًا.",
+    "changeText": "بعد الحفظ بيطلع حسابك من كل الأجهزة التانية، وبيضل هالجهاز داخل.",
     "current": "كلمة المرور الحالية",
-    "passwordHint": "8 أحرف على الأقل.",
     "change": "تغيير كلمة المرور",
-    "changed": "تم تغيير كلمة المرور. خرج حسابك من الأجهزة الثانية، واستعمل الجديدة في الدخول القادم.",
+    "changed": "تغيّرت كلمة المرور.",
     "emailPlaceholder": "name@example.com",
-    "currentPlaceholder": "كلمة المرور اللي عم تدخل فيها",
+    "account": "الحساب: <email></email>",
+    "changing": "عم نغيّر…",
+    "forgotLink": "نسيتها؟",
+    "capsLock": "Caps Lock شغّال",
+    "match": "متطابقتين",
+    "noMatch": "مش متطابقتين",
+    "strength": {
+      "weak": "ضعيفة",
+      "medium": "متوسطة",
+      "strong": "قوية"
+    },
+    "rules": {
+      "length": "8 أحرف على الأقل",
+      "digit": "فيها رقم",
+      "upperSymbol": "فيها حرف كبير ورمز (أقوى)",
+      "different": "مختلفة عن الحالية",
+      "met": "(متحقق)",
+      "notMet": "(مش متحقق)"
+    },
     "newPlaceholder": "8 أحرف على الأقل",
-    "confirmPlaceholder": "نفس كلمة المرور الجديدة",
-    "group": "كلمة المرور الجديدة"
+    "confirmPlaceholder": "نفس كلمة المرور الجديدة"
   },
   "Staff": {
     "title": "الموظفون",

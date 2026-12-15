@@ -404,3 +404,25 @@ failed when the owner pressed "read now" in the same visit.
 **Why:** the owner's "آخر التغييرات" list under the exchange tab.
 
 **Where:** `ExchangeTab.tsx`.
+
+## 33. Change password: a digit, not the current one, and the wrong-password text
+
+**What:** on `PUT /admin/me/password`, also refuse (422 on `password`) a new password with no digit,
+or the same as the current one, and write both rules in the contract. And for a wrong current password
+on this endpoint, the message "كلمة المرور الحالية مش صحيحة." (today `validation.current_password`:
+"كلمة المرور غير صحيحة.").
+
+**Why:** the owner's rules for the panel password: "8 أحرف، فيها رقم، مختلفة عن الحالية". The panel
+checks them too, but only the server can enforce them. The web app shows the server's message as is.
+
+**Where:** `src/features/admin/auth/schemas.ts` (`changePasswordSchema`), `ChangePasswordForm.tsx`.
+
+## 34. Change password: how many other sessions were signed out
+
+**What:** `PUT /admin/me/password` answers 200 with `{ data: { revoked_sessions: number } }` (the
+account's other tokens it deleted) instead of 204.
+
+**Why:** the owner's success banner: "تغيّرت كلمة المرور. سجّلنا خروجك من {n} أجهزة تانية." Today
+the panel cannot know n, so it only says "تغيّرت كلمة المرور.".
+
+**Where:** `src/features/admin/auth/actions.ts` (`adminChangePassword`), `ChangePasswordForm.tsx`.
