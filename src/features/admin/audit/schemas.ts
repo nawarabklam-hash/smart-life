@@ -4,8 +4,9 @@ import type { components } from "@/lib/api/schema";
 export type AuditLog = components["schemas"]["AuditLog"];
 export type AuditType = AuditLog["type"];
 
-/** The contract's AdminPerPage maximum. */
+/** The contract's AdminPerPage maximum; "show more" asks for two pages (50 rows) at a time. */
 export const AUDIT_PER_PAGE = 25;
+export const AUDIT_PAGES_PER_LOAD = 2;
 
 /** The `type` filter's values, in the order of the screen's menu (contract, T28). */
 export const auditTypes = [
@@ -22,14 +23,19 @@ export const auditTypes = [
   "settings",
 ] as const satisfies readonly AuditType[];
 
-/**
- * Filters of the audit log (SRS §6.13), read from the URL with the API's own param names.
- * Dates are Damascus days (Y-m-d). "to" before "from" is the server's to refuse (VALIDATION_FAILED).
- */
-export type AuditQuery = { actor?: number; type?: AuditType; from?: string; to?: string; page: number };
+/** The period menu (owner's design): today, the last 7 days (default), the last 30 days, or two dates. */
+export const auditPeriods = ["today", "7d", "30d", "custom"] as const;
+export type AuditPeriod = (typeof auditPeriods)[number];
+export const DEFAULT_AUDIT_PERIOD: AuditPeriod = "7d";
 
-/** Filter keys without the page: used to count the active filters. */
-export const auditFilterKeys = ["actor", "type", "from", "to"] as const;
+/**
+ * Filters of the audit log (SRS §6.13), kept in the URL: `actor` and `type` with the API's own names,
+ * `period`, and `from` / `to` (Damascus days) for a custom period. The staff page links ?actor={id}.
+ */
+export type AuditQuery = { actor?: number; type?: AuditType; period: AuditPeriod; from?: string; to?: string };
+
+/** What the API gets: the period turned into Damascus days. */
+export type AuditApiQuery = { actor?: number; type?: AuditType; from?: string; to?: string };
 
 export function parseAuditQuery(searchParams: Record<string, string | string[] | undefined>): AuditQuery {
   const first = (key: string) => {
@@ -37,26 +43,35 @@ export function parseAuditQuery(searchParams: Record<string, string | string[] |
     return Array.isArray(value) ? value[0] : value;
   };
   const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
+  const from = optional(z.iso.date()).parse(first("from"));
+  const to = optional(z.iso.date()).parse(first("to"));
+  // Dates in the URL without a period (an old link) mean a custom period.
+  const period = optional(z.enum(auditPeriods)).parse(first("period")) ?? (from || to ? "custom" : DEFAULT_AUDIT_PERIOD);
   return {
     actor: optional(z.coerce.number().int().positive()).parse(first("actor") || undefined),
     type: optional(z.enum(auditTypes)).parse(first("type")),
-    from: optional(z.iso.date()).parse(first("from")),
-    to: optional(z.iso.date()).parse(first("to")),
-    page: z.coerce.number().int().min(1).catch(1).parse(first("page") ?? 1),
+    period,
+    from: period === "custom" ? from : undefined,
+    to: period === "custom" ? to : undefined,
   };
 }
 
-/** The list URL: empty values left out, page 1 is the default. */
+/** The list URL: empty values and the default period left out. */
 export function auditHref(query: Partial<AuditQuery>): string {
   const params = new URLSearchParams();
-  for (const key of [...auditFilterKeys, "page"] as const) {
-    const value = query[key];
-    if (value === undefined || (key === "page" && value === 1)) continue;
-    params.set(key, String(value));
+  if (query.actor) params.set("actor", String(query.actor));
+  if (query.type) params.set("type", query.type);
+  if (query.period && query.period !== DEFAULT_AUDIT_PERIOD) params.set("period", query.period);
+  if (query.period === "custom") {
+    if (query.from) params.set("from", query.from);
+    if (query.to) params.set("to", query.to);
   }
   const search = params.toString();
   return search ? `/admin/audit?${search}` : "/admin/audit";
 }
+
+/** True when anything narrows the list beyond the default period. */
+export const isAuditFiltered = (query: AuditQuery) => Boolean(query.actor || query.type || query.period !== DEFAULT_AUDIT_PERIOD);
 
 /** Admin pages per subject type, for a subject that has its own page. */
 const subjectPages: Partial<Record<string, string>> = {

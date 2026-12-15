@@ -290,3 +290,68 @@ lets whoever holds it set the account's password, so it must never be listed in 
 it is made on demand, owner only, and logged.
 
 **Where:** `StaffRowActions.tsx` ("نسخ رابط الدعوة").
+
+## 23. Audit log: the item's name in each row
+
+**What:** in `AuditLog`, `subject_label` (string, nullable): the item's current name ("تتن",
+"SL-10031", "من نحن"), or, when the item was deleted, the name saved at the time of the action
+(keep it in the row when it is written, so deleting the item later does not lose it). Also say
+whether the item still exists (`subject_deleted: boolean`).
+
+**Why:** the owner's audit page reads "مالك تجريبي عدّل المنتج تتن". Today a row only has
+`subject_type` and `subject_id`, so the page shows "#12". A deleted item shows its saved name in grey,
+without a link.
+
+**Where:** `src/features/admin/audit/components/AuditFeed.tsx` (`Subject`).
+
+## 24. Audit log: search by the item's name
+
+**What:** `q` on `GET /admin/audit-logs`: rows whose `subject_label` (item 23) contains the text.
+
+**Why:** the owner's filter row starts with a search box ("search by the item's name").
+
+**Where:** `src/features/admin/audit/components/AuditFilters.tsx`.
+
+## 25. Audit log: filter by kind of action
+
+**What:** `kind` on `GET /admin/audit-logs`: `create` (created, invited, duplicated, images uploaded,
+note added), `update` (updated, sorted...), `status` (confirm, advance, revert, visibility,
+availability, approved, reactivated, enabled, unblocked, converted, fraud removed), `remove` (deleted,
+cancel, disabled, blocked, rejected, reject_receipt, suspended). Or say which list you prefer: the web
+app uses this grouping for the row colours (`src/features/admin/audit/actions.ts`).
+
+**Why:** the owner's filter "العملية: إضافة، تعديل، تغيير حالة، حذف/إلغاء/إيقاف". Filtering on our side
+would only filter the rows already loaded, so the count and "show more" would be wrong.
+
+**Where:** `AuditFilters.tsx`.
+
+## 26. Audit log: the browser and device
+
+**What:** in `AuditLog`, `user_agent` (string, nullable), saved with the IP.
+
+**Why:** a row's details show the IP, and the owner wants the browser / device beside it.
+
+**Where:** `AuditFeed.tsx` (`Details`).
+
+## 27. Audit log: CSV export of the filtered rows
+
+**What:** for example `GET /admin/audit-logs/export` with the same filters (`actor`, `type`, `from`,
+`to`, and `q` / `kind` when they exist), owner only (`audit.view`), answering `text/csv` (UTF-8 with
+BOM so Excel reads Arabic) with every matching row, not one page: date and time (Damascus),
+who, action, item type, item name, changed fields as "field: old ← new", IP.
+
+**Why:** the owner's "تصدير CSV" button. The list API gives 25 rows per page, so building the file in
+the browser would mean many requests and a partial file on a big log.
+
+**Where:** `src/features/admin/audit/screens/AuditScreen.tsx` (header button).
+
+## 28. Audit log: 50 rows per page, and an index
+
+**What:** allow `per_page` up to 50 on `GET /admin/audit-logs` (today 25, so "show more" asks for two
+pages). And an index for the filters used together: (`created_at`, `actor_id`, `type`), or what fits
+the query you run.
+
+**Why:** the page loads 50 rows at a time and is filtered by period, person and type; the log grows
+with every action in the panel.
+
+**Where:** `src/features/admin/audit/hooks.ts`, `screens/AuditScreen.tsx`.
