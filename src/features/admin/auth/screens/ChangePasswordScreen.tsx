@@ -1,5 +1,4 @@
 import { KeyRound } from "lucide-react";
-import { GroupHead } from "@/components/admin/GroupHead";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
@@ -14,20 +13,20 @@ export async function ChangePasswordScreen() {
   const user = await requireAdmin();
 
   return (
-    <div data-page="themed" className="animate-page-in mx-auto max-w-lg space-y-5">
+    <div data-page="themed" className="animate-page-in mx-auto max-w-120 space-y-5">
       <SectionHeader
         icon={KeyRound}
         title={t("changeTitle")}
         description={
           <>
-            {t("changeText")} <bdi dir="ltr">{user.email}</bdi>
+            {t("changeText")}
+            <span className="mt-0.5 block text-xs">
+              {t.rich("account", { email: () => <bdi dir="ltr">{user.email}</bdi> })}
+            </span>
           </>
         }
       />
-      <section aria-labelledby="password-group" className="grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
-        <GroupHead icon={KeyRound} id="password-group" title={t("group")} />
-        <ChangePasswordForm />
-      </section>
+      <ChangePasswordForm />
     </div>
   );
 }
