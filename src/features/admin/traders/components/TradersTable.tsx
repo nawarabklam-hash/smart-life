@@ -6,16 +6,16 @@ import { useTranslations } from "next-intl";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { TraderRowActions } from "@/components/admin/TraderRowActions";
+import { CountCell, MoneyCell, NoneCell } from "@/components/admin/ListCells";
+import { SortHeader, ariaSort } from "@/components/admin/SortHeader";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
-import { formatDate } from "@/lib/format";
-import { traderHref, type AdminTraderListItem, type TraderStatus } from "../schemas";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { traderHref, tradersHref, type AdminTraderListItem, type TradersQuery } from "../schemas";
 
 const column = createColumnHelper<AdminTraderListItem>();
 
-/** A missing value shows as a quiet dash (same as the customers list). */
-function None() {
-  return <span className="text-empty-value">—</span>;
-}
+/** Which sort key each sortable column uses. */
+const sortColumn: Record<string, string> = { orders_count: "orders", wholesale_total: "total" };
 
 /** The person with their initial and the phone under it; the email is in the tooltip (owner's design). */
 function NameCell({ trader }: { trader: AdminTraderListItem }) {
@@ -45,21 +45,40 @@ function Source({ trader }: { trader: AdminTraderListItem }) {
 }
 
 function DateCell({ value }: { value: string | null | undefined }) {
-  return value ? <span className="text-sm tabular-nums">{formatDate(value)}</span> : <None />;
+  return value ? <span className="text-sm tabular-nums">{formatDate(value)}</span> : <NoneCell />;
+}
+
+/** The decision date, and who made it under it (REQ11): "بواسطة {name}". */
+function DecisionCell({ trader }: { trader: AdminTraderListItem }) {
+  const t = useTranslations("Traders");
+  if (!trader.decided_at) return <NoneCell />;
+  return (
+    <span className="grid justify-items-start">
+      <time dateTime={trader.decided_at} title={formatDateTime(trader.decided_at)} className="text-sm tabular-nums">
+        {formatDate(trader.decided_at)}
+      </time>
+      {trader.decided_by?.name ? (
+        <span className="max-w-40 truncate text-xs text-soft-foreground">{t("decidedBy", { name: trader.decided_by.name })}</span>
+      ) : null}
+    </span>
+  );
 }
 
 /**
  * One tab of the traders list (SRS §6.8), owner's design like the customers list: the person (initial,
  * name, phone; email in the tooltip), the shop, the governorate, how they became a trader, and the
- * request date (pending) or the decision date. Pending rows get approve / reject, approved rows a "⋯"
+ * orders and confirmed wholesale purchases (sortable, "—" for zero), and the request date (pending)
+ * or the decision date with who made it. Pending rows get approve / reject, approved rows a "⋯"
  * menu with suspend. The whole row opens the trader. A table from `lg`, cards below.
  */
-export function TradersTable({ traders, status }: { traders: AdminTraderListItem[]; status: TraderStatus }) {
+export function TradersTable({ traders, query }: { traders: AdminTraderListItem[]; query: TradersQuery }) {
   "use no memo";
   const t = useTranslations("Traders");
   const tRow = useTranslations("TraderRow");
   const router = useRouter();
-  const dateKey = status === "pending" ? "submitted_at" : "decided_at";
+  const status = query.status;
+  const pending = status === "pending";
+  const sortHref = (sort: NonNullable<TradersQuery["sort"]>) => tradersHref({ ...query, sort, page: 1 });
   const dateLabel = status === "pending" ? t("column.submitted") : t("column.decided");
   const withActions = status === "pending" || status === "approved";
 
@@ -68,7 +87,17 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
     column.accessor("shop_name", { header: t("column.shop"), cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
     column.accessor("governorate_name", { header: t("column.governorate") }),
     column.accessor("source", { header: t("column.source"), cell: (c) => <Source trader={c.row.original} /> }),
-    column.accessor(dateKey, { header: dateLabel, cell: (c) => <DateCell value={c.getValue()} /> }),
+    column.accessor("orders_count", {
+      header: () => <SortHeader label={t("column.orders")} sortKey="orders" sort={query.sort} href={sortHref} />,
+      cell: (c) => <CountCell count={c.getValue()} />,
+    }),
+    column.accessor("wholesale_total", {
+      header: () => <SortHeader label={t("column.total")} sortKey="total" sort={query.sort} href={sortHref} />,
+      cell: (c) => <MoneyCell value={c.getValue()} />,
+    }),
+    pending
+      ? column.accessor("submitted_at", { header: dateLabel, cell: (c) => <DateCell value={c.getValue()} /> })
+      : column.accessor("decided_at", { header: dateLabel, cell: (c) => <DecisionCell trader={c.row.original} /> }),
     ...(withActions
       ? [
           column.display({
@@ -93,7 +122,7 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="border-line hover:bg-transparent">
                 {group.headers.map((header) => (
-                  <TableHead key={header.id} className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground">
+                  <TableHead key={header.id} aria-sort={ariaSort(sortColumn[header.column.id], query.sort)} className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground">
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -136,7 +165,7 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
                 <NameCell trader={trader} />
                 <Source trader={trader} />
               </div>
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+              <dl className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 text-sm">
                 <div>
                   <dt className="text-[0.8125rem] text-soft-foreground">{t("column.shop")}</dt>
                   <dd className="truncate font-medium">{trader.shop_name}</dd>
@@ -147,8 +176,18 @@ export function TradersTable({ traders, status }: { traders: AdminTraderListItem
                 </div>
                 <div>
                   <dt className="text-[0.8125rem] text-soft-foreground">{dateLabel}</dt>
+                  <dd>{pending ? <DateCell value={trader.submitted_at} /> : <DecisionCell trader={trader} />}</dd>
+                </div>
+                <div>
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.orders")}</dt>
                   <dd>
-                    <DateCell value={trader[dateKey]} />
+                    <CountCell count={trader.orders_count} />
+                  </dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-[0.8125rem] text-soft-foreground">{t("column.total")}</dt>
+                  <dd>
+                    <MoneyCell value={trader.wholesale_total} />
                   </dd>
                 </div>
               </dl>
