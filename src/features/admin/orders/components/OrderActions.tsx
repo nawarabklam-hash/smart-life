@@ -64,6 +64,7 @@ export function OrderActions({ order }: { order: ActionOrder }) {
   const [session, setSession] = useState(0);
   const [dialogError, setDialogError] = useState<string | undefined>();
   const [notice, setNotice] = useState<string | undefined>();
+  const [shortage, setShortage] = useState<Shortage | undefined>();
   const [refreshing, startRefresh] = useTransition();
 
   const can = (name: AdminOrderDetail["available_actions"][number]) => order.available_actions.includes(name);
@@ -78,6 +79,7 @@ export function OrderActions({ order }: { order: ActionOrder }) {
   function openDialog(name: DialogName) {
     setDialogError(undefined);
     setNotice(undefined);
+    setShortage(undefined);
     setSession((n) => n + 1);
     setOpen(name);
   }
@@ -109,6 +111,12 @@ export function OrderActions({ order }: { order: ActionOrder }) {
           onConfirmRequired(Array.isArray(skipped) ? skipped.filter((s): s is string => typeof s === "string") : [], message);
           return;
         }
+        // Not enough stock to confirm (REQ11): nothing changed; the page lists what is short.
+        if (apiError.code === "OUT_OF_STOCK") {
+          setShortage({ message, items: shortItems(apiError.details.items) });
+          setOpen(null);
+          return;
+        }
         if ([401, 403, 404, 409].includes(apiError.status)) {
           setNotice(message);
           startRefresh(() => {
@@ -132,6 +140,26 @@ export function OrderActions({ order }: { order: ActionOrder }) {
 
   return (
     <div className="space-y-3">
+      {shortage ? (
+        <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm/6 text-danger">
+          <p className="flex items-start gap-2 font-medium">
+            <CircleAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
+            <span>{shortage.message}</span>
+          </p>
+          {shortage.items.length ? (
+            <ul className="mt-1.5 grid gap-1 ps-6.5">
+              {shortage.items.map((item, index) => (
+                <li key={item.order_item_id ?? index}>
+                  <span className="font-semibold">{item.product_name}</span>
+                  {" — "}
+                  {t("shortage", { qty: item.qty, left: item.stock_qty })}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       {notice ? (
         <p role="alert" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
           <CircleAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden />
@@ -241,6 +269,21 @@ type Run = (
   onConfirmRequired?: (skipped: string[], message: string) => void,
 ) => void;
 type DialogState = { busy: boolean; error: string | undefined };
+
+/** One short line of a 409 OUT_OF_STOCK (details.items, REQ11). */
+type ShortItem = { order_item_id?: number; product_name: string; qty: number; stock_qty: number };
+type Shortage = { message: string; items: ShortItem[] };
+
+/** details.items as sent, keeping only well-formed entries (details is untyped in the contract). */
+function shortItems(value: unknown): ShortItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry: unknown) => {
+    if (typeof entry !== "object" || entry === null) return [];
+    const item = entry as Record<string, unknown>;
+    if (typeof item.product_name !== "string" || typeof item.qty !== "number" || typeof item.stock_qty !== "number") return [];
+    return [{ order_item_id: typeof item.order_item_id === "number" ? item.order_item_id : undefined, product_name: item.product_name, qty: item.qty, stock_qty: item.stock_qty }];
+  });
+}
 
 /** The frame every action dialog shares: title, text, fields, an error line and two buttons. */
 function ActionDialog({

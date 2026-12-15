@@ -68,9 +68,23 @@ export type VariantDraft = {
   effective_wholesale_price: Money | null;
   barcode: string;
   is_available: boolean;
+  /** Pieces left as typed; empty: stock not tracked (REQ11). */
+  stock_qty: string;
 };
 
-export type DraftField = "retail_price" | "compare_at_price" | "wholesale_price" | "barcode";
+export type DraftField = "retail_price" | "compare_at_price" | "wholesale_price" | "barcode" | "stock_qty";
+
+/** The contract's stock_qty limit. */
+export const MAX_STOCK = 1_000_000;
+
+/** A typed stock to the API's value: empty is null (not tracked), a whole number 0 to 1,000,000, else undefined. */
+export function toStock(typed: string): number | null | undefined {
+  const value = typed.trim();
+  if (value === "") return null;
+  if (!/^\d{1,7}$/.test(value)) return undefined;
+  const number = Number(value);
+  return number <= MAX_STOCK ? number : undefined;
+}
 
 export function draftsOf(variants: AdminVariant[]): VariantDraft[] {
   return variants
@@ -86,6 +100,7 @@ export function draftsOf(variants: AdminVariant[]): VariantDraft[] {
       effective_wholesale_price: variant.effective_wholesale_price ?? null,
       barcode: variant.barcode ?? "",
       is_available: variant.is_available,
+      stock_qty: variant.stock_qty === null || variant.stock_qty === undefined ? "" : String(variant.stock_qty),
     }));
 }
 
@@ -119,6 +134,13 @@ export function buildUpdate(
         if (money === undefined) rowErrors[field] = "money";
         else update[field] = money;
       }
+      // Stock is the owner's, like prices (prices.manage, REQ11). Changing it sets availability on the
+      // server (0: unavailable, more: available) unless the switch changed too.
+      if (draft.stock_qty.trim() !== before.stock_qty) {
+        const stock = toStock(draft.stock_qty);
+        if (stock === undefined) rowErrors.stock_qty = "stock";
+        else update.stock_qty = stock;
+      }
     }
     // Spaces and dashes go, as the server's BarcodeNormalizer does (TD §4.13).
     const barcode = normalizeBarcode(draft.barcode);
@@ -140,7 +162,7 @@ export function buildUpdate(
 export function serverRowErrors(fieldErrors: Record<string, string[]>, sent: VariantUpdate[]): Record<number, Partial<Record<DraftField, string>>> {
   const rows: Record<number, Partial<Record<DraftField, string>>> = {};
   for (const [key, messages] of Object.entries(fieldErrors)) {
-    const match = /^variants\.(\d+)\.(retail_price|compare_at_price|wholesale_price|barcode)$/.exec(key);
+    const match = /^variants\.(\d+)\.(retail_price|compare_at_price|wholesale_price|barcode|stock_qty)$/.exec(key);
     const row = match ? sent[Number(match[1])] : undefined;
     if (!match || !row || !messages[0]) continue;
     rows[row.id] = { ...rows[row.id], [match[2] as DraftField]: messages[0] };
