@@ -2,29 +2,21 @@ import "server-only";
 import { apiGet } from "@/lib/api/server";
 import type { ItemResponse, ListResponse } from "@/lib/api/types";
 import { adminLocale } from "../i18n";
-import { TRADERS_PER_PAGE, type AdminTraderDetail, type AdminTraderListItem, type TraderStatus, type TradersQuery } from "./schemas";
+import { TRADERS_PER_PAGE, type AdminTraderDetail, type AdminTraderListItem, type TraderStatusCounts, type TradersQuery } from "./schemas";
 
 /* Traders (SRS §6.8): per request with the owner's token, never "use cache". */
 
-/** GET /admin/traders?status=: one tab; pending comes oldest first (the server's order). */
-export function listTraders(token: string, query: TradersQuery): Promise<ListResponse<AdminTraderListItem>> {
-  return apiGet<ListResponse<AdminTraderListItem>>({
+/** One tab of the list, with every tab's count for the same search (meta.status_counts, REQ11). */
+export type TradersPage = ListResponse<AdminTraderListItem> & { meta: { status_counts: TraderStatusCounts } };
+
+/** GET /admin/traders?status=: one tab, in the server's order unless `sort` is set. */
+export function listTraders(token: string, query: TradersQuery): Promise<TradersPage> {
+  return apiGet<TradersPage>({
     path: "/admin/traders",
     locale: adminLocale,
     token,
     query: { ...query, per_page: TRADERS_PER_PAGE },
   });
-}
-
-/** How many traders hold a status (GET /admin/traders?status=, per_page 1, its meta.total): a count from the API. */
-export async function countTraders(token: string, status: TraderStatus): Promise<number> {
-  const response = await apiGet<ListResponse<AdminTraderListItem>>({
-    path: "/admin/traders",
-    locale: adminLocale,
-    token,
-    query: { status, page: 1, per_page: 1 },
-  });
-  return response.meta.total;
 }
 
 /**

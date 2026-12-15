@@ -3,87 +3,7 @@
 What the web app needs from the API contract (`docs/openapi.yaml`). Each item: what, why, and where
 it is used. The web app does not work around a missing item: it waits.
 
-## 1. Traders list: orders, wholesale purchases, who decided, sort and tab counts
-
-**What:** `GET /admin/traders` (`AdminTraderListItem`) lacks what the owner's new traders table shows:
-- `orders_count`: the trader's orders (same meaning as `orders_count` in `GET /admin/customers`);
-- `wholesale_total` (Money): the trader's **confirmed wholesale** purchases (like `confirmed_total` in
-  the customers list, only the wholesale-priced orders; say if you prefer all confirmed orders);
-- `decided_by`: `{id, name}` of the admin who made the last decision shown in `decided_at`
-  (approve, reject, suspend, reactivate), `null` for "حوّله المالك" if not recorded, or for pending;
-- `sort`: `orders` / `-orders`, `total` / `-total` (on `wholesale_total`), with today's order as the
-  default (pending oldest first, the others as now); 422 on an unknown value, like the customers list;
-- `meta.status_counts`: `{pending, approved, rejected, suspended}` for the same search (`q`), without
-  `status`, like `meta.status_counts` in the orders list. Today the panel asks four times with
-  `per_page=1` to fill the tab counts.
-
-**Why:** the owner wants the traders page to match the customers page: an "الطلبات" and a
-"مشتريات الجملة" column (sortable, "—" for zero), "by {name}" under the decision date, and a count on
-every tab.
-
-**Where:** `src/features/admin/traders/components/TradersTable.tsx` (columns),
-`src/features/admin/traders/screens/TradersScreen.tsx` (tab counts).
-
-## 2. Products list: the wholesale price next to the retail price
-
-**What:** `GET /admin/products` (`AdminProductListItem`) has `display_retail_price` only. Add
-`display_wholesale_price` (Money, nullable): the wholesale price actually applied to the same variant
-(`effective_wholesale_price`: the manual one or the category's percentage). Owner only
-(`prices.manage`), dropped for staff like the other wholesale fields (SRS §6.1).
-
-**Why:** the owner wants the price column to show "retail $X" and, under it, "wholesale $Y" (or "—").
-
-**Where:** `src/features/admin/products/components/QuickPrice.tsx`.
-
-## 3. Products list: actions on several products at once
-
-**What:** one call for many products, with a list of ids, for example:
-- `PATCH /admin/products/visibility` `{ids: [..], is_visible}` (products.manage);
-- `PATCH /admin/products/category` `{ids: [..], category_id}` (products.manage, a leaf category);
-- `DELETE /admin/products` `{ids: [..]}` (catalog.delete, owner only). A product that is in an order
-  cannot be deleted (409 `IN_USE` today): say which ids were not deleted, e.g. in `details`.
-
-The response says how many changed. One audit entry per product, as for single changes.
-
-**Why:** the owner wants a checkbox on each row and in the header. When products are picked, a bar
-shows above the table: "n selected · hide · show · change category · delete". Sending one request per
-product would be slow, could half-fail, and spreads one action over many audit entries.
-
-**Where:** `src/features/admin/products/components/ProductsTable.tsx`.
-
-## 4. Stock quantity per variant (owner's decision, 2026-12-14)
-
-**What:** today a variant is only "available / not available" (`is_available`). The owner wants a real
-quantity. Their rules:
-1. **Who:** the owner enters and updates the quantity (`prices.manage`, like prices). Staff see it but
-   cannot change it. Each change is written to the audit log.
-2. **When it goes down:** when the order is **confirmed**, not when it is placed. Each item takes its
-   quantity off its variant.
-3. **At zero:** the variant becomes "not available" by itself (the same `is_available=false` the store
-   already understands). When the owner adds stock again, it becomes available again.
-4. **Cancelled order:** if it had already been confirmed, the quantities go back to the variants (and a
-   variant that was at zero becomes available again).
-
-Contract changes we need:
-- `AdminVariant` and `AdminVariantUpdate`: `stock_qty` (integer ≥ 0, nullable). `null` = not tracked,
-  like today, so existing products keep working until the owner fills them in.
-- `AdminProductListItem`: the quantity for the list. One number for a single-variant product
-  (`stock_qty`), and for several variants their total, or say what you suggest.
-- Never sent to the store or to customers (only available / not available, as today).
-
-5. **Not enough stock:** confirming an order that asks for more than a variant has left is
-   **refused**, with its own error code and `details` saying which items are short (for the order
-   page to show). Nothing is taken off in that case.
-6. **Bank transfer:** the order counts as confirmed (and the stock goes down) **when its receipt is
-   approved**.
-
-**Why:** the owner wants the products list to show the real count: "نفد" at 0 (red), "n قطع" from 1 to 4
-(amber), the number otherwise.
-
-**Where:** `src/features/admin/products/components/ProductRowParts.tsx` (stock column) and the product's
-variants table.
-
-## 5. Products list: filtering by a parent category returns nothing
+## 1. Products list: filtering by a parent category returns nothing
 
 **What:** in `GET /admin/categories` a parent's `products_count` adds up its children
 (`CategoryService.php:172`): "موبايلات" shows 11 (iPhone 5 + Samsung 5 + Xiaomi 1). But
@@ -99,7 +19,7 @@ and gets "no products" while it has 11.
 **Where:** `src/features/admin/products/components/ProductsFilters.tsx` and the product count link in
 `src/features/admin/categories/components/CategoryTree.tsx`.
 
-## 6. Category: how many products follow its wholesale percentage
+## 2. Category: how many products follow its wholesale percentage
 
 **What:** in `AdminCategory`, a count of the category's products whose wholesale price comes from the
 category's percentage: no manual `wholesale_price` on their variants and not `wholesale_excluded`
@@ -112,7 +32,7 @@ dialog says "every product of the category without its own wholesale price", wit
 
 **Where:** `src/features/admin/categories/components/CategoryForm.tsx` (the confirm dialog).
 
-## 7. Option type: how many products use it
+## 3. Option type: how many products use it
 
 **What:** in `AdminOptionType` (`GET /admin/option-types`), a `products_count`: the number of
 **distinct** products with a variant using any value of the type. Adding up the values'
@@ -124,7 +44,7 @@ web app cannot compute it.
 
 **Where:** `src/features/admin/option-types/components/OptionTypesList.tsx`.
 
-## 8. Option type: a unit, with number values
+## 4. Option type: a unit, with number values
 
 **What:** an optional `unit` on `AdminOptionType` / `AdminOptionTypeInput` (for example `GB`, `TB`,
 `إنش`, `متر`, `MP`), max length to agree. When a type has a unit:
@@ -147,7 +67,7 @@ values stay consistent (no `1t` next to `512GB`). The type form gets a "الوح
 **Where:** `src/features/admin/option-types/components/OptionTypeForm.tsx`, `ValueChips.tsx`
 (number check) and `OptionTypesList.tsx`.
 
-## 9. Coupons list: the total discount given
+## 5. Coupons list: the total discount given
 
 **What:** in `Coupon` (`GET /admin/coupons` and `GET /admin/coupons/{id}`), a `discount_total` (Money):
 the sum of `discount_total` of the coupon's uses whose orders are **confirmed** (not cancelled or
@@ -158,7 +78,7 @@ The web app never adds up money, and it cannot tell confirmed orders from the li
 
 **Where:** `src/features/admin/coupons/components/CouponsTable.tsx`.
 
-## 10. Coupon code: check if a code is taken while typing
+## 6. Coupon code: check if a code is taken while typing
 
 **What:** a light check, for example `GET /admin/coupons/code-available?code=RAMADAN10&except={id}`
 returning `{ "available": true }` (case does not matter, as the codes are stored in capitals).
@@ -169,7 +89,7 @@ after "save" (today the 422 on save already refuses a taken code: that stays the
 
 **Where:** `src/features/admin/coupons/components/CouponForm.tsx`.
 
-## 11. Coupons: a fixed amount, and a cap on a percentage
+## 7. Coupons: a fixed amount, and a cap on a percentage
 
 **What:** today a coupon is a percentage only (`pct`, 1 to 90, SRS §5.3). The owner wants:
 - a discount type: `type: pct | fixed`; with `fixed`, an `amount` (Money) in USD;
@@ -186,7 +106,7 @@ SRS §5.3, which is the owner's decision.
 **Where:** `src/features/admin/coupons/components/CouponForm.tsx`, `schemas.ts`, the coupons list
 and, later, the store's cart.
 
-## 12. Coupons: retail only, or retail and wholesale
+## 8. Coupons: retail only, or retail and wholesale
 
 **What:** a field on `CouponInput` / `Coupon`, for example `applies_to: retail | all` (default
 `retail`, today's rule).
@@ -198,7 +118,7 @@ SRS §5.3, which is the owner's decision.
 
 **Where:** `src/features/admin/coupons/components/CouponForm.tsx` ("النطاق" group).
 
-## 13. Banners: alt text for the pictures
+## 9. Banners: alt text for the pictures
 
 **What:** two optional fields on `AdminBannerInput` / `AdminBanner`: `alt_ar` and `alt_en` (string,
 nullable, up to 255), and the one for the request's language in the store's `Banner`
@@ -210,7 +130,7 @@ nothing to put in the image's `alt`.
 
 **Where:** `src/features/admin/banners/components/BannerForm.tsx`, and the store's home banner.
 
-## 14. Banners: a schedule (show from / until)
+## 10. Banners: a schedule (show from / until)
 
 **What:** two optional fields on `AdminBannerInput` / `AdminBanner`: `starts_at` and `ends_at`
 (date-time, nullable, Damascus time like the coupons' dates). `GET /home` returns only the banners
@@ -224,7 +144,7 @@ banners list a badge "مجدول من {date}" before it starts and "منتهي" 
 
 **Where:** `src/features/admin/banners/components/BannerForm.tsx`, `BannersList.tsx`.
 
-## 15. Static pages: shown or hidden, and only filled pages in the footer
+## 11. Static pages: shown or hidden, and only filled pages in the footer
 
 **What:**
 - an `is_visible` boolean on `AdminPageInput` / `AdminPage`;
@@ -240,7 +160,7 @@ footer. Today every page is served, even empty, and the web app cannot hide one.
 **Where:** `src/features/admin/pages/components/PageSide.tsx` (status card), the pages list, and the
 store footer.
 
-## 16. Static pages: who saved last
+## 12. Static pages: who saved last
 
 **What:** `updated_by: { id, name } | null` on `AdminPage` (the staff member or owner of the last save).
 
@@ -248,7 +168,7 @@ store footer.
 
 **Where:** `src/features/admin/pages/screens/PagesScreen.tsx`, `components/PageSide.tsx`.
 
-## 17. "About us": one picture
+## 13. "About us": one picture
 
 **What:** on the `about` page only, `image_path` (string, nullable, from `POST /admin/uploads` with a new
 purpose `page`) in `AdminPageInput`, the picture (`Image`) in `AdminPage`, and in the store's
@@ -258,7 +178,7 @@ purpose `page`) in `AdminPageInput`, the picture (`Image`) in `AdminPage`, and i
 
 **Where:** `src/features/admin/pages/components/PageForm.tsx`, and the store's about page.
 
-## 18. Warranty and terms: show "last updated" to the customer
+## 14. Warranty and terms: show "last updated" to the customer
 
 **What:** a `show_updated_at` boolean on `AdminPageInput` / `AdminPage` (default `true`), and in the
 store's `StaticPage` an `updated_at` (date-time) that is set only when that switch is on.
@@ -268,7 +188,7 @@ with a switch to hide it.
 
 **Where:** `src/features/admin/pages/components/PageSide.tsx`, and the store's page.
 
-## 19. Store contact: working hours and a Google Maps link
+## 15. Store contact: working hours and a Google Maps link
 
 **What:** in `StoreSettings` (and the store's `PublicSettings.store`): `hours_ar`, `hours_en` (text,
 nullable, up to 255) and `map_url` (https link to Google Maps, nullable, up to 500).
@@ -279,7 +199,7 @@ the store footer and the contact page. The owner prefers a link to the `map` lat
 
 **Where:** `src/features/admin/pages/components/PageForm.tsx` (contact card), the store footer.
 
-## 20. Governorates: delivery fee and delivery time
+## 16. Governorates: delivery fee and delivery time
 
 **What:** on `AdminGovernorate` and in the `PATCH /admin/governorates/{id}` body: `delivery_fee` (Money,
 USD, nullable), `delivery_days_min` and `delivery_days_max` (integer, nullable, min ≤ max). No default
@@ -290,7 +210,7 @@ row and on the governorate page, with an orange "حدّد الأجور" when it 
 
 **Where:** `src/features/admin/locations/components/GovernoratesList.tsx`, `screens/GovernorateScreen.tsx`.
 
-## 21. Orders: the delivery fee in the order and its total
+## 17. Orders: the delivery fee in the order and its total
 
 **What:** this changes a business rule (today the delivery fee is agreed by phone and not in the
 total), the owner's decision:
@@ -308,7 +228,7 @@ sheet. Prices and totals are computed only on the server.
 
 **Where:** the store's checkout, `src/features/admin/orders/` (detail and print screens).
 
-## 22. Districts customers typed: merge, ignore, and link the orders
+## 18. Districts customers typed: merge, ignore, and link the orders
 
 **What:**
 - grouping in `GET /admin/districts/custom` by governorate and the text after cleaning: trim, single
@@ -327,7 +247,7 @@ existing district; the merge and ignore buttons wait for this.
 
 **Where:** `src/features/admin/locations/components/CustomDistricts.tsx`.
 
-## 23. Staff: change the email of a waiting invite
+## 19. Staff: change the email of a waiting invite
 
 **What:** `PATCH /admin/staff/{id}` with `{ email }` (and `name`), allowed only while the account has no
 password yet (`has_password: false`); otherwise 409 STATE_CONFLICT. Changing the email ends the old
@@ -338,7 +258,7 @@ disable the account and add a new one, which leaves a dead account in the list.
 
 **Where:** `src/features/admin/staff/components/StaffRowActions.tsx` ("تعديل البريد").
 
-## 24. Staff: cancel a waiting invite
+## 20. Staff: cancel a waiting invite
 
 **What:** `DELETE /admin/staff/{id}`, allowed only while the account has never set a password and never
 signed in (it has no audit history as an actor); otherwise 409 STATE_CONFLICT. It deletes the account
@@ -349,7 +269,7 @@ who worked are still never deleted (SRS §4.5).
 
 **Where:** `StaffRowActions.tsx` ("إلغاء الدعوة", with a confirm).
 
-## 25. Staff: when the invite was sent
+## 21. Staff: when the invite was sent
 
 **What:** in `StaffMember`, `invite_sent_at` (date-time, nullable: null once the password is set),
 updated by `resend-invite`, and if easy `invite_expires_at` (sent + 48 hours).
@@ -359,7 +279,7 @@ it again.
 
 **Where:** `src/features/admin/staff/components/StaffRow.tsx`.
 
-## 26. Staff: copy the invite link
+## 22. Staff: copy the invite link
 
 **What:** for example `POST /admin/staff/{id}/invite-link`, owner only (`staff.manage`), only while no
 password is set: makes a new set-password link (48 hours, ends the old one) and returns

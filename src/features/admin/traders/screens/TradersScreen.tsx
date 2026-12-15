@@ -7,24 +7,29 @@ import { TradersSearch } from "../components/TradersSearch";
 import { TradersTable } from "../components/TradersTable";
 import { TradersTabs } from "../components/TradersTabs";
 import { tradersAccess } from "../load";
-import { parseTradersQuery, traderStatuses, tradersHref, type TraderStatus, type TradersQuery } from "../schemas";
-import { countTraders, listTraders } from "../services";
+import { parseTradersQuery, tradersHref, type TradersQuery } from "../schemas";
+import { listTraders } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
  * /admin/traders (SRS §6.8, the owner's), in the customers page's style: four tabs by status with
- * their counts (from the API), pending oldest first, an instant search inside the tab, and pages.
+ * their counts (meta.status_counts), pending oldest first, an instant search inside the tab, and pages.
  * With no tab in the URL it opens "pending" when traders wait, else "approved" (owner's design).
  */
 export async function TradersScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Traders");
   const { token } = await tradersAccess();
   const urlQuery = parseTradersQuery(await searchParams);
-  const totals = await Promise.all(traderStatuses.map((status) => countTraders(token, status)));
-  const counts = Object.fromEntries(traderStatuses.map((status, index) => [status, totals[index]])) as Record<TraderStatus, number>;
-  const query: TradersQuery = { ...urlQuery, status: urlQuery.status ?? (counts.pending > 0 ? "pending" : "approved") };
-  const traders = await listTraders(token, query);
+  // One request gives the tab and every tab's count. With no tab in the URL, pending opens first;
+  // when nobody waits, approved does (a second request only then).
+  let query: TradersQuery = { ...urlQuery, status: urlQuery.status ?? "pending" };
+  let traders = await listTraders(token, query);
+  if (!urlQuery.status && traders.meta.status_counts.pending === 0) {
+    query = { ...query, status: "approved" };
+    traders = await listTraders(token, query);
+  }
+  const counts = traders.meta.status_counts;
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
@@ -45,7 +50,7 @@ export async function TradersScreen({ searchParams }: { searchParams: Promise<Se
           text={query.q ? t("emptyFilteredText") : t("emptyText")}
         />
       ) : (
-        <TradersTable traders={traders.data} status={query.status} />
+        <TradersTable traders={traders.data} query={query} />
       )}
 
       <ListPagination meta={traders.meta} href={(page) => tradersHref({ ...query, page })} />

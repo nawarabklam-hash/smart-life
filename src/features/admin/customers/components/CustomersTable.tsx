@@ -7,46 +7,22 @@ import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "
 import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { TraderRowActions } from "@/components/admin/TraderRowActions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
-import { formatCount, formatDate, formatPrice } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { customerHref, type AdminCustomerListItem, type CustomersQuery } from "../schemas";
+import { CountCell, MoneyCell } from "@/components/admin/ListCells";
+import { SortHeader, ariaSort } from "@/components/admin/SortHeader";
+import { DEFAULT_CUSTOMER_SORT, customerHref, customersHref, type AdminCustomerListItem, type CustomersQuery } from "../schemas";
 import { AccountStatusBadge, TypeBadge } from "./CustomerBadges";
-import { SortHeader, currentSort } from "./SortHeader";
 
 const column = createColumnHelper<AdminCustomerListItem>();
 
-/** Which column the list is sorted by, for screen readers. */
+/** Which sort key each sortable column uses. */
 const sortColumn: Record<string, string> = { orders_count: "orders", confirmed_total: "total", created_at: "created" };
-function ariaSort(columnId: string, sort: string): "ascending" | "descending" | undefined {
-  const key = sortColumn[columnId];
-  if (!key || sort.replace("-", "") !== key) return undefined;
-  return sort.startsWith("-") ? "descending" : "ascending";
-}
 
 /** Approve / reject a pending trader in place (the "⋯" menu of approved traders lives on the traders page). */
 function TraderDecisionCell({ customer, className }: { customer: AdminCustomerListItem; className?: string }) {
   if (customer.type !== "trader" || customer.trader_status !== "pending") return null;
   return <TraderRowActions id={customer.id} name={customer.name} status={customer.trader_status} className={className} />;
-}
-
-/** A zero shows as a quiet dash (owner's choice): nothing bought, nothing ordered. */
-function None() {
-  return <span className="text-empty-value">—</span>;
-}
-
-/** Confirmed purchases as sent by the server; bold only when there are some. */
-function Total({ value }: { value: string }) {
-  if (Number(value) === 0) return <None />;
-  return (
-    <span dir="ltr" className="font-latin font-semibold tabular-nums">
-      {formatPrice(value)}
-    </span>
-  );
-}
-
-function Orders({ count }: { count: number }) {
-  if (count === 0) return <None />;
-  return <span className="tabular-nums">{formatCount(count)}</span>;
 }
 
 /**
@@ -94,10 +70,10 @@ export function CustomersTable({
   const columns = [
     column.accessor("name", { header: t("column.name"), cell: (c) => <NameCell customer={c.row.original} /> }),
     column.display({ id: "type", header: t("column.type"), cell: (c) => <TypeBadge customer={c.row.original} /> }),
-    column.accessor("orders_count", { header: () => <SortHeader label={t("column.orders")} sortKey="orders" query={query} />, cell: (c) => <Orders count={c.getValue()} /> }),
-    column.accessor("confirmed_total", { header: () => <SortHeader label={t("column.total")} sortKey="total" query={query} />, cell: (c) => <Total value={c.getValue()} /> }),
+    column.accessor("orders_count", { header: () => <SortHeader label={t("column.orders")} sortKey="orders" sort={query.sort ?? DEFAULT_CUSTOMER_SORT} href={(sort) => customersHref({ ...query, sort, page: 1 })} />, cell: (c) => <CountCell count={c.getValue()} /> }),
+    column.accessor("confirmed_total", { header: () => <SortHeader label={t("column.total")} sortKey="total" sort={query.sort ?? DEFAULT_CUSTOMER_SORT} href={(sort) => customersHref({ ...query, sort, page: 1 })} />, cell: (c) => <MoneyCell value={c.getValue()} /> }),
     column.accessor("created_at", {
-      header: () => <SortHeader label={t("column.created")} sortKey="created" query={query} />,
+      header: () => <SortHeader label={t("column.created")} sortKey="created" sort={query.sort ?? DEFAULT_CUSTOMER_SORT} href={(sort) => customersHref({ ...query, sort, page: 1 })} />,
       cell: (c) => <span className="text-sm tabular-nums">{formatDate(c.getValue())}</span>,
     }),
     // Approve / reject a pending trader in place (owner's design): only for an admin with traders.manage.
@@ -125,7 +101,7 @@ export function CustomersTable({
                 {group.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    aria-sort={ariaSort(header.column.id, currentSort(query))}
+                    aria-sort={ariaSort(sortColumn[header.column.id], query.sort ?? DEFAULT_CUSTOMER_SORT)}
                     className="h-11 px-4 text-start text-[0.8125rem] font-semibold text-soft-foreground"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
@@ -174,13 +150,13 @@ export function CustomersTable({
                 <div>
                   <dt className="text-[0.8125rem] text-soft-foreground">{t("column.orders")}</dt>
                   <dd className={cn("font-medium")}>
-                    <Orders count={customer.orders_count} />
+                    <CountCell count={customer.orders_count} />
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[0.8125rem] text-soft-foreground">{t("column.total")}</dt>
                   <dd>
-                    <Total value={customer.confirmed_total} />
+                    <MoneyCell value={customer.confirmed_total} />
                   </dd>
                 </div>
                 <div>

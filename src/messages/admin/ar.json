@@ -1475,13 +1475,16 @@
     "tabsLabel": "حالة التاجر",
     "searchLabel": "بحث في التجار",
     "searchPlaceholder": "الاسم أو المحل أو البريد أو الهاتف",
+    "decidedBy": "بواسطة {name}",
     "column": {
       "name": "التاجر",
       "shop": "المحل",
       "governorate": "المحافظة",
       "source": "المصدر",
       "submitted": "تاريخ الطلب",
-      "decided": "تاريخ القرار"
+      "decided": "تاريخ القرار",
+      "orders": "الطلبات",
+      "total": "مشتريات الجملة"
     },
     "source": {
       "signup": "سجّل كتاجر",
