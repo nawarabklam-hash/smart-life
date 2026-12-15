@@ -20,6 +20,7 @@ export function SaveBar({
   submitLabel,
   idleText,
   always = false,
+  pinned = false,
   className,
 }: {
   dirty: boolean;
@@ -30,10 +31,12 @@ export function SaveBar({
   /** Said while nothing is changed (e.g. what happens on create). */
   idleText?: string;
   always?: boolean;
+  /** Shown at all times ("all saved" when clean), the button off until something changes. */
+  pinned?: boolean;
   className?: string;
 }) {
   const t = useTranslations("SaveBar");
-  const visible = always || dirty || Boolean(status) || busy;
+  const visible = always || pinned || dirty || Boolean(status) || busy;
 
   return (
     <div className={cn("sticky bottom-0 z-10", visible ? "animate-rise" : "pointer-events-none invisible h-0", className)} aria-hidden={!visible}>

@@ -355,3 +355,52 @@ the query you run.
 with every action in the panel.
 
 **Where:** `src/features/admin/audit/hooks.ts`, `screens/AuditScreen.tsx`.
+
+## 29. Exchange rate (auto): a margin below zero, and min / max bounds
+
+**What:** in `ExchangeRateSettings`, allow `margin_pct` below 0 (for example -20 to 20; today 0 to 20),
+and add `min_rate` and `max_rate` (string, nullable, 1 to 100000, `min_rate` ≤ `max_rate`). In auto
+mode, a reading outside the bounds is not applied: the rate stays and the owner is notified
+(`exchange_rate.rejected`).
+
+**Why:** the owner's auto mode: "الهامش ٪ (افتراضي 0، بيقبل سالب)" and "حد أدنى وحد أعلى" as a guard
+against a wrong reading from SP Today.
+
+**Where:** `src/features/admin/settings/components/ExchangeTab.tsx` (auto mode fields).
+
+## 30. Exchange rate (auto): reject a jump over 10%, also on "read now"
+
+**What:** reject an automatic reading more than 10% away from the rate in use (today 25%), and apply
+the same rule to `POST /admin/settings/exchange-rate/refresh` (today it applies any reading). Or make
+the percentage a setting. A rejected refresh answers an error code (for example 409
+`EXCHANGE_RATE_REJECTED` with `details.rate`), not 200.
+
+**Why:** the owner's rule: "قراءة شاذة (خارج الحدود أو قفزة >10٪) ما بتنطبّق".
+
+**Where:** `ExchangeTab.tsx` (`readNow`).
+
+## 31. Exchange rate: the last rejected reading and the last failed read
+
+**What:** in `ExchangeRateSettings`, read only:
+- `rejected` (nullable): `{ rate, reason: "out_of_bounds" | "jump", at }`, the last reading that was
+  not applied, cleared when a reading is applied;
+- `sp_today.failed_at` (date-time, nullable): the last time reading SP Today failed, after the last
+  success (`checked_at`).
+
+**Why:** the owner's design shows a red alert while a reading was rejected ("ما انطبّق لأنه…"), and on
+the market card "ما قدرنا نقرأ السعر" with the last success time. Today the panel only knows a read
+failed when the owner pressed "read now" in the same visit.
+
+**Where:** `ExchangeTab.tsx` (market card and alerts).
+
+## 32. Exchange rate: the last 10 changes
+
+**What:** an `exchange_rate_history` table (rate, source `sp_today` / `manual`, who for manual,
+`created_at`) filled every time the rate in use changes, and `history` in `ExchangeRateSettings` (or
+`GET /admin/settings/exchange-rate/history`): the last 10, newest first,
+`[{ rate, source, actor: ActorRef | null, created_at }]`. A manual change is also an audit log row
+(it may already be one as `settings.updated`).
+
+**Why:** the owner's "آخر التغييرات" list under the exchange tab.
+
+**Where:** `ExchangeTab.tsx`.

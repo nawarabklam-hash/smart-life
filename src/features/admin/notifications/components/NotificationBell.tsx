@@ -62,7 +62,7 @@ export function NotificationBell() {
         : item.subject_type === "trader"
           ? `/admin/traders/${item.subject_id}`
           : item.subject_type === "exchange_rate"
-            ? "/admin/settings#exchange-rate"
+            ? "/admin/settings?tab=exchange"
             : undefined;
     if (href) {
       setOpen(false);

@@ -98,8 +98,9 @@ const noHtml = (max: number) =>
     .refine((value) => !/<[^>]*>/.test(value), "html");
 
 export const shamcashFormSchema = z.object({
-  account_number: z.string().trim().min(1, "required").min(4, "tooShort").max(64, "tooLong"),
-  account_name: z.string().trim().min(1, "required").min(2, "tooShort").max(100, "tooLong"),
+  // Required only while Sham Cash is on (checked with the payment switch, paymentFormSchema).
+  account_number: z.string().trim().max(64, "tooLong").refine((value) => value === "" || value.length >= 4, "tooShort"),
+  account_name: z.string().trim().max(100, "tooLong").refine((value) => value === "" || value.length >= 2, "tooShort"),
   qr_path: z.string(),
   instructions_ar: noHtml(1000),
   instructions_en: noHtml(1000),
@@ -157,3 +158,68 @@ export function exchangeFormToInput(form: ExchangeForm): ExchangeRateSettings {
     ? { mode: "auto", margin_pct: form.margin_pct === "" ? "0" : form.margin_pct }
     : { mode: "manual", manual_rate: form.manual_rate };
 }
+
+/* ───────────── The payment tab: methods and Sham Cash together ───────────── */
+
+export const paymentFormSchema = z
+  .object({ cod: z.boolean(), shamcash: z.boolean(), account: shamcashFormSchema })
+  .superRefine((value, context) => {
+    if (!value.cod && !value.shamcash) context.addIssue({ code: "custom", path: ["cod"], message: "oneMethod" });
+    if (value.shamcash) {
+      if (value.account.account_number.trim() === "") context.addIssue({ code: "custom", path: ["account", "account_number"], message: "required" });
+      if (value.account.account_name.trim() === "") context.addIssue({ code: "custom", path: ["account", "account_name"], message: "required" });
+    }
+  });
+export type PaymentForm = z.infer<typeof paymentFormSchema>;
+
+export function paymentToForm(payments: PaymentSettings, shamcash: ShamcashSettings): PaymentForm {
+  return { cod: payments.cod, shamcash: payments.shamcash, account: shamcashToForm(shamcash) };
+}
+
+/* ───────────── Tabs and their warnings ───────────── */
+
+export const settingsTabs = ["store", "payment", "exchange"] as const;
+export type SettingsTab = (typeof settingsTabs)[number];
+
+export function parseSettingsTab(value: string | string[] | undefined): SettingsTab {
+  const tab = Array.isArray(value) ? value[0] : value;
+  return settingsTabs.find((name) => name === tab) ?? "store";
+}
+
+export const settingsHref = (tab: SettingsTab) => (tab === "store" ? "/admin/settings" : `/admin/settings?tab=${tab}`);
+
+/** "TEST", "qa", "0000": values that look like test data left in (owner's design). */
+export const looksLikeTestData = (value: string) => /test|\bqa\b|0000/i.test(value);
+
+/** Sham Cash is on but its account is missing or looks like test data. */
+export function shamcashNeedsLook(payments: PaymentSettings, shamcash: ShamcashSettings): boolean {
+  if (!payments.shamcash) return false;
+  const number = shamcash.account_number ?? "";
+  const name = shamcash.account_name ?? "";
+  return number.trim() === "" || name.trim() === "" || looksLikeTestData(number) || looksLikeTestData(name);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A manual rate next to the market (owner's design): how far it is from SP Today's last reading, and
+ * whether it has not changed for a day. Only a warning text: nothing is saved or priced from it.
+ */
+export function manualRateCheck(exchange: ExchangeRateSettings, now: Date): { diff?: number; pct?: number; staleSince?: string } | null {
+  if (exchange.mode !== "manual" || !exchange.rate) return null;
+  const result: { diff?: number; pct?: number; staleSince?: string } = {};
+  const market = exchange.sp_today?.rate ? Number(exchange.sp_today.rate) : NaN;
+  const rate = Number(exchange.rate);
+  if (Number.isFinite(market) && market > 0 && Number.isFinite(rate)) {
+    const pct = ((rate - market) / market) * 100;
+    if (Math.abs(pct) >= 1) {
+      result.diff = rate - market;
+      result.pct = pct;
+    }
+  }
+  if (exchange.updated_at && now.getTime() - new Date(exchange.updated_at).getTime() > DAY_MS) result.staleSince = exchange.updated_at;
+  return result.diff !== undefined || result.staleSince ? result : null;
+}
+
+/** The exchange tab wants a look: an automatic rate not read for a day, or a manual one off or old. */
+export const exchangeNeedsLook = (exchange: ExchangeRateSettings, now: Date) => Boolean(exchange.is_stale) || manualRateCheck(exchange, now) !== null;

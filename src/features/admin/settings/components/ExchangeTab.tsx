@@ -1,0 +1,275 @@
+"use client";
+
+import { useId, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { Info, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
+import { formInputClass } from "@/components/admin/FormParts";
+import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
+import { Button } from "@/components/admin/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
+import { Input } from "@/components/admin/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/admin/ui/radio-group";
+import { ApiError } from "@/lib/api/errors";
+import { formatDateTime, formatRate, formatRelativeTime } from "@/lib/format";
+import { useRefreshExchangeRate, useSaveExchangeRate } from "../hooks";
+import {
+  exchangeFormSchema,
+  exchangeFormToInput,
+  exchangeToForm,
+  manualRateCheck,
+  type ExchangeForm,
+  type ExchangeRateSettings,
+} from "../schemas";
+import { failureText, useFieldMessage } from "./field-messages";
+import { PlainCard, useSettingsTab } from "./SettingsWorkspace";
+
+const modes = ["manual", "auto"] as const;
+
+/**
+ * The exchange rate (FX1, owner's design): the rate in use and SP Today's last reading side by side,
+ * a warning when a manual rate drifts from the market or gets old, and the mode with its own field.
+ * "Read SP Today now" reads at once; when it fails the rate stays and the card says so.
+ */
+export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateSettings; now: string }) {
+  const t = useTranslations("Settings");
+  const router = useRouter();
+  const ids = useId();
+  const now = new Date(nowIso);
+  const save = useSaveExchangeRate();
+  const refresh = useRefreshExchangeRate();
+  const [status, setStatus] = useState<SaveStatus>();
+  const [readFailed, setReadFailed] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const fieldMessage = useFieldMessage();
+  const form = useForm<ExchangeForm>({ resolver: zodResolver(exchangeFormSchema), defaultValues: exchangeToForm(exchange) });
+  const mode = useWatch({ control: form.control, name: "mode" });
+  const errors = form.formState.errors;
+  const busy = save.isPending || refresh.isPending || refreshing;
+  const check = manualRateCheck(exchange, now);
+  const market = exchange.sp_today?.rate;
+
+  const saveNow = () =>
+    new Promise<boolean>((resolve) => {
+      setStatus(undefined);
+      void form.handleSubmit(
+        async (values) => {
+          try {
+            const saved = await save.mutateAsync(exchangeFormToInput(values));
+            form.reset(exchangeToForm(saved));
+            setStatus({ kind: "saved", text: t("common.saved") });
+            startRefresh(() => router.refresh());
+            resolve(true);
+          } catch (failure) {
+            const text = failureText(failure, t("common.error"), (field, message) => {
+              if (field !== "mode" && field !== "margin_pct" && field !== "manual_rate") return false;
+              form.setError(field, { type: "server", message });
+              return true;
+            });
+            if (text) setStatus({ kind: "error", text });
+            resolve(false);
+          }
+        },
+        () => resolve(false),
+      )();
+    });
+
+  useSettingsTab({ dirty: form.formState.isDirty, save: saveNow });
+
+  function readNow() {
+    setStatus(undefined);
+    refresh.mutate(undefined, {
+      onSuccess: () => {
+        setReadFailed(false);
+        startRefresh(() => router.refresh());
+      },
+      onError: (failure) => {
+        setReadFailed(true);
+        const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
+        if (apiError.code !== "EXCHANGE_RATE_UNAVAILABLE") setStatus({ kind: "error", text: apiError.message || t("common.error") });
+      },
+    });
+  }
+
+  const number = (field: "margin_pct" | "manual_rate", hint: string) => {
+    const error = fieldMessage(errors[field]);
+    return (
+      <Field data-invalid={!!error}>
+        <FieldLabel htmlFor={`${ids}-${field}`}>{t(`exchange.${field}`)}</FieldLabel>
+        <Input
+          placeholder={t(`exchange.placeholder.${field}`)}
+          id={`${ids}-${field}`}
+          dir="ltr"
+          inputMode="decimal"
+          autoComplete="off"
+          className={`${formInputClass} font-latin tabular-nums sm:max-w-48`}
+          aria-invalid={!!error}
+          {...form.register(field)}
+        />
+        <FieldDescription>{hint}</FieldDescription>
+        <FieldError errors={error} />
+      </Field>
+    );
+  };
+
+  const readButton = (
+    <Button type="button" variant="outline" className="h-11 gap-1.5 rounded-lg px-4" disabled={busy} onClick={readNow}>
+      {refresh.isPending ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
+      {refresh.isPending ? t("exchange.refreshing") : t("exchange.refresh")}
+    </Button>
+  );
+
+  return (
+    <form
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!busy) void saveNow();
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <PlainCard title={t("exchange.current")}>
+          {exchange.rate ? (
+            <div className="grid gap-1">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span dir="ltr" className="font-latin text-[1.625rem] font-bold tabular-nums">
+                  {formatRate(exchange.rate)}
+                </span>
+                <span className="text-sm text-soft-foreground">{t("exchange.perDollar")}</span>
+              </p>
+              {exchange.source && exchange.updated_at ? (
+                <p className="text-sm text-soft-foreground">
+                  {exchange.source === "manual"
+                    ? t("exchange.manualSince", { date: formatDateTime(exchange.updated_at) })
+                    : t("exchange.autoUpdated", { when: formatRelativeTime(exchange.updated_at, now, "ar") })}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="font-medium">{t("exchange.none")}</p>
+          )}
+        </PlainCard>
+
+        <PlainCard title={t("exchange.market")}>
+          {readFailed ? (
+            <p role="alert" className="flex items-start gap-2 text-sm/6 font-medium text-danger">
+              <TriangleAlert className="mt-1 size-4 shrink-0" aria-hidden />
+              <span>
+                {t("exchange.readFailed")}
+                {exchange.sp_today?.checked_at ? (
+                  <span className="block font-normal text-soft-foreground">
+                    {t("exchange.lastSuccess", { date: formatDateTime(exchange.sp_today.checked_at) })}
+                  </span>
+                ) : null}
+              </span>
+            </p>
+          ) : market ? (
+            <div className="grid gap-1">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span dir="ltr" className="font-latin text-[1.625rem] font-bold tabular-nums">
+                  {formatRate(market)}
+                </span>
+                <span className="text-sm text-soft-foreground">{t("exchange.perDollar")}</span>
+              </p>
+              {exchange.sp_today?.checked_at ? (
+                <p className="text-sm text-soft-foreground">{t("exchange.readAt", { date: formatDateTime(exchange.sp_today.checked_at) })}</p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-sm text-soft-foreground">{t("exchange.spTodayNone")}</p>
+          )}
+        </PlainCard>
+      </div>
+
+      {exchange.is_stale ? (
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
+          <TriangleAlert className="mt-1 size-4 shrink-0" aria-hidden />
+          {t("exchange.stale")}
+        </p>
+      ) : null}
+
+      {check && market ? (
+        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
+          <TriangleAlert className="size-4 shrink-0" aria-hidden />
+          <p className="min-w-0 flex-1">
+            {check.diff !== undefined && check.pct !== undefined
+              ? t("exchange.drift", {
+                  side: check.diff < 0 ? "lower" : "higher",
+                  // Display only: how far the typed rate is from the market. Nothing is priced from it.
+                  diff: formatRate(Math.abs(check.diff).toFixed(2)),
+                  pct: formatRate(Math.abs(check.pct).toFixed(1)),
+                })
+              : null}
+            {check.diff !== undefined && check.staleSince ? " " : null}
+            {check.staleSince ? t("exchange.unchanged", { since: formatRelativeTime(check.staleSince, now, "ar") }) : null}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-9 rounded-lg bg-card px-3"
+            onClick={() => {
+              form.setValue("mode", "manual", { shouldDirty: true });
+              form.setValue("manual_rate", market, { shouldDirty: true, shouldValidate: true });
+            }}
+          >
+            {t("exchange.useMarket", { rate: formatRate(market) })}
+          </Button>
+        </div>
+      ) : null}
+
+      <PlainCard title={t("exchange.mode")} hint={t("exchange.hint")}>
+        <div className="grid gap-4">
+          <Controller
+            control={form.control}
+            name="mode"
+            render={({ field }) => (
+              <RadioGroup
+                value={field.value}
+                onValueChange={(value) => {
+                  if (value === "auto" || value === "manual") field.onChange(value);
+                }}
+                aria-label={t("exchange.mode")}
+                className="grid gap-2 sm:grid-cols-2"
+              >
+                {modes.map((value) => (
+                  <label
+                    key={value}
+                    className="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-line transition-colors duration-200 has-data-checked:bg-sec-tint has-data-checked:ring-2 has-data-checked:ring-sec-solid"
+                  >
+                    <RadioGroupItem value={value} className="mt-1" />
+                    <span className="grid gap-0.5">
+                      <span className="text-[0.9375rem] font-semibold">{t(`exchange.${value}`)}</span>
+                      <span className="text-sm text-soft-foreground">{t(`exchange.${value}Hint`)}</span>
+                    </span>
+                  </label>
+                ))}
+              </RadioGroup>
+            )}
+          />
+
+          {mode === "manual" ? (
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+              {number("manual_rate", t("exchange.manualRateHint"))}
+              <div className="sm:pt-7">{readButton}</div>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+              {number("margin_pct", t("exchange.marginHint"))}
+              <div className="sm:pt-7">{readButton}</div>
+            </div>
+          )}
+        </div>
+      </PlainCard>
+
+      <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2.5 text-sm/6 text-info">
+        <Info className="mt-1 size-4 shrink-0" aria-hidden />
+        {t("exchange.oldOrders")}
+      </p>
+
+      <SaveBar pinned dirty={form.formState.isDirty} busy={busy} status={status} submitLabel={t("common.save")} onUndo={() => form.reset()} />
+    </form>
+  );
+}

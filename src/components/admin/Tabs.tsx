@@ -5,7 +5,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** `tone: "warning"`: the count pill is amber, for a tab that waits for the admin (pending traders). */
-export type TabItem = { key: string; label: string; href: string; count?: number; tone?: "warning" };
+/** `dot`: a small amber dot after the label, for a tab with something to look at (settings). */
+export type TabItem = { key: string; label: string; href: string; count?: number; tone?: "warning"; dot?: boolean; dotLabel?: string };
 
 /**
  * Link tabs over a list (owner's design): the chosen tab's underline slides between tabs (200ms,
@@ -42,6 +43,9 @@ export function Tabs({ items, active, label }: { items: TabItem[]; active: strin
                 )}
               >
                 {item.label}
+                {item.dot ? (
+                  <span className="size-2 shrink-0 rounded-full bg-amber" role="img" aria-label={item.dotLabel} />
+                ) : null}
                 {item.count ? (
                   <span
                     className={cn(
