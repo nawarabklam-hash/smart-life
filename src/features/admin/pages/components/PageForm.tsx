@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { ChevronDown, FileText, LayoutTemplate, Mail, MapPin, MessageCircle, Phone, Search, Share2, TriangleAlert } from "lucide-react";
 import { Counter, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, formInputClass } from "@/components/admin/FormParts";
 import { GroupHead, GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
+import { LangSwitch, type Lang } from "@/components/admin/LangSwitch";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Button } from "@/components/admin/ui/button";
 import { Checkbox } from "@/components/admin/ui/checkbox";
@@ -42,7 +43,6 @@ import {
 import { FooterPreview, StatusCard } from "./PageSide";
 import { SocialIcon } from "./SocialIcon";
 
-type Lang = "ar" | "en";
 const card = "grid min-w-0 gap-4 rounded-xl border border-line bg-card p-4 sm:p-5";
 const contactFields = ["phone", "whatsapp", "email", "address_ar", "address_en"] as const;
 
@@ -243,7 +243,13 @@ export function PageForm({
   );
 
   const langSwitch = (
-    <LangSwitch lang={lang} onChange={setLang} englishMissing={isEmptyHtml(values.content_en)} label={t("lang.label")} />
+    <LangSwitch
+      lang={lang}
+      onChange={setLang}
+      label={t("lang.label")}
+      names={{ ar: t("lang.ar"), en: t("lang.en") }}
+      missing={isEmptyHtml(values.content_en) ? { lang: "en", label: t("lang.enMissing") } : undefined}
+    />
   );
 
   return (
@@ -324,33 +330,6 @@ export function PageForm({
         submitLabel={busy ? t("saving") : t("save")}
       />
     </form>
-  );
-}
-
-/** "عربي / English": which language's fields show. A dot marks an empty English content. */
-function LangSwitch({ lang, onChange, englishMissing, label }: { lang: Lang; onChange: (lang: Lang) => void; englishMissing: boolean; label: string }) {
-  const t = useTranslations("Pages.form.lang");
-  return (
-    <div role="group" aria-label={label} className="flex gap-1 rounded-lg bg-card p-1 ring-1 ring-line">
-      {(["ar", "en"] as const).map((key) => {
-        const chosen = key === lang;
-        return (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={chosen}
-            onClick={() => onChange(key)}
-            className={cn(
-              "flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              chosen ? "bg-sec-solid text-white" : "text-chip-ink hover:bg-muted",
-            )}
-          >
-            {key === "en" && englishMissing ? <span className="size-2 rounded-full bg-amber" role="img" aria-label={t("enMissing")} /> : null}
-            {t(key)}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
