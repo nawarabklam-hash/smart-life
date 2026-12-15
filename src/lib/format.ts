@@ -89,6 +89,27 @@ export function formatTime(date: string): string {
   return timeOnly.format(new Date(date));
 }
 
+const dayMonth = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { day: "numeric", month: "long", timeZone: "Asia/Damascus" });
+
+/** "10 كانون الأول": a Damascus day without the year, for day headings in a recent list. */
+export function formatDayMonth(date: string): string {
+  return dayMonth.format(new Date(date));
+}
+
+const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** The Damascus day (`Y-m-d`) of an instant, to group rows by day and to compare with today. */
+export function damascusDayOf(date: string | Date): string {
+  return dayKey.format(typeof date === "string" ? new Date(date) : date);
+}
+
+/** A `Y-m-d` day moved by whole days (calendar arithmetic in UTC, so no time zone shifts it). */
+export function shiftDay(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 /**
  * Two Damascus days as one range, the shared parts written once: "1 – 12 كانون الأول 2026".
  * For Y-m-d strings from the API (a day, not an instant).

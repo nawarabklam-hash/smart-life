@@ -1,99 +1,83 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
-import { Button, buttonVariants } from "@/components/admin/ui/button";
+import { X } from "lucide-react";
 import { DateField } from "@/components/admin/DateField";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { cn } from "@/lib/utils";
-import { auditFilterKeys, auditHref, auditTypes, parseAuditQuery, type AuditQuery } from "../schemas";
+import { auditHref, auditPeriods, auditTypes, isAuditFiltered, type AuditPeriod, type AuditQuery } from "../schemas";
 
 export type AuditActor = { id: number; name: string };
 
-const selectClass = "w-full [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-background";
+const selectClass = "min-w-0 [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-card";
 
 /**
- * The audit log's filters (SRS §6.13): who did it, the item type and the dates. A plain GET form,
- * so it works before the JS loads. With JS, submitting builds a clean URL and goes back to page 1.
- * Closed on phones until a filter is active, like the orders list.
+ * The audit log's filters (owner's design): always shown, one row that wraps on phones. Who, the kind
+ * of item and the period apply as soon as they change; a custom period shows two dates. Everything
+ * lives in the URL (the staff page links ?actor={id}).
  */
 export function AuditFilters({ query, actors }: { query: AuditQuery; actors: AuditActor[] }) {
   const t = useTranslations("Audit");
   const router = useRouter();
-  const active = auditFilterKeys.filter((key) => query[key] !== undefined).length;
+  const [pending, startTransition] = useTransition();
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = Object.fromEntries(
-      [...new FormData(event.currentTarget)].map(([key, value]) => [key, typeof value === "string" ? value : ""]),
-    );
-    router.push(auditHref({ ...parseAuditQuery(values), page: 1 }));
-  }
+  const go = (next: Partial<AuditQuery>) => startTransition(() => router.push(auditHref({ ...query, ...next })));
 
   return (
-    <form action="/admin/audit" onSubmit={onSubmit}>
-      <details open={active > 0} className="group rounded-xl ring-1 ring-foreground/10">
-        <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-medium select-none hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal className="size-4.5 text-primary" aria-hidden />
-          {t("filters")}
-          {active > 0 ? (
-            <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[0.6875rem] font-bold text-primary-foreground">
-              {active}
-            </span>
-          ) : null}
-          <ChevronDown
-            className="ms-auto size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
-            aria-hidden
-          />
-        </summary>
-
-        <div className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="grid gap-1.5 text-sm font-medium">
-            {t("filter.actor")}
-            <NativeSelect name="actor" defaultValue={query.actor ?? ""} className={selectClass}>
-              <NativeSelectOption value="">{t("any")}</NativeSelectOption>
-              {actors.map((actor) => (
-                <NativeSelectOption key={actor.id} value={actor.id}>
-                  {actor.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium">
-            {t("filter.type")}
-            <NativeSelect name="type" defaultValue={query.type ?? ""} className={selectClass}>
-              <NativeSelectOption value="">{t("any")}</NativeSelectOption>
-              {auditTypes.map((type) => (
-                <NativeSelectOption key={type} value={type}>
-                  {t(`type.${type}`)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
-          <div className="grid gap-1.5 text-sm font-medium">
+    <div role="search" aria-label={t("filters")} aria-busy={pending} className={cn("flex flex-wrap items-end gap-2 transition-opacity", pending && "opacity-70")}>
+      <label className="grid gap-1 text-xs font-medium text-soft-foreground">
+        {t("filter.actor")}
+        <NativeSelect value={query.actor ?? ""} onChange={(event) => go({ actor: event.target.value ? Number(event.target.value) : undefined })} className={selectClass}>
+          <NativeSelectOption value="">{t("anyActor")}</NativeSelectOption>
+          {actors.map((actor) => (
+            <NativeSelectOption key={actor.id} value={actor.id}>
+              {actor.name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      <label className="grid gap-1 text-xs font-medium text-soft-foreground">
+        {t("filter.type")}
+        <NativeSelect value={query.type ?? ""} onChange={(event) => go({ type: (event.target.value || undefined) as AuditQuery["type"] })} className={selectClass}>
+          <NativeSelectOption value="">{t("anyType")}</NativeSelectOption>
+          {auditTypes.map((type) => (
+            <NativeSelectOption key={type} value={type}>
+              {t(`type.${type}`)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      <label className="grid gap-1 text-xs font-medium text-soft-foreground">
+        {t("filter.period")}
+        <NativeSelect value={query.period} onChange={(event) => go({ period: event.target.value as AuditPeriod, from: undefined, to: undefined })} className={selectClass}>
+          {auditPeriods.map((period) => (
+            <NativeSelectOption key={period} value={period}>
+              {t(`period.${period}`)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      {query.period === "custom" ? (
+        <>
+          <div className="grid gap-1 text-xs font-medium text-soft-foreground">
             {t("filter.from")}
-            <DateField name="from" defaultValue={query.from} />
+            <DateField name="from" defaultValue={query.from} onChange={(from) => go({ from: from || undefined })} />
           </div>
-          <div className="grid gap-1.5 text-sm font-medium">
+          <div className="grid gap-1 text-xs font-medium text-soft-foreground">
             {t("filter.to")}
-            <DateField name="to" defaultValue={query.to} />
+            <DateField name="to" defaultValue={query.to} onChange={(to) => go({ to: to || undefined })} />
           </div>
-
-          <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-            <Button type="submit" className="h-10 flex-1 rounded-lg sm:flex-none sm:px-6">
-              {t("apply")}
-            </Button>
-            {active > 0 ? (
-              <Link href="/admin/audit" className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 rounded-lg px-4")}>
-                <X className="size-4" aria-hidden />
-                {t("clear")}
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      </details>
-    </form>
+        </>
+      ) : null}
+      {isAuditFiltered(query) ? (
+        <Link href="/admin/audit" className="flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:underline">
+          <X className="size-4" aria-hidden />
+          {t("clear")}
+        </Link>
+      ) : null}
+    </div>
   );
 }

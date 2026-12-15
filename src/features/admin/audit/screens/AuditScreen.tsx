@@ -1,22 +1,24 @@
 import { notFound } from "next/navigation";
 import { History } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { ListPagination } from "@/components/admin/ListPagination";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { listStaff } from "@/features/admin/staff/services";
 import { isApiError } from "@/lib/api/errors";
+import { damascusDays, shiftDay } from "@/lib/format";
+import { AuditFeed } from "../components/AuditFeed";
 import { AuditFilters, type AuditActor } from "../components/AuditFilters";
-import { AuditList } from "../components/AuditList";
-import { auditFilterKeys, auditHref, parseAuditQuery, type AuditQuery } from "../schemas";
+import { auditApiQuery } from "../period";
+import { AUDIT_PAGES_PER_LOAD, isAuditFiltered, parseAuditQuery, type AuditApiQuery } from "../schemas";
 import { listAuditLogs } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * /admin/audit (SRS §6.13, the owner's, ability audit.view): every create, change and status move
- * in the panel, newest first, read only. Filters: who (the owner or a staff member), type, dates.
+ * /admin/audit (SRS §6.13, the owner's, ability audit.view): who did what and when, read only.
+ * Filters always shown (who, kind of item, period: the last 7 days by default); the first 50 rows
+ * come with the page and "show more" adds 50 at a time.
  */
 export async function AuditScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Audit");
@@ -25,47 +27,53 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
   if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
 
   const query = parseAuditQuery(await searchParams);
-  const [{ logs, rangeError, usedQuery }, staff] = await Promise.all([loadLogs(token, query), loadStaff(token)]);
+  const { day: today } = damascusDays();
+  const [{ logs, total, rangeError, apiQuery }, staff] = await Promise.all([loadLogs(token, auditApiQuery(query, today)), loadStaff(token)]);
   // The "who" menu: the owner first, then every staff account, the disabled ones too (they keep their rows).
   const actors: AuditActor[] = [{ id: user.id, name: user.name }, ...staff.map(({ id, name }) => ({ id, name }))];
-  const filtered = auditFilterKeys.some((key) => query[key] !== undefined);
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-4xl space-y-5">
-      <SectionHeader icon={History} title={t("title")} count={t("count", { count: logs.meta.total })} description={t("intro")} />
+      <SectionHeader icon={History} title={t("title")} count={t("count", { count: total })} description={t("intro")} />
 
       {/* Remount when the URL changes (e.g. "clear"), so the fields show the new values. */}
-      <AuditFilters key={JSON.stringify({ ...query, page: undefined })} query={query} actors={actors} />
+      <AuditFilters key={JSON.stringify(query)} query={query} actors={actors} />
 
       {rangeError ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm/6 text-destructive">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm/6 text-danger">
           {rangeError}
         </p>
       ) : null}
 
-      {logs.data.length === 0 ? (
-        <EmptyState icon={History} title={filtered ? t("emptyFiltered") : t("empty")} />
+      {logs.length === 0 ? (
+        <EmptyState icon={History} title={isAuditFiltered(query) ? t("emptyFiltered") : t("empty")} />
       ) : (
-        <AuditList logs={logs.data} />
+        <AuditFeed key={JSON.stringify(apiQuery)} initial={logs} total={total} query={apiQuery} today={today} yesterday={shiftDay(today, -1)} />
       )}
-
-      <ListPagination meta={logs.meta} href={(page) => auditHref({ ...usedQuery, page })} />
     </div>
   );
+}
+
+/** The first two API pages (50 rows) of the filters. */
+async function firstRows(token: string, apiQuery: AuditApiQuery) {
+  const pages = await Promise.all(Array.from({ length: AUDIT_PAGES_PER_LOAD }, (_, index) => listAuditLogs(token, apiQuery, index + 1)));
+  const seen = new Set<number>();
+  const logs = pages.flatMap((page) => page.data).filter((log) => !seen.has(log.id) && seen.add(log.id));
+  return { logs, total: pages[0]?.meta.total ?? 0 };
 }
 
 /**
  * A date range the server rejects (VALIDATION_FAILED, "to" before "from") shows the server's
  * message, and the log is loaded again without the dates so the page still works (as in orders).
  */
-async function loadLogs(token: string, query: AuditQuery) {
+async function loadLogs(token: string, apiQuery: AuditApiQuery) {
   try {
-    return { logs: await listAuditLogs(token, query), usedQuery: query };
+    return { ...(await firstRows(token, apiQuery)), apiQuery, rangeError: undefined };
   } catch (error) {
     if (!isApiError(error) || error.code !== "VALIDATION_FAILED") throw error;
-    const usedQuery = { ...query, from: undefined, to: undefined, page: 1 };
+    const usedQuery = { ...apiQuery, from: undefined, to: undefined };
     const rangeError = Object.values(error.fieldErrors).flat()[0] ?? error.message;
-    return { logs: await listAuditLogs(token, usedQuery), rangeError, usedQuery };
+    return { ...(await firstRows(token, usedQuery)), apiQuery: usedQuery, rangeError };
   }
 }
 

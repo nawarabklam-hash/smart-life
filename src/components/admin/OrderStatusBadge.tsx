@@ -11,7 +11,7 @@ type OrderStatus = components["schemas"]["OrderStatus"];
  * an action, info blue is confirmed, being prepared or on the road, green is done, red went wrong,
  * neutral grey is closed. Every tone passes 4.5:1 (admin.css).
  */
-const tone: Record<OrderStatus, string> = {
+export const orderStatusTone: Record<OrderStatus, string> = {
   PENDING_RECEIPT_REVIEW: "bg-warning-soft text-warning",
   PENDING_CONFIRMATION: "bg-warning-soft text-warning",
   RECEIPT_REJECTED: "bg-danger-soft text-danger",
@@ -28,7 +28,7 @@ export function OrderStatusBadge({ status, className }: { status: OrderStatus; c
     <span
       className={cn(
         "inline-flex shrink-0 items-center rounded-full px-2.5 py-[3px] text-xs/[1.4] font-semibold whitespace-nowrap",
-        tone[status],
+        orderStatusTone[status],
         className,
       )}
     >
