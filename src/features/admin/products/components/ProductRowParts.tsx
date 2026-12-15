@@ -110,6 +110,11 @@ export function Stock({ product }: { product: AdminProductListItem }) {
         <span className={cn("size-2 shrink-0 rounded-full", product.is_available ? "bg-success" : "bg-red")} aria-hidden />
         {product.is_available ? t("available") : t("unavailable")}
       </span>
+      {product.stock_qty !== null && product.stock_qty !== undefined ? (
+        <span className={cn("ps-3.5 text-xs tabular-nums", product.stock_qty === 0 ? "font-medium text-danger" : "text-soft-foreground")}>
+          {t("stock", { count: product.stock_qty })}
+        </span>
+      ) : null}
       {product.single_variant_id ? null : <span className="ps-3.5 text-xs text-soft-foreground">{t("manyVariants")}</span>}
     </span>
   );

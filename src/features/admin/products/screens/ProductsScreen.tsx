@@ -18,7 +18,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 /** /admin/products (SRS §6.5): the products, with tabs, search, filter chips and pages. */
 export async function ProductsScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Products");
-  const { token, canPrices } = await productAccess();
+  const { token, canPrices, canDelete } = await productAccess();
   const query = parseProductsQuery(await searchParams);
   const [products, refs] = await Promise.all([listProducts(token, query), listCatalogRefs(token)]);
 
@@ -49,7 +49,7 @@ export async function ProductsScreen({ searchParams }: { searchParams: Promise<S
       {products.data.length === 0 ? (
         <EmptyState icon={Package} title={isFiltered(query) ? t("emptyFiltered") : t("empty")} />
       ) : (
-        <ProductsTable products={products.data} canPrices={canPrices} />
+        <ProductsTable products={products.data} canPrices={canPrices} canDelete={canDelete} categories={refs.categories} />
       )}
 
       <ListPagination meta={products.meta} href={(page) => productsHref({ ...query, page })} />
