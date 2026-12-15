@@ -173,3 +173,32 @@ export function useDeleteProductImage(id: number) {
     mutationFn: (imageId: number) => clientFetch<void>({ bff: "/api/admin", path: `/products/${id}/images/${imageId}`, method: "DELETE" }),
   });
 }
+
+/** What a bulk action sends (REQ11): up to 100 product ids at once. */
+export type BulkProductAction =
+  | { kind: "show" | "hide"; ids: number[] }
+  | { kind: "move"; ids: number[]; categoryId: number }
+  | { kind: "delete"; ids: number[] };
+
+/** The bulk answers: how many changed, or what was deleted and what stayed because orders have it. */
+export type BulkProductResult = { changed: number } | { deleted: number[]; in_use: number[] };
+
+/**
+ * PATCH /admin/products/visibility, PATCH /admin/products/category, DELETE /admin/products (owner,
+ * catalog.delete). Each product is checked and logged like the one-product actions; a product in an
+ * order is not deleted and comes back in in_use (a 200, not an error).
+ */
+export function useBulkProducts() {
+  return useMutation({
+    mutationFn: async (action: BulkProductAction): Promise<BulkProductResult> => {
+      const request =
+        action.kind === "delete"
+          ? { path: "/products", method: "DELETE" as const, body: { ids: action.ids } }
+          : action.kind === "move"
+            ? { path: "/products/category", method: "PATCH" as const, body: { ids: action.ids, category_id: action.categoryId } }
+            : { path: "/products/visibility", method: "PATCH" as const, body: { ids: action.ids, is_visible: action.kind === "show" } };
+      const response = await clientFetch<{ data: BulkProductResult }>({ bff: "/api/admin", ...request });
+      return response.data;
+    },
+  });
+}

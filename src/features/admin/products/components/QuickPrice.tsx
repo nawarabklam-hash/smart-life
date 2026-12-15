@@ -16,7 +16,7 @@ const field =
   "h-8 w-24 rounded-md border border-input bg-background px-2 font-latin text-sm tabular-nums placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-invalid:border-destructive";
 
 /**
- * The price column. With a price: the retail price. Without one:
+ * The price column. With a price: the retail price, and the wholesale price under it for the owner. Without one:
  * - the owner, one variant: two fields right in the row (retail, optional wholesale). Enter saves,
  *   Tab goes on to the next row's field; the page refreshes so the badge and tab counts follow.
  * - the owner, several variants: a link to the product's variants table.
@@ -26,8 +26,23 @@ export function QuickPrice({ product, canPrices }: { product: AdminProductListIt
   const t = useTranslations("Products");
   if (product.display_retail_price) {
     return (
-      <span dir="ltr" className="font-latin font-semibold tabular-nums">
-        {formatPrice(product.display_retail_price)}
+      <span className="inline-grid justify-items-start">
+        <span dir="ltr" className="font-latin font-semibold tabular-nums">
+          {formatPrice(product.display_retail_price)}
+        </span>
+        {/* The owner only: the field is absent for staff (REQ11). A missing one is a quiet dash. */}
+        {canPrices ? (
+          <span className="text-xs text-soft-foreground">
+            {t("wholesaleLabel")}{" "}
+            {product.display_wholesale_price ? (
+              <bdi dir="ltr" className="font-latin tabular-nums">
+                {formatPrice(product.display_wholesale_price)}
+              </bdi>
+            ) : (
+              <span className="text-empty-value">—</span>
+            )}
+          </span>
+        ) : null}
       </span>
     );
   }
