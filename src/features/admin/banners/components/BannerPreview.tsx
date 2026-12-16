@@ -23,7 +23,7 @@ export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: 
     <section className="grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
       <div className={groupHeadClass}>
         <GroupIcon icon={Eye} />
-        <h2 className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">{t("title")}</h2>
+        <h2 className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-title">{t("title")}</h2>
         <div role="group" aria-label={t("title")} className="flex gap-1 rounded-lg bg-card p-1 ring-1 ring-line">
           {views.map((item) => {
             const Icon = item === "desktop" ? Monitor : Smartphone;
@@ -36,7 +36,7 @@ export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: 
                 onClick={() => setView(item)}
                 className={cn(
                   "flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  chosen ? "bg-sec-solid text-white" : "text-chip-ink hover:bg-card",
+                  chosen ? "bg-sec-btn text-white" : "text-chip-ink hover:bg-card",
                 )}
               >
                 <Icon className="size-4" aria-hidden />

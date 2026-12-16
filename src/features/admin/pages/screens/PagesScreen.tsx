@@ -90,7 +90,7 @@ export async function PagesScreen() {
                   <ExternalLink className="size-4.5" aria-hidden />
                 </a>
               ) : (
-                <span className="shrink-0 text-sm font-semibold text-sec-solid">{t("writeIt")} ›</span>
+                <span className="shrink-0 text-sm font-semibold text-sec-btn">{t("writeIt")} ›</span>
               )}
               {filled ? <ChevronLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden /> : null}
             </li>

@@ -63,8 +63,8 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
             <span
               aria-hidden
               data-section={active?.section}
-              // The open section's colour at 18% on the navy (owner's design).
-              className="absolute inset-x-0 rounded-lg bg-sec-solid/18 transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
+              // The open section's sidebar colour at 16% on the navy (owner's design).
+              className="absolute inset-x-0 rounded-lg bg-sec-icon/16 transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
               // Measured layout, not a colour: the only way to slide the background to the open item.
               style={{ top: marker.top, height: marker.height }}
             />
@@ -93,7 +93,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
                             "relative flex h-11 items-center gap-3 rounded-lg px-3 text-[0.9375rem] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
                             current
                               ? // Before the marker is measured (first paint), the item draws its own blue.
-                                "font-semibold text-white [[data-ready]_&]:bg-transparent bg-sec-solid/18"
+                                "font-semibold text-white [[data-ready]_&]:bg-transparent bg-sec-icon/16"
                               : "text-nav-text hover:bg-navy-2 hover:text-white",
                           )}
                         >
@@ -179,7 +179,7 @@ function CountBadge({ count }: { count: number }) {
       key={bump}
       className={cn(
         "min-w-6 rounded-full px-1.5 text-center text-[0.8125rem]/6 font-bold tabular-nums",
-        "bg-amber text-navy",
+        "bg-nav-badge text-nav-badge-foreground",
         bump > 0 && "animate-bump",
       )}
     >

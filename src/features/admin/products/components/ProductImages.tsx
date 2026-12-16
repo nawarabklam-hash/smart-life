@@ -234,7 +234,7 @@ export function ProductImages(props: Props) {
     <section aria-labelledby={titleId} className="rounded-xl border border-line bg-card p-4 sm:p-5" {...dropProps}>
       <div className={cn(groupHeadClass, "mb-4")}>
         <GroupIcon icon={Images} />
-        <h2 id={titleId} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
+        <h2 id={titleId} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-title">
           {t("title")}
         </h2>
         <span className="text-sm text-soft-foreground tabular-nums">{t("count", { count, max: MAX_PRODUCT_IMAGES })}</span>

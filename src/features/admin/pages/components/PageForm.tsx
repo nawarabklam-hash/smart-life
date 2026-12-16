@@ -343,7 +343,7 @@ function TemplateCard({ pageKey, onUse, onBlank }: { pageKey: "warranty" | "term
         <span className="flex size-14 items-center justify-center rounded-full bg-sec-tint text-sec-solid">
           <LayoutTemplate className="size-7" aria-hidden />
         </span>
-        <h2 className="text-base font-semibold text-sec-title">{t("title")}</h2>
+        <h2 className="text-base font-semibold text-title">{t("title")}</h2>
         <p className="max-w-md text-sm/6 text-soft-foreground">{t(pageKey)}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button

@@ -43,7 +43,7 @@ export function SectionHeader({
         <div className="min-w-0 flex-1">
           <SectionName />
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="min-w-0 text-[1.375rem]/[1.35] font-bold break-words text-sec-title">{title}</h1>
+            <h1 className="min-w-0 text-[1.375rem]/[1.35] font-bold break-words text-title">{title}</h1>
             {count !== undefined ? <span className="text-[0.8125rem] text-sec-text tabular-nums">{count}</span> : null}
             {meta}
           </div>
