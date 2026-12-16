@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { isApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
@@ -48,9 +48,9 @@ export async function requireAdmin(): Promise<AdminUser> {
   return user;
 }
 
-/** For a section that needs an ability: the admin, or a redirect to the admin home. */
+/** For a section that needs an ability: the admin, or the "owner only" page (403 when not streamed yet). */
 export async function requireAbility(ability: Ability): Promise<AdminUser> {
   const user = await requireAdmin();
-  if (!user.abilities.includes(ability)) redirect("/admin");
+  if (!user.abilities.includes(ability)) forbidden(); // the "owner only" page (forbidden.tsx), never a silent redirect
   return user;
 }

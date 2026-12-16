@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { adminT } from "@/features/admin/i18n";
 import { NotFoundView } from "@/features/admin/shell/NotFoundView";
 
-export const metadata: Metadata = { title: adminT("NotFound")("title") };
+export const metadata: Metadata = { title: adminT("AdminError")("notFound.title") };
 
 /**
  * Any /admin URL that matches no page lands here, inside the protected panel layout, so it shows

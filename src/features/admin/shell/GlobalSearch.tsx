@@ -10,6 +10,7 @@ import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { Thumb } from "@/components/admin/Thumb";
 import { tones } from "@/components/admin/tones";
+import { OPEN_SEARCH_EVENT } from "./search-event";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { clientGet } from "@/lib/api/client";
 import type { ListResponse } from "@/lib/api/types";
@@ -51,8 +52,17 @@ export function GlobalSearch({ abilities }: { abilities: Ability[] }) {
         input.current?.select();
       }
     };
+    // The "not found" page's search box asks for the same search.
+    const onOpen = () => {
+      input.current?.focus();
+      input.current?.select();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
+    };
   }, []);
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
