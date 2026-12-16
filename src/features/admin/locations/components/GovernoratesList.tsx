@@ -140,7 +140,7 @@ export function GovernoratesList({ governorates }: { governorates: AdminGovernor
                 setConfirmError(undefined);
                 setConfirming(true);
               }}
-              className="text-sm font-semibold text-sec-solid underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
+              className="text-sm font-semibold text-sec-btn underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
             >
               {t("governorates.enableAll")}
             </button>

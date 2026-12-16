@@ -211,7 +211,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
                   onClick={() => chooseType(type)}
                   className={cn(
                     "h-10 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                    chosen ? "bg-sec-solid text-white ring-sec-solid" : "bg-card text-foreground ring-input hover:bg-muted",
+                    chosen ? "bg-sec-btn text-white ring-sec-btn" : "bg-card text-foreground ring-input hover:bg-muted",
                   )}
                 >
                   {t(`linkType.${type}`)}

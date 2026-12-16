@@ -90,32 +90,35 @@
     --color-row-hover: var(--row-hover);
     --color-drop: var(--drop);
     --color-drop-line: var(--drop-line);
-    /* Sections (owner's colour system, 2026-12-14): solid, tint, text, title, sidebar icon. */
-    --color-orders: var(--sec-orders-solid);
-    --color-orders-tint: var(--sec-orders-tint);
-    --color-orders-text: var(--sec-orders-text);
-    --color-people: var(--sec-people-solid);
-    --color-people-tint: var(--sec-people-tint);
-    --color-people-text: var(--sec-people-text);
+    /* Sections (owner's palette, 2026-12-16): solid, tint, text per family, for fixed-family tones. */
+    --color-home: var(--sec-home-solid);
+    --color-home-tint: var(--sec-home-tint);
+    --color-home-text: var(--sec-home-text);
+    --color-sales: var(--sec-sales-solid);
+    --color-sales-tint: var(--sec-sales-tint);
+    --color-sales-text: var(--sec-sales-text);
     --color-catalog: var(--sec-catalog-solid);
     --color-catalog-tint: var(--sec-catalog-tint);
     --color-catalog-text: var(--sec-catalog-text);
     --color-marketing: var(--sec-marketing-solid);
     --color-marketing-tint: var(--sec-marketing-tint);
     --color-marketing-text: var(--sec-marketing-text);
-    --color-home: var(--sec-home-solid);
-    --color-home-tint: var(--sec-home-tint);
-    --color-home-text: var(--sec-home-text);
+    --color-system: var(--sec-system-solid);
+    --color-system-tint: var(--sec-system-tint);
+    --color-system-text: var(--sec-system-text);
     /* The open section (data-section on the content area). */
     --color-sec-solid: var(--sec-solid);
+    --color-sec-btn: var(--sec-btn);
     --color-sec-tint: var(--sec-tint);
     --color-sec-text: var(--sec-text);
-    --color-sec-title: var(--sec-title);
     --color-sec-icon: var(--sec-icon-dark);
+    --color-title: var(--title);
+    --color-nav-badge: var(--nav-badge-bg);
+    --color-nav-badge-foreground: var(--nav-badge-text);
     --color-info-soft: var(--info-soft);
     --color-stat-ink: var(--stat-ink);
     /* The store footer preview (contact page): light text on stat-ink, home's light icon colour. */
-    --color-footer-ink: var(--sec-home-icon-dark);
+    --color-footer-ink: var(--footer-ink);
     --color-amber: var(--amber);
     --color-green: var(--green);
     --color-red: var(--red);
@@ -179,6 +182,7 @@
     --red: #dc2626;
     --info: #0e5f8e; /* status-info-text: preparing, on the way */
     --info-soft: #e3eff7;
+    --footer-ink: #c9d6e2; /* light text on the store footer preview (contact page) */
     --stat-ink: #14212b; /* the number of a plain stat card (owner) */
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
@@ -195,11 +199,11 @@
     --empty-value: #8a94a3; /* "—" for a zero: decoration only, 3.1:1 */
     --chip-ink: #3e4a56; /* text on a tab-count / neutral chip: 8:1 */
     /* Navy sidebar. Group titles use nav-label (5.5:1 on navy); nav-muted (3.6:1) is decoration only. */
-    --navy: #0f2a3f; /* = sec-home-solid */
+    --navy: #0f2a3f; /* sidebar, = --title */
     --navy-2: #163a50;
     --navy-line: #1e4157;
     --nav-text: #b7cedb;
-    --nav-label: #7f95a8; /* group titles, 12px/600: 5.0:1 on navy */
+    --nav-label: #8fa6ba; /* nav-group-label (owner): group titles, 12px/600, 5.9:1 on navy */
     --nav-muted: #5e8299;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
@@ -294,36 +298,42 @@
 }
 
 /*
- * One colour per section (owner's system, 2026-12-14). The colour shows only in set places: the
- * sidebar, the page header, the page's primary button, text links, focus rings, checked controls,
- * empty states and upload zones. Tables, cards and forms stay white. Meaning colours (success,
- * warning, danger, info, neutral) never change with the section.
+ * One colour per section (owner's palette, 2026-12-16): home sky, sales teal, catalog violet,
+ * marketing orange, system (store + admin groups) indigo. The colour shows only in set places: the
+ * sidebar icons, the page header, the primary button, text links, focus rings, checked controls,
+ * the chosen tab or segment, empty states, upload zones and list icon squares. Tables, cards and
+ * forms stay white. Meaning colours (success, warning, danger, info, neutral) never change.
+ * icon-dark: sidebar icons on the navy · solid: fills and icons (3:1+, never small text)
+ * btn: fills under white text (4.5:1+) · tint: header and chosen-tab background
+ * text: coloured text on white or tint (4.5:1+). Page titles are --title in every section.
  */
 :root {
-  --sec-orders-solid: #1279b5; --sec-orders-tint: #e3eff7; --sec-orders-text: #0e5f8e; --sec-orders-title: #0b3a57; --sec-orders-icon-dark: #5fb4e6;
-  --sec-people-solid: #1a7048; --sec-people-tint: #e5f5ee; --sec-people-text: #1a6b43; --sec-people-title: #0f4229; --sec-people-icon-dark: #5ed29a;
-  --sec-catalog-solid: #5b3fc4; --sec-catalog-tint: #eeeafd; --sec-catalog-text: #4a34b8; --sec-catalog-title: #2a1e73; --sec-catalog-icon-dark: #b5a6fa;
-  --sec-marketing-solid: #b5560f; --sec-marketing-tint: #fdeee3; --sec-marketing-text: #9a4a0b; --sec-marketing-title: #5c2b05; --sec-marketing-icon-dark: #f5a66b;
-  --sec-home-solid: #0f2a3f; --sec-home-tint: #e8eef3; --sec-home-text: #3e4a56; --sec-home-title: #0f2a3f; --sec-home-icon-dark: #c9d6e2;
+  --sec-home-icon-dark: #38bdf8; --sec-home-solid: #0284c7; --sec-home-btn: #0369a1; --sec-home-tint: #e0f2fe; --sec-home-text: #075985;
+  --sec-sales-icon-dark: #2dd4bf; --sec-sales-solid: #0f766e; --sec-sales-btn: #0f766e; --sec-sales-tint: #f0fdfa; --sec-sales-text: #0f766e;
+  --sec-catalog-icon-dark: #a78bfa; --sec-catalog-solid: #7c3aed; --sec-catalog-btn: #7c3aed; --sec-catalog-tint: #f5f3ff; --sec-catalog-text: #6d28d9;
+  --sec-marketing-icon-dark: #fb923c; --sec-marketing-solid: #ea580c; --sec-marketing-btn: #c2410c; --sec-marketing-tint: #fff7ed; --sec-marketing-text: #c2410c;
+  --sec-system-icon-dark: #818cf8; --sec-system-solid: #4f46e5; --sec-system-btn: #4f46e5; --sec-system-tint: #eef2ff; --sec-system-text: #4338ca;
+  --title: #0f2a3f; /* every page title, in every section: 12.8:1+ on each tint */
+  --nav-badge-bg: #d93036; /* sidebar counts: white on it 4.7:1 (the asked #E5484D is 3.9:1) */
+  --nav-badge-text: #ffffff;
 }
 
-[data-section="orders"] { --sec-solid: var(--sec-orders-solid); --sec-tint: var(--sec-orders-tint); --sec-text: var(--sec-orders-text); --sec-title: var(--sec-orders-title); --sec-icon-dark: var(--sec-orders-icon-dark); }
-[data-section="people"] { --sec-solid: var(--sec-people-solid); --sec-tint: var(--sec-people-tint); --sec-text: var(--sec-people-text); --sec-title: var(--sec-people-title); --sec-icon-dark: var(--sec-people-icon-dark); }
-[data-section="catalog"] { --sec-solid: var(--sec-catalog-solid); --sec-tint: var(--sec-catalog-tint); --sec-text: var(--sec-catalog-text); --sec-title: var(--sec-catalog-title); --sec-icon-dark: var(--sec-catalog-icon-dark); }
-[data-section="marketing"] { --sec-solid: var(--sec-marketing-solid); --sec-tint: var(--sec-marketing-tint); --sec-text: var(--sec-marketing-text); --sec-title: var(--sec-marketing-title); --sec-icon-dark: var(--sec-marketing-icon-dark); }
+[data-section="sales"] { --sec-icon-dark: var(--sec-sales-icon-dark); --sec-solid: var(--sec-sales-solid); --sec-btn: var(--sec-sales-btn); --sec-tint: var(--sec-sales-tint); --sec-text: var(--sec-sales-text); }
+[data-section="catalog"] { --sec-icon-dark: var(--sec-catalog-icon-dark); --sec-solid: var(--sec-catalog-solid); --sec-btn: var(--sec-catalog-btn); --sec-tint: var(--sec-catalog-tint); --sec-text: var(--sec-catalog-text); }
+[data-section="marketing"] { --sec-icon-dark: var(--sec-marketing-icon-dark); --sec-solid: var(--sec-marketing-solid); --sec-btn: var(--sec-marketing-btn); --sec-tint: var(--sec-marketing-tint); --sec-text: var(--sec-marketing-text); }
+[data-section="system"] { --sec-icon-dark: var(--sec-system-icon-dark); --sec-solid: var(--sec-system-solid); --sec-btn: var(--sec-system-btn); --sec-tint: var(--sec-system-tint); --sec-text: var(--sec-system-text); }
 :root,
-[data-section="home"] { --sec-solid: var(--sec-home-solid); --sec-tint: var(--sec-home-tint); --sec-text: var(--sec-home-text); --sec-title: var(--sec-home-title); --sec-icon-dark: var(--sec-home-icon-dark); }
+[data-section="home"] { --sec-icon-dark: var(--sec-home-icon-dark); --sec-solid: var(--sec-home-solid); --sec-btn: var(--sec-home-btn); --sec-tint: var(--sec-home-tint); --sec-text: var(--sec-home-text); }
 
 /*
  * Outside any section (the login page) the colour is home's. Inside a section, the shared "primary"
- * is the section's colour: the page's primary button (hover
- * 8% darker), text links, focus rings, checked checkboxes and radios, the chosen chip or tab, and
- * the light accents built on brand-soft / brand-ink. Statuses use their own tokens, never these.
+ * is the section's button colour: the primary button (hover 8% darker) and text links, both 4.5:1+
+ * on white (solid is not, for sky and orange). Focus rings and checked controls use solid.
  */
 :root,
 [data-section] {
-  --primary: var(--sec-solid);
-  --primary-hover: color-mix(in oklab, var(--sec-solid) 92%, black);
+  --primary: var(--sec-btn);
+  --primary-hover: color-mix(in oklab, var(--sec-btn) 92%, black);
   --ring: var(--sec-solid);
   --brand-soft: var(--sec-tint);
   --brand-ink: var(--sec-text);

@@ -33,7 +33,7 @@ export function LangSwitch({
             onClick={() => onChange(key)}
             className={cn(
               "flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              chosen ? "bg-sec-solid text-white" : "text-chip-ink hover:bg-muted",
+              chosen ? "bg-sec-btn text-white" : "text-chip-ink hover:bg-muted",
             )}
           >
             {missing?.lang === key ? <span className="size-2 rounded-full bg-amber" role="img" aria-label={missing.label} /> : null}

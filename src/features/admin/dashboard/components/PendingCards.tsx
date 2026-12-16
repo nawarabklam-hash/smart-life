@@ -15,7 +15,7 @@ type PendingKey = keyof Dashboard["pending"];
 const items: { key: PendingKey; href: string; tone: Tone }[] = [
   { key: "receipts_to_review", href: "/admin/orders?status[]=PENDING_RECEIPT_REVIEW", tone: "warning" },
   { key: "cod_to_confirm", href: "/admin/orders?status[]=PENDING_CONFIRMATION", tone: "warning" },
-  { key: "traders_pending", href: "/admin/traders", tone: "people" },
+  { key: "traders_pending", href: "/admin/traders", tone: "sales" },
   { key: "products_pending_pricing", href: "/admin/products?pending_pricing=1", tone: "catalog" },
   // Two rows since REQ8: accepted but not started, and being prepared, each opening its own tab.
   { key: "confirmed", href: "/admin/orders?status[]=CONFIRMED", tone: "info" },

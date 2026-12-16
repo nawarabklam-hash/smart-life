@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 export const formInputClass = "h-11 rounded-lg text-base md:text-base";
 
 /**
- * A titled box of related fields: a white card with the #E2E7ED line, its head on a light strip of
- * the section's colour with the group's icon (owner's system, GroupHead).
+ * A titled box of related fields: a white card with the line colour, its white head with the
+ * group's icon (owner's system, GroupHead).
  */
 export function FormGroup({ title, hint, icon, children }: { title: string; hint?: string; icon?: LucideIcon; children: ReactNode }) {
   return (
@@ -23,8 +23,8 @@ export function FormGroup({ title, hint, icon, children }: { title: string; hint
       <div aria-hidden className={groupHeadClass}>
         {icon ? <GroupIcon icon={icon} /> : null}
         <div className="min-w-0 flex-1">
-          <p className="text-[0.9375rem]/6 font-semibold text-sec-title">{title}</p>
-          {hint ? <p className="text-[0.8125rem] text-sec-text">{hint}</p> : null}
+          <p className="text-[0.9375rem]/6 font-semibold text-title">{title}</p>
+          {hint ? <p className="text-[0.8125rem] text-soft-foreground">{hint}</p> : null}
         </div>
       </div>
       {children}

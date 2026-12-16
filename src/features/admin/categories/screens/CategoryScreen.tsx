@@ -43,7 +43,7 @@ export async function CategoryScreen({ params }: { params: Promise<{ id: string 
           placed?.parent
             ? t.rich("childOf", {
                 parent: () => (
-                  <Link href={`/admin/categories/${placed.parent?.id}`} className="font-semibold text-sec-solid hover:underline">
+                  <Link href={`/admin/categories/${placed.parent?.id}`} className="font-semibold text-sec-btn hover:underline">
                     {placed.parent?.name_ar}
                   </Link>
                 ),

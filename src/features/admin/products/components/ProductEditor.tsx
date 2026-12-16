@@ -483,7 +483,7 @@ export function ProductEditor({
         <section aria-labelledby={`${ids}-info`} className={card}>
           <div className={cn(groupHeadClass, "mb-4")}>
             <GroupIcon icon={Info} />
-            <h2 id={`${ids}-info`} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
+            <h2 id={`${ids}-info`} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-title">
               {tEdit("info")}
             </h2>
             <div role="tablist" aria-label={tEdit("language")} className="flex rounded-lg bg-muted p-1">
@@ -598,7 +598,7 @@ export function ProductEditor({
         <section aria-labelledby={`${ids}-price`} className={card}>
           <div className={cn(groupHeadClass, "mb-4")}>
             <GroupIcon icon={BadgeDollarSign} />
-            <h2 id={`${ids}-price`} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
+            <h2 id={`${ids}-price`} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-title">
               {tEdit("priceStock")}
             </h2>
             {single ? (
@@ -770,7 +770,7 @@ function Readiness({
     <section aria-labelledby={titleId} className={card}>
       <div className={groupHeadClass}>
         <GroupIcon icon={ListChecks} />
-        <h2 id={titleId} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-sec-title">
+        <h2 id={titleId} className="min-w-0 flex-1 text-[0.9375rem]/6 font-semibold text-title">
           {t("readiness")}
         </h2>
         <span className="text-sm text-soft-foreground tabular-nums">{t("readyCount", { done, total: requirements.length })}</span>
