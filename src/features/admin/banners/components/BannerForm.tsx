@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { CalendarClock, ChevronDown, Images, Languages, Link2, Power } from "lucide-react";
 import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { FormGroup, SwitchRow, formInputClass } from "@/components/admin/FormParts";
+import { DateTimeField } from "@/components/admin/DateTimeField";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
@@ -181,13 +182,19 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
   const when = (field: "starts_at" | "ends_at") => (
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
-      <Input
-        id={id(field)}
-        type="datetime-local"
-        dir="ltr"
-        className={cn(formInputClass, "font-latin")}
-        aria-invalid={!!message(field)}
-        {...form.register(field)}
+      <Controller
+        control={form.control}
+        name={field}
+        render={({ field: control }) => (
+          <DateTimeField
+            id={id(field)}
+            value={control.value}
+            onChange={control.onChange}
+            invalid={!!message(field)}
+            placeholder={t(`${field}Placeholder`)}
+            defaultHour={field === "ends_at" ? 23 : 9}
+          />
+        )}
       />
       <FieldDescription>{t(`${field}Hint`)}</FieldDescription>
       <FieldError errors={message(field)} />

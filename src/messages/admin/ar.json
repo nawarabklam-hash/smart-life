@@ -2518,7 +2518,9 @@
       "placeholder": {
         "alt_ar": "مثلاً: عروض الشتاء على التلفزيونات",
         "alt_en": "مثلاً: Winter TV offers"
-      }
+      },
+      "starts_atPlaceholder": "من هلق",
+      "ends_atPlaceholder": "بدون نهاية"
     },
     "delete": {
       "button": "حذف البانر",
@@ -2856,5 +2858,19 @@
       "settings": "الإعدادات",
       "staff": "الموظفون"
     }
+  },
+  "DateTimeField": {
+    "pick": "اختر التاريخ والوقت",
+    "time": "الوقت",
+    "hour": "الساعة",
+    "minute": "الدقيقة",
+    "earlier": "ساعة لورا",
+    "later": "ساعة لقدّام",
+    "period": "صباحاً أو مساءً",
+    "am": "ص",
+    "pm": "م",
+    "now": "هلق",
+    "done": "تم",
+    "clear": "مسح التاريخ والوقت"
   }
 }
