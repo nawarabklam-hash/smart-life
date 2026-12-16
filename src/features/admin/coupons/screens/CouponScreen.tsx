@@ -3,7 +3,7 @@ import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
-import { formatPct } from "@/lib/format";
+import { formatCouponDiscount } from "@/lib/format";
 import { CouponCode, CouponTimingBadge } from "../components/CouponBits";
 import { CouponForm } from "../components/CouponForm";
 import { CouponStatusToggle } from "../components/CouponStatusToggle";
@@ -48,7 +48,7 @@ export async function CouponScreen({
         meta={
           <>
             <Badge tone="marketing" className="font-latin">
-              <span dir="ltr">{formatPct(coupon.pct ?? "")}</span>
+              <span dir="ltr">{formatCouponDiscount(coupon)}</span>
             </Badge>
             <Badge tone={coupon.is_active ? "success" : "neutral"} dot>
               {coupon.is_active ? t("active") : t("inactive")}

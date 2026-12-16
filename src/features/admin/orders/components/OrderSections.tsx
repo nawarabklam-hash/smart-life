@@ -18,7 +18,7 @@ import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
-import { formatDateTime, formatPct, formatPrice, formatRate } from "@/lib/format";
+import { formatCouponDiscount, formatDateTime, formatPrice, formatRate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail } from "../schemas";
 import { AddNoteForm } from "./AddNoteForm";
@@ -292,7 +292,7 @@ export function ItemsSection({ order }: { order: Order }) {
         <Amount label={t("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
         {order.coupon?.code ? (
           <Amount
-            label={t("coupon", { code: order.coupon.code, pct: order.coupon.pct ? formatPct(order.coupon.pct) : "" })}
+            label={t("coupon", { code: order.coupon.code, pct: formatCouponDiscount(order.coupon) })}
             value={`-${formatPrice(order.discount_total)}`}
             syp={order.discount_total_syp}
             negative

@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/admin/ui/button";
 import { Logo } from "@/components/ui/Logo";
 import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getPublicSettings } from "@/features/settings/services";
-import { formatDateTime, formatPct, formatPrice } from "@/lib/format";
+import { formatCouponDiscount, formatDateTime, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PrintButton } from "../components/PrintButton";
 import { Syp } from "../components/Syp";
@@ -174,7 +174,7 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
               <Row
                 label={
                   order.coupon?.code
-                    ? tItems("coupon", { code: order.coupon.code, pct: order.coupon.pct ? formatPct(order.coupon.pct) : "" })
+                    ? tItems("coupon", { code: order.coupon.code, pct: formatCouponDiscount(order.coupon) })
                     : tItems("discount")
                 }
                 value={`-${formatPrice(order.discount_total)}`}

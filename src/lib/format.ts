@@ -123,6 +123,12 @@ export function formatPct(value: string): string {
   return `${value.includes(".") ? value.replace(/\.?0+$/, "") : value}%`;
 }
 
+/** A coupon's discount as sent (REQ13 7): "10%" for a percentage, the dollar amount for a fixed one. Show it in dir="ltr". */
+export function formatCouponDiscount(coupon: { type?: "pct" | "fixed" | null; pct?: string | null; amount?: string | null }): string {
+  if (coupon.type === "fixed" && coupon.amount) return formatPrice(coupon.amount);
+  return coupon.pct ? formatPct(coupon.pct) : "";
+}
+
 /** Today and the first of the month as Damascus days (`Y-m-d`), the days the API's date filters use. */
 export function damascusDays(): { day: string; monthStart: string } {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());

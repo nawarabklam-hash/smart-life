@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { CalendarRange, Gauge, Power, Shuffle, Sparkles, Target, TicketPercent } from "lucide-react";
+import { CalendarRange, Check, CircleX, Gauge, Power, Shuffle, Sparkles, Target, TicketPercent } from "lucide-react";
 import { DateField } from "@/components/admin/DateField";
 import { FormGroup, Required, Suffix, SwitchRow, formInputClass as inputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
@@ -19,7 +19,7 @@ import { ApiError } from "@/lib/api/errors";
 import { shiftDay } from "@/lib/damascus";
 import { damascusDays } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useSaveCoupon } from "../hooks";
+import { useCodeAvailable, useSaveCoupon } from "../hooks";
 import {
   couponFormSchema,
   couponToForm,
@@ -56,6 +56,8 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
   const busy = save.isPending || refreshing;
   const dirty = form.formState.isDirty;
   const used = (coupon?.uses_count ?? 0) > 0;
+  // A taken code says so while typing; the coupon's own saved code is not checked.
+  const available = useCodeAvailable(values.code ?? "", coupon?.id, values.code?.trim().toUpperCase() !== initial.code.toUpperCase());
   useLeaveWarning(dirty && !busy);
 
   const message = (field: CouponFormField) => {
@@ -174,9 +176,73 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
                 {t("generate")}
               </Button>
             </div>
-            <FieldDescription>{t("codeHint")}</FieldDescription>
+            {available === false && !message("code") ? (
+              <p role="status" className="flex items-center gap-1.5 text-sm font-medium text-danger">
+                <CircleX className="size-4 shrink-0" aria-hidden />
+                {t("codeTaken")}
+              </p>
+            ) : available === true && !message("code") ? (
+              <p role="status" className="flex items-center gap-1.5 text-sm font-medium text-success">
+                <Check className="size-4 shrink-0" aria-hidden />
+                {t("codeFree")}
+              </p>
+            ) : (
+              <FieldDescription>{t("codeHint")}</FieldDescription>
+            )}
             <FieldError errors={message("code")} />
           </Field>
+          <Field>
+            <FieldLabel id={id("type")}>{t("type")}</FieldLabel>
+            <Controller
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <div role="radiogroup" aria-labelledby={id("type")} className="grid h-11 grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+                  {(["pct", "fixed"] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={field.value === value}
+                      disabled={used}
+                      onClick={() => field.onChange(value)}
+                      className={cn(
+                        "rounded-md text-sm font-medium transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60",
+                        field.value === value ? "bg-sec-btn text-white" : "text-chip-ink hover:bg-card",
+                      )}
+                    >
+                      {t(`typeName.${value}`)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            />
+          </Field>
+        </div>
+        {values.type === "fixed" ? (
+          <Field data-invalid={!!message("amount")}>
+            <FieldLabel htmlFor={id("amount")}>
+              {t("amount")}
+              <Required />
+            </FieldLabel>
+            <Suffix suffix="$">
+              <Input
+                placeholder={t("placeholder.amount")}
+                id={id("amount")}
+                dir="ltr"
+                inputMode="decimal"
+                autoComplete="off"
+                className={cn(inputClass, "ph-arabic px-9 font-latin sm:max-w-60")}
+                aria-invalid={!!message("amount")}
+                aria-required
+                {...form.register("amount")}
+              />
+            </Suffix>
+            <FieldDescription>{t("amountHint")}</FieldDescription>
+            <FieldError errors={message("amount")} />
+          </Field>
+        ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!message("pct")}>
             <FieldLabel htmlFor={id("pct")}>
               {t("pct")}
@@ -198,7 +264,25 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             <FieldDescription>{t("pctHint")}</FieldDescription>
             <FieldError errors={message("pct")} />
           </Field>
+          <Field data-invalid={!!message("max_discount")}>
+            <FieldLabel htmlFor={id("max_discount")}>{t("maxDiscount")}</FieldLabel>
+            <Suffix suffix="$">
+              <Input
+                placeholder={t("placeholder.max_discount")}
+                id={id("max_discount")}
+                dir="ltr"
+                inputMode="decimal"
+                autoComplete="off"
+                className={cn(inputClass, "ph-arabic px-9 font-latin")}
+                aria-invalid={!!message("max_discount")}
+                {...form.register("max_discount")}
+              />
+            </Suffix>
+            <FieldDescription>{t("maxDiscountHint")}</FieldDescription>
+            <FieldError errors={message("max_discount")} />
+          </Field>
         </div>
+        )}
       </FormGroup>
 
       <FormGroup icon={CalendarRange} title={t("group.period")} hint={t("periodHint")}>
@@ -353,6 +437,21 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
           </Field>
         ) : null}
         <FieldError errors={message("scope")} />
+        <Controller
+          control={form.control}
+          name="applies_to"
+          render={({ field }) => (
+            <SwitchRow
+              label={t("appliesTo")}
+              hint={t("appliesToHint")}
+              on={t("appliesAll")}
+              off={t("appliesRetail")}
+              checked={field.value === "all"}
+              onChange={(checked) => field.onChange(checked ? "all" : "retail")}
+            />
+          )}
+        />
+        <FieldError errors={message("applies_to")} />
       </FormGroup>
 
       {/* New coupons only: an existing one is stopped or turned on with the button at the top of its page. */}
