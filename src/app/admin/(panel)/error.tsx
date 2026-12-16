@@ -1,25 +1,43 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { TriangleAlert } from "lucide-react";
-import { Button } from "@/components/admin/ui/button";
+import { CloudOff } from "lucide-react";
+import { StatusView } from "@/components/admin/StatusView";
+import { Button, buttonVariants } from "@/components/admin/ui/button";
 
 /**
  * Error screen for any panel page (CLAUDE.md, Errors: 5xx / network -> error screen with retry).
- * It renders inside the panel shell, so the sidebar and the bell keep working.
+ * It renders inside the panel shell, so the sidebar and the bell keep working. A server error comes
+ * with a reference code (digest) that matches the server log: shown small, to quote when reporting.
  */
-export default function PanelError({ retry }: { error: unknown; retry: () => void }) {
+export default function PanelError({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations("PageError");
+  const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : undefined;
   return (
-    <div role="alert" className="flex flex-col items-center py-16 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-danger-soft text-danger">
-        <TriangleAlert className="size-7" aria-hidden />
-      </span>
-      <h1 className="mt-5 text-xl/8 font-semibold">{t("title")}</h1>
-      <p className="mt-1 text-muted-foreground">{t("body")}</p>
-      <Button onClick={() => retry()} className="mt-6 h-10 rounded-xl px-5">
-        {t("retry")}
-      </Button>
-    </div>
+    <StatusView
+      role="alert"
+      icon={CloudOff}
+      tone="danger"
+      title={t("title")}
+      text={t("body")}
+      actions={
+        <>
+          <Button type="button" onClick={() => retry()} className="h-11 rounded-lg px-5">
+            {t("retry")}
+          </Button>
+          <Link href="/admin" className={buttonVariants({ variant: "outline", className: "h-11 rounded-lg px-5" })}>
+            {t("home")}
+          </Link>
+        </>
+      }
+      note={
+        digest ? (
+          <>
+            {t("code")} <bdi dir="ltr" className="font-mono">{digest}</bdi>
+          </>
+        ) : undefined
+      }
+    />
   );
 }
