@@ -75,24 +75,44 @@ export function AddStaffButton() {
           if (!next && !busy) setOpen(false);
         }}
       >
-        {open ? <AddStaffDialog key={openCount} busy={busy} error={error} onSubmit={submit} /> : null}
+        {open ? (
+          <StaffFormDialog
+            key={openCount}
+            title={t("new.title")}
+            description={t("new.text")}
+            submitLabel={t("new.confirm")}
+            defaults={{ name: "", email: "" }}
+            busy={busy}
+            error={error}
+            onSubmit={submit}
+          />
+        ) : null}
       </Dialog>
     </>
   );
 }
 
-function AddStaffDialog({
+/** The name and email form, for a new account and for correcting a waiting invite (REQ13 19). */
+export function StaffFormDialog({
+  title,
+  description,
+  submitLabel,
+  defaults,
   busy,
   error,
   onSubmit,
 }: {
+  title: string;
+  description: string;
+  submitLabel: string;
+  defaults: StaffForm;
   busy: boolean;
   error: string | undefined;
   onSubmit: (values: StaffForm, setFieldError: SetFieldError) => void;
 }) {
   const t = useTranslations("Staff");
   const ids = useId();
-  const form = useForm<StaffForm>({ resolver: zodResolver(staffFormSchema), defaultValues: { name: "", email: "" } });
+  const form = useForm<StaffForm>({ resolver: zodResolver(staffFormSchema), defaultValues: defaults });
   const errors = form.formState.errors;
   const typo = emailTypo(useWatch({ control: form.control, name: "email" }));
 
@@ -130,7 +150,7 @@ function AddStaffDialog({
   );
 
   return (
-    <ActionDialog title={t("new.title")} description={t("new.text")} submitLabel={t("new.confirm")} busy={busy} error={error} onSubmit={() => void submit()}>
+    <ActionDialog title={title} description={description} submitLabel={submitLabel} busy={busy} error={error} onSubmit={() => void submit()}>
       <Field data-invalid={!!message("name")}>
         <FieldLabel htmlFor={`${ids}-name`}>{t("new.name")}</FieldLabel>
         {input("name")}

@@ -56,7 +56,21 @@ export function StaffRow({ member, now }: { member: StaffMember; now: Date }) {
           <EmailText email={member.email} />
           <p className="text-xs/5 text-soft-foreground">
             {state === "pending" ? (
-              t.rich("addedOnly", { date: () => added })
+              member.invite_sent_at ? (
+                // When the current link was made, and when it stops working (REQ13 21).
+                <>
+                  {t("inviteSent", { when: formatRelativeTime(member.invite_sent_at, now, "ar") })}
+                  {member.invite_expires_at ? (
+                    new Date(member.invite_expires_at).getTime() < now.getTime() ? (
+                      <span className="font-medium text-warning"> · {t("inviteExpired")}</span>
+                    ) : (
+                      <> · {t("inviteExpires", { date: formatDateTime(member.invite_expires_at) })}</>
+                    )
+                  ) : null}
+                </>
+              ) : (
+                t.rich("addedOnly", { date: () => added })
+              )
             ) : member.last_login_at ? (
               t.rich("lastLogin", {
                 when: () => (
@@ -72,7 +86,7 @@ export function StaffRow({ member, now }: { member: StaffMember; now: Date }) {
           </p>
         </div>
       </div>
-      <StaffRowActions id={member.id} name={member.name} state={state} />
+      <StaffRowActions id={member.id} name={member.name} email={member.email} state={state} />
     </li>
   );
 }
