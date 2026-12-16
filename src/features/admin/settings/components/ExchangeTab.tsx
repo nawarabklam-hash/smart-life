@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Info, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
+import { CircleX, Info, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import { formInputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Button } from "@/components/admin/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/admin/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/admin/ui/radio-group";
@@ -20,7 +21,9 @@ import {
   exchangeFormToInput,
   exchangeToForm,
   manualRateCheck,
+  rejectedReading,
   type ExchangeForm,
+  type RejectedReading,
   type ExchangeRateSettings,
 } from "../schemas";
 import { failureText, useFieldMessage } from "./field-messages";
@@ -42,6 +45,7 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
   const refresh = useRefreshExchangeRate();
   const [status, setStatus] = useState<SaveStatus>();
   const [readFailed, setReadFailed] = useState(false);
+  const [asked, setAsked] = useState<RejectedReading | null>(null);
   const [refreshing, startRefresh] = useTransition();
   const fieldMessage = useFieldMessage();
   const form = useForm<ExchangeForm>({ resolver: zodResolver(exchangeFormSchema), defaultValues: exchangeToForm(exchange) });
@@ -64,7 +68,7 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
             resolve(true);
           } catch (failure) {
             const text = failureText(failure, t("common.error"), (field, message) => {
-              if (field !== "mode" && field !== "margin_pct" && field !== "manual_rate") return false;
+              if (field !== "mode" && field !== "margin_pct" && field !== "manual_rate" && field !== "min_rate" && field !== "max_rate") return false;
               form.setError(field, { type: "server", message });
               return true;
             });
@@ -78,22 +82,32 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
 
   useSettingsTab({ dirty: form.formState.isDirty, save: saveNow });
 
-  function readNow() {
+  function readNow(confirm = false) {
     setStatus(undefined);
-    refresh.mutate(undefined, {
+    refresh.mutate(confirm, {
       onSuccess: () => {
         setReadFailed(false);
+        setAsked(null);
         startRefresh(() => router.refresh());
       },
       onError: (failure) => {
-        setReadFailed(true);
         const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
-        if (apiError.code !== "EXCHANGE_RATE_UNAVAILABLE") setStatus({ kind: "error", text: apiError.message || t("common.error") });
+        if (apiError.code === "EXCHANGE_RATE_REJECTED") {
+          // A jump asks before applying; outside the bounds it is never applied (REQ13 30).
+          const reading = rejectedReading(apiError.details);
+          if (reading) {
+            setAsked(reading);
+            return;
+          }
+        }
+        setAsked(null);
+        if (apiError.code === "EXCHANGE_RATE_UNAVAILABLE") setReadFailed(true);
+        else setStatus({ kind: "error", text: apiError.message || t("common.error") });
       },
     });
   }
 
-  const number = (field: "margin_pct" | "manual_rate", hint: string) => {
+  const number = (field: "margin_pct" | "manual_rate" | "min_rate" | "max_rate", hint: string) => {
     const error = fieldMessage(errors[field]);
     return (
       <Field data-invalid={!!error}>
@@ -102,9 +116,9 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
           placeholder={t(`exchange.placeholder.${field}`)}
           id={`${ids}-${field}`}
           dir="ltr"
-          inputMode="decimal"
           autoComplete="off"
           className={`${formInputClass} font-latin tabular-nums sm:max-w-48`}
+          inputMode={field === "margin_pct" ? "text" : "decimal"}
           aria-invalid={!!error}
           {...form.register(field)}
         />
@@ -115,7 +129,7 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
   };
 
   const readButton = (
-    <Button type="button" variant="outline" className="h-11 gap-1.5 rounded-lg px-4" disabled={busy} onClick={readNow}>
+    <Button type="button" variant="outline" className="h-11 gap-1.5 rounded-lg px-4" disabled={busy} onClick={() => readNow()}>
       {refresh.isPending ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
       {refresh.isPending ? t("exchange.refreshing") : t("exchange.refresh")}
     </Button>
@@ -154,11 +168,14 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
         </PlainCard>
 
         <PlainCard title={t("exchange.market")}>
-          {readFailed ? (
+          {readFailed || exchange.sp_today?.failed_at ? (
             <p role="alert" className="flex items-start gap-2 text-sm/6 font-medium text-danger">
               <TriangleAlert className="mt-1 size-4 shrink-0" aria-hidden />
               <span>
                 {t("exchange.readFailed")}
+                {exchange.sp_today?.failed_at ? (
+                  <span className="block font-normal">{t("exchange.failedAt", { date: formatDateTime(exchange.sp_today.failed_at) })}</span>
+                ) : null}
                 {exchange.sp_today?.checked_at ? (
                   <span className="block font-normal text-soft-foreground">
                     {t("exchange.lastSuccess", { date: formatDateTime(exchange.sp_today.checked_at) })}
@@ -183,6 +200,17 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
           )}
         </PlainCard>
       </div>
+
+      {exchange.rejected ? (
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2.5 text-sm/6 font-medium text-danger">
+          <CircleX className="mt-1 size-4 shrink-0" aria-hidden />
+          {t("exchange.rejected", {
+            rate: formatRate(exchange.rejected.rate),
+            reason: exchange.rejected.reason,
+            date: formatDateTime(exchange.rejected.at),
+          })}
+        </p>
+      ) : null}
 
       {exchange.is_stale ? (
         <p role="alert" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
@@ -256,18 +284,78 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
               <div className="sm:pt-7">{readButton}</div>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-              {number("margin_pct", t("exchange.marginHint"))}
-              <div className="sm:pt-7">{readButton}</div>
+            <div className="grid gap-4">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                {number("margin_pct", t("exchange.marginHint"))}
+                <div className="sm:pt-7">{readButton}</div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {number("min_rate", t("exchange.minHint"))}
+                {number("max_rate", t("exchange.maxHint"))}
+              </div>
             </div>
           )}
         </div>
+      </PlainCard>
+
+      <PlainCard title={t("exchange.history")}>
+        {exchange.history && exchange.history.length > 0 ? (
+          <ol className="divide-y divide-line">
+            {exchange.history.map((change) => (
+              <li key={`${change.created_at}-${change.rate}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5 first:pt-0 last:pb-0">
+                <span dir="ltr" className="font-latin font-semibold tabular-nums">
+                  {formatRate(change.rate)}
+                </span>
+                <span className="text-sm text-soft-foreground">
+                  {change.source === "manual"
+                    ? change.actor?.name
+                      ? t("exchange.byPerson", { name: change.actor.name })
+                      : t("exchange.source.manual")
+                    : t("exchange.source.sp_today")}
+                </span>
+                <span className="ms-auto text-xs text-soft-foreground">{formatDateTime(change.created_at)}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-sm text-soft-foreground">{t("exchange.historyEmpty")}</p>
+        )}
       </PlainCard>
 
       <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2.5 text-sm/6 text-info">
         <Info className="mt-1 size-4 shrink-0" aria-hidden />
         {t("exchange.oldOrders")}
       </p>
+
+      <Dialog
+        open={asked !== null}
+        onOpenChange={(open) => {
+          if (!open && !refresh.isPending) setAsked(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{asked?.can_confirm ? t("exchange.ask.title") : t("exchange.ask.outTitle")}</DialogTitle>
+            <DialogDescription>
+              {asked
+                ? asked.can_confirm
+                  ? t("exchange.ask.text", { rate: formatRate(asked.rate), previous: formatRate(asked.previous_rate) })
+                  : t("exchange.ask.outText", { rate: formatRate(asked.rate) })
+                : null}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-start">
+            {asked?.can_confirm ? (
+              <Button type="button" className="h-11 rounded-lg px-4" loading={refresh.isPending} onClick={() => readNow(true)}>
+                {t("exchange.ask.apply", { rate: formatRate(asked.rate) })}
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" className="h-11 rounded-lg px-4" disabled={refresh.isPending} onClick={() => setAsked(null)}>
+              {asked?.can_confirm ? t("exchange.ask.keep") : t("exchange.ask.ok")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <SaveBar pinned dirty={form.formState.isDirty} busy={busy} status={status} submitLabel={t("common.save")} onUndo={() => form.reset()} />
     </form>

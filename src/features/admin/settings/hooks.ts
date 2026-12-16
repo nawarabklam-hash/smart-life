@@ -24,14 +24,18 @@ export const useSavePayments = () => useSaveSetting<PaymentSettings>("payments")
 export const useSaveShamcash = () => useSaveSetting<ShamcashSettings>("shamcash");
 export const useSaveExchangeRate = () => useSaveSetting<ExchangeRateSettings>("exchange-rate");
 
-/** POST /admin/settings/exchange-rate/refresh: reads SP Today now. 502 when it cannot be read; the rate stays. */
+/**
+ * POST /admin/settings/exchange-rate/refresh: reads SP Today now. 502 when it cannot be read, 409
+ * EXCHANGE_RATE_REJECTED for a jump (send again with confirm) or a reading outside the bounds; the rate stays.
+ */
 export function useRefreshExchangeRate() {
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (confirm: boolean = false) => {
       const response = await clientFetch<ItemResponse<ExchangeRateSettings>>({
         bff: "/api/admin",
         path: "/settings/exchange-rate/refresh",
         method: "POST",
+        body: { confirm },
       });
       return response.data;
     },
