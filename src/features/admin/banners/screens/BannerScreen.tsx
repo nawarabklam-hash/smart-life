@@ -6,7 +6,7 @@ import { adminT } from "@/features/admin/i18n";
 import { BannerForm } from "../components/BannerForm";
 import { DeleteBanner } from "../components/DeleteBanner";
 import { bannerId, bannerToken } from "../load";
-import { bannersHref } from "../schemas";
+import { bannerTiming, bannersHref } from "../schemas";
 import { getBanner, listLinkRefs, productName } from "../services";
 
 /** /admin/content/banners/{id} (SRS §6.11): edit one banner, or delete it. */
@@ -17,6 +17,7 @@ export async function BannerScreen({ params }: { params: Promise<{ id: string }>
   const [banner, refs] = await Promise.all([getBanner(token, id), listLinkRefs(token)]);
   const target = banner.link_type === "product" ? Number(banner.link_target) : NaN;
   const name = Number.isInteger(target) ? await productName(token, target) : undefined;
+  const timing = bannerTiming(banner, new Date());
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">
@@ -24,7 +25,13 @@ export async function BannerScreen({ params }: { params: Promise<{ id: string }>
         icon={Images}
         title={t("name", { id: banner.id })}
         back={<BackLink list={bannersHref} label={t("back")} />}
-        meta={banner.is_active === false ? <Badge tone="neutral">{t("inactive")}</Badge> : null}
+        meta={
+          banner.is_active === false ? (
+            <Badge tone="neutral">{t("inactive")}</Badge>
+          ) : timing ? (
+            <Badge tone={timing === "scheduled" ? "info" : "neutral"}>{t(timing)}</Badge>
+          ) : null
+        }
         actions={<DeleteBanner id={banner.id} />}
       />
       <BannerForm banner={banner} refs={refs} productName={name} />
