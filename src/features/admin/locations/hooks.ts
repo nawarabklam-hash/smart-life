@@ -92,3 +92,36 @@ export function useEnableAllGovernorates() {
     },
   });
 }
+
+/** The governorate's delivery fee and time (REQ13 16): fee null = not set yet, "0.00" = free. */
+export function useGovernorateFee(id: number) {
+  return useMutation({
+    mutationFn: async (input: { delivery_fee: string | null; delivery_days_min: number | null; delivery_days_max: number | null }) => {
+      const response = await clientFetch<ItemResponse<AdminGovernorate>>({ bff: "/api/admin", path: `/governorates/${id}`, method: "PATCH", body: input });
+      return response.data;
+    },
+  });
+}
+
+/** POST /admin/districts/{id}/merge: a typed text becomes this district; its orders get linked (REQ13 18). */
+export function useMergeDistrict() {
+  return useMutation({
+    mutationFn: async ({ id, text }: { id: number; text: string }) => {
+      const response = await clientFetch<ItemResponse<{ district: AdminDistrict; linked_orders: number }>>({
+        bff: "/api/admin",
+        path: `/districts/${id}/merge`,
+        method: "POST",
+        body: { text },
+      });
+      return response.data;
+    },
+  });
+}
+
+/** Hide a typed text from the list (POST), or bring it back (DELETE). Orders are not changed (REQ13 18). */
+export function useIgnoreDistrict() {
+  return useMutation({
+    mutationFn: ({ governorate_id, text, undo }: { governorate_id: number; text: string; undo: boolean }) =>
+      clientFetch<void>({ bff: "/api/admin", path: "/districts/custom/ignore", method: undo ? "DELETE" : "POST", body: { governorate_id, text } }),
+  });
+}

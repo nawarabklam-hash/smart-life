@@ -4,9 +4,13 @@ import type { components } from "@/lib/api/schema";
 export type AuditLog = components["schemas"]["AuditLog"];
 export type AuditType = AuditLog["type"];
 
-/** The contract's AdminPerPage maximum; "show more" asks for two pages (50 rows) at a time. */
-export const AUDIT_PER_PAGE = 25;
-export const AUDIT_PAGES_PER_LOAD = 2;
+/** 50 rows per page on this endpoint (REQ13 28); "show more" asks for one more page. */
+export const AUDIT_PER_PAGE = 50;
+export const AUDIT_PAGES_PER_LOAD = 1;
+
+/** The `kind` filter (REQ13 25): the server's grouping of actions. */
+export const auditKinds = ["create", "update", "status", "remove"] as const;
+export type AuditKindFilter = (typeof auditKinds)[number];
 
 /** The `type` filter's values, in the order of the screen's menu (contract, T28). */
 export const auditTypes = [
@@ -32,10 +36,10 @@ export const DEFAULT_AUDIT_PERIOD: AuditPeriod = "7d";
  * Filters of the audit log (SRS §6.13), kept in the URL: `actor` and `type` with the API's own names,
  * `period`, and `from` / `to` (Damascus days) for a custom period. The staff page links ?actor={id}.
  */
-export type AuditQuery = { actor?: number; type?: AuditType; period: AuditPeriod; from?: string; to?: string };
+export type AuditQuery = { actor?: number; type?: AuditType; kind?: AuditKindFilter; q?: string; period: AuditPeriod; from?: string; to?: string };
 
 /** What the API gets: the period turned into Damascus days. */
-export type AuditApiQuery = { actor?: number; type?: AuditType; from?: string; to?: string };
+export type AuditApiQuery = { actor?: number; type?: AuditType; kind?: AuditKindFilter; q?: string; from?: string; to?: string };
 
 export function parseAuditQuery(searchParams: Record<string, string | string[] | undefined>): AuditQuery {
   const first = (key: string) => {
@@ -50,6 +54,8 @@ export function parseAuditQuery(searchParams: Record<string, string | string[] |
   return {
     actor: optional(z.coerce.number().int().positive()).parse(first("actor") || undefined),
     type: optional(z.enum(auditTypes)).parse(first("type")),
+    kind: optional(z.enum(auditKinds)).parse(first("kind")),
+    q: optional(z.string().trim().min(1).max(100)).parse(first("q")),
     period,
     from: period === "custom" ? from : undefined,
     to: period === "custom" ? to : undefined,
@@ -61,6 +67,8 @@ export function auditHref(query: Partial<AuditQuery>): string {
   const params = new URLSearchParams();
   if (query.actor) params.set("actor", String(query.actor));
   if (query.type) params.set("type", query.type);
+  if (query.kind) params.set("kind", query.kind);
+  if (query.q) params.set("q", query.q);
   if (query.period && query.period !== DEFAULT_AUDIT_PERIOD) params.set("period", query.period);
   if (query.period === "custom") {
     if (query.from) params.set("from", query.from);
@@ -71,7 +79,15 @@ export function auditHref(query: Partial<AuditQuery>): string {
 }
 
 /** True when anything narrows the list beyond the default period. */
-export const isAuditFiltered = (query: AuditQuery) => Boolean(query.actor || query.type || query.period !== DEFAULT_AUDIT_PERIOD);
+export const isAuditFiltered = (query: AuditQuery) => Boolean(query.actor || query.type || query.kind || query.q || query.period !== DEFAULT_AUDIT_PERIOD);
+
+/** The CSV of the same filters (REQ13 27), downloaded through the admin BFF. */
+export function auditExportHref(query: AuditApiQuery): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== "") params.set(key, String(value));
+  const search = params.toString();
+  return search ? `/api/admin/audit-logs/export?${search}` : "/api/admin/audit-logs/export";
+}
 
 /** Admin pages per subject type, for a subject that has its own page. */
 const subjectPages: Partial<Record<string, string>> = {
@@ -107,8 +123,8 @@ const sectionPages: Partial<Record<string, string>> = {
  * The page of the row's subject, or null when there is none to open: a deleted item, or a subject
  * without its own page (a variant, an image, a district: the row does not say whose they are).
  */
-export function subjectHref(log: Pick<AuditLog, "action" | "subject_type" | "subject_id">): string | null {
-  if (log.action.endsWith(".deleted")) return null;
+export function subjectHref(log: Pick<AuditLog, "action" | "subject_type" | "subject_id" | "subject_deleted">): string | null {
+  if (log.subject_deleted || log.action.endsWith(".deleted")) return null;
   const section = sectionPages[log.subject_type];
   if (section) return section;
   if (log.action.endsWith(".sorted")) {

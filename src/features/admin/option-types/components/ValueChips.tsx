@@ -30,6 +30,7 @@ import { hexPattern, sameValueName, type Chip } from "../schemas";
 export function ValueChips({
   chips,
   swatch,
+  numeric = false,
   onAdd,
   onRemove,
   onReorder,
@@ -39,6 +40,8 @@ export function ValueChips({
 }: {
   chips: Chip[];
   swatch: boolean;
+  /** The type has a unit (saved): a value is a number only (REQ13 4). */
+  numeric?: boolean;
   /** Resolves with an error message to show, or undefined when the value was added. */
   onAdd: (name: string, color: string | null) => Promise<string | undefined>;
   onRemove: (chip: Chip) => void;
@@ -119,7 +122,9 @@ export function ValueChips({
           aria-label={t("label")}
           aria-describedby={`${ids}-help`}
           aria-invalid={!!error}
-          placeholder={swatch ? t("placeholderColor") : t("placeholder")}
+          placeholder={numeric ? t("placeholderNumber") : swatch ? t("placeholderColor") : t("placeholder")}
+          inputMode={numeric ? "decimal" : undefined}
+          dir={numeric ? "ltr" : undefined}
           autoComplete="off"
           maxLength={60}
           value={name}
@@ -292,11 +297,14 @@ function ChipView({
           className="rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={t("open", { name: chip.name_ar })}
         >
-          {chip.name_ar}
+          <bdi>{chip.label}</bdi>
         </button>
       ) : (
-        <span className="font-medium">{chip.name_ar}</span>
+        <span className="font-medium">
+          <bdi>{chip.label}</bdi>
+        </span>
       )}
+      {chip.needs_fix ? <span className="rounded-full bg-warning-soft px-1.5 text-xs font-semibold text-warning">{t("needsFix")}</span> : null}
       {chip.is_hidden ? <EyeOff className="size-3.5" aria-label={t("hidden")} /> : null}
       {chip.products_count > 0 ? (
         <span

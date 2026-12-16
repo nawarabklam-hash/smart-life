@@ -16,7 +16,7 @@ import { DeleteBanner } from "./DeleteBanner";
 import { bannerHref, type AdminBanner } from "../schemas";
 
 /** A banner in the list: its place, and what its link says (built on the server). */
-export type BannerRow = AdminBanner & { name_ar: string; linkText: string; linkMissing: boolean };
+export type BannerRow = AdminBanner & { name_ar: string; linkText: string; linkMissing: boolean; timing: "scheduled" | "ended" | null };
 
 /**
  * The home banners in their order (SRS §6.11), owner's design: a drag handle, the computer and phone
@@ -81,9 +81,15 @@ export function BannersList({ banners }: { banners: BannerRow[] }) {
                 </span>
               </Link>
               <div className="ms-auto flex items-center gap-3">
-                <Badge tone={banner.is_active === false ? "neutral" : "success"} dot>
-                  {banner.is_active === false ? t("inactive") : t("active")}
-                </Badge>
+                {banner.is_active !== false && banner.timing ? (
+                  <Badge tone={banner.timing === "scheduled" ? "info" : "neutral"} dot>
+                    {t(banner.timing)}
+                  </Badge>
+                ) : (
+                  <Badge tone={banner.is_active === false ? "neutral" : "success"} dot>
+                    {banner.is_active === false ? t("inactive") : t("active")}
+                  </Badge>
+                )}
                 <ActiveSwitch banner={banner} />
                 <RowMenu banner={banner} />
               </div>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { components } from "@/lib/api/schema";
+import { damascusDayOf, shiftDay } from "@/lib/format";
 
 type Schemas = components["schemas"];
 export type AdminBanner = Schemas["AdminBanner"];
@@ -34,8 +35,16 @@ export const bannerFormSchema = z
     link_type: z.enum(linkTypes),
     link_target: z.string().trim(),
     is_active: z.boolean(),
+    // REQ13 9, 10: text for the picture, and the days it shows (Damascus days "Y-m-d", empty = no limit).
+    alt_ar: z.string().trim().max(255, "tooLong"),
+    alt_en: z.string().trim().max(255, "tooLong"),
+    starts_at: z.string(),
+    ends_at: z.string(),
   })
   .superRefine((value, context) => {
+    if (value.starts_at && value.ends_at && value.ends_at < value.starts_at) {
+      context.addIssue({ code: "custom", path: ["ends_at"], message: "endsBeforeStart" });
+    }
     if (value.link_type === "none") return;
     if (value.link_target === "") {
       context.addIssue({ code: "custom", path: ["link_target"], message: `targetRequired.${value.link_type}` });
@@ -60,6 +69,10 @@ export const emptyBannerForm: BannerForm = {
   link_type: "none",
   link_target: "",
   is_active: true,
+  alt_ar: "",
+  alt_en: "",
+  starts_at: "",
+  ends_at: "",
 };
 
 export function bannerToForm(banner: AdminBanner): BannerForm {
@@ -71,7 +84,22 @@ export function bannerToForm(banner: AdminBanner): BannerForm {
     link_type: banner.link_type ?? "none",
     link_target: banner.link_target ?? "",
     is_active: banner.is_active ?? true,
+    alt_ar: banner.alt_ar ?? "",
+    alt_en: banner.alt_en ?? "",
+    starts_at: banner.starts_at ? damascusDayOf(banner.starts_at) : "",
+    // Saved as the next midnight: the last day shown is the day before it.
+    ends_at: banner.ends_at ? damascusDayOf(new Date(Date.parse(banner.ends_at) - 1000)) : "",
   };
+}
+
+/**
+ * "Scheduled" before its start, "ended" after its end (REQ13 10), from the saved dates and `now`;
+ * null when it is in its window. The store follows the server's own clock.
+ */
+export function bannerTiming(banner: AdminBanner, now: Date): "scheduled" | "ended" | null {
+  if (banner.starts_at && new Date(banner.starts_at) > now) return "scheduled";
+  if (banner.ends_at && new Date(banner.ends_at) <= now) return "ended";
+  return null;
 }
 
 /** Form field and API field have the same names: a 422 lands under the field it names. */
@@ -96,6 +124,12 @@ export function formToInput(form: BannerForm, fields: Iterable<BannerFormField>)
     link_type: form.link_type,
     link_target: form.link_type === "none" ? null : form.link_target.trim(),
     is_active: form.is_active,
+    alt_ar: form.alt_ar.trim() || null,
+    alt_en: form.alt_en.trim() || null,
+    // Whole Damascus days (owner: the hour does not matter): from the first day's midnight to the
+    // midnight after the last day. Sent without a zone: the server reads it as Damascus time (contract).
+    starts_at: form.starts_at ? `${form.starts_at}T00:00:00` : null,
+    ends_at: form.ends_at ? `${shiftDay(form.ends_at, 1)}T00:00:00` : null,
   };
   const body: Record<string, unknown> = {};
   for (const field of wanted) body[field] = all[field];

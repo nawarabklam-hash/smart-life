@@ -45,3 +45,9 @@ export function closestDistrict<T extends { name_ar?: string }>(text: string, di
   }
   return best?.district ?? null;
 }
+
+/** The official district a typed text probably means, as the custom-districts card wants it (id for "merge"). */
+export function sameAs(text: string, districts: { id: number; name_ar?: string }[]): { id: number; name: string } | undefined {
+  const district = closestDistrict(text, districts);
+  return district?.name_ar ? { id: district.id, name: district.name_ar } : undefined;
+}

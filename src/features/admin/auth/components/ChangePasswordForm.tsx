@@ -27,7 +27,7 @@ const levelText = { weak: "text-danger", medium: "text-warning", strong: "text-s
  */
 export function ChangePasswordForm() {
   const t = useTranslations("Password");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<number | null>(null);
   const [serverMessage, setServerMessage] = useState<string | undefined>();
   const [shown, setShown] = useState<Record<Name, boolean>>({ current_password: false, password: false, confirm: false });
   const [pending, startTransition] = useTransition();
@@ -37,13 +37,13 @@ export function ChangePasswordForm() {
 
   const onSubmit = form.handleSubmit((values) => {
     setServerMessage(undefined);
-    setDone(false);
+    setDone(null);
     startTransition(async () => {
       const result = await adminChangePassword(values);
       if (result.ok) {
         form.reset(empty);
         setShown({ current_password: false, password: false, confirm: false });
-        setDone(true);
+        setDone(result.revokedSessions ?? 0);
         return;
       }
       let placed = false;
@@ -75,7 +75,7 @@ export function ChangePasswordForm() {
       autoComplete={autoComplete}
       aria-invalid={!!errors[name]}
       aria-describedby={name === "password" && password ? "password-checks" : undefined}
-      {...form.register(name, { onChange: () => setDone(false) })}
+      {...form.register(name, { onChange: () => setDone(null) })}
     />
   );
 
@@ -90,10 +90,10 @@ export function ChangePasswordForm() {
 
   return (
     <div className="grid gap-4">
-      {done ? (
+      {done !== null ? (
         <p role="status" className="flex items-start gap-2 rounded-xl bg-success-soft px-4 py-3 text-sm/6 font-medium text-success">
           <CircleCheck className="mt-0.5 size-4.5 shrink-0" aria-hidden />
-          {t("changed")}
+          {t("changed", { count: done })}
         </p>
       ) : null}
 

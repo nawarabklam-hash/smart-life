@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, EyeOff } from "lucide-react";
+import { ChevronLeft, EyeOff, TriangleAlert } from "lucide-react";
 import { SortableList } from "@/components/admin/SortableList";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
@@ -80,6 +80,9 @@ export function OptionTypesList({ types }: { types: AdminOptionType[] }) {
                   <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-soft-foreground">
                     {t(`display.${type.display ?? "button"}`)}
                   </span>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-soft-foreground">
+                    {t("productsCount", { count: type.products_count })}
+                  </span>
                 </span>
                 {type.values.length ? (
                   <span className="flex flex-wrap gap-1.5">
@@ -92,7 +95,8 @@ export function OptionTypesList({ types }: { types: AdminOptionType[] }) {
                         )}
                       >
                         <Swatch color={value.color_hex} className="size-3.5" />
-                        {value.name_ar}
+                        <bdi>{value.label || value.name_ar}</bdi>
+                        {value.needs_fix ? <TriangleAlert className="size-3.5 text-warning" aria-label={t("needsFix")} /> : null}
                         {value.is_hidden ? <EyeOff className="size-3.5 text-soft-foreground" aria-label={t("hidden")} /> : null}
                       </span>
                     ))}

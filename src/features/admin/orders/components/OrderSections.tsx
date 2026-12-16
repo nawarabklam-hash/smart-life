@@ -18,7 +18,7 @@ import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
-import { formatDateTime, formatPct, formatPrice, formatRate } from "@/lib/format";
+import { formatCouponDiscount, formatDateTime, formatPrice, formatRate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail } from "../schemas";
 import { AddNoteForm } from "./AddNoteForm";
@@ -292,13 +292,21 @@ export function ItemsSection({ order }: { order: Order }) {
         <Amount label={t("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
         {order.coupon?.code ? (
           <Amount
-            label={t("coupon", { code: order.coupon.code, pct: order.coupon.pct ? formatPct(order.coupon.pct) : "" })}
+            label={t("coupon", { code: order.coupon.code, pct: formatCouponDiscount(order.coupon) })}
             value={`-${formatPrice(order.discount_total)}`}
             syp={order.discount_total_syp}
             negative
           />
         ) : Number(order.discount_total) > 0 ? (
           <Amount label={t("discount")} value={`-${formatPrice(order.discount_total)}`} syp={order.discount_total_syp} negative />
+        ) : null}
+        {/* The governorate's fee at order time (REQ13 17); the total includes it. Older orders have none. */}
+        {order.delivery_fee != null ? (
+          <Amount
+            label={t("delivery")}
+            value={Number(order.delivery_fee) === 0 ? t("deliveryFree") : formatPrice(order.delivery_fee)}
+            syp={Number(order.delivery_fee) === 0 ? null : order.delivery_fee_syp}
+          />
         ) : null}
         <div className="flex items-start justify-between border-t border-line pt-2.5 text-base font-semibold">
           <dt>{t("total")}</dt>

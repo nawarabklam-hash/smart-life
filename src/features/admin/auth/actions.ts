@@ -67,7 +67,7 @@ export async function adminLogout(): Promise<void> {
   redirect("/admin/login");
 }
 
-export type PasswordState = { ok: boolean; message?: string; fieldErrors?: Record<string, string[]> };
+export type PasswordState = { ok: boolean; message?: string; fieldErrors?: Record<string, string[]>; revokedSessions?: number };
 
 /**
  * "Forgot password": POST /admin/auth/forgot-password. The server answers the same whether the email
@@ -103,7 +103,8 @@ export async function adminResetPassword(input: { token: string; email: string; 
 
 /**
  * The signed-in admin changes their own password: PUT /admin/me/password with the current one.
- * The server signs out the account's other sessions and keeps this one, so the cookie stays.
+ * The server signs out the account's other sessions and keeps this one, so the cookie stays, and
+ * says how many it signed out (REQ13 34).
  * A wrong current password comes back as VALIDATION_FAILED on `current_password`.
  */
 export async function adminChangePassword(input: { current_password: string; password: string; confirm: string }): Promise<PasswordState> {
@@ -112,7 +113,7 @@ export async function adminChangePassword(input: { current_password: string; pas
   const token = await getAdminToken();
   if (!token) redirect("/admin/login");
   try {
-    await apiFetch({
+    const response = await apiFetch<{ data: { revoked_sessions: number } }>({
       path: "/admin/me/password",
       method: "PUT",
       locale: adminLocale,
@@ -120,7 +121,7 @@ export async function adminChangePassword(input: { current_password: string; pas
       body: { current_password: parsed.data.current_password, password: parsed.data.password },
       handleNotFound: true,
     });
-    return { ok: true };
+    return { ok: true, revokedSessions: response.data.revoked_sessions };
   } catch (error) {
     if (isApiError(error) && error.status === 401) redirect("/admin/login");
     if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { History } from "lucide-react";
+import { Download, History } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
+import { buttonVariants } from "@/components/admin/ui/button";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
@@ -10,7 +11,7 @@ import { damascusDays, shiftDay } from "@/lib/format";
 import { AuditFeed } from "../components/AuditFeed";
 import { AuditFilters, type AuditActor } from "../components/AuditFilters";
 import { auditApiQuery } from "../period";
-import { AUDIT_PAGES_PER_LOAD, isAuditFiltered, parseAuditQuery, type AuditApiQuery } from "../schemas";
+import { AUDIT_PAGES_PER_LOAD, auditExportHref, isAuditFiltered, parseAuditQuery, type AuditApiQuery } from "../schemas";
 import { listAuditLogs } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -34,7 +35,21 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-4xl space-y-5">
-      <SectionHeader icon={History} title={t("title")} count={t("count", { count: total })} description={t("intro")} />
+      <SectionHeader
+        icon={History}
+        title={t("title")}
+        count={t("count", { count: total })}
+        description={t("intro")}
+        actions={
+          total > 0 ? (
+            // A plain download link through the admin BFF (REQ13 27): every row of the same filters.
+            <a href={auditExportHref(apiQuery)} download className={buttonVariants({ variant: "outline", className: "h-10 gap-1.5 rounded-lg bg-card px-4" })}>
+              <Download className="size-4" aria-hidden />
+              {t("export")}
+            </a>
+          ) : null
+        }
+      />
 
       {/* Remount when the URL changes (e.g. "clear"), so the fields show the new values. */}
       <AuditFilters key={JSON.stringify(query)} query={query} actors={actors} />
@@ -54,7 +69,7 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
   );
 }
 
-/** The first two API pages (50 rows) of the filters. */
+/** The first page (50 rows) of the filters. */
 async function firstRows(token: string, apiQuery: AuditApiQuery) {
   const pages = await Promise.all(Array.from({ length: AUDIT_PAGES_PER_LOAD }, (_, index) => listAuditLogs(token, apiQuery, index + 1)));
   const seen = new Set<number>();

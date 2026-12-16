@@ -1,14 +1,15 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { DateField } from "@/components/admin/DateField";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { cn } from "@/lib/utils";
-import { auditHref, auditPeriods, auditTypes, isAuditFiltered, type AuditPeriod, type AuditQuery } from "../schemas";
+import { Input } from "@/components/admin/ui/input";
+import { auditHref, auditKinds, auditPeriods, auditTypes, isAuditFiltered, type AuditPeriod, type AuditQuery } from "../schemas";
 
 export type AuditActor = { id: number; name: string };
 
@@ -24,10 +25,34 @@ export function AuditFilters({ query, actors }: { query: AuditQuery; actors: Aud
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
+  const [text, setText] = useState(query.q ?? "");
   const go = (next: Partial<AuditQuery>) => startTransition(() => router.push(auditHref({ ...query, ...next })));
 
   return (
     <div role="search" aria-label={t("filters")} aria-busy={pending} className={cn("flex flex-wrap items-end gap-2 transition-opacity", pending && "opacity-70")}>
+      {/* Search by the item's name (REQ13 24): applied on Enter, so each letter is not a request. */}
+      <form
+        className="grid min-w-0 flex-1 basis-56 gap-1 text-xs font-medium text-soft-foreground"
+        onSubmit={(event) => {
+          event.preventDefault();
+          go({ q: text.trim() || undefined });
+        }}
+      >
+        <label htmlFor="audit-q">{t("filter.q")}</label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-soft-foreground" aria-hidden />
+          <Input
+            id="audit-q"
+            type="search"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t("filter.qPlaceholder")}
+            maxLength={100}
+            enterKeyHint="search"
+            className="h-10 rounded-lg bg-card ps-9 text-sm"
+          />
+        </div>
+      </form>
       <label className="grid gap-1 text-xs font-medium text-soft-foreground">
         {t("filter.actor")}
         <NativeSelect value={query.actor ?? ""} onChange={(event) => go({ actor: event.target.value ? Number(event.target.value) : undefined })} className={selectClass}>
@@ -46,6 +71,17 @@ export function AuditFilters({ query, actors }: { query: AuditQuery; actors: Aud
           {auditTypes.map((type) => (
             <NativeSelectOption key={type} value={type}>
               {t(`type.${type}`)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      <label className="grid gap-1 text-xs font-medium text-soft-foreground">
+        {t("filter.kind")}
+        <NativeSelect value={query.kind ?? ""} onChange={(event) => go({ kind: (event.target.value || undefined) as AuditQuery["kind"] })} className={selectClass}>
+          <NativeSelectOption value="">{t("anyKind")}</NativeSelectOption>
+          {auditKinds.map((kind) => (
+            <NativeSelectOption key={kind} value={kind}>
+              {t(`kind.${kind}`)}
             </NativeSelectOption>
           ))}
         </NativeSelect>

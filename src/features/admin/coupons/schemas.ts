@@ -83,7 +83,13 @@ export const couponFormSchema = z
       .min(3, "codeLength")
       .max(40, "codeLength")
       .regex(/^[A-Za-z0-9-]+$/, "codeChars"),
-    pct: pctSchema,
+    // A percentage or a fixed amount in dollars (REQ13 7); each needs only its own field.
+    type: z.enum(["pct", "fixed"]),
+    pct: z.string().trim(),
+    amount: z.string().trim(),
+    max_discount: z.string().trim(),
+    // Retail prices only, or also approved traders on wholesale prices (REQ13 8).
+    applies_to: z.enum(["retail", "all"]),
     starts_on: z.union([z.literal(""), z.iso.date()]),
     ends_on: z.union([z.literal(""), z.iso.date()]),
     max_uses: z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,8}$/, "maxUses")]),
@@ -93,6 +99,13 @@ export const couponFormSchema = z
     category_id: z.string(),
     is_active: z.boolean(),
   })
+  .superRefine((v, context) => {
+    if (v.type === "pct" && !pctSchema.safeParse(v.pct).success) context.addIssue({ code: "custom", path: ["pct"], message: "pctRange" });
+    if (v.type === "fixed" && !(money.test(v.amount) && Number(v.amount) > 0)) context.addIssue({ code: "custom", path: ["amount"], message: "amount" });
+    if (v.type === "pct" && v.max_discount !== "" && !(money.test(v.max_discount) && Number(v.max_discount) > 0)) {
+      context.addIssue({ code: "custom", path: ["max_discount"], message: "money" });
+    }
+  })
   .refine((v) => v.scope === "all" || v.category_id !== "", { path: ["category_id"], message: "categoryRequired" })
   .refine((v) => !v.starts_on || !v.ends_on || v.starts_on <= v.ends_on, { path: ["ends_on"], message: "endsBeforeStart" });
 
@@ -101,7 +114,11 @@ export type CouponFormField = keyof CouponForm;
 
 export const emptyCouponForm: CouponForm = {
   code: "",
+  type: "pct",
   pct: "",
+  amount: "",
+  max_discount: "",
+  applies_to: "retail",
   starts_on: "",
   ends_on: "",
   max_uses: "",
@@ -115,7 +132,11 @@ export const emptyCouponForm: CouponForm = {
 export function couponToForm(coupon: Coupon): CouponForm {
   return {
     code: coupon.code ?? "",
+    type: coupon.type ?? "pct",
     pct: coupon.pct ?? "",
+    amount: coupon.amount ?? "",
+    max_discount: coupon.max_discount ?? "",
+    applies_to: coupon.applies_to ?? "retail",
     starts_on: coupon.starts_at ? damascusDay(coupon.starts_at) : "",
     ends_on: coupon.ends_at ? damascusDay(coupon.ends_at) : "",
     max_uses: coupon.max_uses ? String(coupon.max_uses) : "",
@@ -130,7 +151,11 @@ export function couponToForm(coupon: Coupon): CouponForm {
 /** Which API field a form field fills: used to send only what changed and to place a 422 message. */
 const apiField: Record<CouponFormField, keyof CouponInput> = {
   code: "code",
+  type: "type",
   pct: "pct",
+  amount: "amount",
+  max_discount: "max_discount",
+  applies_to: "applies_to",
   starts_on: "starts_at",
   ends_on: "ends_at",
   max_uses: "max_uses",
@@ -153,7 +178,11 @@ export const formFieldOf = (field: string): CouponFormField | undefined =>
 export function formToInput(form: CouponForm, only?: ReadonlySet<CouponFormField>): CouponInput {
   const all: CouponInput = {
     code: form.code.trim(),
-    pct: form.pct.trim(),
+    type: form.type,
+    pct: form.type === "pct" ? form.pct.trim() : null,
+    amount: form.type === "fixed" ? form.amount.trim() : null,
+    max_discount: form.type === "pct" && form.max_discount ? form.max_discount.trim() : null,
+    applies_to: form.applies_to,
     starts_at: form.starts_on ? damascusMoment(form.starts_on, "00:00:00") : null,
     ends_at: form.ends_on ? damascusMoment(form.ends_on, "23:59:59") : null,
     max_uses: form.max_uses ? Number(form.max_uses) : null,
@@ -167,6 +196,10 @@ export function formToInput(form: CouponForm, only?: ReadonlySet<CouponFormField
 
   const body: Record<string, unknown> = {};
   for (const field of only) body[apiField[field]] = all[apiField[field]];
+  // The discount travels whole: its type with the percentage, the amount and the cap.
+  if (["type", "pct", "amount", "max_discount"].some((field) => only.has(field as CouponFormField))) {
+    for (const field of ["type", "pct", "amount", "max_discount"] as const) body[field] = all[field];
+  }
   // The category travels with its scope, so the pair always reaches the server together.
   if (only.has("scope") || only.has("category_id")) {
     body.scope = all.scope;

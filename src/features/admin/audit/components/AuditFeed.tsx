@@ -150,8 +150,11 @@ function Legend() {
   );
 }
 
-function KindSquare({ action }: { action: string }) {
-  const { icon: Icon, tone } = kinds[kindOf(action)];
+/** The server's kind (REQ13 25); our own grouping only for an older row without one. */
+const kindOfLog = (log: Pick<AuditLog, "action" | "kind">): AuditKind => log.kind ?? kindOf(log.action);
+
+function KindSquare({ log }: { log: Pick<AuditLog, "action" | "kind"> }) {
+  const { icon: Icon, tone } = kinds[kindOfLog(log)];
   return (
     <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg", tone)}>
       <Icon className="size-4" aria-hidden />
@@ -170,11 +173,14 @@ function useVerb(log: AuditLog): string {
   return t("verbFallback", { type: subjectName(log) });
 }
 
-/** The item: "#12" as a link when it has a page, grey without one (deleted, or no page). */
+/**
+ * The item: its name (REQ13 23), or "#12" for an older row without one; a link when it has a page,
+ * grey without one (deleted, or no page).
+ */
 function Subject({ log }: { log: AuditLog }) {
-  if (log.subject_id == null) return null;
+  if (log.subject_label == null && log.subject_id == null) return null;
   const href = subjectHref(log);
-  const label = <bdi className="tabular-nums">#{log.subject_id}</bdi>;
+  const label = log.subject_label ? <bdi>«{log.subject_label}»</bdi> : <bdi className="tabular-nums">#{log.subject_id}</bdi>;
   return href ? (
     <Link href={href} onClick={(event) => event.stopPropagation()} className="font-semibold text-primary hover:underline">
       {label}
@@ -203,7 +209,7 @@ function AuditRow({ log, nested = false }: { log: AuditLog; nested?: boolean }) 
   return (
     <details className="group">
       <summary className={cn(summaryClass, nested && "px-3")}>
-        <KindSquare action={log.action} />
+        <KindSquare log={log} />
         <div className="min-w-0 flex-1">
           <p className="text-sm/6">
             <span className="font-bold">{log.actor?.name ?? t("system")}</span> {verb} <Subject log={log} />
@@ -234,7 +240,7 @@ function BundleRow({ logs }: { logs: AuditLog[] }) {
   return (
     <details className="group">
       <summary className={summaryClass}>
-        <KindSquare action={first.action} />
+        <KindSquare log={first} />
         <div className="min-w-0 flex-1">
           <p className="text-sm/6">
             <span className="font-bold">{first.actor?.name ?? t("system")}</span> {verb}{" "}
@@ -277,7 +283,7 @@ function ChangeSummary({ log }: { log: AuditLog }) {
   const { short, long } = summaryFields(log);
   const parts: React.ReactNode[] = [];
 
-  if (Object.hasOwn(after, "status") && kindOf(log.action) === "status") {
+  if (Object.hasOwn(after, "status") && kindOfLog(log) === "status") {
     const status = after.status;
     parts.push(
       <span key="status" className="inline-flex items-center gap-1">
@@ -389,6 +395,14 @@ function Details({ log }: { log: AuditLog }) {
             {log.ip ?? "—"}
           </dd>
         </div>
+        {log.user_agent ? (
+          <div className="flex min-w-0 gap-1.5">
+            <dt className="shrink-0 text-soft-foreground">{t("device")}</dt>
+            <dd dir="ltr" className="min-w-0 truncate font-mono text-xs/5" title={log.user_agent}>
+              {log.user_agent}
+            </dd>
+          </div>
+        ) : null}
         <div className="flex gap-1.5">
           <dt className="text-soft-foreground">{t("actionLabel")}</dt>
           <dd dir="ltr" className="font-mono text-xs/5">

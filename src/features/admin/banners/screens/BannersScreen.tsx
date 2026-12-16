@@ -7,7 +7,7 @@ import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
 import { BannersList, type BannerRow } from "../components/BannersList";
 import { bannerToken } from "../load";
-import { bannersHref, type AdminBanner } from "../schemas";
+import { bannerTiming, bannersHref, type AdminBanner } from "../schemas";
 import { listBanners, listLinkRefs, targetNames } from "../services";
 
 /** /admin/content/banners (SRS §6.11): the home banners in their order, on / off, sorted by dragging. */
@@ -19,6 +19,7 @@ export async function BannersScreen() {
 
   // What each banner links to, in words. A target that no longer exists is flagged: the store then
   // shows the banner without a link (contract, x-implementation-notes).
+  const now = new Date();
   const rows: BannerRow[] = banners.map((banner: AdminBanner) => {
     const name = names.get(banner.id);
     const linkMissing = names.has(banner.id) && name === null;
@@ -31,7 +32,7 @@ export async function BannersScreen() {
           : linkMissing
             ? t("link.missing")
             : t(`link.${type}`, { name: name ?? "" });
-    return { ...banner, name_ar: t("name", { id: banner.id }), linkText, linkMissing };
+    return { ...banner, name_ar: t("name", { id: banner.id }), linkText, linkMissing, timing: bannerTiming(banner, now) };
   });
 
   return (

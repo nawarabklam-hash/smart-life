@@ -27,6 +27,10 @@ export const pageFormSchema = z.object({
   seo_title_en: z.string().trim().max(255, "tooLong"),
   seo_desc_ar: z.string().trim().max(500, "tooLong"),
   seo_desc_en: z.string().trim().max(500, "tooLong"),
+  // REQ13 11, 13, 14: the page's own on / off, the about page's picture, the "last updated" line.
+  is_visible: z.boolean(),
+  image_path: z.string(),
+  show_updated_at: z.boolean(),
 });
 
 export type PageForm = z.infer<typeof pageFormSchema>;
@@ -42,6 +46,9 @@ export function pageToForm(page: AdminPage): PageForm {
     seo_title_en: page.seo_title_en ?? "",
     seo_desc_ar: page.seo_desc_ar ?? "",
     seo_desc_en: page.seo_desc_en ?? "",
+    is_visible: page.is_visible ?? false,
+    image_path: page.image_path ?? "",
+    show_updated_at: page.show_updated_at ?? true,
   };
 }
 
@@ -49,9 +56,16 @@ export const isPageFormField = (field: string): field is PageFormField => Object
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
-/** Form values to the PUT body (the whole page). Empty optional fields are sent as null. */
-export function formToInput(form: PageForm): PageInput {
+/**
+ * Form values to the PUT body (the whole page). Empty optional fields are sent as null. A picture is
+ * only for the about page (the server refuses it elsewhere). The server may turn `is_visible` on by
+ * itself on the first save with content: the form takes the value back from the response.
+ */
+export function formToInput(form: PageForm, key: PageKey): PageInput {
   return {
+    is_visible: form.is_visible,
+    show_updated_at: form.show_updated_at,
+    ...(key === "about" ? { image_path: form.image_path || null } : {}),
     title_ar: form.title_ar.trim(),
     title_en: orNull(form.title_en),
     content_ar: form.content_ar,
@@ -125,6 +139,14 @@ export const contactFormSchema = z
       .refine((value) => value === "" || z.email().safeParse(value).success, "email"),
     address_ar: z.string().trim().max(255, "tooLong"),
     address_en: z.string().trim().max(255, "tooLong"),
+    hours_ar: z.string().trim().max(255, "tooLong"),
+    hours_en: z.string().trim().max(255, "tooLong"),
+    // REQ13 15: a Google Maps link only (google.com/maps or maps.app.goo.gl); the server checks too.
+    map_url: z
+      .string()
+      .trim()
+      .max(500, "tooLong")
+      .refine((value) => value === "" || /^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\S*/i.test(value), "mapUrl"),
     social: z.object(Object.fromEntries(socialNetworks.map((network) => [network, httpsOrEmpty])) as Record<SocialNetwork, typeof httpsOrEmpty>),
   })
   .superRefine((value, context) => {
@@ -152,6 +174,9 @@ export function storeToContact(store: StoreSettings): ContactForm {
     email: store.email ?? "",
     address_ar: store.address_ar ?? "",
     address_en: store.address_en ?? "",
+    hours_ar: store.hours_ar ?? "",
+    hours_en: store.hours_en ?? "",
+    map_url: store.map_url ?? "",
     social: Object.fromEntries(socialNetworks.map((network) => [network, store.social?.[network] ?? ""])) as Record<SocialNetwork, string>,
   };
 }
@@ -176,6 +201,9 @@ export function contactToStore(form: ContactForm, store: StoreSettings): StoreSe
     email: orNull(form.email),
     address_ar: orNull(form.address_ar),
     address_en: orNull(form.address_en),
+    hours_ar: orNull(form.hours_ar),
+    hours_en: orNull(form.hours_en),
+    map_url: orNull(form.map_url),
     social,
   };
 }

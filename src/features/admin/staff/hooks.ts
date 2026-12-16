@@ -36,3 +36,37 @@ export function useStaffAction(id: number) {
       }),
   });
 }
+
+/** PATCH /admin/staff/{id}: correct a waiting invite's name or email (REQ13 19). 409 once it has a password. */
+export function useEditInvite(id: number) {
+  return useMutation({
+    mutationFn: async (input: { name: string; email: string }) => {
+      const response = await clientFetch<ItemResponse<StaffMember>>({ bff: "/api/admin", path: `/staff/${id}`, method: "PATCH", body: input });
+      return response.data;
+    },
+  });
+}
+
+/** DELETE /admin/staff/{id}: cancel a waiting invite (REQ13 20). */
+export function useCancelInvite(id: number) {
+  return useMutation({
+    mutationFn: () => clientFetch<unknown>({ bff: "/api/admin", path: `/staff/${id}`, method: "DELETE" }),
+  });
+}
+
+/**
+ * POST /admin/staff/{id}/invite-link: a new invite link to copy (REQ13 22). It sets the account's
+ * password, so it is never kept or logged here, and each call ends the one before.
+ */
+export function useInviteLink(id: number) {
+  return useMutation({
+    mutationFn: async () => {
+      const response = await clientFetch<ItemResponse<{ url: string; expires_at: string }>>({
+        bff: "/api/admin",
+        path: `/staff/${id}/invite-link`,
+        method: "POST",
+      });
+      return response.data;
+    },
+  });
+}

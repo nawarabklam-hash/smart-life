@@ -44,6 +44,10 @@ export const storeFormSchema = z
       .trim()
       .max(190, "tooLong")
       .refine((value) => value === "" || z.email().safeParse(value).success, "email"),
+    // Edited on the contact page; carried here because the group is saved whole (REQ13 15).
+    hours_ar: z.string(),
+    hours_en: z.string(),
+    map_url: z.string(),
     lat: coordinate(90, "lat"),
     lng: coordinate(180, "lng"),
     social: z.object(Object.fromEntries(socialNetworks.map((network) => [network, optionalHttps])) as Record<SocialNetwork, typeof optionalHttps>),
@@ -65,6 +69,9 @@ export function storeToForm(store: StoreSettings): StoreForm {
     address_ar: store.address_ar ?? "",
     address_en: store.address_en ?? "",
     email: store.email ?? "",
+    hours_ar: store.hours_ar ?? "",
+    hours_en: store.hours_en ?? "",
+    map_url: store.map_url ?? "",
     lat: store.map?.lat === undefined || store.map?.lat === null ? "" : String(store.map.lat),
     lng: store.map?.lng === undefined || store.map?.lng === null ? "" : String(store.map.lng),
     social: Object.fromEntries(socialNetworks.map((network) => [network, store.social?.[network] ?? ""])) as Record<SocialNetwork, string>,
@@ -85,6 +92,9 @@ export function storeFormToInput(form: StoreForm): StoreSettings {
     address_ar: orNull(form.address_ar),
     address_en: orNull(form.address_en),
     email: orNull(form.email),
+    hours_ar: orNull(form.hours_ar),
+    hours_en: orNull(form.hours_en),
+    map_url: orNull(form.map_url),
     map: form.lat && form.lng ? { lat: Number(form.lat), lng: Number(form.lng) } : null,
     social,
   };
@@ -129,33 +139,55 @@ export function shamcashFormToInput(form: ShamcashForm): ShamcashSettings {
 
 /** Up to 2 decimals, as the backend's decimal:0,2. Never rounded here. */
 const decimal = /^\d{1,6}(\.\d{1,2})?$/;
+const signedDecimal = /^-?\d{1,2}(\.\d{1,2})?$/;
+const rateOk = (value: string) => decimal.test(value) && Number(value) >= 1 && Number(value) <= 100000;
 
 export const exchangeFormSchema = z
   .object({
     mode: z.enum(["auto", "manual"]),
     margin_pct: z.string().trim(),
     manual_rate: z.string().trim(),
+    min_rate: z.string().trim(),
+    max_rate: z.string().trim(),
   })
   .superRefine((value, context) => {
-    if (value.mode === "auto" && value.margin_pct !== "") {
-      const ok = decimal.test(value.margin_pct) && Number(value.margin_pct) <= 20;
-      if (!ok) context.addIssue({ code: "custom", path: ["margin_pct"], message: "margin" });
+    if (value.mode === "auto") {
+      // -20 to 20 since REQ13 29: a negative margin sells under the market.
+      if (value.margin_pct !== "" && !(signedDecimal.test(value.margin_pct) && Math.abs(Number(value.margin_pct)) <= 20)) {
+        context.addIssue({ code: "custom", path: ["margin_pct"], message: "margin" });
+      }
+      for (const field of ["min_rate", "max_rate"] as const) {
+        if (value[field] !== "" && !rateOk(value[field])) context.addIssue({ code: "custom", path: [field], message: "rate" });
+      }
+      if (rateOk(value.min_rate) && rateOk(value.max_rate) && Number(value.min_rate) > Number(value.max_rate)) {
+        context.addIssue({ code: "custom", path: ["max_rate"], message: "bounds" });
+      }
     }
-    if (value.mode === "manual") {
-      const ok = decimal.test(value.manual_rate) && Number(value.manual_rate) >= 1 && Number(value.manual_rate) <= 100000;
-      if (!ok) context.addIssue({ code: "custom", path: ["manual_rate"], message: value.manual_rate === "" ? "required" : "rate" });
+    if (value.mode === "manual" && !rateOk(value.manual_rate)) {
+      context.addIssue({ code: "custom", path: ["manual_rate"], message: value.manual_rate === "" ? "required" : "rate" });
     }
   });
 export type ExchangeForm = z.infer<typeof exchangeFormSchema>;
 
 export function exchangeToForm(settings: ExchangeRateSettings): ExchangeForm {
-  return { mode: settings.mode, margin_pct: settings.margin_pct ?? "", manual_rate: settings.manual_rate ?? "" };
+  return {
+    mode: settings.mode,
+    margin_pct: settings.margin_pct ?? "",
+    manual_rate: settings.manual_rate ?? "",
+    min_rate: settings.min_rate ?? "",
+    max_rate: settings.max_rate ?? "",
+  };
 }
 
-/** Only what the mode uses is sent: auto with its margin, manual with its rate. */
+/** Only what the mode uses is sent: auto with its margin and bounds (empty clears a bound), manual with its rate. */
 export function exchangeFormToInput(form: ExchangeForm): ExchangeRateSettings {
   return form.mode === "auto"
-    ? { mode: "auto", margin_pct: form.margin_pct === "" ? "0" : form.margin_pct }
+    ? {
+        mode: "auto",
+        margin_pct: form.margin_pct === "" ? "0" : form.margin_pct,
+        min_rate: form.min_rate === "" ? null : form.min_rate,
+        max_rate: form.max_rate === "" ? null : form.max_rate,
+      }
     : { mode: "manual", manual_rate: form.manual_rate };
 }
 
@@ -221,5 +253,16 @@ export function manualRateCheck(exchange: ExchangeRateSettings, now: Date): { di
   return result.diff !== undefined || result.staleSince ? result : null;
 }
 
-/** The exchange tab wants a look: an automatic rate not read for a day, or a manual one off or old. */
-export const exchangeNeedsLook = (exchange: ExchangeRateSettings, now: Date) => Boolean(exchange.is_stale) || manualRateCheck(exchange, now) !== null;
+/** The exchange tab wants a look: a reading not applied, a failed read, an automatic rate not read for a day, or a manual one off or old. */
+export const exchangeNeedsLook = (exchange: ExchangeRateSettings, now: Date) =>
+  Boolean(exchange.rejected) || Boolean(exchange.sp_today?.failed_at) || Boolean(exchange.is_stale) || manualRateCheck(exchange, now) !== null;
+
+/** 409 EXCHANGE_RATE_REJECTED's details on "read now" (REQ13 30). */
+export type RejectedReading = { rate: string; previous_rate: string; reason: "jump" | "out_of_bounds"; can_confirm: boolean };
+
+export function rejectedReading(details: unknown): RejectedReading | null {
+  if (typeof details !== "object" || details === null) return null;
+  const value = details as Record<string, unknown>;
+  if (typeof value.rate !== "string" || typeof value.previous_rate !== "string" || typeof value.can_confirm !== "boolean") return null;
+  return { rate: value.rate, previous_rate: value.previous_rate, reason: value.reason === "out_of_bounds" ? "out_of_bounds" : "jump", can_confirm: value.can_confirm };
+}

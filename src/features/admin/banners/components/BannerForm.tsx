@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Images, Languages, Link2, Power } from "lucide-react";
+import { CalendarClock, ChevronDown, Images, Languages, Link2, Power } from "lucide-react";
 import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { FormGroup, SwitchRow, formInputClass } from "@/components/admin/FormParts";
+import { DateField } from "@/components/admin/DateField";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
@@ -160,6 +161,39 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
   ]);
   const brandOptions: RefOption[] = refs.brands.map((brand) => ({ id: brand.id, name: brand.name_ar }));
 
+  const text = (field: "alt_ar" | "alt_en", ltr = false) => (
+    <Field data-invalid={!!message(field)}>
+      <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
+      <Input
+        id={id(field)}
+        dir={ltr ? "ltr" : undefined}
+        autoComplete="off"
+        maxLength={255}
+        placeholder={t(`placeholder.${field}`)}
+        className={cn(formInputClass, ltr && "ph-arabic")}
+        aria-invalid={!!message(field)}
+        {...form.register(field)}
+      />
+      <FieldDescription>{t("altHint")}</FieldDescription>
+      <FieldError errors={message(field)} />
+    </Field>
+  );
+
+  const when = (field: "starts_at" | "ends_at") => (
+    <Field data-invalid={!!message(field)}>
+      <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
+      <Controller
+        control={form.control}
+        name={field}
+        render={({ field: control }) => (
+          <DateField id={id(field)} value={control.value} onChange={control.onChange} invalid={!!message(field)} placeholder={t(`${field}Placeholder`)} />
+        )}
+      />
+      <FieldDescription>{t(`${field}Hint`)}</FieldDescription>
+      <FieldError errors={message(field)} />
+    </Field>
+  );
+
   function chooseType(type: BannerLinkType) {
     if (type === linkType) return;
     form.setValue("link_type", type, { shouldDirty: true });
@@ -175,6 +209,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
           {image("image_desktop_ar", "desktop")}
           {image("image_mobile_ar", "mobile", "w-full max-w-48 sm:max-w-none")}
         </div>
+        {text("alt_ar")}
       </FormGroup>
 
       <details
@@ -193,6 +228,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
             {image("image_desktop_en", "desktop")}
             {image("image_mobile_en", "mobile", "w-full max-w-48 sm:max-w-none")}
           </div>
+          {text("alt_en", true)}
         </div>
       </details>
 
@@ -296,6 +332,13 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
           )}
         />
         <FieldError errors={message("is_active")} />
+      </FormGroup>
+
+      <FormGroup icon={CalendarClock} title={t("group.schedule")} hint={t("scheduleHint")}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {when("starts_at")}
+          {when("ends_at")}
+        </div>
       </FormGroup>
 
       <SaveBar

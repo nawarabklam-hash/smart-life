@@ -60,7 +60,7 @@ export function ValueDialog({
       <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-lg/7 font-semibold">
-            {value ? t("editTitle", { name: value.name_ar ?? "" }) : t("newTitle", { type: type.name_ar ?? "" })}
+            {value ? t("editTitle", { name: value.label || (value.name_ar ?? "") }) : t("newTitle", { type: type.name_ar ?? "" })}
           </DialogTitle>
           <DialogDescription className="sr-only">{type.name_ar}</DialogDescription>
         </DialogHeader>
@@ -96,6 +96,8 @@ function ValueFormBody({
   const router = useRouter();
   const ids = useId();
   const swatch = type.display === "swatch";
+  // REQ13 4: with a unit the value is a number (the server builds "128GB"); the English name is ignored.
+  const numeric = !!type.unit;
   const save = useSaveOptionValue(type.id, value?.id);
   const remove = useDeleteOptionValue(type.id, value?.id ?? 0);
   const [serverMessage, setServerMessage] = useState<string | undefined>();
@@ -169,11 +171,12 @@ function ValueFormBody({
 
   const text = (field: "name_ar" | "name_en", ltr = false) => (
     <Field data-invalid={!!message(field)}>
-      <FieldLabel htmlFor={id(field)}>{t(field)}</FieldLabel>
+      <FieldLabel htmlFor={id(field)}>{numeric && field === "name_ar" ? t("number", { unit: type.unit ?? "" }) : t(field)}</FieldLabel>
       <Input
-        placeholder={t(`placeholder.${field}` as Parameters<typeof t>[0])}
+        placeholder={numeric && field === "name_ar" ? t("placeholder.number") : t(`placeholder.${field}` as Parameters<typeof t>[0])}
         id={id(field)}
-        dir={ltr ? "ltr" : undefined}
+        inputMode={numeric && field === "name_ar" ? "decimal" : undefined}
+        dir={ltr || (numeric && field === "name_ar") ? "ltr" : undefined}
         autoComplete="off"
         maxLength={60}
         className={formInputClass}
@@ -188,7 +191,7 @@ function ValueFormBody({
     return (
       <>
         <p className="text-sm/6 text-soft-foreground">
-          <span className="block font-semibold text-foreground">{tDelete("title", { name: value.name_ar ?? "" })}</span>
+          <span className="block font-semibold text-foreground">{tDelete("title", { name: value.label || (value.name_ar ?? "") })}</span>
           {tDelete("valueText")}
         </p>
         {serverMessage ? (
@@ -217,8 +220,11 @@ function ValueFormBody({
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
+      {value?.needs_fix ? (
+        <p className="rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">{t("needsFix", { unit: type.unit ?? "" })}</p>
+      ) : null}
       {text("name_ar")}
-      {text("name_en", true)}
+      {numeric ? null : text("name_en", true)}
 
       {swatch ? (
         <Field data-invalid={!!message("color_hex")}>

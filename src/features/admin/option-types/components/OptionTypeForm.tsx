@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { CircleCheck, ListChecks, LoaderCircle, Palette, SwatchBook, TriangleAlert } from "lucide-react";
+import { CircleCheck, ListChecks, LoaderCircle, Palette, Ruler, SwatchBook, TriangleAlert } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
-import { FormGroup, formInputClass } from "@/components/admin/FormParts";
+import { FormGroup, formInputClass, SwitchRow } from "@/components/admin/FormParts";
 import { Button } from "@/components/admin/ui/button";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/admin/ui/field";
@@ -76,10 +76,12 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
     resolver: zodResolver(typeFormSchema),
     defaultValues: initial,
   });
-  const [display, nameAr] = useWatch({
+  const [display, nameAr, unit] = useWatch({
     control: form.control,
-    name: ["display", "name_ar"],
+    name: ["display", "name_ar", "unit"],
   });
+  const hasUnit = unit.trim() !== "";
+  const needsFix = chips.filter((chip) => chip.needs_fix).length;
   const swatch = display === "swatch";
   const busy = save.isPending || createValue.isPending || refreshing;
   const dirty = form.formState.isDirty;
@@ -112,6 +114,8 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
         {
           id: nextQueueId,
           name_ar: name,
+          label: name,
+          needs_fix: false,
           color_hex: color,
           is_hidden: false,
           products_count: 0,
@@ -241,7 +245,7 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
     });
   });
 
-  const text = (field: "name_ar" | "name_en", ltr = false) => (
+  const text = (field: "name_ar" | "name_en" | "unit" | "unit_en", ltr = false) => (
     <Field data-invalid={!!message(field)}>
       <FieldLabel htmlFor={id(field)}>
         {t(field)}
@@ -257,7 +261,7 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
         id={id(field)}
         dir={ltr ? "ltr" : undefined}
         autoComplete="off"
-        maxLength={60}
+        maxLength={field.startsWith("unit") ? 20 : 60}
         className={cn(formInputClass, ltr && "ph-arabic")}
         aria-invalid={!!message(field)}
         {...form.register(field)}
@@ -276,6 +280,33 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
             {text("name_ar")}
             {text("name_en", true)}
           </div>
+        </FormGroup>
+
+        <FormGroup icon={Ruler} title={t("unitGroup")} hint={t("unitHint")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {text("unit")}
+            {text("unit_en", true)}
+          </div>
+          {hasUnit ? (
+            <Controller
+              control={form.control}
+              name="unit_spaced"
+              render={({ field }) => (
+                <SwitchRow
+                  label={t("unit_spaced")}
+                  hint={t("unitSpacedHint")}
+                  on={t("spacedOn")}
+                  off={t("spacedOff")}
+                  checked={field.value} onChange={field.onChange} />
+              )}
+            />
+          ) : null}
+          {type && (type.unit ?? "") !== unit.trim() ? (
+            <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2.5 text-sm/6 text-info">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {hasUnit ? t("unitChange") : t("unitRemove")}
+            </p>
+          ) : null}
         </FormGroup>
 
         <FormGroup icon={Palette} title={t("display")}>
@@ -322,6 +353,12 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
               {t("missingColors", { count: missingColors })}
             </p>
           ) : null}
+          {needsFix > 0 ? (
+            <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm/6 font-medium text-warning">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {t("needsFix", { count: needsFix })}
+            </p>
+          ) : null}
           {valuesMessage ? (
             <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm/6 text-destructive">
               {valuesMessage}
@@ -330,6 +367,7 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
           <ValueChips
             chips={chips}
             swatch={swatch}
+            numeric={hasUnit && (type?.unit ?? "") === unit.trim()}
             onAdd={addChip}
             onRemove={askRemove}
             onReorder={reorderChips}

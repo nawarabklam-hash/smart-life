@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/admin/ui/button";
 import { Logo } from "@/components/ui/Logo";
 import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getPublicSettings } from "@/features/settings/services";
-import { formatDateTime, formatPct, formatPrice } from "@/lib/format";
+import { formatCouponDiscount, formatDateTime, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PrintButton } from "../components/PrintButton";
 import { Syp } from "../components/Syp";
@@ -31,6 +31,7 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
   const { delivery, customer } = order;
   const address = [delivery.governorate_name, delivery.district_name, delivery.address_line].filter(Boolean).join("، ");
   const discount = Number(order.discount_total) > 0;
+  const hasFee = order.delivery_fee != null;
   const cancelled = order.status === "CANCELLED";
   const warn = cancelled || order.is_fraud;
   const storePhone = settings?.store.phone ?? settings?.store.whatsapp;
@@ -168,13 +169,13 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
         </table>
 
         <dl className="grid gap-1">
+          {discount || hasFee ? <Row label={tItems("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} /> : null}
           {discount ? (
             <>
-              <Row label={tItems("subtotal")} value={formatPrice(order.subtotal)} syp={order.subtotal_syp} />
               <Row
                 label={
                   order.coupon?.code
-                    ? tItems("coupon", { code: order.coupon.code, pct: order.coupon.pct ? formatPct(order.coupon.pct) : "" })
+                    ? tItems("coupon", { code: order.coupon.code, pct: formatCouponDiscount(order.coupon) })
                     : tItems("discount")
                 }
                 value={`-${formatPrice(order.discount_total)}`}
@@ -183,7 +184,14 @@ export async function OrderPrintScreen({ params }: { params: Promise<{ id: strin
               />
             </>
           ) : null}
-          <div className={cn("flex items-start justify-between gap-4 text-base font-semibold", discount && "border-t border-line pt-2")}>
+          {order.delivery_fee != null ? (
+            <Row
+              label={tItems("delivery")}
+              value={Number(order.delivery_fee) === 0 ? tItems("deliveryFree") : formatPrice(order.delivery_fee)}
+              syp={Number(order.delivery_fee) === 0 ? null : order.delivery_fee_syp}
+            />
+          ) : null}
+          <div className={cn("flex items-start justify-between gap-4 text-base font-semibold", (discount || hasFee) && "border-t border-line pt-2")}>
             <dt>{tItems("total")}</dt>
             <dd className="grid justify-items-end">
               <bdi dir="ltr" className="font-latin tabular-nums">

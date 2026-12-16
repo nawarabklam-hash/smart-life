@@ -23,15 +23,24 @@ export function CouponSummary({
 }) {
   const t = useTranslations("Coupons.form.summary");
   const pct = values.pct.trim();
-  const pctValid = pctSchema.safeParse(pct).success;
-  if (!pctValid) return <p className="text-sm/6 text-soft-foreground">{t("empty")}</p>;
+  const amount = values.amount.trim();
+  const ready = values.type === "fixed" ? money.test(amount) && Number(amount) > 0 : pctSchema.safeParse(pct).success;
+  if (!ready) return <p className="text-sm/6 text-soft-foreground">{t("empty")}</p>;
 
-  const parts = [t("discount", { pct: formatPct(pct) })];
+  const cap = values.max_discount.trim();
+  const parts = [
+    values.type === "fixed"
+      ? t("discountFixed", { amount: formatPrice(amount) })
+      : cap && money.test(cap)
+        ? t("discountCapped", { pct: formatPct(pct), cap: formatPrice(cap) })
+        : t("discount", { pct: formatPct(pct) }),
+  ];
   parts[0] += ` ${values.scope === "category" ? t("category", { name: categoryName ?? t("noCategory") }) : t("all")}`;
 
   const min = values.min_subtotal.trim();
   if (min && money.test(min)) parts.push(t("min", { amount: formatPrice(min) }));
   if (values.once_per_customer) parts.push(t("once"));
+  if (values.applies_to === "all") parts.push(t("traders"));
   if (/^[1-9]\d{0,8}$/.test(values.max_uses)) parts.push(t("maxUses", { count: formatCount(Number(values.max_uses)) }));
 
   const { starts_on: from, ends_on: to } = values;

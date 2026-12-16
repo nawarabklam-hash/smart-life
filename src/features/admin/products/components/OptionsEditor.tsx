@@ -178,7 +178,7 @@ export function OptionsEditor({
                         style={{ backgroundColor: value.color_hex }}
                       />
                     ) : null}
-                    {value.name_ar}
+                    <bdi>{value.label || value.name_ar}</bdi>
                     {value.is_hidden ? <span className="text-xs text-soft-foreground">({t("hiddenValue")})</span> : null}
                   </button>
                 );
@@ -336,7 +336,9 @@ function AddValue({ type, onAdded }: { type: AdminOptionType; onAdded: (value: O
           value={name}
           autoFocus
           maxLength={60}
-          placeholder={t("newValueName")}
+          placeholder={type.unit ? t("newValueNumber", { unit: type.unit }) : t("newValueName")}
+          inputMode={type.unit ? "decimal" : undefined}
+          dir={type.unit ? "ltr" : undefined}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             // Enter adds the value; it must not submit any outer form.

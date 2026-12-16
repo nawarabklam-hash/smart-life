@@ -3,30 +3,65 @@
 import { useTranslations } from "next-intl";
 import { CircleDot, Mail, MapPin, MessageCircle, Phone, PanelBottom } from "lucide-react";
 import { GroupHead } from "@/components/admin/GroupHead";
-import { Badge } from "@/components/admin/Badge";
+import { Controller, type Control } from "react-hook-form";
+import { SwitchRow } from "@/components/admin/FormParts";
 import { cn } from "@/lib/utils";
-import { contactWhatsapp, socialNetworks, type ContactForm } from "../schemas";
+import { contactWhatsapp, socialNetworks, type ContactForm, type PageForm } from "../schemas";
 import { SocialIcon } from "./SocialIcon";
 
 const card = "grid gap-3 rounded-xl border border-line bg-card p-4 sm:p-5";
 
 /**
- * "Status": whether the page shows in the store footer, and when it was last saved. A page shows once
- * it has content (an empty one stays out of the footer); there is no on / off switch yet (backend
- * request: a page's own visibility).
+ * "Status" (REQ13 11, 12, 14): the page's own on / off (saved with the page), whether the store shows
+ * "last updated", and who saved it last and when. An empty page stays out of the store even when on;
+ * the server turns a page on by itself the first time it is saved with content.
  */
-export function StatusCard({ shown, contact, updated }: { shown: boolean; contact: boolean; updated?: string }) {
+export function StatusCard({
+  control,
+  empty,
+  contact,
+  updated,
+  updatedBy,
+}: {
+  control: Control<PageForm>;
+  empty: boolean;
+  contact: boolean;
+  updated?: string;
+  updatedBy?: string;
+}) {
   const t = useTranslations("Pages.form.status");
   return (
     <section className={card} aria-labelledby="page-status">
       <GroupHead icon={CircleDot} id="page-status" title={t("title")} />
-      <div>
-        <Badge tone={shown ? "success" : "warning"} dot>
-          {shown ? t("shown") : t("empty")}
-        </Badge>
-      </div>
-      {shown ? null : <p className="text-[0.8125rem] text-soft-foreground">{contact ? t("emptyHintContact") : t("emptyHint")}</p>}
-      <p className="text-xs text-soft-foreground">{updated ? t("updated", { date: updated }) : t("neverSaved")}</p>
+      <Controller
+        control={control}
+        name="is_visible"
+        render={({ field }) => (
+          <SwitchRow label={t("visible")} hint={t("visibleHint")} on={t("shown")} off={t("hidden")} checked={field.value} onChange={field.onChange} />
+        )}
+      />
+      {empty ? (
+        <p className="rounded-lg bg-warning-soft px-3 py-2 text-[0.8125rem] font-medium text-warning">
+          {contact ? t("emptyHintContact") : t("emptyHint")}
+        </p>
+      ) : null}
+      <Controller
+        control={control}
+        name="show_updated_at"
+        render={({ field }) => (
+          <SwitchRow
+            label={t("showUpdated")}
+            hint={t("showUpdatedHint")}
+            on={t("showUpdatedOn")}
+            off={t("showUpdatedOff")}
+            checked={field.value}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      <p className="text-xs text-soft-foreground">
+        {updated ? (updatedBy ? t("updatedBy", { date: updated, name: updatedBy }) : t("updated", { date: updated })) : t("neverSaved")}
+      </p>
     </section>
   );
 }

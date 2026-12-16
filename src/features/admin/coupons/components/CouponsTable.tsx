@@ -6,17 +6,27 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
 import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { DataTable } from "@/components/admin/DataTable";
-import { formatDate, formatPct } from "@/lib/format";
+import { formatCouponDiscount, formatDate, formatPrice } from "@/lib/format";
 import type { Coupon } from "../schemas";
 import { CouponActiveSwitch, CouponCode, CouponTimingBadge, CouponUses } from "./CouponBits";
 
 const column = createColumnHelper<Coupon>();
 const couponHref = (id: number) => `/admin/coupons/${id}`;
 
-function Pct({ pct }: { pct: string }) {
+/** The discount: "10%" or "$5.00" (REQ13 7). */
+function Discount({ coupon }: { coupon: Coupon }) {
   return (
     <span dir="ltr" className="font-latin font-semibold tabular-nums">
-      {formatPct(pct)}
+      {formatCouponDiscount(coupon)}
+    </span>
+  );
+}
+
+/** What the coupon took off confirmed orders so far (REQ13 5). */
+function DiscountTotal({ coupon }: { coupon: Coupon }) {
+  return (
+    <span dir="ltr" className="font-latin tabular-nums">
+      {formatPrice(coupon.discount_total)}
     </span>
   );
 }
@@ -38,8 +48,8 @@ function useSummary() {
 }
 
 /**
- * The coupons list (SRS §6.9), owner's design: code with a copy button, percentage, scope, period,
- * uses with a thin bar, and the status as a switch with "ended" / "starts on" badges. A table from
+ * The coupons list (SRS §6.9), owner's design: code with a copy button, the discount, scope, period,
+ * uses with a thin bar, what it took off so far, and the status as a switch with "ended" / "starts on" badges. A table from
  * `md`, cards below; both read the same TanStack Table rows (TD §8.3). The row opens the coupon.
  * `now`: when the page was made, so server and browser agree on the badges.
  */
@@ -61,10 +71,11 @@ export function CouponsTable({ coupons, now }: { coupons: Coupon[]; now: string 
         </span>
       ),
     }),
-    column.accessor("pct", { header: t("column.pct"), cell: (c) => <Pct pct={c.getValue() ?? ""} /> }),
+    column.display({ id: "discount", header: t("column.pct"), cell: (c) => <Discount coupon={c.row.original} /> }),
     column.display({ id: "scope", header: t("column.scope"), cell: (c) => summary.scope(c.row.original) }),
     column.display({ id: "period", header: t("column.period"), cell: (c) => summary.period(c.row.original) }),
     column.display({ id: "uses", header: t("column.uses"), cell: (c) => <CouponUses coupon={c.row.original} /> }),
+    column.display({ id: "discountTotal", header: t("column.discountTotal"), cell: (c) => <DiscountTotal coupon={c.row.original} /> }),
     column.display({
       id: "status",
       header: t("column.status"),
@@ -99,7 +110,7 @@ export function CouponsTable({ coupons, now }: { coupons: Coupon[]; now: string 
               <span className="flex items-center gap-3">
                 <CouponCode code={coupon.code ?? ""} className="text-[0.8125rem]" />
                 <span className="text-[0.9375rem]">
-                  <Pct pct={coupon.pct ?? ""} />
+                  <Discount coupon={coupon} />
                 </span>
               </span>
               <ChevronLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -112,6 +123,10 @@ export function CouponsTable({ coupons, now }: { coupons: Coupon[]; now: string 
               <dt className="text-soft-foreground">{t("column.uses")}</dt>
               <dd>
                 <CouponUses coupon={coupon} />
+              </dd>
+              <dt className="text-soft-foreground">{t("column.discountTotal")}</dt>
+              <dd>
+                <DiscountTotal coupon={coupon} />
               </dd>
               <dt className="text-soft-foreground">{t("column.status")}</dt>
               <dd className="flex flex-wrap items-center gap-2">
