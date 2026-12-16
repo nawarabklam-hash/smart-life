@@ -6,7 +6,7 @@ import type { AuditApiQuery, AuditQuery } from "./schemas";
  * never depends on the browser's clock. "Last 7 days" includes today.
  */
 export function auditApiQuery(query: AuditQuery, today: string): AuditApiQuery {
-  const base = { actor: query.actor, type: query.type };
+  const base = { actor: query.actor, type: query.type, kind: query.kind, q: query.q };
   switch (query.period) {
     case "today":
       return { ...base, from: today, to: today };

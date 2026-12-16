@@ -14,6 +14,8 @@ import { adminLocale } from "@/features/admin/i18n";
 const TIMEOUT_MS = 10_000;
 /** Uploads (multipart): the API converts the image to WebP and stores it, which takes longer. */
 const UPLOAD_TIMEOUT_MS = 60_000;
+/** A CSV export (audit log) can hold many rows. */
+const EXPORT_TIMEOUT_MS = 60_000;
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...path]">) {
   const { path } = await ctx.params;
@@ -50,20 +52,22 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
       method: request.method,
       headers,
       body: hasBody ? await request.arrayBuffer() : undefined,
-      signal: AbortSignal.timeout(contentType?.startsWith("multipart/form-data") ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
+      signal: AbortSignal.timeout(
+        contentType?.startsWith("multipart/form-data") ? UPLOAD_TIMEOUT_MS : path.at(-1) === "export" ? EXPORT_TIMEOUT_MS : TIMEOUT_MS,
+      ),
     });
   } catch {
     return errorResponse(502);
   }
 
-  // Pass the API's status and JSON body through as they are (errors keep { code, message }).
-  return new Response(response.status === 204 ? null : response.body, {
-    status: response.status,
-    headers: {
-      "Content-Type": response.headers.get("content-type") ?? "application/json",
-      "Cache-Control": "no-store",
-    },
-  });
+  // Pass the API's status and body through as they are (errors keep { code, message }; a CSV keeps its file name).
+  const passed: Record<string, string> = {
+    "Content-Type": response.headers.get("content-type") ?? "application/json",
+    "Cache-Control": "no-store",
+  };
+  const disposition = response.headers.get("content-disposition");
+  if (disposition) passed["Content-Disposition"] = disposition;
+  return new Response(response.status === 204 ? null : response.body, { status: response.status, headers: passed });
 }
 
 /** Our own refusals carry no error body: the client keys on the status and shows its generic message. */
