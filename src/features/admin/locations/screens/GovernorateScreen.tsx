@@ -4,26 +4,28 @@ import { Badge } from "@/components/admin/Badge";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { CustomDistricts, type CustomDistrictRow } from "../components/CustomDistricts";
+import { DeliveryFeeCard } from "../components/DeliveryFeeCard";
 import { DistrictsManager } from "../components/DistrictsManager";
 import { governorateId, locationsToken } from "../load";
-import { closestDistrict } from "../match";
+import { sameAs } from "../match";
 import { getGovernorate, listCustomDistricts, listDistricts } from "../services";
 
 /**
- * /admin/locations/{id} (SRS §6.10): one governorate's districts (add, edit, hide, order), and the
- * districts its customers typed, to add with one tap.
+ * /admin/locations/{id} (SRS §6.10): the governorate's delivery fee and time (REQ13 16), its districts
+ * (add, edit, hide, order), and the districts its customers typed.
  */
 export async function GovernorateScreen({ params }: { params: Promise<{ id: string }> }) {
   const t = adminT("Locations");
   const token = await locationsToken();
   const id = await governorateId(params);
-  const [governorate, districts, custom] = await Promise.all([
+  const [governorate, districts, custom, ignored] = await Promise.all([
     getGovernorate(token, id),
     listDistricts(token, id),
     listCustomDistricts(token, id),
+    listCustomDistricts(token, id, true),
   ]);
 
-  const rows: CustomDistrictRow[] = custom.map((item) => ({ ...item, same: closestDistrict(item.text, districts)?.name_ar }));
+  const rows: CustomDistrictRow[] = custom.map((item) => ({ ...item, same: sameAs(item.text, districts) }));
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">
@@ -38,8 +40,11 @@ export async function GovernorateScreen({ params }: { params: Promise<{ id: stri
         }
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <DistrictsManager governorate={governorate} districts={districts} />
-        <CustomDistricts items={rows} showGovernorate={false} />
+        <div className="grid gap-5">
+          <DeliveryFeeCard governorate={governorate} />
+          <DistrictsManager governorate={governorate} districts={districts} />
+        </div>
+        <CustomDistricts items={rows} ignored={ignored} showGovernorate={false} />
       </div>
     </div>
   );

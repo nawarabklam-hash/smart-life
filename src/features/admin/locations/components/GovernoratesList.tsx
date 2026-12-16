@@ -11,6 +11,7 @@ import { SortableList } from "@/components/admin/SortableList";
 import { StateSwitch } from "@/components/admin/StateSwitch";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { ApiError } from "@/lib/api/errors";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useEnableAllGovernorates, useGovernorateDelivery, useSortGovernorates } from "../hooks";
 import type { AdminGovernorate } from "../schemas";
@@ -31,10 +32,22 @@ function DeliverySwitch({ governorate }: { governorate: AdminGovernorate }) {
   );
 }
 
+/** "$3 · 1-2 يوم" or "مجاني" (REQ13 16): the fee as saved, nothing computed. */
+function useFeeText() {
+  const t = useTranslations("Locations.governorates");
+  return (governorate: AdminGovernorate) => {
+    const fee = Number(governorate.delivery_fee) === 0 ? t("free") : formatPrice(governorate.delivery_fee ?? "0");
+    const { delivery_days_min: min, delivery_days_max: max } = governorate;
+    if (min == null && max == null) return fee;
+    return `${fee} · ${min != null && max != null && min !== max ? t("daysRange", { min, max }) : t("days", { count: max ?? min ?? 0 })}`;
+  };
+}
+
 /** A governorate's row: its name (opens its districts), how many districts, the switch. */
 function Row({ governorate, muted = false }: { governorate: AdminGovernorate; muted?: boolean }) {
   const t = useTranslations("Locations.governorates");
   const noDistricts = governorate.delivery_enabled && governorate.districts_count === 0;
+  const feeText = useFeeText();
   return (
     <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pe-3 ps-1">
       <Link
@@ -50,7 +63,16 @@ function Row({ governorate, muted = false }: { governorate: AdminGovernorate; mu
               {t("noDistricts")}
             </span>
           ) : (
-            <span className={cn("block text-xs text-soft-foreground", muted && "opacity-70")}>{t("districts", { count: governorate.districts_count })}</span>
+            <span className={cn("block text-xs text-soft-foreground", muted && "opacity-70")}>
+              {t("districts", { count: governorate.districts_count })}
+              {governorate.delivery_enabled ? (
+                governorate.delivery_fee == null ? (
+                  <span className="font-medium text-warning"> · {t("setFee")}</span>
+                ) : (
+                  <> · {feeText(governorate)}</>
+                )
+              ) : null}
+            </span>
           )}
         </span>
       </Link>

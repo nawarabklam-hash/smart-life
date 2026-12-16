@@ -30,13 +30,13 @@ export async function listDistricts(token: string, governorateId: number): Promi
   return [...response.data].sort((a, b) => a.sort - b.sort);
 }
 
-/** GET /admin/districts/custom: districts customers typed with "another district", most used first. */
-export async function listCustomDistricts(token: string, governorateId?: number): Promise<CustomDistrict[]> {
+/** GET /admin/districts/custom: districts customers typed with "another district", most used first; `ignored`: the hidden ones only. */
+export async function listCustomDistricts(token: string, governorateId?: number, ignored = false): Promise<CustomDistrict[]> {
   const response = await apiGet<{ data: CustomDistrict[] }>({
     path: "/admin/districts/custom",
     locale: adminLocale,
     token,
-    query: { governorate_id: governorateId },
+    query: { governorate_id: governorateId, ignored: ignored ? 1 : undefined },
   });
   return response.data;
 }
