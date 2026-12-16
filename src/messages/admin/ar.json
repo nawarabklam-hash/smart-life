@@ -2600,12 +2600,19 @@
       "googlePreview": "هيك بتطلع بنتائج غوغل",
       "status": {
         "title": "الحالة",
-        "shown": "ظاهرة بأسفل المتجر",
-        "empty": "فاضية: ما بتظهر بأسفل المتجر",
-        "emptyHint": "بتظهر لحالها لما تكتب المحتوى العربي وتحفظ.",
-        "emptyHintContact": "بتظهر لحالها لما تضيف رقم هاتف أو واتساب وتحفظ.",
+        "shown": "ظاهرة",
+        "emptyHint": "الصفحة فاضية، فما بتظهر حتى لو مفعّلة. أول ما تكتب المحتوى العربي وتحفظ، بتتفعّل لحالها.",
+        "emptyHintContact": "الصفحة فاضية، فما بتظهر حتى لو مفعّلة. أول ما تضيف رقم هاتف أو واتساب وتحفظ، بتتفعّل لحالها.",
         "updated": "آخر تعديل: {date}",
-        "neverSaved": "لسا ما انحفظت"
+        "neverSaved": "لسا ما انحفظت",
+        "visible": "ظاهرة بالمتجر",
+        "visibleHint": "بأسفل المتجر وبرابطها. وقّفها لتخفيها بدون ما تمسح شي.",
+        "hidden": "مخفية",
+        "showUpdated": "«آخر تحديث» بالصفحة",
+        "showUpdatedHint": "الزبون بيشوف تاريخ آخر تعديل تحت الصفحة.",
+        "showUpdatedOn": "بيظهر",
+        "showUpdatedOff": "مخفي",
+        "updatedBy": "آخر تعديل: {date} · {name}"
       },
       "template": {
         "title": "ابدأ من قالب جاهز",
@@ -2632,22 +2639,32 @@
           "whatsappFromPhone": "رقم الهاتف لازم يكون بالصيغة الدولية (مثلاً 963944123456) ليصير رقم واتساب.",
           "email": "اكتب بريد إلكتروني صحيح.",
           "url": "اكتب رابط كامل يبدأ بـ https://",
-          "tooLong": "النص أطول من المسموح."
+          "tooLong": "النص أطول من المسموح.",
+          "mapUrl": "لازم يكون رابط من خرائط غوغل (google.com/maps أو maps.app.goo.gl)."
         },
         "placeholder": {
           "phone": "مثلاً: 963944123456+",
           "whatsapp": "مثلاً: 963944123456",
           "email": "مثلاً: info@example.com",
           "address_ar": "مثلاً: دمشق، شارع الحمرا",
-          "address_en": "مثلاً: Damascus, Hamra Street"
-        }
+          "address_en": "مثلاً: Damascus, Hamra Street",
+          "hours_ar": "مثلاً: كل يوم من 10 الصبح لـ 9 المسا",
+          "hours_en": "مثلاً: Daily, 10 AM – 9 PM",
+          "map_url": "https://maps.app.goo.gl/…"
+        },
+        "hours_ar": "ساعات العمل بالعربية",
+        "hours_en": "ساعات العمل بالإنجليزية",
+        "map_url": "رابط الموقع على خرائط غوغل",
+        "mapUrlHint": "من غوغل ماب: «مشاركة» ← «نسخ الرابط»."
       },
       "footer": {
         "title": "معاينة بأسفل المتجر",
         "empty": "لسا ما في معلومات تواصل.",
         "contact": "تواصل معنا"
       },
-      "barHint": "كل التعديلات محفوظة"
+      "barHint": "كل التعديلات محفوظة",
+      "image": "صورة الصفحة",
+      "imageHint": "اختيارية. بتظهر مع نص «من نحن»."
     },
     "ready": "{done} من {total} جاهزة",
     "emptyWarning": "الصفحات الفاضية ما بتظهر بأسفل المتجر لحتى تكتب محتواها.",
@@ -2671,7 +2688,9 @@
         "ar": "<h2>الطلب والدفع</h2><p>لما تطلب من [اسم المتجر]، الطلب بيتأكد بعد [متى يتأكد الطلب]. طرق الدفع المتاحة: [طرق الدفع].</p><h2>التوصيل</h2><p>منوصّل لـ [المناطق]. مدة التوصيل المتوقعة [المدة]، وأجرة التوصيل [كيف بتنحسب].</p><h2>الأسعار والتوفر</h2><p>الأسعار بالموقع [بالعملة] وممكن تتغيّر. إذا صار منتج مش متوفر بعد الطلب، [شو منعمل].</p><h2>البيانات اللي منجمعها وليش</h2><p>منجمع [الاسم، رقم الهاتف، العنوان، البريد…] لـ [تجهيز الطلب وتوصيله والتواصل معك].</p><h2>مشاركة البيانات</h2><p>ما منبيع بياناتك. منشاركها بس مع [مثلاً: شركة التوصيل] بالقدر اللازم لـ [السبب].</p><h2>حقوقك</h2><p>بتقدر تطلب تشوف بياناتك أو تصحّحها أو تحذفها عن طريق [طريقة الطلب].</p><h2>التواصل</h2><p>لأي سؤال عن هالشروط: [طريقة التواصل].</p>",
         "en": "<h2>Orders and payment</h2><p>When you order from [store name], your order is confirmed once [when it is confirmed]. Payment methods: [payment methods].</p><h2>Delivery</h2><p>We deliver to [areas]. Expected delivery time is [time], and the delivery fee is [how it is set].</p><h2>Prices and availability</h2><p>Prices on the site are in [currency] and may change. If a product becomes unavailable after you order, [what we do].</p><h2>The data we collect and why</h2><p>We collect [name, phone number, address, email…] to [prepare and deliver your order and contact you].</p><h2>Sharing data</h2><p>We do not sell your data. We share it only with [e.g. the delivery company] as needed to [reason].</p><h2>Your rights</h2><p>You can ask to see, correct or delete your data by [how to ask].</p><h2>Contact</h2><p>For any question about these terms: [how to reach us].</p>"
       }
-    }
+    },
+    "hidden": "مخفية",
+    "updatedBy": "آخر تعديل: {date} · {name}"
   },
   "Editor": {
     "toolbar": "أدوات التنسيق",

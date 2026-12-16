@@ -44,6 +44,10 @@ export const storeFormSchema = z
       .trim()
       .max(190, "tooLong")
       .refine((value) => value === "" || z.email().safeParse(value).success, "email"),
+    // Edited on the contact page; carried here because the group is saved whole (REQ13 15).
+    hours_ar: z.string(),
+    hours_en: z.string(),
+    map_url: z.string(),
     lat: coordinate(90, "lat"),
     lng: coordinate(180, "lng"),
     social: z.object(Object.fromEntries(socialNetworks.map((network) => [network, optionalHttps])) as Record<SocialNetwork, typeof optionalHttps>),
@@ -65,6 +69,9 @@ export function storeToForm(store: StoreSettings): StoreForm {
     address_ar: store.address_ar ?? "",
     address_en: store.address_en ?? "",
     email: store.email ?? "",
+    hours_ar: store.hours_ar ?? "",
+    hours_en: store.hours_en ?? "",
+    map_url: store.map_url ?? "",
     lat: store.map?.lat === undefined || store.map?.lat === null ? "" : String(store.map.lat),
     lng: store.map?.lng === undefined || store.map?.lng === null ? "" : String(store.map.lng),
     social: Object.fromEntries(socialNetworks.map((network) => [network, store.social?.[network] ?? ""])) as Record<SocialNetwork, string>,
@@ -85,6 +92,9 @@ export function storeFormToInput(form: StoreForm): StoreSettings {
     address_ar: orNull(form.address_ar),
     address_en: orNull(form.address_en),
     email: orNull(form.email),
+    hours_ar: orNull(form.hours_ar),
+    hours_en: orNull(form.hours_en),
+    map_url: orNull(form.map_url),
     map: form.lat && form.lng ? { lat: Number(form.lat), lng: Number(form.lng) } : null,
     social,
   };

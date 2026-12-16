@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch, type FieldPath, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown, FileText, LayoutTemplate, Mail, MapPin, MessageCircle, Phone, Search, Share2, TriangleAlert } from "lucide-react";
+import { ChevronDown, Clock, FileText, LayoutTemplate, Mail, Map as MapIcon, MapPin, MessageCircle, Phone, Search, Share2, TriangleAlert } from "lucide-react";
 import { Counter, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, formInputClass } from "@/components/admin/FormParts";
 import { GroupHead, GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { LangSwitch, type Lang } from "@/components/admin/LangSwitch";
@@ -16,6 +16,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ad
 import { Input } from "@/components/admin/ui/input";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
+import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
 import { formatDateTime } from "@/lib/format";
@@ -44,7 +45,7 @@ import { FooterPreview, StatusCard } from "./PageSide";
 import { SocialIcon } from "./SocialIcon";
 
 const card = "grid min-w-0 gap-4 rounded-xl border border-line bg-card p-4 sm:p-5";
-const contactFields = ["phone", "whatsapp", "email", "address_ar", "address_en"] as const;
+const contactFields = ["phone", "whatsapp", "email", "address_ar", "address_en", "hours_ar", "hours_en", "map_url"] as const;
 
 /**
  * Edit one static page (SRS §6.11), owner's design: the content on the main side, one language at a
@@ -138,10 +139,8 @@ export function PageForm({
         const result = await saveContact.mutateAsync(contactToStore(contactForm.getValues(), store));
         contactForm.reset(storeToContact(result));
       }
-      // The contact page without text and never written: only its contact information is saved.
-      const pageSkipped = isContact && isEmptyHtml(current.content_ar) && isEmptyHtml(initial.content_ar);
-      if (form.formState.isDirty && !pageSkipped) {
-        const result = await savePage.mutateAsync(formToInput(current));
+      if (form.formState.isDirty) {
+        const result = await savePage.mutateAsync(formToInput(current, pageKey));
         form.reset(pageToForm(result));
       }
       setSaved(true);
@@ -174,8 +173,8 @@ export function PageForm({
       ? { kind: "saved", text: t("saved") }
       : undefined;
 
-  // What the store shows now (saved data): a page with content, or the contact page with a number.
-  const shown = !isEmptyHtml(page.content_ar) || (isContact && Boolean(store?.phone || store?.whatsapp));
+  // An empty page stays out of the store even when switched on (REQ13 11): the contact page counts its number.
+  const empty = isEmptyHtml(page.content_ar) && !page.image_path && !(isContact && Boolean(store?.phone || store?.whatsapp));
 
   const title = (field: "title_ar" | "title_en") => (
     <Field data-invalid={!!message(field)}>
@@ -287,13 +286,39 @@ export function PageForm({
               side={langSwitch}
             />
             {languages}
+            {pageKey === "about" ? (
+              <Controller
+                control={form.control}
+                name="image_path"
+                render={({ field }) => (
+                  <ImageField
+                    purpose="page"
+                    label={t("image")}
+                    hint={t("imageHint")}
+                    saved={page.image_path && page.image ? { path: page.image_path, url: page.image.lg } : null}
+                    value={field.value}
+                    onChange={(path) => {
+                      setSaved(false);
+                      field.onChange(path);
+                    }}
+                    error={message("image_path")?.[0]?.message}
+                  />
+                )}
+              />
+            ) : null}
           </section>
         )}
       </div>
 
       <aside className="grid min-w-0 gap-5">
         {isContact && store ? <FooterPreview contact={contact} /> : null}
-        <StatusCard shown={shown} contact={isContact} updated={page.updated_at ? formatDateTime(page.updated_at) : undefined} />
+        <StatusCard
+          control={form.control}
+          empty={empty}
+          contact={isContact}
+          updated={page.updated_at ? formatDateTime(page.updated_at) : undefined}
+          updatedBy={page.updated_by?.name ?? undefined}
+        />
         <details open={seoOpen} onToggle={(event) => setSeoOpen(event.currentTarget.open)} className={foldClass}>
           <summary className={foldSummaryClass}>
             <GroupIcon icon={Search} />
@@ -383,7 +408,7 @@ function ContactCard({
   const same = useWatch({ control: form.control, name: "sameAsPhone" });
 
   const text = (
-    field: "phone" | "whatsapp" | "email" | "address_ar" | "address_en",
+    field: (typeof contactFields)[number],
     options: { icon?: ReactNode; ltr?: boolean; inputMode?: "tel" | "numeric" | "email"; max: number; children?: ReactNode },
   ) => (
     <Field data-invalid={!!message(field)}>
@@ -439,6 +464,16 @@ function ContactCard({
         {text("address_ar", { icon: <MapPin className={iconClass} aria-hidden />, max: 255 })}
         {text("address_en", { icon: <MapPin className={iconClass} aria-hidden />, ltr: true, max: 255 })}
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {text("hours_ar", { icon: <Clock className={iconClass} aria-hidden />, max: 255 })}
+        {text("hours_en", { icon: <Clock className={iconClass} aria-hidden />, ltr: true, max: 255 })}
+      </div>
+      {text("map_url", {
+        icon: <MapIcon className={iconClass} aria-hidden />,
+        ltr: true,
+        max: 500,
+        children: <FieldDescription>{t("mapUrlHint")}</FieldDescription>,
+      })}
       <fieldset className="grid gap-3">
         <legend className="mb-2 flex items-center gap-1.5 text-sm font-medium">
           <Share2 className={iconClass} aria-hidden />

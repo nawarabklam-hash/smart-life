@@ -25,7 +25,7 @@ export async function PagesScreen() {
   const [pages, store] = await Promise.all([listPages(token), canContact ? getStoreContact(token) : null]);
 
   const isReady = (key: PageKey, page: AdminPage | undefined) =>
-    !isEmptyHtml(page?.content_ar) || (key === "contact" && Boolean(store?.phone || store?.whatsapp));
+    !isEmptyHtml(page?.content_ar) || Boolean(page?.image_path) || (key === "contact" && Boolean(store?.phone || store?.whatsapp));
   const ready = pageKeys.filter((key) => isReady(key, pages.find((page) => page.key === key))).length;
 
   return (
@@ -64,14 +64,24 @@ export async function PagesScreen() {
                   {name}
                 </Link>
                 <span className="block text-sm text-soft-foreground">
-                  {filled && page?.updated_at ? t("updated", { date: formatDateTime(page.updated_at) }) : t(`notWrittenBy.${key}`)}
+                  {filled && page?.updated_at
+                    ? page.updated_by?.name
+                      ? t("updatedBy", { date: formatDateTime(page.updated_at), name: page.updated_by.name })
+                      : t("updated", { date: formatDateTime(page.updated_at) })
+                    : t(`notWrittenBy.${key}`)}
                 </span>
                 <span className="mt-1.5 flex flex-wrap gap-1.5">
                   {filled ? (
                     <>
-                      <Badge tone="success" dot>
-                        {t("published")}
-                      </Badge>
+                      {page?.is_visible === false ? (
+                        <Badge tone="neutral" dot>
+                          {t("hidden")}
+                        </Badge>
+                      ) : (
+                        <Badge tone="success" dot>
+                          {t("published")}
+                        </Badge>
+                      )}
                       {key !== "contact" && isEmptyHtml(page?.content_en) ? <Badge tone="warning">{t("englishMissing")}</Badge> : null}
                     </>
                   ) : (
@@ -79,7 +89,7 @@ export async function PagesScreen() {
                   )}
                 </span>
               </span>
-              {filled ? (
+              {filled && page?.is_visible !== false ? (
                 <a
                   href={`${env.NEXT_PUBLIC_SITE_URL}${storePagePath(key)}`}
                   target="_blank"
