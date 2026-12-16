@@ -1,21 +1,14 @@
-import Link from "next/link";
-import { FileQuestion } from "lucide-react";
-import { buttonVariants } from "@/components/admin/ui/button";
-import { adminT } from "@/features/admin/i18n";
+import { requireAdmin } from "../auth/session";
+import { visibleNav } from "../nav";
+import { AdminErrorState, type QuickLink } from "./AdminErrorState";
 
-/** The panel's 404 body: shown inside the sidebar shell, so the user can keep navigating. */
-export function NotFoundView() {
-  const t = adminT("NotFound");
-  return (
-    <div className="flex flex-col items-center py-16 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-primary">
-        <FileQuestion className="size-7" aria-hidden />
-      </span>
-      <h1 className="mt-5 text-xl/8 font-semibold">{t("title")}</h1>
-      <p className="mt-1 text-muted-foreground">{t("body")}</p>
-      <Link href="/admin" className={buttonVariants({ className: "mt-6 h-10 rounded-xl px-5" })}>
-        {t("back")}
-      </Link>
-    </div>
-  );
+const quick = ["orders", "products", "customers"] as const;
+
+/** The panel's 404 for a wrong link (owner's design): quick links only to what this account may open. */
+export async function NotFoundView() {
+  const user = await requireAdmin();
+  const links: QuickLink[] = visibleNav(user.abilities)
+    .filter((item) => quick.some((key) => key === item.key))
+    .map((item) => ({ key: item.key, href: item.href, section: item.section }));
+  return <AdminErrorState variant="not-found" links={links} />;
 }

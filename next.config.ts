@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // forbidden() and forbidden.tsx: a staff account on an owner's page sees "owner only" (owner, 2026-12-16).
+  experimental: { authInterrupts: true },
   // Dev logs print server action arguments, which include the admin password at login. Keep them off.
   logging: { serverFunctions: false },
   turbopack: {
