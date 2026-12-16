@@ -300,6 +300,14 @@ export function ItemsSection({ order }: { order: Order }) {
         ) : Number(order.discount_total) > 0 ? (
           <Amount label={t("discount")} value={`-${formatPrice(order.discount_total)}`} syp={order.discount_total_syp} negative />
         ) : null}
+        {/* The governorate's fee at order time (REQ13 17); the total includes it. Older orders have none. */}
+        {order.delivery_fee != null ? (
+          <Amount
+            label={t("delivery")}
+            value={Number(order.delivery_fee) === 0 ? t("deliveryFree") : formatPrice(order.delivery_fee)}
+            syp={Number(order.delivery_fee) === 0 ? null : order.delivery_fee_syp}
+          />
+        ) : null}
         <div className="flex items-start justify-between border-t border-line pt-2.5 text-base font-semibold">
           <dt>{t("total")}</dt>
           <dd className="grid justify-items-end gap-0.5">
