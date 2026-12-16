@@ -129,22 +129,6 @@ export function formatCouponDiscount(coupon: { type?: "pct" | "fixed" | null; pc
   return coupon.pct ? formatPct(coupon.pct) : "";
 }
 
-const localParts = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Damascus",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** An instant as Damascus wall time for a datetime-local input: "2026-12-16T09:30". */
-export function damascusInputOf(date: string): string {
-  const parts = Object.fromEntries(localParts.formatToParts(new Date(date)).map((part) => [part.type, part.value]));
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
-}
-
 /** Today and the first of the month as Damascus days (`Y-m-d`), the days the API's date filters use. */
 export function damascusDays(): { day: string; monthStart: string } {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());

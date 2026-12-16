@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { CalendarClock, ChevronDown, Images, Languages, Link2, Power } from "lucide-react";
 import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { FormGroup, SwitchRow, formInputClass } from "@/components/admin/FormParts";
-import { DateTimeField } from "@/components/admin/DateTimeField";
+import { DateField } from "@/components/admin/DateField";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
@@ -186,14 +186,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
         control={form.control}
         name={field}
         render={({ field: control }) => (
-          <DateTimeField
-            id={id(field)}
-            value={control.value}
-            onChange={control.onChange}
-            invalid={!!message(field)}
-            placeholder={t(`${field}Placeholder`)}
-            defaultHour={field === "ends_at" ? 23 : 9}
-          />
+          <DateField id={id(field)} value={control.value} onChange={control.onChange} invalid={!!message(field)} placeholder={t(`${field}Placeholder`)} />
         )}
       />
       <FieldDescription>{t(`${field}Hint`)}</FieldDescription>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { components } from "@/lib/api/schema";
-import { damascusInputOf } from "@/lib/format";
+import { damascusDayOf, shiftDay } from "@/lib/format";
 
 type Schemas = components["schemas"];
 export type AdminBanner = Schemas["AdminBanner"];
@@ -35,14 +35,14 @@ export const bannerFormSchema = z
     link_type: z.enum(linkTypes),
     link_target: z.string().trim(),
     is_active: z.boolean(),
-    // REQ13 9, 10: text for the picture, and when it shows (Damascus wall time, empty = no limit).
+    // REQ13 9, 10: text for the picture, and the days it shows (Damascus days "Y-m-d", empty = no limit).
     alt_ar: z.string().trim().max(255, "tooLong"),
     alt_en: z.string().trim().max(255, "tooLong"),
     starts_at: z.string(),
     ends_at: z.string(),
   })
   .superRefine((value, context) => {
-    if (value.starts_at && value.ends_at && value.ends_at <= value.starts_at) {
+    if (value.starts_at && value.ends_at && value.ends_at < value.starts_at) {
       context.addIssue({ code: "custom", path: ["ends_at"], message: "endsBeforeStart" });
     }
     if (value.link_type === "none") return;
@@ -86,8 +86,9 @@ export function bannerToForm(banner: AdminBanner): BannerForm {
     is_active: banner.is_active ?? true,
     alt_ar: banner.alt_ar ?? "",
     alt_en: banner.alt_en ?? "",
-    starts_at: banner.starts_at ? damascusInputOf(banner.starts_at) : "",
-    ends_at: banner.ends_at ? damascusInputOf(banner.ends_at) : "",
+    starts_at: banner.starts_at ? damascusDayOf(banner.starts_at) : "",
+    // Saved as the next midnight: the last day shown is the day before it.
+    ends_at: banner.ends_at ? damascusDayOf(new Date(Date.parse(banner.ends_at) - 1000)) : "",
   };
 }
 
@@ -125,9 +126,10 @@ export function formToInput(form: BannerForm, fields: Iterable<BannerFormField>)
     is_active: form.is_active,
     alt_ar: form.alt_ar.trim() || null,
     alt_en: form.alt_en.trim() || null,
-    // Sent without a zone: the server reads it as Damascus time (contract).
-    starts_at: form.starts_at ? `${form.starts_at}:00` : null,
-    ends_at: form.ends_at ? `${form.ends_at}:00` : null,
+    // Whole Damascus days (owner: the hour does not matter): from the first day's midnight to the
+    // midnight after the last day. Sent without a zone: the server reads it as Damascus time (contract).
+    starts_at: form.starts_at ? `${form.starts_at}T00:00:00` : null,
+    ends_at: form.ends_at ? `${shiftDay(form.ends_at, 1)}T00:00:00` : null,
   };
   const body: Record<string, unknown> = {};
   for (const field of wanted) body[field] = all[field];
