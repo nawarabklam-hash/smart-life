@@ -20,7 +20,7 @@ export function StorePreview({ name, display, chips }: { name: string; display: 
       {first ? (
         <>
           <p className="text-sm">
-            <span className="font-semibold">{name.trim() || t("noName")}:</span> {first.name_ar}
+            <span className="font-semibold">{name.trim() || t("noName")}:</span> <bdi>{first.label}</bdi>
           </p>
           <div className="flex flex-wrap gap-2" aria-hidden>
             {shown.map((chip, index) =>
@@ -40,7 +40,7 @@ export function StorePreview({ name, display, chips }: { name: string; display: 
                     index === 0 ? "font-semibold text-primary ring-2 ring-primary" : "ring-1 ring-input",
                   )}
                 >
-                  {chip.name_ar}
+                  <bdi>{chip.label}</bdi>
                 </span>
               ),
             )}

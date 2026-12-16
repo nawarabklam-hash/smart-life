@@ -21,23 +21,41 @@ const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
 export const typeFormSchema = z.object({
   name_ar: z.string().trim().min(1, "nameRequired").max(60, "tooLong"),
   name_en: z.string().trim().max(60, "tooLong"),
+  // REQ13 4: a unit makes the values numbers; it never starts with a digit or a space.
+  unit: z.union([z.literal(""), z.string().max(20, "tooLong").regex(/^[^\d\s]/, "unitStart")]),
+  unit_en: z.union([z.literal(""), z.string().max(20, "tooLong").regex(/^[^\d\s]/, "unitStart")]),
+  unit_spaced: z.boolean(),
   display: z.enum(["swatch", "button"]),
 });
 
 export type TypeForm = z.infer<typeof typeFormSchema>;
 export type TypeFormField = keyof TypeForm;
 
-export const emptyTypeForm: TypeForm = { name_ar: "", name_en: "", display: "button" };
+export const emptyTypeForm: TypeForm = { name_ar: "", name_en: "", unit: "", unit_en: "", unit_spaced: false, display: "button" };
 
 export function typeToForm(type: AdminOptionType): TypeForm {
-  return { name_ar: type.name_ar ?? "", name_en: type.name_en ?? "", display: type.display ?? "button" };
+  return {
+    name_ar: type.name_ar ?? "",
+    name_en: type.name_en ?? "",
+    unit: type.unit ?? "",
+    unit_en: type.unit_en ?? "",
+    unit_spaced: type.unit_spaced ?? false,
+    display: type.display ?? "button",
+  };
 }
 
 export const isTypeFormField = (field: string): field is TypeFormField => Object.hasOwn(emptyTypeForm, field);
 
 /** Form values to the request body, limited to `fields` (the changed ones on edit). */
 export function typeFormToInput(form: TypeForm, fields: Iterable<TypeFormField>): OptionTypeInput {
-  const all: Required<OptionTypeInput> = { name_ar: form.name_ar.trim(), name_en: orNull(form.name_en), display: form.display };
+  const all: Required<OptionTypeInput> = {
+    name_ar: form.name_ar.trim(),
+    name_en: orNull(form.name_en),
+    unit: orNull(form.unit),
+    unit_en: orNull(form.unit_en),
+    unit_spaced: form.unit_spaced,
+    display: form.display,
+  };
   const body: Record<string, unknown> = {};
   for (const field of fields) body[field] = all[field];
   return body as OptionTypeInput;
@@ -97,11 +115,22 @@ export function valueFormToInput(form: ValueForm, fields: Iterable<ValueFormFiel
 export const typeUnused = (type: AdminOptionType) => type.values.every((value) => (value.products_count ?? 0) === 0);
 
 /** One value as a chip in the type form: a saved value, or one queued on a new type (negative id). */
-export type Chip = { id: number; name_ar: string; color_hex: string | null; is_hidden: boolean; products_count: number };
+export type Chip = {
+  id: number;
+  name_ar: string;
+  /** The server's display text (number with its unit, REQ13 4); a queued chip shows its name. */
+  label: string;
+  needs_fix: boolean;
+  color_hex: string | null;
+  is_hidden: boolean;
+  products_count: number;
+};
 
 export const valueToChip = (value: AdminOptionValue): Chip => ({
   id: value.id,
   name_ar: value.name_ar ?? "",
+  label: value.label || (value.name_ar ?? ""),
+  needs_fix: value.needs_fix,
   color_hex: value.color_hex ?? null,
   is_hidden: value.is_hidden ?? false,
   products_count: value.products_count ?? 0,

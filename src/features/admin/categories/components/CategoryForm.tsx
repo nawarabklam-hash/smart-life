@@ -374,7 +374,11 @@ export function CategoryForm({
         {confirmPct ? (
           <ActionDialog
             title={t("pctConfirmTitle")}
-            description={t("pctConfirmText")}
+            description={
+              category?.wholesale_from_pct_count == null
+                ? t("pctConfirmText")
+                : t("pctConfirmCount", { count: category.wholesale_from_pct_count })
+            }
             submitLabel={t("pctConfirm")}
             busy={busy}
             error={undefined}
