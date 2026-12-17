@@ -182,9 +182,9 @@
         "rejected": "Your trader request was not accepted. Prices are retail.",
         "suspended": "Your trader account is suspended. Prices are retail."
       },
-      "myAccount": "My account",
       "becomeTrader": "Become a trader",
-      "traderAccount": "Trader account"
+      "traderAccount": "Trader account",
+      "profile": "My details"
     }
   },
   "Errors": {

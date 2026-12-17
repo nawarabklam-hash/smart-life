@@ -182,9 +182,9 @@
         "rejected": "لم يُقبل طلب التاجر. الأسعار بالمفرّق.",
         "suspended": "حساب التاجر موقوف. الأسعار بالمفرّق."
       },
-      "myAccount": "حسابي",
       "becomeTrader": "صِر تاجراً",
-      "traderAccount": "حساب التاجر"
+      "traderAccount": "حساب التاجر",
+      "profile": "بياناتي"
     }
   },
   "Errors": {

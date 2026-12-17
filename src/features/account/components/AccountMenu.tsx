@@ -17,7 +17,8 @@ const trigger =
 /**
  * Desktop header account button (owner, 2026-12-17: for everyone). A guest gets "Sign in" and
  * "Create account", both coming back to this page. A signed-in account sees who it is, its trader
- * status, "My account", "Become a trader" (or "Trader account" once it applied) and "Sign out".
+ * status, the account's sections directly (owner: no "My account" step that repeats them) and
+ * "Sign out". The /account list is the phone's way in, where there is no menu.
  */
 export function AccountMenu({ user }: { user: AccountSummary | null }) {
   const t = useTranslations("Shell.account");
@@ -61,9 +62,9 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
     >
       <AccountDetails user={user} />
       <MenuSeparator />
-      <MenuLinkItem href={links.account()}>
+      <MenuLinkItem href={links.accountProfile()}>
         <UserRound className="size-5 text-fg-muted" aria-hidden />
-        {t("myAccount")}
+        {t("profile")}
       </MenuLinkItem>
       <MenuLinkItem href={links.accountTrader()}>
         <Store className="size-5 text-fg-muted" aria-hidden />
