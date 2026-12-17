@@ -145,7 +145,8 @@
     "search": {
       "label": "Search the store",
       "placeholder": "Search for a phone, a charger…",
-      "submit": "Search"
+      "submit": "Search",
+      "placeholderLong": "Search for a phone, a charger, headphones…"
     },
     "language": {
       "title": "Language",

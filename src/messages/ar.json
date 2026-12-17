@@ -145,7 +145,8 @@
     "search": {
       "label": "ابحث في المتجر",
       "placeholder": "ابحث عن موبايل، شاحن…",
-      "submit": "بحث"
+      "submit": "بحث",
+      "placeholderLong": "ابحث عن موبايل، شاحن، سماعة…"
     },
     "language": {
       "title": "اللغة",
