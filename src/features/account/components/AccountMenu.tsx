@@ -14,7 +14,7 @@ import { AccountDetails } from "./AccountDetails";
 
 /**
  * Light mode (owner, 2026-12-17): a white capsule with a light blue border, faintly blue under the
- * mouse. Dark mode keeps the earlier look (no border, icon and name).
+ * mouse. Dark mode: no border, same content (avatar, name, trader badge, arrow; owner).
  */
 const trigger =
   "flex h-10 max-w-64 items-center gap-2 rounded-full border border-field-border bg-surface ps-3 pe-3 text-sm font-semibold text-fg hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary data-popup-open:bg-surface-hover dark:border-transparent dark:bg-transparent dark:hover:bg-surface-muted dark:data-popup-open:bg-surface-muted";
@@ -64,24 +64,23 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
 
   return (
     <Menu
-      triggerClassName={cn(trigger, "ps-1 dark:ps-3")}
+      triggerClassName={cn(trigger, "ps-1")}
       triggerLabel={`${t("menuLabel")}: ${user.name}`}
       trigger={
         <>
           <span
-            className="grid size-7.5 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-on-primary dark:hidden"
+            className="grid size-7.5 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-on-primary"
             aria-hidden
           >
             {initialOf(user.name)}
           </span>
-          <User className="hidden size-5 shrink-0 dark:block" aria-hidden />
           <span className="truncate">{user.name.split(" ")[0]}</span>
           {user.trader_status === "approved" ? (
-            <span className="shrink-0 rounded-lg bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft dark:hidden">
+            <span className="shrink-0 rounded-lg bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft">
               {t("trader")}
             </span>
           ) : null}
-          <ChevronDown className="size-4 shrink-0 text-fg-muted dark:hidden" aria-hidden />
+          <ChevronDown className="size-4 shrink-0 text-fg-muted" aria-hidden />
         </>
       }
     >
