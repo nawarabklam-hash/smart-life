@@ -41,7 +41,20 @@
   --color-danger: #c62828;
   --color-success: #2e7d32;
 
+  /* Product page (owner's product spec, 2026-12-17). */
+  /* The discount badge: white on red in both modes (the dark --color-danger is for text only). */
+  --color-sale: #c62828;
+  --color-on-sale: #ffffff;
+  /* Option buttons and the quantity stepper. */
+  --color-control-border: #dce2e7;
+  /* The ring around a colour swatch, so white and pale colours keep their edge. */
+  --color-swatch-border: #c9d2d9;
+  /* Every other row of a specifications table. */
+  --color-surface-stripe: #f7f9fa;
+
   --radius-card: 0.75rem;
+  /* Product pictures (owner's product spec). */
+  --radius-media: 0.875rem;
 
   /* Under the sticky desktop header once the page scrolls (the dark one is darker, owner's spec). */
   --shadow-header: 0 2px 12px rgb(0 0 0 / 0.06);
@@ -70,6 +83,9 @@
   --color-divider: #2a2e33;
   --color-danger: #f28b82;
   --color-success: #81c995;
+  --color-control-border: #2a2e33;
+  --color-swatch-border: #4a5058;
+  --color-surface-stripe: #1a1d21;
 }
 
 /* The body font comes from next/font (lib/fonts.ts) as --font-body. */
@@ -104,6 +120,24 @@
     & blockquote { @apply border-s-4 border-primary/40 ps-4 text-fg-muted; }
     & hr { @apply my-8 border-border; }
     & img { @apply h-auto max-w-full rounded-card; }
+    /* Specifications tables (product descriptions): full width, lined, striped. A wide one scrolls
+       sideways inside its box (`.table-scroll`, added around each table before rendering). */
+    & .table-scroll { @apply overflow-x-auto overscroll-x-contain; }
+    & table { @apply w-full border-collapse text-sm/6; }
+    & :is(th, td) { @apply border border-border px-3 py-2 text-start align-top; }
+    & th { @apply font-semibold; }
+    & tr:nth-child(even) { @apply bg-surface-stripe; }
+  }
+}
+
+/*
+ * Phones on the product page (owner's product spec): the page brings its own top bar (back, logo,
+ * search) and its buy bar takes the bottom bar's place, so the shell's phone parts step aside.
+ * Pure CSS, so the server's first paint is already right.
+ */
+@media (width < 64rem) {
+  body:has([data-page="product"]) [data-shell="phone"] {
+    display: none;
   }
 }
 

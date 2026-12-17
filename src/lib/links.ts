@@ -6,6 +6,8 @@ export const links = {
   home: () => "/",
   categories: () => "/categories",
   category: (slug: string) => `/c/${encodeURIComponent(slug)}`,
+  /** `variant`: open on that combination (a barcode match, a shared link). Canonical URLs leave it out. */
+  product: (slug: string, variant?: number) => `/p/${encodeURIComponent(slug)}${variant ? `?variant=${variant}` : ""}`,
   search: () => "/search",
   page: (key: string) => `/pages/${key}`,
   login: (next?: string) => withNext("/auth/login", next),

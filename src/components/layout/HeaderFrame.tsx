@@ -8,6 +8,7 @@ import { useScrollHidden } from "@/hooks/use-scroll-hidden";
  * category row everywhere; scrolling up brings them back (owner's store-shell spec). It only
  * moves with `transform`, so its space stays reserved and the page never jumps.
  * `data-scrolled` lets the desktop rows show their shadow once the page leaves the top.
+ * `data-shell="phone"`: on phones it steps aside where a page brings its own top bar (globals.css).
  */
 export function HeaderFrame({ children }: { children: ReactNode }) {
   const { hidden, scrolled } = useScrollHidden();
@@ -15,6 +16,7 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
     <header
       data-hidden={hidden}
       data-scrolled={scrolled}
+      data-shell="phone"
       className="group sticky top-0 z-40 transition-transform duration-200 ease-out motion-reduce:transition-none max-lg:data-[hidden=true]:-translate-y-14"
     >
       {children}
