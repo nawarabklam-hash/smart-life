@@ -1,34 +1,24 @@
-import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { getAllGovernorates } from "@/features/locations/services";
-import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { links } from "@/lib/links";
 import { toSummary } from "../components/account-summary";
 import { AccountDetails } from "../components/AccountDetails";
-import { AccountNav, AccountSidebar } from "../components/AccountNav";
+import { AccountNav } from "../components/AccountNav";
+import { BackLink, BackLinkTo } from "../components/BackLink";
 import { AuthFormSkeleton } from "../components/AuthCard";
 import { EmailForm, PasswordForm, ProfileForm } from "../components/ProfileForms";
 import { SectionCard } from "../components/SectionCard";
 import { TraderApplicationForm } from "../components/TraderApplicationForm";
 import { TraderStatusCard } from "../components/TraderStatusCard";
 import { OTHER_DISTRICT } from "../schemas";
-import { getMyTraderProfile, getStoreUser, requireStoreUser } from "../session";
+import { getMyTraderProfile, requireStoreUser } from "../session";
 
 /**
  * "My account" (TD §8.1 account/). Every page checks the session on the server (requireStoreUser)
  * inside <Suspense>, since it reads the cookie; a guest goes to sign-in and comes back.
  */
-
-/** The side column (desktop), from the layout. The page itself sends a guest to sign-in (with its own path). */
-export async function AccountSide({ locale }: { locale: AppLocale }) {
-  const user = await getStoreUser(locale).catch(() => null);
-  return user ? <AccountSidebar user={toSummary(user)} /> : null;
-}
-
-const backLink =
-  "inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary";
 
 /** /account: a way back home, who is signed in, then the sections as a list (phone and desktop). */
 export function AccountHomeScreen({ locale }: { locale: AppLocale }) {
@@ -47,28 +37,25 @@ async function AccountHome({ locale }: { locale: AppLocale }) {
   return (
     <div className="flex flex-col gap-4">
       {/* Owner: "Back" leaves the account for the store's home page. */}
-      <Link href={links.home()} className={backLink}>
-        <ChevronRight className="size-5 ltr:-scale-x-100" aria-hidden />
-        {t("nav.previous")}
-      </Link>
+      <BackLinkTo label={t("nav.previous")} />
       <h1 className="sr-only">{t("meta.home")}</h1>
       <div className="rounded-2xl border border-border bg-surface p-2">
         <AccountDetails user={summary} />
       </div>
-      <AccountNav user={summary} variant="list" />
+      <AccountNav user={summary} />
     </div>
   );
 }
 
-/** A section page: a way back to the account list (phone and desktop, owner), then the title and the content. */
+/** A section page (owner): "Back" to where it was opened from, then the title and the content only. */
 async function SectionPage({ title, children }: { title: string; children: ReactNode }) {
   const t = await getTranslations("Account.nav");
   return (
-    <div className="flex flex-col gap-5">
-      <Link href={links.account()} className={backLink}>
-        <ChevronRight className="size-5 ltr:-scale-x-100" aria-hidden />
-        {t("back")}
-      </Link>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      {/* Reading the URL waits inside <Suspense> (Cache Components): until then, back home. */}
+      <Suspense fallback={<BackLinkTo label={t("previous")} />}>
+        <BackLink label={t("previous")} />
+      </Suspense>
       <h1 className="text-2xl font-bold text-fg">{title}</h1>
       {children}
     </div>

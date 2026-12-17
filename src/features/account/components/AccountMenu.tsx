@@ -3,6 +3,7 @@
 import { LogIn, LogOut, Store, User, UserPlus, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { Menu, MenuItem, MenuLinkItem, MenuSeparator } from "@/components/ui/Menu";
 import { usePathname } from "@/i18n/navigation";
 import { links } from "@/lib/links";
@@ -23,6 +24,9 @@ const trigger =
 export function AccountMenu({ user }: { user: AccountSummary | null }) {
   const t = useTranslations("Shell.account");
   const pathname = usePathname();
+  // From an account page, "Back" keeps pointing where the customer started, not at that page.
+  const searchParams = useSearchParams();
+  const back = pathname.startsWith("/account") ? (searchParams.get("back") ?? undefined) : pathname;
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
 
@@ -62,11 +66,11 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
     >
       <AccountDetails user={user} />
       <MenuSeparator />
-      <MenuLinkItem href={links.accountProfile()}>
+      <MenuLinkItem href={links.accountProfile(back)}>
         <UserRound className="size-5 text-fg-muted" aria-hidden />
         {t("profile")}
       </MenuLinkItem>
-      <MenuLinkItem href={links.accountTrader()}>
+      <MenuLinkItem href={links.accountTrader(back)}>
         <Store className="size-5 text-fg-muted" aria-hidden />
         {user.trader_status ? t("traderAccount") : t("becomeTrader")}
       </MenuLinkItem>
