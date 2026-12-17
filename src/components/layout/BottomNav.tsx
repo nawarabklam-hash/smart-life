@@ -19,7 +19,8 @@ import { ThemeChoice } from "./ThemeToggle";
  * My account, More. Always shown on phones, except while typing (the keyboard is open). Not on
  * desktop. `pages` and `rate` are rendered on the server and shown inside the "More" sheet;
  * `account` is the per-request account tab, rendered on the server inside <Suspense>.
- * (WhatsApp moves into "More" when the cart tab arrives.)
+ * (WhatsApp moves into "More" when the cart tab arrives.) `data-shell="phone"`: the product page's
+ * buy bar takes its place there (globals.css).
  */
 export function BottomNav({ whatsapp, pages, rate, account }: { whatsapp: string | null; pages: ReactNode; rate: ReactNode; account: ReactNode }) {
   const t = useTranslations("Shell");
@@ -34,6 +35,7 @@ export function BottomNav({ whatsapp, pages, rate, account }: { whatsapp: string
   return (
     <nav
       aria-label={t("mainNav")}
+      data-shell="phone"
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden",
         typing && "hidden",

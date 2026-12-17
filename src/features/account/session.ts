@@ -40,6 +40,16 @@ export async function getStoreToken(): Promise<string | null> {
   return (await cookies()).get(STORE_COOKIE)?.value ?? null;
 }
 
+/**
+ * The token to fetch catalog data with, only on the wholesale path (`sl_tier=wholesale` and a token).
+ * Everyone else gets null and reads the cached retail data. Per request: never inside "use cache".
+ */
+export async function getWholesaleToken(): Promise<string | null> {
+  const jar = await cookies();
+  if (jar.get(TIER_COOKIE)?.value !== "wholesale") return null;
+  return jar.get(STORE_COOKIE)?.value ?? null;
+}
+
 /** After a sign-in or a sign-up (server actions only): keep the token and the price path. */
 export async function startSession(token: string, user: StoreUser): Promise<void> {
   const jar = await cookies();

@@ -16,3 +16,15 @@ export type Locale = Schemas["Locale"];
 export type ItemResponse<T> = { data: T };
 /** List response: `{ data, meta: { page, per_page, total } }`. */
 export type ListResponse<T> = { data: T[]; meta: PaginationMeta };
+
+/* Catalog (store). */
+export type Image = Schemas["Image"];
+export type Syp = Schemas["Syp"];
+export type PriceType = Schemas["PriceType"];
+export type PaymentMethod = Schemas["PaymentMethod"];
+export type ProductCard = Schemas["ProductCard"];
+export type ProductDetail = Schemas["ProductDetail"];
+export type ProductImage = Schemas["ProductImage"];
+export type OptionTypeView = Schemas["OptionTypeView"];
+export type VariantView = Schemas["VariantView"];
+export type CategorySummary = Schemas["CategorySummary"];
