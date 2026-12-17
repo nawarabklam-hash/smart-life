@@ -1,7 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { BackButton } from "@/components/ui/BackButton";
 import { getAllGovernorates } from "@/features/locations/services";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -28,7 +27,10 @@ export async function AccountSide({ locale }: { locale: AppLocale }) {
   return user ? <AccountSidebar user={toSummary(user)} /> : null;
 }
 
-/** /account: a way back, who is signed in, then the sections as a list (phone and desktop). */
+const backLink =
+  "inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary";
+
+/** /account: a way back home, who is signed in, then the sections as a list (phone and desktop). */
 export function AccountHomeScreen({ locale }: { locale: AppLocale }) {
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -44,8 +46,11 @@ async function AccountHome({ locale }: { locale: AppLocale }) {
   const summary = toSummary(user);
   return (
     <div className="flex flex-col gap-4">
-      {/* Opened by mistake (owner): back to the page before. */}
-      <BackButton label={t("nav.previous")} />
+      {/* Owner: "Back" leaves the account for the store's home page. */}
+      <Link href={links.home()} className={backLink}>
+        <ChevronRight className="size-5 ltr:-scale-x-100" aria-hidden />
+        {t("nav.previous")}
+      </Link>
       <h1 className="sr-only">{t("meta.home")}</h1>
       <div className="rounded-2xl border border-border bg-surface p-2">
         <AccountDetails user={summary} />
@@ -60,10 +65,7 @@ async function SectionPage({ title, children }: { title: string; children: React
   const t = await getTranslations("Account.nav");
   return (
     <div className="flex flex-col gap-5">
-      <Link
-        href={links.account()}
-        className="inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
-      >
+      <Link href={links.account()} className={backLink}>
         <ChevronRight className="size-5 ltr:-scale-x-100" aria-hidden />
         {t("back")}
       </Link>
