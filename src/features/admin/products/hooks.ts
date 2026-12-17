@@ -167,6 +167,19 @@ export function useSortProductImages(id: number) {
   });
 }
 
+/** PATCH /admin/products/{id}/images/{imageId}: link a picture to a colour value, or null for a general picture (SRS §2.6). */
+export function useSetImageColour(id: number) {
+  return useMutation({
+    mutationFn: ({ imageId, valueId }: { imageId: number; valueId: number | null }) =>
+      clientFetch<{ data: AdminProductImage }>({
+        bff: "/api/admin",
+        path: `/products/${id}/images/${imageId}`,
+        method: "PATCH",
+        body: { option_value_id: valueId },
+      }),
+  });
+}
+
 /** DELETE /admin/products/{id}/images/{imageId}. */
 export function useDeleteProductImage(id: number) {
   return useMutation({

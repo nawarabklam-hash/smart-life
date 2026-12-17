@@ -15,7 +15,7 @@ import { ApiError } from "@/lib/api/errors";
 import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 import { GroupIcon, groupHeadClass } from "@/components/admin/GroupHead";
-import { useDeleteProductImage, useSortProductImages, useUploadProductImages } from "../hooks";
+import { useDeleteProductImage, useSetImageColour, useSortProductImages, useUploadProductImages } from "../hooks";
 import type { AdminProductImage } from "../schemas";
 
 /** Owner's limit for one product (the server allows 15). */
@@ -28,12 +28,15 @@ export type QueuedImage = { key: string; file: File; preview: string };
 
 type Upload = { key: string; file: File; preview: string; progress: number; error?: string };
 
-type Props =
-  | { productId: number; images: AdminProductImage[]; queue?: never; onQueue?: never }
-  | { productId?: undefined; images?: never; queue: QueuedImage[]; onQueue: (next: QueuedImage[]) => void };
+/** A colour of the product (its swatch option type's values in use), to link pictures to. */
+export type ImageColour = { id: number; label: string; hex: string | null };
 
-/** A tile in the grid, whatever its state. */
-type Tile = { key: string; src?: string; imageId?: number; processing?: boolean; upload?: Upload };
+type Props =
+  | { productId: number; images: AdminProductImage[]; colours: ImageColour[]; queue?: never; onQueue?: never }
+  | { productId?: undefined; images?: never; colours?: never; queue: QueuedImage[]; onQueue: (next: QueuedImage[]) => void };
+
+/** A tile in the grid, whatever its state. `colourId`: a saved picture's colour, null when general. */
+type Tile = { key: string; src?: string; imageId?: number; colourId?: number | null; processing?: boolean; upload?: Upload };
 
 let nextKey = 0;
 const newKey = () => `local-${++nextKey}`;
@@ -44,6 +47,8 @@ const newKey = () => `local-${++nextKey}`;
  * progress bar. The first picture is the cover; drag a picture to change the order. On the new
  * product page nothing is sent yet: the pictures wait in `queue` and the form uploads them after
  * "create product".
+ * A product with colours (a swatch option type): each saved picture has a small "colour" menu, general
+ * by default. The store shows the chosen colour's pictures first, then the general ones (SRS §2.6).
  */
 export function ProductImages(props: Props) {
   const t = useTranslations("Products.images");
@@ -63,11 +68,15 @@ export function ProductImages(props: Props) {
   const [previews, setPreviews] = useState<Record<number, string>>({});
   const serverImages = props.images ?? [];
   const [order, setOrder] = useState<number[]>(() => serverImages.map((image) => image.id));
+  // A colour just picked, shown at once while it saves (dropped when the server's list arrives).
+  const [colourOf, setColourOf] = useState<Record<number, number | null>>({});
   const [source, setSource] = useState(props.images);
   if (props.images !== source) {
     setSource(props.images);
     setOrder(serverImages.map((image) => image.id));
+    setColourOf({});
   }
+  const colours = props.colours ?? [];
   const byId = new Map(serverImages.map((image) => [image.id, image]));
   const savedTiles: Tile[] = order
     .map((imageId) => byId.get(imageId))
@@ -75,6 +84,7 @@ export function ProductImages(props: Props) {
     .map((image) => ({
       key: `image-${image.id}`,
       imageId: image.id,
+      colourId: image.id in colourOf ? colourOf[image.id] : (image.option_value_id ?? null),
       src: image.image?.md ?? previews[image.id],
       processing: image.processing && !image.image,
     }));
@@ -87,6 +97,7 @@ export function ProductImages(props: Props) {
   const upload = useUploadProductImages();
   const sort = useSortProductImages(productId);
   const remove = useDeleteProductImage(productId);
+  const setColour = useSetImageColour(productId);
   const [confirm, setConfirm] = useState<number | null>(null);
   const [removeError, setRemoveError] = useState<string>();
 
@@ -177,6 +188,24 @@ export function ProductImages(props: Props) {
       if (item) URL.revokeObjectURL(item.preview);
       props.onQueue(props.queue.filter((q) => q.key !== tile.key));
     }
+  }
+
+  function pickColour(imageId: number, valueId: number | null) {
+    setColourOf((all) => ({ ...all, [imageId]: valueId }));
+    setColour.mutate(
+      { imageId, valueId },
+      {
+        onSuccess: () => startRefresh(() => router.refresh()),
+        onError: (failure) => {
+          setColourOf((all) => {
+            const rest = { ...all };
+            delete rest[imageId];
+            return rest;
+          });
+          toast.show({ kind: "error", text: (failure instanceof ApiError && failure.message) || t("errorColour") });
+        },
+      },
+    );
   }
 
   function removeSaved(imageId: number) {
@@ -284,6 +313,11 @@ export function ProductImages(props: Props) {
               label={t("tileLabel", { position: index + 1 })}
               onRemove={() => discard(tile)}
               onRetry={tile.upload ? () => void send(tile.upload as Upload) : undefined}
+              colour={
+                colours.length > 0 && tile.imageId !== undefined ? (
+                  <ColourPick colours={colours} value={tile.colourId ?? null} onChange={(valueId) => pickColour(tile.imageId as number, valueId)} />
+                ) : null
+              }
             />
           )}
           addButton={
@@ -306,6 +340,7 @@ export function ProductImages(props: Props) {
       )}
 
       <p className="mt-3 text-[0.8125rem] text-soft-foreground">{count > 0 ? t("hint") : t("rules")}</p>
+      {count > 0 && colours.length > 0 ? <p className="mt-1 text-[0.8125rem] text-soft-foreground">{t("colourHint")}</p> : null}
       {problems.length ? (
         <ul role="alert" className="mt-2 grid gap-1 text-[0.8125rem] text-destructive">
           {problems.map((problem) => (
@@ -412,12 +447,15 @@ function TileView({
   label,
   onRemove,
   onRetry,
+  colour,
 }: {
   tile: Tile;
   cover: boolean;
   label: string;
   onRemove: () => void;
   onRetry?: () => void;
+  /** The colour menu, at the bottom of a saved picture of a product with colours. */
+  colour?: ReactNode;
 }) {
   const t = useTranslations("Products.images");
   const upload = tile.upload;
@@ -448,6 +486,8 @@ function TileView({
       >
         <Trash2 className="size-3.5" aria-hidden />
       </button>
+
+      {colour && !tile.processing ? <div className="absolute inset-x-1.5 bottom-1.5">{colour}</div> : null}
 
       {tile.processing ? (
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-1 text-xs text-white">
@@ -486,5 +526,42 @@ function TileView({
         </span>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The colour of one picture: "General" or one of the product's colours, saved as soon as it changes.
+ * A native select (one tap on a phone), with the colour's dot beside it. It stops the drag sensors,
+ * so choosing never starts moving the picture.
+ */
+function ColourPick({ colours, value, onChange }: { colours: ImageColour[]; value: number | null; onChange: (valueId: number | null) => void }) {
+  const t = useTranslations("Products.images");
+  const hex = colours.find((colour) => colour.id === value)?.hex;
+  return (
+    <label
+      onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+      className="flex h-7 items-center gap-1.5 rounded-full bg-white/90 ps-2 text-xs font-medium text-foreground shadow-sm"
+    >
+      <span
+        className={cn("size-3 shrink-0 rounded-full ring-1 ring-foreground/20", !hex && "bg-muted")}
+        // The value's own colour from the API (the one allowed inline colour).
+        style={hex ? { backgroundColor: hex } : undefined}
+        aria-hidden
+      />
+      <span className="sr-only">{t("colour")}</span>
+      <select
+        value={value ?? ""}
+        onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}
+        className="h-full min-w-0 flex-1 cursor-pointer appearance-none truncate rounded-full bg-transparent pe-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <option value="">{t("general")}</option>
+        {colours.map((colour) => (
+          <option key={colour.id} value={colour.id}>
+            {colour.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

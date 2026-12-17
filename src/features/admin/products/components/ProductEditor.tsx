@@ -39,7 +39,7 @@ import {
 } from "../schemas";
 import { buildUpdate, draftsOf, serverRowErrors, type AdminOptionType, type VariantDraft } from "../variants";
 import { OptionsEditor } from "./OptionsEditor";
-import { IMAGES_ADD_ID, ProductImages, type QueuedImage } from "./ProductImages";
+import { IMAGES_ADD_ID, ProductImages, type ImageColour, type QueuedImage } from "./ProductImages";
 import { VisibilitySwitch } from "./ProductSwitches";
 import { QuickBrandDialog } from "./QuickBrandDialog";
 import { MoneyField, SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
@@ -593,7 +593,11 @@ export function ProductEditor({
           </div>
         </section>
 
-        {product ? <ProductImages productId={product.id} images={product.images} /> : <ProductImages queue={queue} onQueue={setQueue} />}
+        {product ? (
+          <ProductImages productId={product.id} images={product.images} colours={imageColours(product, optionTypes)} />
+        ) : (
+          <ProductImages queue={queue} onQueue={setQueue} />
+        )}
 
         <section aria-labelledby={`${ids}-price`} className={card}>
           <div className={cn(groupHeadClass, "mb-4")}>
@@ -861,4 +865,15 @@ function Section({
       <div className="grid gap-4 px-4 pt-1 pb-4">{children}</div>
     </details>
   );
+}
+
+/** The colours a picture can belong to: the values in use of the product's swatch option type (SRS §2.6). */
+function imageColours(product: AdminProductDetail, types: AdminOptionType[]): ImageColour[] {
+  for (const used of product.option_types) {
+    const type = types.find((each) => each.id === used.option_type_id);
+    if (type?.display !== "swatch") continue;
+    const ids = new Set(used.value_ids ?? []);
+    return type.values.filter((value) => ids.has(value.id)).map((value) => ({ id: value.id, label: value.label, hex: value.color_hex ?? null }));
+  }
+  return [];
 }
