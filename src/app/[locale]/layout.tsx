@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { directionOf, routing } from "@/i18n/routing";
+import { Providers } from "@/app/providers";
 import { env } from "@/lib/env";
 import { bodyFont } from "@/lib/fonts";
 import "@/styles/globals.css";
@@ -44,20 +45,22 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
       </head>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
-          <a
-            href="#content"
-            className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
-          >
-            {t("skipToContent")}
-          </a>
-          <SiteHeader locale={locale} />
-          <ViewTransition>
-            <main id="content" className="flex-1">
-              {children}
-            </main>
-          </ViewTransition>
-          <SiteFooter locale={locale} />
-          <MobileNav locale={locale} />
+          <Providers direction={directionOf(locale)}>
+            <a
+              href="#content"
+              className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+            >
+              {t("skipToContent")}
+            </a>
+            <SiteHeader locale={locale} />
+            <ViewTransition>
+              <main id="content" className="flex-1">
+                {children}
+              </main>
+            </ViewTransition>
+            <SiteFooter locale={locale} />
+            <MobileNav locale={locale} />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

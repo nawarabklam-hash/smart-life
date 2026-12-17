@@ -169,6 +169,19 @@
       "pages": "Store links",
       "social": "Follow us",
       "copyright": "© {year} {store}"
+    },
+    "account": {
+      "title": "My account",
+      "login": "Sign in",
+      "register": "Create account",
+      "logout": "Sign out",
+      "menuLabel": "Account menu",
+      "trader": "Trader",
+      "status": {
+        "pending": "Your trader request is under review. Prices are retail for now.",
+        "rejected": "Your trader request was not accepted. Prices are retail.",
+        "suspended": "Your trader account is suspended. Prices are retail."
+      }
     }
   },
   "Errors": {
@@ -183,5 +196,95 @@
   },
   "StaticPage": {
     "updated": "Last updated: {date}"
+  },
+  "Auth": {
+    "meta": {
+      "login": "Sign in",
+      "register": "Create account",
+      "forgot": "Forgot password",
+      "reset": "New password"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirm": "Confirm password",
+      "name": "Full name",
+      "phone": "Phone number",
+      "shopName": "Shop name",
+      "governorate": "Governorate",
+      "district": "District",
+      "districtOther": "District name",
+      "address": "Full address",
+      "crImage": "Commercial register photo",
+      "optional": "(optional)",
+      "choose": "Choose…",
+      "otherDistrict": "Another district",
+      "loadingDistricts": "Loading districts…",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "passwordHint": "At least 8 characters.",
+      "phoneHint": "Example: 0944 123 456",
+      "crImageHint": "It helps us review your request faster."
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "register": "Create one"
+    },
+    "register": {
+      "title": "Create account",
+      "typeLabel": "Account type",
+      "customer": "Customer",
+      "customerHint": "I buy for myself at retail prices",
+      "trader": "Trader",
+      "traderHint": "I buy for my shop at wholesale prices once approved",
+      "traderNote": "We review your request, then turn on wholesale prices. Until then you see retail prices.",
+      "shopSection": "Shop details",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email and we will send you a link to set a new password.",
+      "submit": "Send link",
+      "submitting": "Sending…",
+      "sent": "If this email has an account with us, a link is on its way. It works for one hour.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "New password",
+      "submit": "Save password",
+      "submitting": "Saving…",
+      "done": "Your password was changed. Sign in with it now.",
+      "login": "Sign in",
+      "invalidLink": "This link is incomplete. Ask for a new one.",
+      "requestNew": "Ask for a new link"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "throttled": "Too many attempts. Wait a moment, then try again.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "This email is not valid.",
+      "passwordRequired": "Enter your password.",
+      "passwordMin": "The password needs at least 8 characters.",
+      "mismatch": "The passwords do not match.",
+      "nameRequired": "Enter your name.",
+      "phoneRequired": "Enter your phone number.",
+      "phoneInvalid": "This phone number is not valid.",
+      "shopRequired": "Enter the shop name.",
+      "governorateRequired": "Choose the governorate.",
+      "districtRequired": "Choose the district.",
+      "districtOtherRequired": "Enter the district name.",
+      "addressRequired": "Enter the address.",
+      "tooLong": "This text is too long.",
+      "imageType": "Choose a JPG, PNG or WebP image."
+    }
   }
 }

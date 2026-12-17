@@ -9,7 +9,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   // forbidden() and forbidden.tsx: a staff account on an owner's page sees "owner only" (owner, 2026-12-16).
-  experimental: { authInterrupts: true },
+  // serverActions: the trader's sign-up carries an optional commercial register photo (compressed in
+  // the browser first); the default 1 MB limit would refuse a large one.
+  experimental: { authInterrupts: true, serverActions: { bodySizeLimit: "6mb" } },
   // Dev logs print server action arguments, which include the admin password at login. Keep them off.
   logging: { serverFunctions: false },
   turbopack: {

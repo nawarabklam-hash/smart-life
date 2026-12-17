@@ -9,18 +9,19 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useTyping } from "@/hooks/use-typing";
 import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
+import { bottomNavItem } from "./bottom-nav-styles";
 import { LanguageChoice } from "./LanguageSwitch";
 import { ThemeChoice } from "./ThemeToggle";
 
-const item =
-  "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
 
 /**
  * Phone bottom bar (owner's store-shell spec): Home, Categories, WhatsApp (only with a number),
- * More. Always shown on phones, except while typing (the keyboard is open). Not on desktop.
- * `pages` and `rate` are rendered on the server and shown inside the "More" sheet.
+ * My account, More. Always shown on phones, except while typing (the keyboard is open). Not on
+ * desktop. `pages` and `rate` are rendered on the server and shown inside the "More" sheet;
+ * `account` is the per-request account tab, rendered on the server inside <Suspense>.
+ * (WhatsApp moves into "More" when the cart tab arrives.)
  */
-export function BottomNav({ whatsapp, pages, rate }: { whatsapp: string | null; pages: ReactNode; rate: ReactNode }) {
+export function BottomNav({ whatsapp, pages, rate, account }: { whatsapp: string | null; pages: ReactNode; rate: ReactNode; account: ReactNode }) {
   const t = useTranslations("Shell");
   const typing = useTyping();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -45,17 +46,18 @@ export function BottomNav({ whatsapp, pages, rate }: { whatsapp: string | null; 
         </Suspense>
         {whatsapp ? (
           <li className="flex flex-1">
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t("whatsappLabel")} className={cn(item, "text-fg-muted")}>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t("whatsappLabel")} className={cn(bottomNavItem, "text-fg-muted")}>
               <BrandIcon name="whatsapp" className="size-6" />
               {t("whatsapp")}
             </a>
           </li>
         ) : null}
+        <li className="flex flex-1">{account}</li>
         <li className="flex flex-1">
           <BottomSheet
             open={moreOpen}
             onOpenChange={setMoreOpen}
-            triggerClassName={cn(item, "w-full", moreOpen ? "font-bold text-primary" : "text-fg-muted")}
+            triggerClassName={cn(bottomNavItem, "w-full", moreOpen ? "font-bold text-primary" : "text-fg-muted")}
             trigger={
               <>
                 <Ellipsis className="size-6" aria-hidden />
@@ -105,7 +107,7 @@ function Tabs({ pathname }: { pathname: string | null }) {
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={cn(item, active ? "font-bold text-primary" : "text-fg-muted")}
+        className={cn(bottomNavItem, active ? "font-bold text-primary" : "text-fg-muted")}
       >
         <Icon className="size-6" aria-hidden />
         {label}
