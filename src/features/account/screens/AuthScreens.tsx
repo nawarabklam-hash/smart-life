@@ -4,7 +4,7 @@ import { getAllGovernorates } from "@/features/locations/services";
 import { Link, redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { links, safeNext } from "@/lib/links";
-import { AuthCard, AuthFormSkeleton } from "../components/AuthCard";
+import { AuthCard, AuthClose, AuthFormSkeleton } from "../components/AuthCard";
 import { ForgotPasswordForm } from "../components/ForgotPasswordForm";
 import { LoginForm } from "../components/LoginForm";
 import { RegisterForm } from "../components/RegisterForm";
@@ -47,6 +47,7 @@ async function LoginBody({ locale, searchParams }: ScreenProps) {
   await leaveIfSignedIn(locale, target);
   return (
     <>
+      <AuthClose href={target} />
       <LoginForm next={target} />
       <p className="mt-6 text-center text-sm text-fg-muted">
         {t("login.noAccount")}{" "}
@@ -75,6 +76,7 @@ async function RegisterBody({ locale, searchParams }: ScreenProps) {
   await leaveIfSignedIn(locale, target);
   return (
     <>
+      <AuthClose href={target} />
       <RegisterForm governorates={governorates.map(({ id, name }) => ({ id, name }))} next={target} />
       <p className="mt-6 text-center text-sm text-fg-muted">
         {t("register.haveAccount")}{" "}
@@ -90,6 +92,8 @@ export async function ForgotPasswordScreen() {
   const t = await getTranslations("Auth");
   return (
     <AuthCard title={t("forgot.title")} subtitle={t("forgot.subtitle")}>
+      {/* Reached from the sign-in page: the X goes back there. */}
+      <AuthClose href={links.login()} />
       <ForgotPasswordForm />
       <p className="mt-6 text-center text-sm">
         <Link href={links.login()} className={linkClass}>
@@ -104,6 +108,8 @@ export async function ResetPasswordScreen({ searchParams }: { searchParams: Sear
   const t = await getTranslations("Auth");
   return (
     <AuthCard title={t("reset.title")}>
+      {/* Opened from an email: there is no page to go back to, so the X goes home. */}
+      <AuthClose href={links.home()} />
       <Suspense fallback={<AuthFormSkeleton />}>
         <ResetBody searchParams={searchParams} />
       </Suspense>
