@@ -1,0 +1,53 @@
+"use client";
+
+import { ImageOff } from "lucide-react";
+import { useState } from "react";
+import type { components } from "@/lib/api/schema";
+import { cn } from "@/lib/utils";
+
+type Image = components["schemas"]["Image"];
+
+/**
+ * An image from the API: three WebP widths (320, 800, 1600), the browser picks one from `sizes`.
+ * Lazy unless `priority`. A broken image becomes a quiet placeholder (CLAUDE.md, Store rules).
+ */
+export function ApiImage({
+  image,
+  alt,
+  sizes,
+  priority = false,
+  className,
+}: {
+  image: Image;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className={cn("grid place-items-center bg-surface-muted text-fg-subtle", className)} role="img" aria-label={alt}>
+        <ImageOff className="size-8" aria-hidden />
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- the API already serves sized WebP files
+    <img
+      src={image.md}
+      srcSet={`${image.sm} 320w, ${image.md} 800w, ${image.lg} 1600w`}
+      sizes={sizes}
+      alt={alt}
+      width={image.width ?? undefined}
+      height={image.height ?? undefined}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}

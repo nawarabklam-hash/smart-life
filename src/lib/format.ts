@@ -134,3 +134,26 @@ export function damascusDays(): { day: string; monthStart: string } {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   return { day, monthStart: `${day.slice(0, 8)}01` };
 }
+
+/*
+ * Store dates, in the customer's language (the formatters above are the admin's, Arabic only).
+ * Damascus time and Latin digits in both languages (CLAUDE.md, Store rules).
+ */
+const storeDateTime = {
+  ar: new Intl.DateTimeFormat("ar-SY-u-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Damascus" }),
+  en: new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Damascus" }),
+};
+const storeDate = {
+  ar: new Intl.DateTimeFormat("ar-SY-u-nu-latn", { dateStyle: "long", timeZone: "Asia/Damascus" }),
+  en: new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Damascus" }),
+};
+
+/** "17 كانون الأول 2026، 10:30 ص" / "17 Dec 2026, 10:30". */
+export function formatStoreDateTime(date: string, locale: "ar" | "en"): string {
+  return storeDateTime[locale].format(new Date(date));
+}
+
+/** "17 كانون الأول 2026" / "17 December 2026". */
+export function formatStoreDate(date: string, locale: "ar" | "en"): string {
+  return storeDate[locale].format(new Date(date));
+}

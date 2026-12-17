@@ -129,5 +129,59 @@
         "expires": "الرابط صالح {minutes} دقيقة. إن لم تطلب ذلك، تجاهل هذه الرسالة وتبقى كلمة مرورك كما هي."
       }
     }
+  },
+  "Shell": {
+    "skipToContent": "انتقل إلى المحتوى",
+    "home": "الرئيسية",
+    "categories": "الفئات",
+    "allChip": "الكل",
+    "allCategories": "كل الفئات",
+    "categoriesNav": "الفئات الرئيسية",
+    "mainNav": "التنقل الرئيسي",
+    "whatsapp": "واتساب",
+    "whatsappLabel": "تواصل معنا على واتساب",
+    "more": "المزيد",
+    "close": "إغلاق",
+    "search": {
+      "label": "ابحث في المتجر",
+      "placeholder": "ابحث عن موبايل، شاحن…",
+      "submit": "بحث",
+      "placeholderLong": "ابحث عن موبايل، شاحن، سماعة…"
+    },
+    "language": {
+      "title": "اللغة",
+      "switchShort": "EN",
+      "switchLong": "English",
+      "switchLabel": "Switch to English"
+    },
+    "theme": {
+      "title": "الوضع",
+      "light": "نهاري",
+      "dark": "ليلي",
+      "toggle": "تبديل الوضع النهاري والليلي"
+    },
+    "rate": {
+      "label": "سعر الصرف",
+      "unit": "ل.س",
+      "updated": "آخر تحديث {time}"
+    },
+    "footer": {
+      "pages": "روابط المتجر",
+      "social": "تابعنا",
+      "copyright": "© {year} {store}"
+    }
+  },
+  "Errors": {
+    "notFoundTitle": "الصفحة غير موجودة",
+    "notFoundText": "ربما تغيّر الرابط أو لم تعد هذه الصفحة موجودة.",
+    "backHome": "العودة إلى الرئيسية",
+    "contactUs": "تواصل معنا",
+    "errorTitle": "حدث خطأ",
+    "errorText": "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى.",
+    "retry": "حاول مرة أخرى",
+    "loading": "جارٍ التحميل"
+  },
+  "StaticPage": {
+    "updated": "آخر تحديث: {date}"
   }
 }

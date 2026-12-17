@@ -4,42 +4,108 @@
  * Design tokens (CLAUDE.md, Design). Components use these names only:
  * no hex values, no arbitrary colours, no inline styles.
  * Brand colours are the logo's own; text colours are chosen to pass WCAG AA (4.5:1 on white).
+ * These are the light values; `.dark` below swaps them (owner's store-shell spec, dark mode).
  */
 @theme {
-  /* Brand: fills, accents, icons. Never used as text. */
+  /* Brand: fills, accents, icons. Never used as text. Same in both modes (the logo does not change). */
   --color-brand: #009fe3;
   --color-brand-gray: #9c9b9b;
+  /* Light blue background behind dark text. */
   --color-brand-soft: #e5f7ff;
 
   /* Actions: buttons, links, active states (brand blue darkened for contrast). */
   --color-primary: #007eb5;
   --color-primary-hover: #006996;
   --color-on-primary: #ffffff;
+  /* A link or active text on brand-soft (primary alone is too light there). */
+  --color-primary-on-soft: #006996;
 
-  /* Text */
+  /* Text. fg-muted only on `surface`: on surface-muted or brand-soft it falls under AA. */
   --color-fg: #231f20;
   --color-fg-muted: #737272;
   --color-fg-subtle: #959494;
 
   /* Surfaces and lines */
   --color-surface: #ffffff;
-  --color-surface-muted: #f6f7f8;
-  --color-border: #e3e3e3;
+  --color-surface-muted: #f3f6f8;
+  --color-border: #e8ecef;
+  /* Desktop header (owner, 2026-12-17): the search box's border and the tools' divider. */
+  --color-field-border: #dce2e7;
+  --color-divider: #e3e7eb;
 
-  /* Status (text-safe on white) */
+  /* Status (text-safe on surface) */
   --color-danger: #c62828;
   --color-success: #2e7d32;
 
   --radius-card: 0.75rem;
+
+  /* Under the sticky desktop header once the page scrolls (the dark one is darker, owner's spec). */
+  --shadow-header: 0 2px 12px rgb(0 0 0 / 0.06);
+  --shadow-header-dark: 0 2px 12px rgb(0 0 0 / 0.4);
 }
 
-/* The body font comes from next/font in app/[locale]/layout.tsx as --font-body. */
+/* Dark mode: the class is set on <html> before the first paint (components/layout/ThemeScript.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-brand-soft: #0b2a38;
+  --color-primary: #009fe3;
+  --color-primary-hover: #33b2e9;
+  --color-on-primary: #141619;
+  --color-primary-on-soft: #009fe3;
+  --color-fg: #ededed;
+  --color-fg-muted: #a3a3a3;
+  --color-fg-subtle: #8a8a8a;
+  --color-surface: #141619;
+  --color-surface-muted: #1e2125;
+  --color-border: #2a2e33;
+  --color-field-border: #2a2e33;
+  --color-divider: #2a2e33;
+  --color-danger: #f28b82;
+  --color-success: #81c995;
+}
+
+/* The body font comes from next/font (lib/fonts.ts) as --font-body. */
 @theme inline {
   --font-sans: var(--font-body), system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
   body {
     @apply bg-surface text-fg font-sans antialiased;
+  }
+}
+
+/*
+ * Static pages' HTML from the server (already sanitized by the backend). Only the tags the admin
+ * editor can produce are styled, like `.rich-text` in admin.css. Logical sides only.
+ */
+@layer components {
+  .rich-text {
+    @apply text-base/8 break-words;
+    & > * + * { @apply mt-4; }
+    & h2 { @apply mt-8 text-xl/8 font-semibold; }
+    & h3 { @apply mt-6 text-lg/7 font-semibold; }
+    & ul { @apply list-disc ps-6; }
+    & ol { @apply list-decimal ps-6; }
+    & li > p { @apply m-0; }
+    & li + li { @apply mt-1; }
+    & a { @apply font-medium text-primary underline underline-offset-2; }
+    & blockquote { @apply border-s-4 border-primary/40 ps-4 text-fg-muted; }
+    & hr { @apply my-8 border-border; }
+    & img { @apply h-auto max-w-full rounded-card; }
+  }
+}
+
+/* Page-to-page crossfade (React <ViewTransition>, owner's spec). Off for "reduce motion". */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
