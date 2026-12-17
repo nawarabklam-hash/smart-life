@@ -27,6 +27,45 @@ export type ResetInput = z.infer<typeof resetSchema>;
 /** "Another district" in the district list: the name is typed instead (RegisterRequest.district_other). */
 export const OTHER_DISTRICT = "other";
 
+const phone = z
+  .string()
+  .trim()
+  .max(20, "tooLong")
+  .regex(/^\+?[\d\s-]*$/, "phoneInvalid");
+
+/** The shop's fields (contract ShopInput), shared by the sign-up form and the trader application. */
+const shopFields = {
+  shop_name: z.string().trim().max(150, "tooLong"),
+  governorate_id: z.string(),
+  district: z.string(),
+  district_other: z.string().trim().max(120, "tooLong"),
+  address: z.string().trim().max(255, "tooLong"),
+};
+export type ShopValues = { phone: string } & { [K in keyof typeof shopFields]: string };
+
+/** The shop's required fields, and the phone (a trader needs one to be reached). */
+function checkShop(value: ShopValues, context: z.RefinementCtx) {
+  const require = (path: keyof ShopValues, message: string) => {
+    if (!value[path]) context.addIssue({ code: "custom", path: [path], message });
+  };
+  require("phone", "phoneRequired");
+  require("shop_name", "shopRequired");
+  require("governorate_id", "governorateRequired");
+  if (value.governorate_id) require("district", "districtRequired");
+  if (value.district === OTHER_DISTRICT) require("district_other", "districtOtherRequired");
+  require("address", "addressRequired");
+}
+
+/** Shop fields into the multipart body (district_id, or district_other as text). */
+function appendShop(data: FormData, input: ShopValues, crImage: File | null) {
+  data.set("shop_name", input.shop_name.trim());
+  data.set("governorate_id", input.governorate_id);
+  if (input.district === OTHER_DISTRICT) data.set("district_other", input.district_other.trim());
+  else data.set("district_id", input.district);
+  data.set("address", input.address.trim());
+  if (crImage) data.set("cr_image", crImage);
+}
+
 /**
  * One form for both account types (owner, 2026-12-17). A customer needs name, email and password,
  * the phone is optional. A trader adds a phone (required), the shop, governorate, district and
@@ -38,28 +77,11 @@ export const registerSchema = z
     name: z.string().trim().min(1, "nameRequired").max(120, "tooLong"),
     email,
     password: newPassword,
-    phone: z
-      .string()
-      .trim()
-      .max(20, "tooLong")
-      .regex(/^\+?[\d\s-]*$/, "phoneInvalid"),
-    shop_name: z.string().trim().max(150, "tooLong"),
-    governorate_id: z.string(),
-    district: z.string(),
-    district_other: z.string().trim().max(120, "tooLong"),
-    address: z.string().trim().max(255, "tooLong"),
+    phone,
+    ...shopFields,
   })
   .superRefine((value, context) => {
-    if (value.type !== "trader") return;
-    const require = (path: keyof typeof value, message: string) => {
-      if (!value[path]) context.addIssue({ code: "custom", path: [path], message });
-    };
-    require("phone", "phoneRequired");
-    require("shop_name", "shopRequired");
-    require("governorate_id", "governorateRequired");
-    if (value.governorate_id) require("district", "districtRequired");
-    if (value.district === OTHER_DISTRICT) require("district_other", "districtOtherRequired");
-    require("address", "addressRequired");
+    if (value.type === "trader") checkShop(value, context);
   });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -88,13 +110,41 @@ export function registerFormData(input: RegisterInput, locale: string, crImage: 
   data.set("password", input.password);
   data.set("locale", locale);
   if (input.phone.trim()) data.set("phone", input.phone.trim());
-  if (input.type === "trader") {
-    data.set("shop_name", input.shop_name.trim());
-    data.set("governorate_id", input.governorate_id);
-    if (input.district === OTHER_DISTRICT) data.set("district_other", input.district_other.trim());
-    else data.set("district_id", input.district);
-    data.set("address", input.address.trim());
-    if (crImage) data.set("cr_image", crImage);
-  }
+  if (input.type === "trader") appendShop(data, input, crImage);
   return data;
 }
+
+/**
+ * A customer applies to become a trader, or a rejected trader applies again (POST
+ * /me/trader-application). The phone is asked only when the account has none.
+ */
+export const traderApplicationSchema = z.object({ phone, ...shopFields }).superRefine(checkShop);
+export type TraderApplicationInput = z.infer<typeof traderApplicationSchema>;
+
+export function traderApplicationFormData(input: TraderApplicationInput, crImage: File | null, askPhone: boolean): FormData {
+  const data = new FormData();
+  if (askPhone) data.set("phone", input.phone.trim());
+  appendShop(data, input, crImage);
+  return data;
+}
+
+/** "My details" (PATCH /me): name, phone (optional, empty clears it) and the language of emails. */
+export const profileSchema = z.object({
+  name: z.string().trim().min(1, "nameRequired").max(120, "tooLong"),
+  phone,
+  locale: z.enum(["ar", "en"]),
+});
+export type ProfileInput = z.infer<typeof profileSchema>;
+
+/** PUT /me/email, with the current password. */
+export const emailSchema = z.object({
+  email,
+  current_password: z.string().min(1, "passwordRequired"),
+});
+export type EmailInput = z.infer<typeof emailSchema>;
+
+/** PUT /me/password: the contract asks for 8 characters. */
+export const passwordSchema = z
+  .object({ current_password: z.string().min(1, "passwordRequired"), password: newPassword, confirm: z.string() })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "mismatch" });
+export type PasswordInput = z.infer<typeof passwordSchema>;

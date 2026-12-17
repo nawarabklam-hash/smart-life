@@ -11,6 +11,9 @@ export const links = {
   login: (next?: string) => withNext("/auth/login", next),
   register: (next?: string) => withNext("/auth/register", next),
   forgotPassword: () => "/auth/forgot",
+  account: () => "/account",
+  accountProfile: () => "/account/profile",
+  accountTrader: () => "/account/trader",
 } as const;
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, LogOut, User, UserPlus } from "lucide-react";
+import { LogIn, LogOut, Store, User, UserPlus, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Menu, MenuItem, MenuLinkItem, MenuSeparator } from "@/components/ui/Menu";
@@ -17,7 +17,7 @@ const trigger =
 /**
  * Desktop header account button (owner, 2026-12-17: for everyone). A guest gets "Sign in" and
  * "Create account", both coming back to this page. A signed-in account sees who it is, its trader
- * status, and "Sign out". "My account" joins the menu with its pages.
+ * status, "My account", "Become a trader" (or "Trader account" once it applied) and "Sign out".
  */
 export function AccountMenu({ user }: { user: AccountSummary | null }) {
   const t = useTranslations("Shell.account");
@@ -60,6 +60,15 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
       }
     >
       <AccountDetails user={user} />
+      <MenuSeparator />
+      <MenuLinkItem href={links.account()}>
+        <UserRound className="size-5 text-fg-muted" aria-hidden />
+        {t("myAccount")}
+      </MenuLinkItem>
+      <MenuLinkItem href={links.accountTrader()}>
+        <Store className="size-5 text-fg-muted" aria-hidden />
+        {user.trader_status ? t("traderAccount") : t("becomeTrader")}
+      </MenuLinkItem>
       <MenuSeparator />
       <MenuItem disabled={pending} onClick={() => startTransition(() => logout(locale))} className={cn(pending && "opacity-60")}>
         <LogOut className="size-5 text-fg-muted rtl:-scale-x-100" aria-hidden />

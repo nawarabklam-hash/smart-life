@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "@/i18n/navigation";
+import { links } from "@/lib/links";
 import { isApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
@@ -86,4 +88,24 @@ export async function isSignedIn(locale: AppLocale): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * For every /account page: the signed-in account, or the sign-in page that comes back to `path`
+ * afterwards. Checked on the server on every request (CLAUDE.md: hiding a link is no protection).
+ */
+export async function requireStoreUser(locale: AppLocale, path: string): Promise<StoreUser> {
+  const user = await getStoreUser(locale);
+  if (!user) return redirect({ href: links.login(path), locale });
+  return user;
+}
+
+export type TraderProfile = components["schemas"]["TraderProfile"];
+
+/** GET /me/trader: the account's trader profile, or null when it never applied. Per request, with the token. */
+export async function getMyTraderProfile(locale: AppLocale): Promise<TraderProfile | null> {
+  const token = await getStoreToken();
+  if (!token) return null;
+  const response = await apiGet<{ data: TraderProfile | null }>({ path: "/me/trader", locale, token, handleNotFound: true });
+  return response.data;
 }
