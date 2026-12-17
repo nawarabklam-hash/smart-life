@@ -67,7 +67,10 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       aria-current={active ? "page" : undefined}
       className={cn(
         "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-        active ? "bg-primary text-on-primary" : "bg-surface-muted text-fg hover:bg-border",
+        // Desktop light mode (owner, 2026-12-17): the current one bold, the others light blue under the mouse.
+        active
+          ? "bg-primary text-on-primary lg:font-bold dark:lg:font-medium"
+          : "bg-surface-muted text-fg hover:bg-border lg:hover:bg-brand-soft dark:lg:hover:bg-border",
       )}
     >
       {children}

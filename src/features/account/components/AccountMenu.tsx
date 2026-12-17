@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, LogOut, Store, User, UserPlus, UserRound } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Store, User, UserPlus, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useSearchParams } from "next/navigation";
@@ -12,8 +12,17 @@ import { logout } from "../actions";
 import type { AccountSummary } from "./account-summary";
 import { AccountDetails } from "./AccountDetails";
 
+/**
+ * Light mode (owner, 2026-12-17): a white capsule with a light blue border, faintly blue under the
+ * mouse. Dark mode keeps the earlier look (no border, icon and name).
+ */
 const trigger =
-  "flex min-h-10 max-w-48 items-center gap-2 rounded-full px-3 text-sm font-semibold text-fg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary data-popup-open:bg-surface-muted";
+  "flex h-10 max-w-64 items-center gap-2 rounded-full border border-field-border bg-surface ps-3 pe-3 text-sm font-semibold text-fg hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary data-popup-open:bg-surface-hover dark:border-transparent dark:bg-transparent dark:hover:bg-surface-muted dark:data-popup-open:bg-surface-muted";
+
+/** The first letter of the name, for the round avatar (works for Arabic and Latin names). */
+function initialOf(name: string): string {
+  return (Array.from(name.trim())[0] ?? "").toLocaleUpperCase();
+}
 
 /**
  * Desktop header account button (owner, 2026-12-17: for everyone). A guest gets "Sign in" and
@@ -36,7 +45,7 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
         triggerClassName={trigger}
         trigger={
           <>
-            <User className="size-5" aria-hidden />
+            <User className="size-5 text-primary dark:text-fg" aria-hidden />
             {t("login")}
           </>
         }
@@ -55,12 +64,24 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
 
   return (
     <Menu
-      triggerClassName={trigger}
+      triggerClassName={cn(trigger, "ps-1 dark:ps-3")}
       triggerLabel={`${t("menuLabel")}: ${user.name}`}
       trigger={
         <>
-          <User className="size-5 shrink-0" aria-hidden />
+          <span
+            className="grid size-7.5 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-on-primary dark:hidden"
+            aria-hidden
+          >
+            {initialOf(user.name)}
+          </span>
+          <User className="hidden size-5 shrink-0 dark:block" aria-hidden />
           <span className="truncate">{user.name.split(" ")[0]}</span>
+          {user.trader_status === "approved" ? (
+            <span className="shrink-0 rounded-lg bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft dark:hidden">
+              {t("trader")}
+            </span>
+          ) : null}
+          <ChevronDown className="size-4 shrink-0 text-fg-muted dark:hidden" aria-hidden />
         </>
       }
     >
@@ -87,8 +108,8 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
 export function AccountMenuFallback() {
   const t = useTranslations("Shell.account");
   return (
-    <span className={cn(trigger, "text-fg-muted hover:bg-transparent")} aria-hidden>
-      <User className="size-5" />
+    <span className={cn(trigger, "text-fg-muted hover:bg-surface")} aria-hidden>
+      <User className="size-5 text-primary dark:text-fg" />
       {t("login")}
     </span>
   );

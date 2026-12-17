@@ -32,8 +32,10 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
   const whatsapp = whatsappLink(settings.store.whatsapp);
 
   const hasCategories = categories.length > 0;
+  // Light mode (owner, 2026-12-17): always on a light blue disc, darker under the mouse, a small press.
+  // Dark mode keeps the earlier look.
   const toolButton =
-    "grid size-10 place-items-center rounded-full text-fg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary";
+    "grid size-10 place-items-center rounded-full bg-brand-soft text-primary transition-[background-color,scale] duration-150 hover:bg-brand-soft-hover active:scale-96 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:bg-transparent dark:text-fg dark:hover:bg-surface-muted";
 
   return (
     <HeaderFrame>
@@ -66,7 +68,10 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
               </a>
             ) : null}
             <ThemeToggle className={toolButton} />
-            <LanguageSwitch variant="long" className="min-h-10 px-3 hover:bg-surface-muted" />
+            <LanguageSwitch
+              variant="long"
+              className="min-h-10 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted"
+            />
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             {/* Per request (the session cookie), so it streams in; the cart joins here once it works. */}
             <Suspense fallback={<AccountMenuFallback />}>

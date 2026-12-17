@@ -25,7 +25,7 @@ export async function SearchBox({ locale, size }: { locale: AppLocale; size: "mo
           enterKeyHint="search"
           aria-label={t("label")}
           placeholder={t("placeholderLong")}
-          className={`${input} h-10 border-field-border bg-surface ps-4 pe-20 focus:border-primary focus:outline-none`}
+          className={`${input} h-10 border-[1.5px] border-field-border bg-surface ps-4 pe-20 focus:border-primary focus:outline-none dark:border`}
         />
         <button
           type="submit"
