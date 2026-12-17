@@ -52,14 +52,14 @@ async function AccountHome({ locale }: { locale: AppLocale }) {
   );
 }
 
-/** A section page: on the phone a way back to the list, then the title and the content. */
+/** A section page: a way back to the account list (phone and desktop, owner), then the title and the content. */
 async function SectionPage({ title, children }: { title: string; children: ReactNode }) {
   const t = await getTranslations("Account.nav");
   return (
     <div className="flex flex-col gap-5">
       <Link
         href={links.account()}
-        className="inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary lg:hidden"
+        className="inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
       >
         <ChevronRight className="size-5 ltr:-scale-x-100" aria-hidden />
         {t("back")}
