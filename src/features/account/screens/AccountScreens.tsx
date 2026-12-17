@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
+import { BackButton } from "@/components/ui/BackButton";
 import { getAllGovernorates } from "@/features/locations/services";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -27,7 +28,7 @@ export async function AccountSide({ locale }: { locale: AppLocale }) {
   return user ? <AccountSidebar user={toSummary(user)} /> : null;
 }
 
-/** /account: who is signed in, then the sections as a list (phone and desktop). */
+/** /account: a way back, who is signed in, then the sections as a list (phone and desktop). */
 export function AccountHomeScreen({ locale }: { locale: AppLocale }) {
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -43,6 +44,8 @@ async function AccountHome({ locale }: { locale: AppLocale }) {
   const summary = toSummary(user);
   return (
     <div className="flex flex-col gap-4">
+      {/* Opened by mistake (owner): back to the page before. */}
+      <BackButton label={t("nav.previous")} />
       <h1 className="sr-only">{t("meta.home")}</h1>
       <div className="rounded-2xl border border-border bg-surface p-2">
         <AccountDetails user={summary} />
