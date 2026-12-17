@@ -5,7 +5,7 @@ import { buildQuery, type Query } from "./query";
  * Browser calls (CLAUDE.md, Data layers). Never to the API directly: always to one of our BFF routes,
  * which add the token from the httpOnly cookie.
  * - "/api/admin": the admin panel (app/api/admin/[...path])
- * - "/api/proxy": the store (built with the accounts feature)
+ * - "/api/proxy": the store (app/api/proxy/[...path]); pass `locale` for translated fields and messages
  * Used only by `features/*\/hooks.ts`. Components never call this directly.
  */
 
@@ -23,15 +23,20 @@ export type ClientRequest = {
   query?: Query;
   /** JSON, or FormData for a file upload (the browser then sets the multipart Content-Type). */
   body?: unknown;
+  /** Store only: sent as Accept-Language, which the store BFF passes on to the API. */
+  locale?: "ar" | "en";
 };
 
-export async function clientFetch<T>({ bff, path, method = "GET", query, body }: ClientRequest): Promise<T> {
+export async function clientFetch<T>({ bff, path, method = "GET", query, body, locale }: ClientRequest): Promise<T> {
   const upload = body instanceof FormData;
+  const headers: Record<string, string> = {};
+  if (body !== undefined && !upload) headers["Content-Type"] = "application/json";
+  if (locale) headers["Accept-Language"] = locale;
   let response: Response;
   try {
     response = await fetch(`${bff}${path}${buildQuery(query)}`, {
       method,
-      headers: body === undefined || upload ? undefined : { "Content-Type": "application/json" },
+      headers,
       body: body === undefined ? undefined : upload ? body : JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),

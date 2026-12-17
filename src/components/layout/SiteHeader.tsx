@@ -1,4 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { AccountMenuFallback } from "@/features/account/components/AccountMenu";
+import { HeaderAccount } from "@/features/account/components/HeaderAccount";
 import { LogoHorizontal } from "@/components/ui/LogoHorizontal";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { getCategoryTree } from "@/features/categories/services";
@@ -17,8 +20,8 @@ const container = "mx-auto w-full max-w-7xl px-4 lg:px-6";
 
 /**
  * Store header (owner's store-shell spec). Phone: logo + language, then the search box, then the
- * category pills. Desktop: logo, search, then WhatsApp, mode and language (account and cart
- * join them once they work), then the category bar. Data is the cached public settings and category tree.
+ * category pills. Desktop: logo, search, then WhatsApp, mode, language and the account (the
+ * cart joins once it works), then the category bar. Data is the cached public settings and category tree.
  */
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
   const [t, settings, categories] = await Promise.all([
@@ -64,7 +67,11 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
             ) : null}
             <ThemeToggle className={toolButton} />
             <LanguageSwitch variant="long" className="min-h-10 px-3 hover:bg-surface-muted" />
-            {/* Account and cart join here (after a divider) once they work. */}
+            <span className="mx-1 h-6 w-px bg-border" aria-hidden />
+            {/* Per request (the session cookie), so it streams in; the cart joins here once it works. */}
+            <Suspense fallback={<AccountMenuFallback />}>
+              <HeaderAccount locale={locale} />
+            </Suspense>
           </div>
         </div>
       </div>

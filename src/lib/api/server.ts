@@ -14,6 +14,8 @@ import type { Locale } from "./types";
  */
 
 const TIMEOUT_MS = 10_000;
+/** A multipart request carries an image the API converts and stores: it gets longer. */
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -24,7 +26,7 @@ export type ApiRequest = {
   locale: Locale;
   method?: Method;
   query?: Query;
-  /** JSON body for POST / PUT / PATCH. */
+  /** JSON body for POST / PUT / PATCH, or FormData for a multipart upload (fetch sets its Content-Type). */
   body?: unknown;
   /** Sanctum token of the signed-in user. Never inside "use cache". */
   token?: string;
@@ -42,7 +44,8 @@ export async function apiFetch<T>(request: ApiRequest): Promise<T> {
     Accept: "application/json",
     "Accept-Language": locale,
   };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const multipart = body instanceof FormData;
+  if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response: Response;
@@ -50,8 +53,8 @@ export async function apiFetch<T>(request: ApiRequest): Promise<T> {
     response = await fetch(`${env.API_URL}${path}${buildQuery(query)}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
+      signal: AbortSignal.timeout(multipart ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
     });
   } catch {
     // Network failure or timeout: no server body.

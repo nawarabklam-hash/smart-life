@@ -8,7 +8,27 @@ export const links = {
   category: (slug: string) => `/c/${encodeURIComponent(slug)}`,
   search: () => "/search",
   page: (key: string) => `/pages/${key}`,
+  login: (next?: string) => withNext("/auth/login", next),
+  register: (next?: string) => withNext("/auth/register", next),
+  forgotPassword: () => "/auth/forgot",
 } as const;
+
+/**
+ * Where to go back after signing in (owner, 2026-12-17: the page the customer came from). Only a
+ * path inside the store, without the language prefix: anything else ("//evil.com", "https://...",
+ * "/\\evil.com") falls back to the home page, so the link cannot send anyone to another site.
+ */
+export function safeNext(next: string | string[] | null | undefined): string {
+  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return links.home();
+  // The auth pages themselves are never a destination.
+  if (next.startsWith("/auth/")) return links.home();
+  return next;
+}
+
+function withNext(path: string, next: string | undefined): string {
+  const back = safeNext(next);
+  return back === links.home() ? path : `${path}?next=${encodeURIComponent(back)}`;
+}
 
 /** A WhatsApp chat with a number from the settings ("+963 900 000 000" -> https://wa.me/963900000000). */
 export function whatsappLink(phone: string | null | undefined): string | null {
