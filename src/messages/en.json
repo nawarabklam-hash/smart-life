@@ -129,5 +129,58 @@
         "expires": "The link is valid for {minutes} minutes. If you did not ask for this, ignore this email and your password stays the same."
       }
     }
+  },
+  "Shell": {
+    "skipToContent": "Skip to content",
+    "home": "Home",
+    "categories": "Categories",
+    "allChip": "All",
+    "allCategories": "All categories",
+    "categoriesNav": "Main categories",
+    "mainNav": "Main navigation",
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "Chat with us on WhatsApp",
+    "more": "More",
+    "close": "Close",
+    "search": {
+      "label": "Search the store",
+      "placeholder": "Search for a phone, a charger…",
+      "submit": "Search"
+    },
+    "language": {
+      "title": "Language",
+      "switchShort": "ع",
+      "switchLong": "العربية",
+      "switchLabel": "التبديل إلى العربية"
+    },
+    "theme": {
+      "title": "Mode",
+      "light": "Light",
+      "dark": "Dark",
+      "toggle": "Switch between light and dark mode"
+    },
+    "rate": {
+      "label": "Exchange rate",
+      "unit": "SYP",
+      "updated": "Updated {time}"
+    },
+    "footer": {
+      "pages": "Store links",
+      "social": "Follow us",
+      "copyright": "© {year} {store}"
+    }
+  },
+  "Errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The link may have changed, or this page no longer exists.",
+    "backHome": "Back to home",
+    "contactUs": "Contact us",
+    "errorTitle": "Something went wrong",
+    "errorText": "We couldn’t load this page. Check your connection and try again.",
+    "retry": "Try again",
+    "loading": "Loading"
+  },
+  "StaticPage": {
+    "updated": "Last updated: {date}"
   }
 }

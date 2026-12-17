@@ -3,7 +3,13 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { ViewTransition } from "react";
+import { MobileNav } from "@/components/layout/MobileNav";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ThemeScript } from "@/components/layout/ThemeScript";
 import { directionOf, routing } from "@/i18n/routing";
+import { env } from "@/lib/env";
 import { bodyFont } from "@/lib/fonts";
 import "@/styles/globals.css";
 
@@ -14,20 +20,45 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
   return {
+    metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
     title: { default: t("siteName"), template: `%s | ${t("siteName")}` },
     description: t("description"),
+    manifest: "/manifest.webmanifest",
   };
 }
 
-/** Store root layout: sets the page language and direction (TD §8.2). */
+/**
+ * Store root layout (TD §8.2): language and direction, the mode set before the first paint, and
+ * the shell from the owner's store-shell spec (header, phone bottom bar, footer) around every page,
+ * including the not-found, error and loading screens.
+ */
 export default async function StoreLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
+  const t = await getTranslations("Shell");
 
   return (
-    <html lang={locale} dir={directionOf(locale)} className={bodyFont.variable}>
-      <body className="min-h-dvh">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+    <html lang={locale} dir={directionOf(locale)} className={bodyFont.variable} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider>
+          <a
+            href="#content"
+            className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+          >
+            {t("skipToContent")}
+          </a>
+          <SiteHeader locale={locale} />
+          <ViewTransition>
+            <main id="content" className="flex-1">
+              {children}
+            </main>
+          </ViewTransition>
+          <SiteFooter locale={locale} />
+          <MobileNav locale={locale} />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

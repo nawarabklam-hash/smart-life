@@ -24,3 +24,17 @@ id), `details: { deleted_at, deleted_by: ActorRef | null }`, in the contract's N
 audit log. Today a 404 says only that it is not there.
 
 **Where:** `src/features/admin/shell/AdminErrorState.tsx` (`entity-not-found`).
+
+## 3. Categories: hide a category with no available product
+
+**What:** please confirm, and write in the contract's `GET /categories` description, that the tree
+leaves out a category (main or child) with no visible, available product, and that it comes back on
+its own when stock returns. If it does not do that today, please add it. Revalidate `home` when a
+category becomes empty or comes back.
+
+**Why:** the owner's store-shell spec: the customer only sees categories that have something to buy,
+so a tap never opens an empty page. The web app cannot work this out itself without loading every
+category's products.
+
+**Where:** `src/features/categories/services.ts` (`getCategoryTree`), used by the header's category
+pills (`src/components/layout/CategoryChips.tsx`) and later the categories page.
