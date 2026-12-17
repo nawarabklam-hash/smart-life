@@ -12,6 +12,8 @@
   --color-brand-gray: #9c9b9b;
   /* Light blue background behind dark text. */
   --color-brand-soft: #e5f7ff;
+  /* brand-soft under the mouse (desktop header tools, owner 2026-12-17). */
+  --color-brand-soft-hover: #d3f0fe;
 
   /* Actions: buttons, links, active states (brand blue darkened for contrast). */
   --color-primary: #007eb5;
@@ -28,9 +30,11 @@
   /* Surfaces and lines */
   --color-surface: #ffffff;
   --color-surface-muted: #f3f6f8;
+  /* A white control under the mouse, faintly blue (desktop account button). */
+  --color-surface-hover: #f3f9fd;
   --color-border: #e8ecef;
-  /* Desktop header (owner, 2026-12-17): the search box's border and the tools' divider. */
-  --color-field-border: #dce2e7;
+  /* Desktop header (owner, 2026-12-17): the search box's and account button's border, the tools' divider. */
+  --color-field-border: #cfe9f7;
   --color-divider: #e3e7eb;
 
   /* Status (text-safe on surface) */
@@ -50,6 +54,7 @@
 .dark {
   color-scheme: dark;
   --color-brand-soft: #0b2a38;
+  --color-brand-soft-hover: #103a4d;
   --color-primary: #009fe3;
   --color-primary-hover: #33b2e9;
   --color-on-primary: #141619;
@@ -59,6 +64,7 @@
   --color-fg-subtle: #8a8a8a;
   --color-surface: #141619;
   --color-surface-muted: #1e2125;
+  --color-surface-hover: #1e2125;
   --color-border: #2a2e33;
   --color-field-border: #2a2e33;
   --color-divider: #2a2e33;

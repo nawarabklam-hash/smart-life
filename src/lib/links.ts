@@ -11,6 +11,10 @@ export const links = {
   login: (next?: string) => withNext("/auth/login", next),
   register: (next?: string) => withNext("/auth/register", next),
   forgotPassword: () => "/auth/forgot",
+  account: () => "/account",
+  /** `back`: the page "Back" returns to (owner: wherever the customer opened it from). */
+  accountProfile: (back?: string) => withBack("/account/profile", back),
+  accountTrader: (back?: string) => withBack("/account/trader", back),
 } as const;
 
 /**
@@ -23,6 +27,11 @@ export function safeNext(next: string | string[] | null | undefined): string {
   // The auth pages themselves are never a destination.
   if (next.startsWith("/auth/")) return links.home();
   return next;
+}
+
+function withBack(path: string, back: string | undefined): string {
+  const target = safeNext(back);
+  return target === links.home() ? path : `${path}?back=${encodeURIComponent(target)}`;
 }
 
 function withNext(path: string, next: string | undefined): string {

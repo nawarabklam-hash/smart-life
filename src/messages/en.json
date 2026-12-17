@@ -181,7 +181,10 @@
         "pending": "Your trader request is under review. Prices are retail for now.",
         "rejected": "Your trader request was not accepted. Prices are retail.",
         "suspended": "Your trader account is suspended. Prices are retail."
-      }
+      },
+      "becomeTrader": "Become a trader",
+      "traderAccount": "Trader account",
+      "profile": "My details"
     }
   },
   "Errors": {
@@ -285,6 +288,67 @@
       "addressRequired": "Enter the address.",
       "tooLong": "This text is too long.",
       "imageType": "Choose a JPG, PNG or WebP image."
+    }
+  },
+  "Account": {
+    "meta": {
+      "home": "My account",
+      "profile": "My details",
+      "trader": "Trader account"
+    },
+    "nav": {
+      "label": "Account sections",
+      "profile": "My details",
+      "becomeTrader": "Become a trader",
+      "trader": "Trader account",
+      "previous": "Back"
+    },
+    "saved": "Saved.",
+    "profile": {
+      "title": "My details",
+      "details": "Personal details",
+      "detailsSubmit": "Save details",
+      "emailLocale": "Email language",
+      "emailLocaleHint": "The language of the emails we send you.",
+      "ar": "العربية",
+      "en": "English",
+      "email": "Change email",
+      "currentEmail": "Your current email:",
+      "newEmail": "New email",
+      "emailSubmit": "Change email",
+      "emailSaved": "Your email was changed.",
+      "password": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "passwordSubmit": "Change password",
+      "passwordSaved": "Your password was changed. Your other devices were signed out; you stay signed in here.",
+      "saving": "Saving…"
+    },
+    "trader": {
+      "title": "Trader account",
+      "applyTitle": "Become a trader",
+      "applyIntro": "Approved traders see wholesale prices. Fill in your shop details and we will review your request. Until then you keep buying at retail prices as usual.",
+      "reapplyIntro": "You can update your details and send the request again.",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "status": {
+        "pending": "Your request is under review",
+        "pendingText": "We are reviewing your shop details and will email you the decision. Until then prices are retail.",
+        "approved": "You are an approved trader",
+        "approvedText": "You see wholesale prices across the store.",
+        "rejected": "Your request was not accepted",
+        "suspended": "Your trader account is suspended",
+        "suspendedText": "Prices are retail for now. Contact us for details.",
+        "reason": "Reason:"
+      },
+      "shop": "Shop details",
+      "shopName": "Shop name",
+      "place": "Location",
+      "address": "Address",
+      "crImage": "Commercial register photo",
+      "crYes": "Attached",
+      "crNo": "Not attached",
+      "submittedAt": "Requested on"
     }
   }
 }

@@ -3,18 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle, Store, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition, type ChangeEvent } from "react";
+import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { buttonStyles } from "@/components/ui/button-styles";
-import { FormAlert, PasswordField, SelectField, TextField } from "@/components/ui/Field";
-import { compressImage } from "@/lib/image-compress";
+import { FormAlert, PasswordField, TextField } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 import { register as registerAccount } from "../actions";
-import { useDistricts } from "../hooks";
-import { emptyRegister, OTHER_DISTRICT, registerFormData, registerSchema, type RegisterInput } from "../schemas";
+import { emptyRegister, registerFormData, registerSchema, type RegisterInput } from "../schemas";
+import { applyServerErrors, ShopFields, useCrImage } from "./ShopFields";
 import { useFieldError } from "./use-field-error";
-
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const formFields = new Set<string>(Object.keys(emptyRegister));
 
 /**
@@ -27,8 +24,7 @@ export function RegisterForm({ governorates, next }: { governorates: { id: numbe
   const locale = useLocale();
   const fieldError = useFieldError();
   const [message, setMessage] = useState<string | undefined>();
-  const [crImage, setCrImage] = useState<File | null>(null);
-  const [crImageError, setCrImageError] = useState<string | undefined>();
+  const crImage = useCrImage();
   const [pending, startTransition] = useTransition();
 
   const form = useForm<RegisterInput>({
@@ -36,42 +32,15 @@ export function RegisterForm({ governorates, next }: { governorates: { id: numbe
     defaultValues: emptyRegister,
   });
   const { errors } = form.formState;
-  const [type, governorateId, district] = useWatch({
-    control: form.control,
-    name: ["type", "governorate_id", "district"],
-  });
+  const type = useWatch({ control: form.control, name: "type" });
   const isTrader = type === "trader";
-  const districts = useDistricts(isTrader && governorateId ? Number(governorateId) : undefined);
-
-  const onImage = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-    setCrImageError(undefined);
-    if (file && !IMAGE_TYPES.includes(file.type)) {
-      setCrImage(null);
-      setCrImageError(t("errors.imageType"));
-      event.target.value = "";
-      return;
-    }
-    // Smaller before upload (phone connections); the server still checks the file.
-    setCrImage(file ? await compressImage(file) : null);
-  };
 
   const onSubmit = form.handleSubmit((values) => {
     setMessage(undefined);
     startTransition(async () => {
-      const result = await registerAccount(registerFormData(values, locale, crImage), locale, next);
+      const result = await registerAccount(registerFormData(values, locale, crImage.file), locale, next);
       if (!result) return; // signed up: the action redirected
-      let shown = false;
-      for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
-        const name = field === "district_id" ? "district" : field;
-        if (formFields.has(name)) {
-          form.setError(name as keyof RegisterInput, { type: "server", message: messages[0] }, { shouldFocus: !shown });
-          shown = true;
-        } else if (field === "cr_image") {
-          setCrImageError(messages[0]);
-          shown = true;
-        }
-      }
+      const shown = applyServerErrors(form, result.fieldErrors, formFields, crImage.setError);
       if (!shown) setMessage(result.message);
     });
   });
@@ -143,51 +112,7 @@ export function RegisterForm({ governorates, next }: { governorates: { id: numbe
           <p aria-hidden className="-mt-1 font-bold text-fg">
             {t("register.shopSection")}
           </p>
-          <TextField label={t("fields.shopName")} autoComplete="organization" error={fieldError(errors.shop_name)} {...form.register("shop_name")} />
-          <SelectField
-            label={t("fields.governorate")}
-            error={fieldError(errors.governorate_id)}
-            {...form.register("governorate_id", {
-              onChange: () => form.setValue("district", ""),
-            })}
-          >
-            <option value="">{t("fields.choose")}</option>
-            {governorates.map((governorate) => (
-              <option key={governorate.id} value={governorate.id}>
-                {governorate.name}
-              </option>
-            ))}
-          </SelectField>
-          {governorateId ? (
-            <SelectField
-              label={t("fields.district")}
-              disabled={districts.isPending}
-              error={fieldError(errors.district) ?? (districts.isError ? t("errors.generic") : undefined)}
-              {...form.register("district")}
-            >
-              <option value="">{districts.isPending ? t("fields.loadingDistricts") : t("fields.choose")}</option>
-              {districts.data?.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-              <option value={OTHER_DISTRICT}>{t("fields.otherDistrict")}</option>
-            </SelectField>
-          ) : null}
-          {district === OTHER_DISTRICT ? (
-            <TextField label={t("fields.districtOther")} error={fieldError(errors.district_other)} {...form.register("district_other")} />
-          ) : null}
-          <TextField label={t("fields.address")} autoComplete="street-address" error={fieldError(errors.address)} {...form.register("address")} />
-          <TextField
-            label={t("fields.crImage")}
-            optionalLabel={t("fields.optional")}
-            type="file"
-            accept={IMAGE_TYPES.join(",")}
-            hint={t("fields.crImageHint")}
-            error={crImageError}
-            onChange={onImage}
-            className="h-auto py-2 text-sm file:me-3 file:rounded-full file:border-0 file:bg-surface-muted file:px-4 file:py-1.5 file:font-semibold file:text-fg"
-          />
+          <ShopFields form={form} governorates={governorates} crImage={crImage} />
         </fieldset>
       ) : null}
 
