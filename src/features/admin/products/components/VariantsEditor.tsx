@@ -1,17 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { SortableList } from "@/components/admin/SortableList";
-import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { Switch } from "@/components/admin/ui/switch";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BarcodeScanButton } from "./BarcodeScanButton";
 import type { AdminProductDetail } from "../schemas";
-import { toMoney, type DraftField, type VariantDraft } from "../variants";
+import type { DraftField, VariantDraft } from "../variants";
 
 export type RowErrors = Record<number, Partial<Record<DraftField, string>>>;
 
@@ -220,7 +217,6 @@ export function VariantsTable({
         {canPrices ? null : <p className="mt-0.5 text-sm text-soft-foreground">{t("pricesStaff")}</p>}
       </div>
 
-      {canPrices && product.option_types.length ? <ApplyToValue drafts={drafts} onApply={(id, price) => onEdit(id, { retail_price: price })} /> : null}
 
       <SortableList
         items={drafts.map((draft) => ({ ...draft, name_ar: draft.label }))}
@@ -261,82 +257,6 @@ export function VariantsTable({
       />
 
       {archived ? <p className="text-sm text-soft-foreground">{t("archived", { count: archived })}</p> : null}
-    </div>
-  );
-}
-
-/**
- * "Apply the price to every variant of this value" (SRS §6.5): fills the typed retail price in the
- * table for every variant holding the value. Nothing is saved until "save the variants".
- */
-function ApplyToValue({ drafts, onApply }: { drafts: VariantDraft[]; onApply: (variantId: number, price: string) => void }) {
-  const t = useTranslations("Products.variants.apply");
-  const tError = useTranslations("Products.variants.error");
-  const ids = useId();
-  const [valueId, setValueId] = useState("");
-  const [price, setPrice] = useState("");
-  const [note, setNote] = useState<{ error: boolean; text: string } | undefined>();
-
-  // The values the variants use, each once, in the variants' order.
-  const values = new Map<number, string>();
-  for (const draft of drafts) {
-    draft.valueIds.forEach((id, index) => {
-      if (!values.has(id)) values.set(id, draft.valueNames[index] ?? "");
-    });
-  }
-
-  function apply() {
-    const money = toMoney(price);
-    if (!money || !valueId) {
-      setNote({ error: true, text: tError("money") });
-      return;
-    }
-    const targets = drafts.filter((draft) => draft.valueIds.includes(Number(valueId)));
-    for (const draft of targets) onApply(draft.id, money);
-    setNote({ error: false, text: t("done", { count: targets.length }) });
-  }
-
-  return (
-    <div className="grid gap-2 rounded-lg bg-muted/50 p-3">
-      <p className="text-sm font-semibold">{t("title")}</p>
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="grid min-w-0 flex-1 basis-40 gap-1">
-          <span className="text-xs font-medium text-soft-foreground">{t("value")}</span>
-          <NativeSelect
-            value={valueId}
-            onChange={(event) => setValueId(event.target.value)}
-            className="w-full [&_select]:h-10 [&_select]:rounded-lg [&_select]:bg-background [&_select]:text-base"
-          >
-            <NativeSelectOption value="">{t("pick")}</NativeSelectOption>
-            {[...values].map(([id, name]) => (
-              <NativeSelectOption key={id} value={String(id)}>
-                {name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-        <label htmlFor={`${ids}-price`} className="grid min-w-0 flex-1 basis-32 gap-1">
-          <span className="text-xs font-medium text-soft-foreground">{t("price")}</span>
-          <Input
-            id={`${ids}-price`}
-            dir="ltr"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0.00"
-            value={price}
-            onChange={(event) => setPrice(event.target.value)}
-            className="h-10 rounded-lg bg-background font-latin text-base md:text-base"
-          />
-        </label>
-        <Button type="button" variant="outline" className="h-10 rounded-lg bg-background px-4" onClick={apply}>
-          {t("button")}
-        </Button>
-      </div>
-      {note ? (
-        <p role={note.error ? "alert" : "status"} className={cn("text-sm", note.error ? "text-destructive" : "text-soft-foreground")}>
-          {note.text}
-        </p>
-      ) : null}
     </div>
   );
 }
