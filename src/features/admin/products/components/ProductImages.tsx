@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type Announcements, type DragEndEvent } from "@dnd-kit/core";
@@ -10,6 +10,7 @@ import { ImagePlus, Images, LoaderCircle, Plus, RotateCcw, Trash2 } from "lucide
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { useToast } from "@/components/admin/Toast";
 import { Dialog } from "@/components/admin/ui/dialog";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger } from "@/components/admin/ui/select";
 import { UPLOAD_MAX_BYTES, UPLOAD_TYPES } from "@/features/admin/uploads/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { compressImage } from "@/lib/image-compress";
@@ -28,11 +29,13 @@ export type QueuedImage = { key: string; file: File; preview: string };
 
 type Upload = { key: string; file: File; preview: string; progress: number; error?: string };
 
-/** A colour of the product (its swatch option type's values in use), to link pictures to. */
+/** An option value of the product a picture can belong to (`hex` for a colour). */
 export type ImageColour = { id: number; label: string; hex: string | null };
+/** One of the product's option types whose values can carry pictures, with its values in use. */
+export type ImageOptionGroup = { id: number; name: string; values: ImageColour[] };
 
 type Props =
-  | { productId: number; images: AdminProductImage[]; colours: ImageColour[]; queue?: never; onQueue?: never }
+  | { productId: number; images: AdminProductImage[]; colours: ImageOptionGroup[]; queue?: never; onQueue?: never }
   | { productId?: undefined; images?: never; colours?: never; queue: QueuedImage[]; onQueue: (next: QueuedImage[]) => void };
 
 /** A tile in the grid, whatever its state. `colourId`: a saved picture's colour, null when general. */
@@ -315,7 +318,7 @@ export function ProductImages(props: Props) {
               onRetry={tile.upload ? () => void send(tile.upload as Upload) : undefined}
               colour={
                 colours.length > 0 && tile.imageId !== undefined ? (
-                  <ColourPick colours={colours} value={tile.colourId ?? null} onChange={(valueId) => pickColour(tile.imageId as number, valueId)} />
+                  <ColourPick groups={colours} value={tile.colourId ?? null} onChange={(valueId) => pickColour(tile.imageId as number, valueId)} />
                 ) : null
               }
             />
@@ -530,38 +533,69 @@ function TileView({
 }
 
 /**
- * The colour of one picture: "General" or one of the product's colours, saved as soon as it changes.
- * A native select (one tap on a phone), with the colour's dot beside it. It stops the drag sensors,
- * so choosing never starts moving the picture.
+ * The option value of one picture: "General" or one of the product's values, grouped under their
+ * option's name, with the colour's dot beside a colour. Saved as soon as it changes. It stops the
+ * drag sensors, so choosing never starts moving the picture.
  */
-function ColourPick({ colours, value, onChange }: { colours: ImageColour[]; value: number | null; onChange: (valueId: number | null) => void }) {
+function ColourPick({ groups, value, onChange }: { groups: ImageOptionGroup[]; value: number | null; onChange: (valueId: number | null) => void }) {
   const t = useTranslations("Products.images");
-  const hex = colours.find((colour) => colour.id === value)?.hex;
+  const chosen = groups.flatMap((group) => group.values).find((each) => each.id === value) ?? null;
+
   return (
-    <label
-      onPointerDown={(event) => event.stopPropagation()}
-      onKeyDown={(event) => event.stopPropagation()}
-      className="flex h-7 items-center gap-1.5 rounded-full bg-white/90 ps-2 text-xs font-medium text-foreground shadow-sm"
+    <Select
+      value={chosen ? String(chosen.id) : GENERAL}
+      onValueChange={(next) => onChange(next === GENERAL || next === null ? null : Number(next))}
     >
-      <span
-        className={cn("size-3 shrink-0 rounded-full ring-1 ring-foreground/20", !hex && "bg-muted")}
-        // The value's own colour from the API (the one allowed inline colour).
-        style={hex ? { backgroundColor: hex } : undefined}
-        aria-hidden
-      />
-      <span className="sr-only">{t("colour")}</span>
-      <select
-        value={value ?? ""}
-        onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}
-        className="h-full min-w-0 flex-1 cursor-pointer appearance-none truncate rounded-full bg-transparent pe-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      <SelectTrigger
+        size="sm"
+        aria-label={t("colour")}
+        onPointerDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
+        className="w-full rounded-full border-transparent bg-white/95 text-xs font-medium text-foreground shadow-sm hover:bg-white"
       >
-        <option value="">{t("general")}</option>
-        {colours.map((colour) => (
-          <option key={colour.id} value={colour.id}>
-            {colour.label}
-          </option>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <ValueDot hex={chosen?.hex ?? null} general={!chosen} />
+          <span className="truncate">{chosen?.label ?? t("general")}</span>
+        </span>
+      </SelectTrigger>
+      {/* React events cross the portal: stop them here too, or a tap in the list would start a drag. */}
+      <SelectContent
+        alignItemWithTrigger={false}
+        onPointerDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
+        className="min-w-44"
+      >
+        <SelectGroup>
+          <SelectItem value={GENERAL}>
+            <ValueDot hex={null} general />
+            {t("general")}
+          </SelectItem>
+        </SelectGroup>
+        {groups.map((group) => (
+          <Fragment key={group.id}>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>{group.name}</SelectLabel>
+              {group.values.map((each) => (
+                <SelectItem key={each.id} value={String(each.id)}>
+                  <ValueDot hex={each.hex} />
+                  {each.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </Fragment>
         ))}
-      </select>
-    </label>
+      </SelectContent>
+    </Select>
   );
+}
+
+/** The menu's value for a general picture (a select value cannot be null here). */
+const GENERAL = "general";
+
+/** A colour's dot (the API's own colour, the one allowed inline style), a dashed ring for "General", nothing otherwise. */
+function ValueDot({ hex, general = false }: { hex: string | null; general?: boolean }) {
+  if (general) return <span className="size-3 shrink-0 rounded-full border border-dashed border-muted-foreground" aria-hidden />;
+  if (!hex) return null;
+  return <span className="size-3 shrink-0 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: hex }} aria-hidden />;
 }

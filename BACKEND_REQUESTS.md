@@ -51,3 +51,19 @@ so every image URL the API sends opens.
 and card shows the "no picture" placeholder, so the pictures cannot be tested.
 
 **Where:** `src/components/ui/ApiImage.tsx`, used by the product page gallery and the product cards.
+
+## 5. Option types: say which ones change the product's pictures
+
+**What:** a boolean on the option type, for example `has_images` ("the pictures change with it"),
+in `AdminOptionType` / `AdminOptionTypeInput` (set by the owner on the option types screen) and in
+the store's `OptionTypeView`. Default: `true` for `display = swatch` (colours), `false` otherwise.
+Please also refuse (422 on `option_value_id`) a picture linked to a value of a type where it is `false`.
+
+**Why:** the owner links product pictures to option values. Colours, and later screen sizes, look
+different in a picture; a storage size (128 GB / 256 GB) does not, so it must not appear in the
+picture's menu. Today `display` is only `swatch` or `button`, and a screen size and a storage size are
+both `button`, so the panel cannot tell them apart. Until this exists the menu offers colours only.
+
+**Where:** `src/features/admin/products/components/ProductEditor.tsx` (`imageColours`) and
+`ProductImages.tsx` (the picture's option menu); later the option types form
+(`src/features/admin/option-types/components/OptionTypeForm.tsx`).
