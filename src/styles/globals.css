@@ -55,6 +55,9 @@
   --radius-card: 0.75rem;
   /* Product pictures (owner's product spec). */
   --radius-media: 0.875rem;
+  /* Product page pictures (owner's product page brief): the large picture and its thumbnails. */
+  --radius-gallery: 1rem;
+  --radius-thumb: 0.625rem;
 
   /* Under the sticky desktop header once the page scrolls (the dark one is darker, owner's spec). */
   --shadow-header: 0 2px 12px rgb(0 0 0 / 0.06);
@@ -84,7 +87,7 @@
   --color-danger: #f28b82;
   --color-success: #81c995;
   --color-control-border: #2a2e33;
-  --color-swatch-border: #4a5058;
+  --color-swatch-border: #5a6068;
   --color-surface-stripe: #1a1d21;
 }
 

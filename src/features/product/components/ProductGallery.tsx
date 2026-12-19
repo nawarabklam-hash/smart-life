@@ -14,19 +14,37 @@ import { cn } from "@/lib/utils";
  * with snap points, so a finger swipes it natively on phones (no slider library); dots and a "1/8"
  * counter follow it. On desktop a column of thumbnails moves it. A tap opens the full-screen viewer.
  * The first picture loads first, the rest lazily (three WebP sizes from the server, ApiImage).
- * The parent keys this by colour, so a new colour starts again at the first picture.
+ * Every picture of the product shows, cover first; picking a colour scrolls to its first picture
+ * (`showImageId`), the list itself never changes.
  */
-export function ProductGallery({ images, alts }: { images: ProductImage[]; alts: string[] }) {
+export function ProductGallery({ images: all, alts: allAlts, showImageId }: { images: ProductImage[]; alts: string[]; showImageId: number | null }) {
   const t = useTranslations("Product");
   const shell = useTranslations("Shell");
   const trackRef = useRef<HTMLUListElement>(null);
-  const index = useSlideIndex(trackRef);
+  // Pictures that failed to load leave the gallery (owner's decision): the thumbnails, the dots and
+  // the "1/8" count only show the ones that work. When none works, the faded logo box shows.
+  const [broken, setBroken] = useState<ReadonlySet<number>>(() => new Set());
+  const markBroken = (id: number) => setBroken((was) => (was.has(id) ? was : new Set(was).add(id)));
+  const working = all.flatMap((image, i) => (broken.has(image.id) ? [] : [{ image, alt: allAlts[i] }]));
+  const images = working.map((each) => each.image);
+  const alts = working.map((each) => each.alt);
+  const index = Math.min(useSlideIndex(trackRef, 0, images.length), Math.max(images.length - 1, 0));
+  const showAt = showImageId === null ? -1 : images.findIndex((image) => image.id === showImageId);
+
+  // A colour was picked: bring its first picture into view (the list itself never changes).
+  useEffect(() => {
+    if (showAt >= 0) showSlide(trackRef, showAt);
+  }, [showAt]);
   const [viewerAt, setViewerAt] = useState<number | null>(null);
 
   if (images.length === 0) {
     return (
-      <div className="grid aspect-square place-items-center rounded-media bg-surface-muted" role="img" aria-label={t("noImage")}>
-        <Logo withText={false} title="" className="h-1/4 opacity-15" />
+      <div
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:mx-0 lg:w-[min(560px,calc(100dvh-15rem))] lg:max-w-none"
+        role="img"
+        aria-label={t("noImage")}
+      >
+        <Logo withText={false} title="" className="h-auto w-[30%] opacity-25" />
       </div>
     );
   }
@@ -36,7 +54,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   return (
     <div className="lg:flex lg:items-start lg:gap-3">
       {many ? (
-        <ul className="hidden max-h-[calc(100dvh-10rem)] w-14 shrink-0 flex-col gap-2 overflow-y-auto p-0.5 lg:flex">
+        <ul className="hidden max-h-[calc(100dvh-10rem)] w-16 shrink-0 flex-col gap-2 overflow-y-auto lg:flex">
           {images.map((image, i) => (
             <li key={image.id}>
               <button
@@ -45,22 +63,34 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
                 aria-label={t("showImage", { index: i + 1 })}
                 aria-current={i === index ? "true" : undefined}
                 className={cn(
-                  "block size-14 overflow-hidden rounded-lg border-2 bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                  i === index ? "border-primary" : "border-transparent hover:border-control-border",
+                  "block size-16 overflow-hidden rounded-thumb border bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  // 2px when chosen (border + inner ring), 1px otherwise, so nothing moves.
+                  i === index ? "border-primary ring-1 ring-primary ring-inset" : "border-border hover:border-control-border",
                 )}
               >
-                <ApiImage image={image} alt="" sizes="56px" className="size-full object-contain" />
+                <ApiImage image={image} alt="" sizes="64px" onFail={() => markBroken(image.id)} className="size-full object-contain" />
               </button>
             </li>
           ))}
         </ul>
       ) : null}
 
-      <div className="relative min-w-0 flex-1">
+      {/*
+        The square is never taller than the screen (owner's decision): its width is capped at the
+        screen height less the header and breadcrumb (less 160px on phones, 240px on desktop). On
+        desktop the pictures take 560px at most, thumbnails (64px + 12px) included, and the column is
+        exactly as wide as they are drawn, so the space before the info column stays the grid's gap.
+      */}
+      <div
+        className={cn(
+          "relative mx-auto w-full max-w-[calc(100dvh-10rem)] min-w-0 lg:mx-0 lg:max-w-none",
+          many ? "lg:w-[min(484px,calc(100dvh-15rem))]" : "lg:w-[min(560px,calc(100dvh-15rem))]",
+        )}
+      >
         <ul
           ref={trackRef}
           aria-label={t("gallery")}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-media bg-surface-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-gallery bg-surface-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((image, i) => (
             <li key={image.id} data-index={i} className="aspect-square w-full shrink-0 snap-start snap-always">
@@ -75,6 +105,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
                   alt={alts[i]}
                   sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 100vw"
                   priority={i === 0}
+                  onFail={() => markBroken(image.id)}
                   className="size-full object-contain"
                 />
               </button>
@@ -122,7 +153,7 @@ function Viewer({ images, alts, start }: { images: ProductImage[]; alts: string[
   const t = useTranslations("Product");
   const trackRef = useRef<HTMLUListElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
-  const index = useSlideIndex(trackRef, start);
+  const index = useSlideIndex(trackRef, start, images.length);
   const [zoomAt, setZoomAt] = useState<{ x: number; y: number } | null>(null);
 
   // Open on the picture that was tapped.
@@ -227,7 +258,7 @@ function showSlide(trackRef: RefObject<HTMLUListElement | null>, index: number, 
 }
 
 /** Which slide of a snap track is in view, from an IntersectionObserver on its slides. */
-function useSlideIndex(trackRef: RefObject<HTMLUListElement | null>, initial = 0): number {
+function useSlideIndex(trackRef: RefObject<HTMLUListElement | null>, initial: number, count: number): number {
   const [index, setIndex] = useState(initial);
   useEffect(() => {
     const track = trackRef.current;
@@ -242,6 +273,7 @@ function useSlideIndex(trackRef: RefObject<HTMLUListElement | null>, initial = 0
     );
     for (const slide of Array.from(track.children)) observer.observe(slide);
     return () => observer.disconnect();
-  }, [trackRef]);
+    // Observed again when slides leave (a broken picture), so the new ones are watched.
+  }, [trackRef, count]);
   return index;
 }

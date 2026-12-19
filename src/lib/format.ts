@@ -4,12 +4,16 @@ import type { Money } from "@/lib/api/types";
  * Display formatting (CLAUDE.md, Store rules). Latin digits in both languages.
  * Prices arrive from the server as final, rounded USD strings ("1000.00"): this only formats them,
  * it never rounds or computes. Show the result inside a `dir="ltr"` element.
+ * Cents only when there are some (owner's decision): "1150.00" -> "$1,150", "19.99" -> "$19.99".
  */
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const usdWhole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const integer = new Intl.NumberFormat("en-US");
 
 export function formatPrice(value: Money): string {
-  return usd.format(Number(value));
+  // Read from the string, so a whole amount is never decided by float arithmetic.
+  const hasCents = /\.\d*[1-9]/.test(value);
+  return (hasCents ? usd : usdWhole).format(Number(value));
 }
 
 /**

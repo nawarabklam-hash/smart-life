@@ -11,7 +11,8 @@ export async function Breadcrumb({ category }: { category: ProductDetail["catego
   const trail = [category.parent, category].filter((each) => each != null);
 
   return (
-    <nav aria-label={t("breadcrumb")} className="mx-auto w-full max-w-7xl px-4 py-3 lg:px-6 lg:py-4">
+    // Desktop: 8px here + the category row's 8px = 16px above, 16px below (owner's decision).
+    <nav aria-label={t("breadcrumb")} className="mx-auto w-full max-w-7xl px-4 py-3 lg:px-6 lg:pt-2 lg:pb-4">
       <ol className="flex flex-wrap items-center gap-1 text-[11px] lg:text-sm">
         {trail.map((each, i) => (
           <Fragment key={each.id}>

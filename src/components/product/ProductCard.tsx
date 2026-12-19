@@ -11,8 +11,20 @@ import { DiscountBadge, OldPrice, Usd } from "./Price";
  * A product in a list (similar products now, categories and search later): square picture, the
  * name on two lines at most, the price of its first variant (SRS §2.5), the discount for retail only
  * (the server sends it only then), and "out of stock" when nothing is left.
+ * `withPrice={false}` (similar products, owner's decision): no price and no discount badge, so a
+ * cached product page never shows another product's old price; the price is on that product's page.
  */
-export function ProductCard({ product, sizes, className }: { product: Card; sizes: string; className?: string }) {
+export function ProductCard({
+  product,
+  sizes,
+  withPrice = true,
+  className,
+}: {
+  product: Card;
+  sizes: string;
+  withPrice?: boolean;
+  className?: string;
+}) {
   const t = useTranslations("Product");
   return (
     <Link
@@ -35,13 +47,15 @@ export function ProductCard({ product, sizes, className }: { product: Card; size
             <Logo withText={false} title="" className="h-1/3 opacity-15" />
           </div>
         )}
-        {product.discount_pct ? <DiscountBadge pct={product.discount_pct} className="absolute start-2 top-2" /> : null}
+        {withPrice && product.discount_pct ? <DiscountBadge pct={product.discount_pct} className="absolute start-2 top-2" /> : null}
       </div>
       <h3 className="line-clamp-2 text-sm/5 font-medium">{product.name}</h3>
-      <div className="mt-auto flex flex-wrap items-baseline gap-x-2">
-        <Usd value={product.price} className="font-bold" />
-        {product.compare_at_price ? <OldPrice value={product.compare_at_price} className="text-xs" /> : null}
-      </div>
+      {withPrice ? (
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2">
+          <Usd value={product.price} className="font-bold" />
+          {product.compare_at_price ? <OldPrice value={product.compare_at_price} className="text-xs" /> : null}
+        </div>
+      ) : null}
       {product.is_available ? null : <p className="text-xs font-semibold text-danger">{t("unavailable")}</p>}
     </Link>
   );

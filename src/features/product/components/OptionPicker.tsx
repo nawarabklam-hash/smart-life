@@ -59,7 +59,7 @@ export function OptionPicker({
                       )}
                     >
                       <span
-                        className="size-full overflow-hidden rounded-full border border-swatch-border"
+                        className="size-full overflow-hidden rounded-full border border-swatch-border dark:border-0 dark:ring-[1.5px] dark:ring-swatch-border"
                         // The one allowed inline colour: it comes from the API (CLAUDE.md, Design).
                         style={{ backgroundColor: value.color_hex ?? undefined }}
                       />
