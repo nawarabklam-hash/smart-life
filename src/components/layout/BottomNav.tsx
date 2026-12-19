@@ -17,12 +17,12 @@ import { ThemeChoice } from "./ThemeToggle";
 /**
  * Phone bottom bar (owner's store-shell spec): Home, Categories, WhatsApp (only with a number),
  * My account, More. Always shown on phones, except while typing (the keyboard is open). Not on
- * desktop. `pages` and `rate` are rendered on the server and shown inside the "More" sheet;
+ * desktop. `pages` is rendered on the server and shown inside the "More" sheet;
  * `account` is the per-request account tab, rendered on the server inside <Suspense>.
  * (WhatsApp moves into "More" when the cart tab arrives.) `data-shell="phone"`: the product page's
  * buy bar takes its place there (globals.css).
  */
-export function BottomNav({ whatsapp, pages, rate, account }: { whatsapp: string | null; pages: ReactNode; rate: ReactNode; account: ReactNode }) {
+export function BottomNav({ whatsapp, pages, account }: { whatsapp: string | null; pages: ReactNode; account: ReactNode }) {
   const t = useTranslations("Shell");
   const typing = useTyping();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -79,7 +79,6 @@ export function BottomNav({ whatsapp, pages, rate, account }: { whatsapp: string
                 <h3 className="text-sm font-semibold text-fg-muted">{t("theme.title")}</h3>
                 <ThemeChoice />
               </section>
-              {rate}
             </div>
           </BottomSheet>
         </li>

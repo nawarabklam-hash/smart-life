@@ -1,29 +1,34 @@
 import { useTranslations } from "next-intl";
-import type { Money, Syp } from "@/lib/api/types";
-import { formatPrice, formatSyp } from "@/lib/format";
+import type { Syp } from "@/lib/api/types";
+import { formatSyp } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /*
- * Price pieces shared by the product page and the product cards. Amounts come ready from the
- * server: these only format them (CLAUDE.md, Store rules). Dollars first, then pounds.
+ * Price pieces shared by the product page and the product cards. The store shows Syrian pounds only
+ * (owner's decision, 2026-12-19): no dollar and no exchange rate anywhere in the store, the dollar
+ * lives in the panel. The pounds come ready from the server (`*_syp`, rounded up to 10): these only
+ * add thousands separators (CLAUDE.md, Store rules).
  */
 
-/** A dollar amount, left to right in both languages. */
-export function Usd({ value, className }: { value: Money; className?: string }) {
-  return (
-    <span dir="ltr" className={className}>
-      {formatPrice(value)}
-    </span>
-  );
+/**
+ * "154,690 ليرة سورية" / "SYP 154,690". Before the server has a first exchange rate `*_syp` is null:
+ * then "price not available" (never a dollar amount).
+ */
+export function SypPrice({ value, className }: { value: Syp | null | undefined; className?: string }) {
+  const t = useTranslations("Product");
+  const amount = formatSyp(value);
+  return <span className={className}>{amount ? t("syp", { amount }) : t("priceUnavailable")}</span>;
 }
 
-/** The old price, struck through (retail only: the server sends it only then). */
-export function OldPrice({ value, className }: { value: Money; className?: string }) {
+/** The old price, struck through (retail only: the server sends it only then). Nothing without pounds. */
+export function OldPrice({ value, className }: { value: Syp | null | undefined; className?: string }) {
   const t = useTranslations("Product");
+  const amount = formatSyp(value);
+  if (!amount) return null;
   return (
-    <del dir="ltr" className={cn("text-fg-muted", className)}>
+    <del className={cn("text-fg-muted", className)}>
       <span className="sr-only">{t("oldPrice")} </span>
-      {formatPrice(value)}
+      {t("syp", { amount })}
     </del>
   );
 }
@@ -37,23 +42,6 @@ export function DiscountBadge({ pct, className }: { pct: number; className?: str
         -{pct}%
       </span>
       <span className="sr-only">{t("discount", { pct })}</span>
-    </span>
-  );
-}
-
-/**
- * "15,600 ل.س", or with `long` the unit in full ("15,600 ليرة سورية" / "SYP 15,600", the product
- * page, owner's decision). Nothing before the first exchange rate.
- */
-export function SypAmount({ value, long = false, className }: { value: Syp | undefined; long?: boolean; className?: string }) {
-  const t = useTranslations("Product");
-  const amount = formatSyp(value);
-  if (!amount) return null;
-  // The long form reads in the page's direction; the short one keeps its left-to-right look (cards).
-  if (long) return <span className={className}>{t("sypLong", { amount })}</span>;
-  return (
-    <span dir="ltr" className={className}>
-      {t("syp", { amount })}
     </span>
   );
 }

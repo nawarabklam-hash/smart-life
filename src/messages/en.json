@@ -160,11 +160,6 @@
       "dark": "Dark",
       "toggle": "Switch between light and dark mode"
     },
-    "rate": {
-      "label": "Exchange rate",
-      "unit": "SYP",
-      "updated": "Updated {time}"
-    },
     "footer": {
       "pages": "Store links",
       "social": "Follow us",
@@ -356,8 +351,8 @@
     "back": "Back",
     "search": "Search",
     "model": "Model: {model}",
-    "syp": "{amount} SYP",
-    "sypLong": "SYP {amount}",
+    "syp": "SYP {amount}",
+    "priceUnavailable": "Price not available right now",
     "wholesale": "Wholesale price",
     "wholesaleFrom": "Wholesale price for {count, plural, one {# piece} other {# pieces}} and more",
     "retail": "Retail price",

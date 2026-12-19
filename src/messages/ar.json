@@ -160,11 +160,6 @@
       "dark": "ليلي",
       "toggle": "تبديل الوضع النهاري والليلي"
     },
-    "rate": {
-      "label": "سعر الصرف",
-      "unit": "ل.س",
-      "updated": "آخر تحديث {time}"
-    },
     "footer": {
       "pages": "روابط المتجر",
       "social": "تابعنا",
@@ -356,8 +351,8 @@
     "back": "رجوع",
     "search": "بحث",
     "model": "موديل: {model}",
-    "syp": "{amount} ل.س",
-    "sypLong": "{amount} ليرة سورية",
+    "syp": "{amount} ليرة سورية",
+    "priceUnavailable": "السعر غير متاح حالياً",
     "wholesale": "سعر الجملة",
     "wholesaleFrom": "سعر الجملة لطلب {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} other {# قطعة}} وما فوق",
     "retail": "سعر المفرّق",
