@@ -16,7 +16,7 @@ import { ProductGallery } from "./ProductGallery";
  * availability, options, quantity and "Add to cart", then `details` (payment, warranty: rendered on
  * the server). Picking an option swaps price, discount, availability and pictures at once and puts
  * the combination in the address (`?variant=`) without reloading. Phones: one column. Desktop: the
- * pictures in a 560px column at the start, the info column filling the rest, 56px after them;
+ * pictures at the start (up to 560px, as wide as they are drawn, so a short screen leaves no gap), the info column filling the rest, 56px after them;
  * both stay under the header (72px row + 52px category row + 16px) while the page scrolls.
  */
 /** Each combination's public retail price, by variant id: sent only when an approved trader is looking. */
@@ -55,7 +55,7 @@ export function ProductView({
   const alts = images.map((image) => [product.name, valueName(product, image.option_value_id) ?? chosenColourName].filter(Boolean).join("، "));
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:items-start lg:gap-x-14">
+    <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-14">
       <div className="px-4 lg:sticky lg:top-35 lg:px-0">
         <ProductGallery key={imageKey(product, variant)} images={images} alts={alts} />
       </div>

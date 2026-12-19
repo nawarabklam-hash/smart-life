@@ -33,7 +33,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
   if (images.length === 0) {
     return (
       <div
-        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:mx-0 lg:max-w-[calc(100dvh-15rem)]"
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:mx-0 lg:w-[min(560px,calc(100dvh-15rem))] lg:max-w-none"
         role="img"
         aria-label={t("noImage")}
       >
@@ -71,9 +71,15 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
       {/*
         The square is never taller than the screen (owner's decision): its width is capped at the
         screen height less the header and breadcrumb (less 160px on phones, 240px on desktop). On
-        desktop it shares the 560px column with the thumbnails and sits at the column's start.
+        desktop the pictures take 560px at most, thumbnails (64px + 12px) included, and the column is
+        exactly as wide as they are drawn, so the space before the info column stays the grid's gap.
       */}
-      <div className="relative mx-auto w-full max-w-[calc(100dvh-10rem)] min-w-0 lg:mx-0 lg:max-w-[calc(100dvh-15rem)] lg:flex-1">
+      <div
+        className={cn(
+          "relative mx-auto w-full max-w-[calc(100dvh-10rem)] min-w-0 lg:mx-0 lg:max-w-none",
+          many ? "lg:w-[min(484px,calc(100dvh-15rem))]" : "lg:w-[min(560px,calc(100dvh-15rem))]",
+        )}
+      >
         <ul
           ref={trackRef}
           aria-label={t("gallery")}
