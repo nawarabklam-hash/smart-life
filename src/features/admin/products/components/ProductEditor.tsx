@@ -39,7 +39,7 @@ import {
 } from "../schemas";
 import { buildUpdate, draftsOf, serverRowErrors, type AdminOptionType, type VariantDraft } from "../variants";
 import { OptionsEditor } from "./OptionsEditor";
-import { IMAGES_ADD_ID, ProductImages, type ImageColour, type QueuedImage } from "./ProductImages";
+import { IMAGES_ADD_ID, ProductImages, type ImageOptionGroup, type QueuedImage } from "./ProductImages";
 import { VisibilitySwitch } from "./ProductSwitches";
 import { QuickBrandDialog } from "./QuickBrandDialog";
 import { MoneyField, SingleVariantFields, VariantsTable, type RowErrors } from "./VariantsEditor";
@@ -867,13 +867,17 @@ function Section({
   );
 }
 
-/** The colours a picture can belong to: the values in use of the product's swatch option type (SRS §2.6). */
-function imageColours(product: AdminProductDetail, types: AdminOptionType[]): ImageColour[] {
-  for (const used of product.option_types) {
+/**
+ * The values a picture can belong to, grouped by option type: the values in use of the product's
+ * colour (swatch) types (SRS §2.6). Other types that change the look (a screen size) join when the
+ * contract says which types carry pictures (BACKEND_REQUESTS 5): a storage size never does.
+ */
+function imageColours(product: AdminProductDetail, types: AdminOptionType[]): ImageOptionGroup[] {
+  return product.option_types.flatMap((used) => {
     const type = types.find((each) => each.id === used.option_type_id);
-    if (type?.display !== "swatch") continue;
+    if (type?.display !== "swatch") return [];
     const ids = new Set(used.value_ids ?? []);
-    return type.values.filter((value) => ids.has(value.id)).map((value) => ({ id: value.id, label: value.label, hex: value.color_hex ?? null }));
-  }
-  return [];
+    const values = type.values.filter((value) => ids.has(value.id)).map((value) => ({ id: value.id, label: value.label, hex: value.color_hex ?? null }));
+    return values.length > 0 ? [{ id: type.id, name: type.name_ar ?? "", values }] : [];
+  });
 }
