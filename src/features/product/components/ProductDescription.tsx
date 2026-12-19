@@ -39,7 +39,7 @@ export function ProductDescription({ html }: { html: string }) {
         {t("description")}
       </h2>
       <div className={cn("relative mt-4", cut && "max-h-100 overflow-hidden")}>
-        <div ref={contentRef} id={`${id}-content`} className="rich-text max-w-4xl" dangerouslySetInnerHTML={{ __html: wrapTables(html) }} />
+        <div ref={contentRef} id={`${id}-content`} className="rich-text max-w-190" dangerouslySetInnerHTML={{ __html: wrapTables(html) }} />
         {cut ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-surface" aria-hidden /> : null}
       </div>
       {long ? (
