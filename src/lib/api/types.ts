@@ -28,3 +28,6 @@ export type ProductImage = Schemas["ProductImage"];
 export type OptionTypeView = Schemas["OptionTypeView"];
 export type VariantView = Schemas["VariantView"];
 export type CategorySummary = Schemas["CategorySummary"];
+export type CategoryPage = Schemas["CategoryPage"];
+export type BrandSummary = Schemas["BrandSummary"];
+export type Facets = Schemas["Facets"];

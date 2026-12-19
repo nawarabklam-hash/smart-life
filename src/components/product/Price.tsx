@@ -11,24 +11,25 @@ import { cn } from "@/lib/utils";
  */
 
 /**
- * "154,690 ليرة سورية" / "SYP 154,690". Before the server has a first exchange rate `*_syp` is null:
- * then "price not available" (never a dollar amount).
+ * "154,690 ليرة سورية" / "SYP 154,690"; `short` on product cards (owner's category spec):
+ * "154,690 ل.س". Before the server has a first exchange rate `*_syp` is null: then "price not
+ * available" (never a dollar amount).
  */
-export function SypPrice({ value, className }: { value: Syp | null | undefined; className?: string }) {
+export function SypPrice({ value, short = false, className }: { value: Syp | null | undefined; short?: boolean; className?: string }) {
   const t = useTranslations("Product");
   const amount = formatSyp(value);
-  return <span className={className}>{amount ? t("syp", { amount }) : t("priceUnavailable")}</span>;
+  return <span className={className}>{amount ? t(short ? "sypShort" : "syp", { amount }) : t("priceUnavailable")}</span>;
 }
 
 /** The old price, struck through (retail only: the server sends it only then). Nothing without pounds. */
-export function OldPrice({ value, className }: { value: Syp | null | undefined; className?: string }) {
+export function OldPrice({ value, short = false, className }: { value: Syp | null | undefined; short?: boolean; className?: string }) {
   const t = useTranslations("Product");
   const amount = formatSyp(value);
   if (!amount) return null;
   return (
     <del className={cn("text-fg-muted", className)}>
       <span className="sr-only">{t("oldPrice")} </span>
-      {t("syp", { amount })}
+      {t(short ? "sypShort" : "syp", { amount })}
     </del>
   );
 }
