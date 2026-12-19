@@ -38,9 +38,9 @@ export function ProductView({
   const minQty = variant.price_type === "wholesale" ? (product.wholesale_min_qty ?? null) : null;
   const [qty, setQty] = useState(minQty ?? 1);
 
-  // Until the customer picks an option the cover leads the pictures (owner's decision). A shared link
-  // to another combination (`?variant=`) counts as picked: its colour's pictures lead.
-  const [picked, setPicked] = useState(initialVariantId !== product.display_variant_id);
+  // Until the customer picks an option on this page the cover leads the pictures (owner's decision),
+  // also on a link or a reload that names a combination (`?variant=`).
+  const [picked, setPicked] = useState(false);
 
   const pick = (type: OptionTypeView, valueId: number) => {
     const next = pickValue(product, variant, type, valueId);
