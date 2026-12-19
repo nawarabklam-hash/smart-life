@@ -38,17 +38,22 @@ export function ProductView({
   const minQty = variant.price_type === "wholesale" ? (product.wholesale_min_qty ?? null) : null;
   const [qty, setQty] = useState(minQty ?? 1);
 
+  // Until the customer picks an option the cover leads the pictures (owner's decision). A shared link
+  // to another combination (`?variant=`) counts as picked: its colour's pictures lead.
+  const [picked, setPicked] = useState(initialVariantId !== product.display_variant_id);
+
   const pick = (type: OptionTypeView, valueId: number) => {
     const next = pickValue(product, variant, type, valueId);
     if (next.id === variant.id) return;
     setVariant(next);
+    setPicked(true);
     // The address names the combination (shareable, SRS §2.7), replacing the entry so Back leaves the page.
     const url = new URL(window.location.href);
     url.searchParams.set("variant", String(next.id));
     window.history.replaceState(window.history.state, "", url);
   };
 
-  const images = imagesFor(product, variant);
+  const images = imagesFor(product, variant, !picked);
   // "iPhone 15 Pro, Black": the picture's own colour, or the chosen one for a general picture.
   const chosenColour = product.option_types.find((type) => type.display === "swatch");
   const chosenColourName = chosenColour ? valueName(product, chosenColour.values.find((value) => variant.value_ids.includes(value.id))?.id) : null;
@@ -57,7 +62,7 @@ export function ProductView({
   return (
     <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-14">
       <div className="px-4 lg:sticky lg:top-35 lg:px-0">
-        <ProductGallery key={imageKey(product, variant)} images={images} alts={alts} />
+        <ProductGallery key={`${imageKey(product, variant)}-${picked}`} images={images} alts={alts} />
       </div>
 
       <div className="mt-5 px-4 lg:sticky lg:top-35 lg:mt-0 lg:px-0">

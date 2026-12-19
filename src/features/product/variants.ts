@@ -65,11 +65,17 @@ function valuesWithImages(images: ProductImage[]): Set<number> {
 /**
  * The pictures for a variant (SRS §2.6): its colour's pictures first, then the general ones.
  * Pictures of the other colours are left out. A colour without pictures shows the general ones.
+ * `coverFirst` (the page as it opens, before the customer picks an option, owner's decision): the
+ * cover (the first picture in the panel's order) leads instead, when it shows with this variant
+ * (general, or of its colour). A cover of another colour never leads.
  */
-export function imagesFor(product: ProductDetail, variant: VariantView): ProductImage[] {
+export function imagesFor(product: ProductDetail, variant: VariantView, coverFirst = false): ProductImage[] {
   const own = product.images.filter((image) => image.option_value_id != null && variant.value_ids.includes(image.option_value_id));
   const general = product.images.filter((image) => image.option_value_id == null);
-  return [...own, ...general];
+  const ordered = [...own, ...general];
+  const cover = product.images[0];
+  if (!coverFirst || !cover || !ordered.includes(cover)) return ordered;
+  return [cover, ...ordered.filter((image) => image !== cover)];
 }
 
 /**
