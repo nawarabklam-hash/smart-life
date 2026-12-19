@@ -16,7 +16,8 @@ import { ProductGallery } from "./ProductGallery";
  * availability, options, quantity and "Add to cart", then `details` (payment, warranty: rendered on
  * the server). Picking an option swaps price, discount, availability and pictures at once and puts
  * the combination in the address (`?variant=`) without reloading. Phones: one column. Desktop: the
- * pictures at the start (1.15 : 1, 48px apart), the info column at the end, sticky while the pictures scroll.
+ * pictures in a 560px column at the start, the info column (content up to 520px) 56px after them;
+ * both stay under the header (72px row + 52px category row + 16px) while the page scrolls.
  */
 /** Each combination's public retail price, by variant id: sent only when an approved trader is looking. */
 export type RetailPrices = Record<number, { price: Money; price_syp?: Syp }>;
@@ -54,12 +55,12 @@ export function ProductView({
   const alts = images.map((image) => [product.name, valueName(product, image.option_value_id) ?? chosenColourName].filter(Boolean).join("، "));
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-x-12">
-      <div className="px-4 lg:px-0">
+    <div className="lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:items-start lg:gap-x-14">
+      <div className="px-4 lg:sticky lg:top-35 lg:px-0">
         <ProductGallery key={imageKey(product, variant)} images={images} alts={alts} />
       </div>
 
-      <div className="mt-5 px-4 lg:sticky lg:top-32 lg:mt-0 lg:px-0">
+      <div className="mt-5 px-4 lg:sticky lg:top-35 lg:mt-0 lg:max-w-130 lg:px-0">
         {product.brand ? <p className="text-[11px] font-medium text-fg-muted lg:text-sm">{product.brand.name}</p> : null}
         <h1 className="mt-0.5 text-base/6 font-bold lg:text-2xl/9">{product.name}</h1>
         {product.model_number ? <p className="mt-0.5 text-[11px] text-fg-muted lg:text-sm">{t("model", { model: product.model_number })}</p> : null}

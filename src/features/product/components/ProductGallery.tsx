@@ -26,7 +26,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   if (images.length === 0) {
     return (
       <div
-        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:me-0"
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:mx-0 lg:max-w-[calc(100dvh-15rem)]"
         role="img"
         aria-label={t("noImage")}
       >
@@ -38,9 +38,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   const many = images.length > 1;
 
   return (
-    // Desktop: when the screen is short the picture is narrower than its column (height cap below):
-    // it then sits against the info column (justify-end), so the space between them stays the grid's 48px.
-    <div className="lg:flex lg:items-start lg:justify-end lg:gap-3">
+    <div className="lg:flex lg:items-start lg:gap-3">
       {many ? (
         <ul className="hidden max-h-[calc(100dvh-10rem)] w-16 shrink-0 flex-col gap-2 overflow-y-auto lg:flex">
           {images.map((image, i) => (
@@ -63,8 +61,12 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
         </ul>
       ) : null}
 
-      {/* Never taller than the screen less the header (owner's decision): the square's width is capped. */}
-      <div className="relative mx-auto w-full max-w-[calc(100dvh-10rem)] min-w-0 lg:mx-0 lg:flex-1">
+      {/*
+        The square is never taller than the screen (owner's decision): its width is capped at the
+        screen height less the header and breadcrumb (less 160px on phones, 240px on desktop). On
+        desktop it shares the 560px column with the thumbnails and sits at the column's start.
+      */}
+      <div className="relative mx-auto w-full max-w-[calc(100dvh-10rem)] min-w-0 lg:mx-0 lg:max-w-[calc(100dvh-15rem)] lg:flex-1">
         <ul
           ref={trackRef}
           aria-label={t("gallery")}
