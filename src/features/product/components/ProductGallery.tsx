@@ -26,7 +26,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   if (images.length === 0) {
     return (
       <div
-        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted"
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:me-0"
         role="img"
         aria-label={t("noImage")}
       >
@@ -38,7 +38,9 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   const many = images.length > 1;
 
   return (
-    <div className="lg:flex lg:items-start lg:gap-3">
+    // Desktop: when the screen is short the picture is narrower than its column (height cap below):
+    // it then sits against the info column (justify-end), so the space between them stays the grid's 48px.
+    <div className="lg:flex lg:items-start lg:justify-end lg:gap-3">
       {many ? (
         <ul className="hidden max-h-[calc(100dvh-10rem)] w-16 shrink-0 flex-col gap-2 overflow-y-auto lg:flex">
           {images.map((image, i) => (
