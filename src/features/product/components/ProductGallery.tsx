@@ -26,11 +26,11 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   if (images.length === 0) {
     return (
       <div
-        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-media bg-surface-muted"
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted"
         role="img"
         aria-label={t("noImage")}
       >
-        <Logo withText={false} title="" className="h-1/4 opacity-25" />
+        <Logo withText={false} title="" className="h-auto w-[30%] opacity-25" />
       </div>
     );
   }
@@ -40,7 +40,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
   return (
     <div className="lg:flex lg:items-start lg:gap-3">
       {many ? (
-        <ul className="hidden max-h-[calc(100dvh-10rem)] w-14 shrink-0 flex-col gap-2 overflow-y-auto p-0.5 lg:flex">
+        <ul className="hidden max-h-[calc(100dvh-10rem)] w-16 shrink-0 flex-col gap-2 overflow-y-auto lg:flex">
           {images.map((image, i) => (
             <li key={image.id}>
               <button
@@ -49,11 +49,12 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
                 aria-label={t("showImage", { index: i + 1 })}
                 aria-current={i === index ? "true" : undefined}
                 className={cn(
-                  "block size-14 overflow-hidden rounded-lg border-2 bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                  i === index ? "border-primary" : "border-transparent hover:border-control-border",
+                  "block size-16 overflow-hidden rounded-thumb border bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  // 2px when chosen (border + inner ring), 1px otherwise, so nothing moves.
+                  i === index ? "border-primary ring-1 ring-primary ring-inset" : "border-border hover:border-control-border",
                 )}
               >
-                <ApiImage image={image} alt="" sizes="56px" className="size-full object-contain" />
+                <ApiImage image={image} alt="" sizes="64px" className="size-full object-contain" />
               </button>
             </li>
           ))}
@@ -65,7 +66,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
         <ul
           ref={trackRef}
           aria-label={t("gallery")}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-media bg-surface-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-gallery bg-surface-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((image, i) => (
             <li key={image.id} data-index={i} className="aspect-square w-full shrink-0 snap-start snap-always">

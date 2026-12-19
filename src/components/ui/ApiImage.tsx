@@ -10,7 +10,7 @@ type Image = components["schemas"]["Image"];
 /**
  * An image from the API: three WebP widths (320, 800, 1600), the browser picks one from `sizes`.
  * Lazy unless `priority`. A broken image becomes a quiet placeholder (CLAUDE.md, Store rules):
- * the faded logo mark in the middle of the box (owner's decision), the alt text kept for screen readers.
+ * the faded logo mark (30% wide) in the middle of the box (owner's decision), the alt text kept for screen readers.
  */
 export function ApiImage({
   image,
@@ -30,7 +30,7 @@ export function ApiImage({
   if (failed) {
     return (
       <div className={cn("grid place-items-center bg-surface-muted", className)} role="img" aria-label={alt}>
-        <Logo withText={false} title="" className="h-1/3 max-h-24 opacity-25" />
+        <Logo withText={false} title="" className="h-auto w-[30%] opacity-25" />
       </div>
     );
   }
@@ -48,6 +48,11 @@ export function ApiImage({
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
       onError={() => setFailed(true)}
+      // A picture from the server's HTML can fail before React is ready, so onError never fires:
+      // a finished image with no width is a broken one.
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth === 0) setFailed(true);
+      }}
       className={className}
     />
   );
