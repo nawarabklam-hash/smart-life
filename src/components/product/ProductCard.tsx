@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { ProductCard as Card } from "@/lib/api/types";
 import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
-import { DiscountBadge, OldPrice, Usd } from "./Price";
+import { DiscountBadge, OldPrice, SypPrice } from "./Price";
 
 /**
  * A product in a list (similar products now, categories and search later): square picture, the
@@ -52,8 +52,8 @@ export function ProductCard({
       <h3 className="line-clamp-2 text-sm/5 font-medium">{product.name}</h3>
       {withPrice ? (
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2">
-          <Usd value={product.price} className="font-bold" />
-          {product.compare_at_price ? <OldPrice value={product.compare_at_price} className="text-xs" /> : null}
+          <SypPrice value={product.price_syp} className="font-bold" />
+          {product.compare_at_price ? <OldPrice value={product.compare_at_price_syp} className="text-xs" /> : null}
         </div>
       ) : null}
       {product.is_available ? null : <p className="text-xs font-semibold text-danger">{t("unavailable")}</p>}

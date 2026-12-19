@@ -3,8 +3,8 @@
 import { CircleCheck, CircleX, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { DiscountBadge, OldPrice, SypAmount, Usd } from "@/components/product/Price";
-import type { Money, OptionTypeView, ProductDetail, Syp, VariantView } from "@/lib/api/types";
+import { DiscountBadge, OldPrice, SypPrice } from "@/components/product/Price";
+import type { OptionTypeView, ProductDetail, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { firstImageFor, pickValue, valueName } from "../variants";
 import { BuyBox } from "./BuyBox";
@@ -19,8 +19,8 @@ import { ProductGallery } from "./ProductGallery";
  * pictures at the start (up to 560px, as wide as they are drawn, so a short screen leaves no gap), the info column filling the rest, 56px after them;
  * both stay under the header (72px row + 52px category row + 16px) while the page scrolls.
  */
-/** Each combination's public retail price, by variant id: sent only when an approved trader is looking. */
-export type RetailPrices = Record<number, { price: Money; price_syp?: Syp }>;
+/** Each combination's public retail price in pounds, by variant id: sent only when an approved trader is looking. */
+export type RetailPrices = Record<number, { price_syp?: Syp }>;
 
 export function ProductView({
   product,
@@ -90,11 +90,12 @@ export function ProductView({
 }
 
 /**
- * Retail: the price, the old one struck through and the "-10%" badge, then pounds. Wholesale
- * (approved trader, decided by the server's `price_type`): the price with a blue "Wholesale price"
- * badge, pounds, then the condition "Wholesale price for 3 pieces and more". Never a struck price for
- * wholesale (the server sends none). Below the threshold (owner's decision): the retail price with a
- * grey "Retail price" badge and "Go up to 3 pieces for the wholesale price ($1,090)"; at the
+ * Syrian pounds only (owner's decision). Retail: the price, the old one struck through and the
+ * "-10%" badge. Wholesale (approved trader, decided by the server's `price_type`): the price with a
+ * blue "Wholesale price" badge, then the condition "Wholesale price for 3 pieces and more". Never a
+ * struck price for wholesale (the server sends none). Below the threshold (owner's decision): the
+ * retail price with a grey "Retail price" badge and "Go up to 3 pieces for the wholesale price
+ * (169,020 ليرة سورية)"; at the
  * threshold everything comes back. Without the retail figures (they failed to load) the wholesale
  * price stays, with the same "go up to" line.
  */
@@ -108,7 +109,7 @@ function PriceBlock({ variant, minQty, qty, retail }: { variant: VariantView; mi
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Usd value={shown.price} className="text-[22px]/8 font-bold" />
+        <SypPrice value={shown.price_syp} className="text-[22px]/8 font-bold" />
         {wholesale ? (
           <span
             className={cn(
@@ -120,22 +121,17 @@ function PriceBlock({ variant, minQty, qty, retail }: { variant: VariantView; mi
           </span>
         ) : (
           <>
-            {variant.compare_at_price ? <OldPrice value={variant.compare_at_price} className="text-sm" /> : null}
+            {variant.compare_at_price ? <OldPrice value={variant.compare_at_price_syp} className="text-sm" /> : null}
             {variant.discount_pct ? <DiscountBadge pct={variant.discount_pct} /> : null}
           </>
         )}
       </div>
-      {shown.price_syp ? (
-        <p className="mt-0.5 text-xs text-fg-muted">
-          <SypAmount value={shown.price_syp} long />
-        </p>
-      ) : null}
       {wholesale && minQty ? (
         <p className="mt-2 flex items-start gap-1.5 text-[13px]/5 text-fg-muted" aria-live="polite">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
             {belowMin
-              ? t.rich("upToWholesale", { count: minQty, price: () => <Usd value={variant.price} /> })
+              ? t.rich("upToWholesale", { count: minQty, price: () => <SypPrice value={variant.price_syp} /> })
               : t("wholesaleFrom", { count: minQty })}
           </span>
         </p>

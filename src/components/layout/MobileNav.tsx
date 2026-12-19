@@ -7,7 +7,6 @@ import type { AppLocale } from "@/i18n/routing";
 import { whatsappLink } from "@/lib/links";
 import { BottomNav } from "./BottomNav";
 import { bottomNavItem } from "./bottom-nav-styles";
-import { ExchangeRate } from "./ExchangeRate";
 import { FooterPages } from "./FooterPages";
 
 /** Server side of the phone bottom bar: reads the cached settings and renders the "More" sheet's parts. */
@@ -17,7 +16,6 @@ export async function MobileNav({ locale }: { locale: AppLocale }) {
     <BottomNav
       whatsapp={whatsappLink(settings.store.whatsapp)}
       pages={<FooterPages pages={settings.pages} label={t("footer.pages")} variant="list" />}
-      rate={<ExchangeRate currency={settings.currency} locale={locale} />}
       account={
         // Per request (the session cookie): until it is known, the guest tab.
         <Suspense fallback={<AccountTabFallback itemClassName={bottomNavItem} />}>

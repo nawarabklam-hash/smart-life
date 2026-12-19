@@ -35,7 +35,7 @@ export async function ProductScreen({ slug, locale, variant }: { slug: string; l
   // so the page shows each combination's retail price then: the server's public figures, never computed.
   const retailPrices =
     retail !== result && retail.status === "found"
-      ? Object.fromEntries(retail.product.variants.map((each) => [each.id, { price: each.price, price_syp: each.price_syp }]))
+      ? Object.fromEntries(retail.product.variants.map((each) => [each.id, { price_syp: each.price_syp }]))
       : null;
 
   return (

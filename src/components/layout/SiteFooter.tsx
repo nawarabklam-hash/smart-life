@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { getPublicSettings } from "@/features/settings/services";
 import type { AppLocale } from "@/i18n/routing";
-import { ExchangeRate } from "./ExchangeRate";
 import { FooterPages } from "./FooterPages";
 
 /** The copyright year, cached (Cache Components does not allow reading the clock outside a cache). */
@@ -14,8 +13,8 @@ async function currentYear(): Promise<number> {
 }
 
 /**
- * Small store footer (owner's store-shell spec): page links, social icons and the copyright; on
- * desktop also the exchange rate. Store details (address, hours, map) live on the contact page.
+ * Small store footer (owner's store-shell spec): page links, social icons and the copyright. No
+ * exchange rate: the store shows pounds only (owner's decision, 2026-12-19). Store details (address, hours, map) live on the contact page.
  * Every part disappears when its data is empty. On phones it keeps room for the bottom bar.
  */
 export async function SiteFooter({ locale }: { locale: AppLocale }) {
@@ -27,9 +26,6 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-4 lg:flex-row lg:items-center lg:gap-6 lg:px-6">
         <FooterPages pages={settings.pages} label={t("footer.pages")} variant="row" />
         <div className="flex items-center gap-4 lg:ms-auto">
-          <div className="max-lg:hidden">
-            <ExchangeRate currency={settings.currency} locale={locale} />
-          </div>
           {social.length > 0 ? (
             <ul aria-label={t("footer.social")} className="flex items-center gap-1 max-lg:ms-auto">
               {social.map(([network, url]) => (

@@ -51,12 +51,14 @@ export async function generateProductMetadata(slug: string, locale: AppLocale): 
       url: `/${locale}${links.product(product.slug)}`,
       images: image ? [{ url: image.lg, width: image.width ?? undefined, height: image.height ?? undefined, alt: product.name }] : undefined,
     },
-    other: variant ? { "product:price:amount": variant.price, "product:price:currency": "USD" } : undefined,
+    // Pounds, like the page (owner's decision: no dollar in the store). None before a first exchange rate.
+    other: variant?.price_syp ? { "product:price:amount": variant.price_syp, "product:price:currency": "SYP" } : undefined,
   };
 }
 
 /**
- * schema.org Product with an Offer (retail price in USD, availability), pictures and brand, plus the
+ * schema.org Product with an Offer (retail price in Syrian pounds, as the page shows it, and
+ * availability; no offer before a first exchange rate), pictures and brand, plus the
  * breadcrumb trail. Escapes "<" so the JSON cannot close its <script>.
  */
 export function productJsonLd(product: ProductDetail, locale: AppLocale): string {
@@ -75,13 +77,13 @@ export function productJsonLd(product: ProductDetail, locale: AppLocale): string
         image: product.images.map((image) => image.lg),
         ...(product.model_number ? { mpn: product.model_number } : {}),
         ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
-        ...(variant
+        ...(variant?.price_syp
           ? {
               offers: {
                 "@type": "Offer",
                 url: url(links.product(product.slug)),
-                price: variant.price,
-                priceCurrency: "USD",
+                price: variant.price_syp,
+                priceCurrency: "SYP",
                 availability: product.is_available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
               },
             }
