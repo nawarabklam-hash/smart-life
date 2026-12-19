@@ -2,6 +2,7 @@
 
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** The cart caps a line at 999 pieces (contract, cart notes). */
@@ -43,9 +44,7 @@ export function BuyBox({
           <button type="button" onClick={() => onQtyChange(qty - 1)} disabled={!available || qty <= 1} aria-label={t("decrease")} className={stepper}>
             <Minus className="size-4" aria-hidden />
           </button>
-          <output aria-label={t("quantity")} aria-live="polite" className="min-w-8 text-center text-base font-bold tabular-nums">
-            {qty}
-          </output>
+          <QtyInput qty={qty} onQtyChange={onQtyChange} disabled={!available} label={t("quantity")} />
           <button
             type="button"
             onClick={() => onQtyChange(qty + 1)}
@@ -66,5 +65,44 @@ export function BuyBox({
         </button>
       </div>
     </section>
+  );
+}
+
+/**
+ * The quantity, typed by hand as well as with the buttons (owner's decision). Digits only (Latin or
+ * Arabic-Indic, shown Latin), 1 to MAX_QTY. A valid number counts while typing, so the price above
+ * follows; an empty or 0 field goes back to the last quantity when the field is left.
+ */
+function QtyInput({ qty, onQtyChange, disabled, label }: { qty: number; onQtyChange: (qty: number) => void; disabled: boolean; label: string }) {
+  // What is being typed; null when the field shows the quantity itself.
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const change = (raw: string) => {
+    const digits = raw
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/\D/g, "")
+      .slice(0, String(MAX_QTY).length);
+    setDraft(digits);
+    const value = Number(digits);
+    if (value >= 1) onQtyChange(Math.min(value, MAX_QTY));
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      aria-label={label}
+      value={draft ?? String(qty)}
+      onChange={(event) => change(event.target.value)}
+      onFocus={(event) => event.target.select()}
+      onBlur={() => setDraft(null)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+      disabled={disabled}
+      dir="ltr"
+      className="w-10 bg-transparent text-center text-base font-bold tabular-nums outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-primary disabled:text-fg-muted"
+    />
   );
 }
