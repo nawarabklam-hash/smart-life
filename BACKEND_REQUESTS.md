@@ -3,22 +3,17 @@
 What the web app needs from the API contract (`docs/openapi.yaml`). Each item: what, why, and where
 it is used. The web app does not work around a missing item: it waits.
 
-## 1. Product pictures: link a picture to more than one option value
+## 1. Demo product pictures answer 404
 
-**What:** let a product picture belong to a combination of values, not to one value only. For
-example `option_value_ids: integer[]` in place of `option_value_id` (on `ProductImage`, the admin
-image endpoints and `PATCH .../images/{id}`): empty = a general picture. The store shows a picture
-when the chosen combination contains **all** of its values. Each value must belong to one of the
-product's option types, at most one value per type (422 on `option_value_ids` otherwise). This goes
-with the earlier `has_images` request: only values of types with `has_images = true` are allowed.
+**What:** the seeded products' images point at `/storage/demo/placeholder-{sm,md,lg}.webp`
+(for example `GET /products/iphone-15-pro`), and those URLs answer **404** in the local Docker setup:
+`storage/app/public/demo` does not exist. Please ship the demo files with the seeder (or seed real
+uploads), so every image URL the API sends opens. Pictures uploaded from the panel work.
 
-**Why:** the owner sells products whose look changes with two options, for example a TV in red or
-black and in 55" or 65". A picture linked to "red" alone shows for every size; a picture of the red
-55" must show only when the customer picks red **and** 55". Today a picture can carry one value only.
+**Why:** the store shows each product's pictures straight from these URLs. Seeded products show the
+"no picture" placeholder, so their pages cannot be tested.
 
-**Where:** the store's product gallery (`src/features/product/variants.ts`, `imagesFor`) and the
-admin picture menu (`src/features/admin/products/components/ProductImages.tsx`, one choice per
-option group).
+**Where:** `src/components/ui/ApiImage.tsx`, used by the product page gallery and the product cards.
 
 ## 2. The store shows Syrian pounds only: contract note and email amounts
 
