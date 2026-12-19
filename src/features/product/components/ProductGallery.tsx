@@ -25,8 +25,12 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
 
   if (images.length === 0) {
     return (
-      <div className="grid aspect-square place-items-center rounded-media bg-surface-muted" role="img" aria-label={t("noImage")}>
-        <Logo withText={false} title="" className="h-1/4 opacity-15" />
+      <div
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-media bg-surface-muted"
+        role="img"
+        aria-label={t("noImage")}
+      >
+        <Logo withText={false} title="" className="h-1/4 opacity-25" />
       </div>
     );
   }
@@ -56,7 +60,8 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
         </ul>
       ) : null}
 
-      <div className="relative min-w-0 flex-1">
+      {/* Never taller than the screen less the header (owner's decision): the square's width is capped. */}
+      <div className="relative mx-auto w-full max-w-[calc(100dvh-10rem)] min-w-0 lg:mx-0 lg:flex-1">
         <ul
           ref={trackRef}
           aria-label={t("gallery")}

@@ -41,11 +41,16 @@ export function DiscountBadge({ pct, className }: { pct: number; className?: str
   );
 }
 
-/** "15,600 ل.س", or nothing before the first exchange rate. */
-export function SypAmount({ value, className }: { value: Syp | undefined; className?: string }) {
+/**
+ * "15,600 ل.س", or with `long` the unit in full ("15,600 ليرة سورية" / "SYP 15,600", the product
+ * page, owner's decision). Nothing before the first exchange rate.
+ */
+export function SypAmount({ value, long = false, className }: { value: Syp | undefined; long?: boolean; className?: string }) {
   const t = useTranslations("Product");
   const amount = formatSyp(value);
   if (!amount) return null;
+  // The long form reads in the page's direction; the short one keeps its left-to-right look (cards).
+  if (long) return <span className={className}>{t("sypLong", { amount })}</span>;
   return (
     <span dir="ltr" className={className}>
       {t("syp", { amount })}

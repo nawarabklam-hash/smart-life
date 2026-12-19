@@ -31,6 +31,12 @@ export async function ProductScreen({ slug, locale, variant }: { slug: string; l
   // The structured data always carries the retail price, even when a trader is looking (SRS §2.7).
   const retail = product.variants.some((each) => each.price_type === "wholesale") ? await getProduct(slug, locale) : result;
   const fallback = links.category(product.category.slug);
+  // An approved trader below the wholesale threshold pays retail (contract: the cart's wholesale_hint),
+  // so the page shows each combination's retail price then: the server's public figures, never computed.
+  const retailPrices =
+    retail !== result && retail.status === "found"
+      ? Object.fromEntries(retail.product.variants.map((each) => [each.id, { price: each.price, price_syp: each.price_syp }]))
+      : null;
 
   return (
     <div data-page="product" className="max-lg:pb-8">
@@ -40,6 +46,7 @@ export async function ProductScreen({ slug, locale, variant }: { slug: string; l
         <ProductView
           product={product}
           initialVariantId={initialVariant(product, variant).id}
+          retailPrices={retailPrices}
           details={
             <ProductDetails
               locale={locale}

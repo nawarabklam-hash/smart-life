@@ -1,10 +1,10 @@
 "use client";
 
-import { CircleCheck, CircleX } from "lucide-react";
+import { CircleCheck, CircleX, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { DiscountBadge, OldPrice, SypAmount, Usd } from "@/components/product/Price";
-import type { OptionTypeView, ProductDetail, VariantView } from "@/lib/api/types";
+import type { Money, OptionTypeView, ProductDetail, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { imageKey, imagesFor, pickValue, valueName } from "../variants";
 import { BuyBox } from "./BuyBox";
@@ -18,7 +18,20 @@ import { ProductGallery } from "./ProductGallery";
  * the combination in the address (`?variant=`) without reloading. Phones: one column. Desktop: the
  * pictures at the start (55%), the info column at the end, sticky while the pictures scroll.
  */
-export function ProductView({ product, initialVariantId, details }: { product: ProductDetail; initialVariantId: number; details: ReactNode }) {
+/** Each combination's public retail price, by variant id: sent only when an approved trader is looking. */
+export type RetailPrices = Record<number, { price: Money; price_syp?: Syp }>;
+
+export function ProductView({
+  product,
+  initialVariantId,
+  retailPrices,
+  details,
+}: {
+  product: ProductDetail;
+  initialVariantId: number;
+  retailPrices: RetailPrices | null;
+  details: ReactNode;
+}) {
   const t = useTranslations("Product");
   const [variant, setVariant] = useState<VariantView>(() => product.variants.find((each) => each.id === initialVariantId) ?? product.variants[0]);
   const minQty = variant.price_type === "wholesale" ? (product.wholesale_min_qty ?? null) : null;
@@ -51,7 +64,7 @@ export function ProductView({ product, initialVariantId, details }: { product: P
         <h1 className="mt-0.5 text-base/6 font-bold lg:text-2xl/9">{product.name}</h1>
         {product.model_number ? <p className="mt-0.5 text-[11px] text-fg-muted lg:text-sm">{t("model", { model: product.model_number })}</p> : null}
 
-        <PriceBlock variant={variant} minQty={minQty} />
+        <PriceBlock variant={variant} minQty={minQty} qty={qty} retail={retailPrices?.[variant.id] ?? null} />
 
         <p className={cn("mt-3 flex items-center gap-1.5 text-sm font-bold", variant.is_available ? "text-success" : "text-danger")}>
           {variant.is_available ? <CircleCheck className="size-4.5" aria-hidden /> : <CircleX className="size-4.5" aria-hidden />}
@@ -64,7 +77,7 @@ export function ProductView({ product, initialVariantId, details }: { product: P
           </div>
         ) : null}
 
-        <BuyBox qty={qty} onQtyChange={setQty} available={variant.is_available} minQty={minQty} />
+        <BuyBox qty={qty} onQtyChange={setQty} available={variant.is_available} />
 
         <div className="mt-5 border-t border-border pt-4">{details}</div>
       </div>
@@ -74,19 +87,33 @@ export function ProductView({ product, initialVariantId, details }: { product: P
 
 /**
  * Retail: the price, the old one struck through and the "-10%" badge, then pounds. Wholesale
- * (approved trader, decided by the server's `price_type`): the price with a "Wholesale price" badge,
- * then pounds and the wholesale threshold. Never a struck price for wholesale (the server sends none).
+ * (approved trader, decided by the server's `price_type`): the price with a blue "Wholesale price"
+ * badge, pounds, then the condition "Wholesale price for 3 pieces and more". Never a struck price for
+ * wholesale (the server sends none). Below the threshold (owner's decision): the retail price with a
+ * grey "Retail price" badge and "Go up to 3 pieces for the wholesale price ($1,090)"; at the
+ * threshold everything comes back. Without the retail figures (they failed to load) the wholesale
+ * price stays, with the same "go up to" line.
  */
-function PriceBlock({ variant, minQty }: { variant: VariantView; minQty: number | null }) {
+function PriceBlock({ variant, minQty, qty, retail }: { variant: VariantView; minQty: number | null; qty: number; retail: RetailPrices[number] | null }) {
   const t = useTranslations("Product");
   const wholesale = variant.price_type === "wholesale";
+  const belowMin = wholesale && minQty !== null && qty < minQty;
+  const showRetail = belowMin && retail !== null;
+  const shown = showRetail ? retail : variant;
 
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Usd value={variant.price} className="text-[22px]/8 font-bold" />
+        <Usd value={shown.price} className="text-[22px]/8 font-bold" />
         {wholesale ? (
-          <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-bold text-primary-on-soft">{t("wholesale")}</span>
+          <span
+            className={cn(
+              "rounded-md px-2 py-0.5 text-xs font-bold",
+              showRetail ? "bg-surface-muted text-fg" : "bg-brand-soft text-primary-on-soft",
+            )}
+          >
+            {showRetail ? t("retail") : t("wholesale")}
+          </span>
         ) : (
           <>
             {variant.compare_at_price ? <OldPrice value={variant.compare_at_price} className="text-sm" /> : null}
@@ -94,15 +121,21 @@ function PriceBlock({ variant, minQty }: { variant: VariantView; minQty: number 
           </>
         )}
       </div>
-      <p className="mt-0.5 text-xs text-fg-muted">
-        <SypAmount value={variant.price_syp} />
-        {wholesale && minQty ? (
-          <>
-            {variant.price_syp ? <span aria-hidden> · </span> : null}
-            {t("wholesaleFrom", { count: minQty })}
-          </>
-        ) : null}
-      </p>
+      {shown.price_syp ? (
+        <p className="mt-0.5 text-xs text-fg-muted">
+          <SypAmount value={shown.price_syp} long />
+        </p>
+      ) : null}
+      {wholesale && minQty ? (
+        <p className="mt-2 flex items-start gap-1.5 text-[13px]/5 text-fg-muted" aria-live="polite">
+          <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <span>
+            {belowMin
+              ? t.rich("upToWholesale", { count: minQty, price: () => <Usd value={variant.price} /> })
+              : t("wholesaleFrom", { count: minQty })}
+          </span>
+        </p>
+      ) : null}
     </div>
   );
 }

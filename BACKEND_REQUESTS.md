@@ -38,3 +38,16 @@ category's products.
 
 **Where:** `src/features/categories/services.ts` (`getCategoryTree`), used by the header's category
 pills (`src/components/layout/CategoryChips.tsx`) and later the categories page.
+
+## 4. Demo product pictures answer 404
+
+**What:** the seeded products' images point at `/storage/demo/placeholder-{sm,md,lg}.webp`
+(for example `GET /products/iphone-15-pro`), and those URLs answer **404** in the local Docker setup:
+`storage/app/public/demo` does not exist and `public/storage` is not linked. Please ship the demo files
+with the seeder (or seed real uploads) and run `php artisan storage:link` in the container setup,
+so every image URL the API sends opens.
+
+**Why:** the store shows each product's pictures straight from these URLs. Today every product page
+and card shows the "no picture" placeholder, so the pictures cannot be tested.
+
+**Where:** `src/components/ui/ApiImage.tsx`, used by the product page gallery and the product cards.

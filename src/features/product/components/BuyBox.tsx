@@ -11,21 +11,18 @@ export const MAX_QTY = 999;
  * Quantity and "Add to cart" (owner's product spec). One element: on phones a bar fixed to the
  * bottom (in the bottom bar's place, above the iPhone home line), on desktop part of the info column.
  * Out of stock: both disabled, the button says so (SRS §7.2).
- * `minQty`: the approved trader's wholesale threshold on a wholesale price. It is where the counter
- * starts, not a floor: fewer pieces are allowed and are charged at the retail price, which the
- * hint under it says (contract: the cart's wholesale_hint).
+ * An approved trader's counter starts at the wholesale threshold, which is not a floor: fewer pieces
+ * are allowed at the retail price, which the price block above says (contract: wholesale_hint).
  * The button is wired to the cart in the cart pull request.
  */
 export function BuyBox({
   qty,
   onQtyChange,
   available,
-  minQty,
 }: {
   qty: number;
   onQtyChange: (qty: number) => void;
   available: boolean;
-  minQty: number | null;
 }) {
   const t = useTranslations("Product");
   const stepper =
@@ -68,9 +65,6 @@ export function BuyBox({
           {available ? t("addToCart") : t("unavailable")}
         </button>
       </div>
-      {available && minQty && qty < minQty ? (
-        <p className="mx-auto mt-2 max-w-lg text-xs text-fg-muted lg:max-w-none">{t("belowMin", { count: minQty })}</p>
-      ) : null}
     </section>
   );
 }
