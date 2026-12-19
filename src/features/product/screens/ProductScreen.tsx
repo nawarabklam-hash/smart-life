@@ -39,7 +39,7 @@ export async function ProductScreen({ slug, locale, variant }: { slug: string; l
       : null;
 
   return (
-    <div data-page="product" className="max-lg:pb-8">
+    <div data-page="product" className="max-lg:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
       <ProductTopBar fallbackHref={fallback} storeName={settings.store.name} />
       <Breadcrumb category={product.category} />
       <div className="mx-auto w-full max-w-7xl lg:px-6">

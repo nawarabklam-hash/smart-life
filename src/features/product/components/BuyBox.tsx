@@ -27,17 +27,17 @@ export function BuyBox({
 }) {
   const t = useTranslations("Product");
   const stepper =
-    "grid size-10.5 place-items-center rounded-full text-fg transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:text-fg-muted disabled:hover:bg-transparent";
+    "grid size-11 place-items-center rounded-full text-fg transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:text-fg-muted disabled:hover:bg-transparent";
 
   return (
     <section
       aria-label={t("buyBar")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:mt-6 lg:border-0 lg:p-0"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] lg:static lg:mt-6 lg:border-0 lg:p-0"
     >
       <div className="mx-auto flex max-w-lg items-center gap-3 lg:max-w-none">
         <div
           className={cn(
-            "flex h-10.5 shrink-0 items-center rounded-full border border-control-border",
+            "flex h-11 shrink-0 items-center rounded-full border border-control-border",
             !available && "border-transparent bg-border text-fg-muted",
           )}
         >
@@ -58,7 +58,7 @@ export function BuyBox({
         <button
           type="button"
           disabled={!available}
-          className="inline-flex h-10.5 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-border disabled:text-fg-muted"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-border disabled:text-fg-muted"
         >
           {available ? <ShoppingCart className="size-5" aria-hidden /> : null}
           {available ? t("addToCart") : t("unavailable")}
