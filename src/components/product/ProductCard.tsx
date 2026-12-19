@@ -8,9 +8,12 @@ import { cn } from "@/lib/utils";
 import { DiscountBadge, OldPrice, SypPrice } from "./Price";
 
 /**
- * A product in a list (similar products now, categories and search later): square picture, the
- * name on two lines at most, the price of its first variant (SRS §2.5), the discount for retail only
- * (the server sends it only then), and "out of stock" when nothing is left.
+ * A product in a list (owner's category spec): the whole card links to the product. Square
+ * picture on a light background, the brand (when the server sends one), the name on two lines at
+ * most, then the price of its first variant (SRS §2.5) in short pounds ("183,580 ل.س").
+ * - Retail: the struck old price and the "-X%" badge, only when the server sends them.
+ * - Approved trader (`price_type` wholesale): a small "Wholesale" badge, never a discount.
+ * - Out of stock: the card faded, a white "Out of stock" strip across the picture.
  * `withPrice={false}` (similar products, owner's decision): no price and no discount badge, so a
  * cached product page never shows another product's old price; the price is on that product's page.
  */
@@ -18,45 +21,62 @@ export function ProductCard({
   product,
   sizes,
   withPrice = true,
+  priority = false,
   className,
 }: {
   product: Card;
   sizes: string;
   withPrice?: boolean;
+  /** The first cards of a list load at once (they are the page's largest paint). */
+  priority?: boolean;
   className?: string;
 }) {
   const t = useTranslations("Product");
+  const wholesale = product.price_type === "wholesale";
+  const discount = withPrice && !wholesale && product.discount_pct ? product.discount_pct : null;
+
   return (
     <Link
       href={links.product(product.slug)}
       className={cn(
-        "group flex flex-col gap-2 rounded-media focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "group flex flex-col gap-1.5 rounded-media focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        !product.is_available && "opacity-55",
         className,
       )}
     >
-      <div className="relative aspect-square overflow-hidden rounded-media bg-surface-muted">
+      <div className="relative mb-1 aspect-square overflow-hidden rounded-media bg-surface-muted">
         {product.image ? (
           <ApiImage
             image={product.image}
             alt={product.name}
             sizes={sizes}
+            priority={priority}
             className="size-full object-contain transition-transform duration-300 group-hover:scale-103 motion-reduce:transition-none"
           />
         ) : (
           <div className="grid size-full place-items-center">
-            <Logo withText={false} title="" className="h-1/3 opacity-15" />
+            <Logo withText={false} title="" className="h-auto w-[30%] opacity-25" />
           </div>
         )}
-        {withPrice && product.discount_pct ? <DiscountBadge pct={product.discount_pct} className="absolute start-2 top-2" /> : null}
+        {discount ? <DiscountBadge pct={discount} className="absolute start-2 top-2" /> : null}
+        {product.is_available ? null : (
+          <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-surface py-1.5 text-center text-xs font-bold text-danger">
+            {t("unavailable")}
+          </p>
+        )}
       </div>
-      <h3 className="line-clamp-2 text-sm/5 font-medium">{product.name}</h3>
+      {product.brand ? <p className="truncate text-[11px] text-fg-muted">{product.brand.name}</p> : null}
+      <h3 className="line-clamp-2 text-[13px]/5 font-medium">{product.name}</h3>
       {withPrice ? (
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2">
-          <SypPrice value={product.price_syp} className="font-bold" />
-          {product.compare_at_price ? <OldPrice value={product.compare_at_price_syp} className="text-xs" /> : null}
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+          <SypPrice value={product.price_syp} short className="text-[15px] font-bold" />
+          {wholesale ? (
+            <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft">{t("wholesaleBadge")}</span>
+          ) : product.compare_at_price_syp ? (
+            <OldPrice value={product.compare_at_price_syp} short className="text-xs" />
+          ) : null}
         </div>
       ) : null}
-      {product.is_available ? null : <p className="text-xs font-semibold text-danger">{t("unavailable")}</p>}
     </Link>
   );
 }

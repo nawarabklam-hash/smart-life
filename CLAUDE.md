@@ -267,9 +267,9 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   "show both currencies"). The store shows `*_syp` with `SypPrice` (`components/product/Price.tsx`):
   "154,690 ليرة سورية" / "SYP 154,690". **No dollar and no exchange rate anywhere in the store**
   (pages, cart, checkout, emails to customers, structured data: `priceCurrency: "SYP"`). A null
-  `*_syp` (no exchange rate yet) shows "price not available", never a dollar amount. Price filters
-  are sent to the API in dollars: convert the pound bounds with `currency.exchange_rate`, as the
-  contract allows. The dollar and the exchange rate live in the admin panel only (`formatPrice()`).
+  `*_syp` (no exchange rate yet) shows "price not available", never a dollar amount.
+  **No price filter** on product lists (owner's decision, 2026-12-19): only stock, brand and options.
+  The dollar and the exchange rate live in the admin panel only (`formatPrice()`).
 - **Retail vs wholesale:** the server decides from the token. The UI shows what it receives
   (`price_type`, `compare_at_price` only for retail). Never decide prices from a role on the client.
 - **Variants, images, availability:** follow SRS §2.5 and §2.6 (pure helpers in `features/product`).

@@ -49,6 +49,8 @@
   --color-control-border: #dce2e7;
   /* The ring around a colour swatch, so white and pale colours keep their edge. */
   --color-swatch-border: #c9d2d9;
+  /* An empty checkbox's edge (owner's category spec). */
+  --color-checkbox-border: #9aa4ac;
   /* Every other row of a specifications table. */
   --color-surface-stripe: #f7f9fa;
 
@@ -88,6 +90,7 @@
   --color-success: #81c995;
   --color-control-border: #2a2e33;
   --color-swatch-border: #5a6068;
+  --color-checkbox-border: #5a6068;
   --color-surface-stripe: #1a1d21;
 }
 
@@ -141,6 +144,37 @@
 @media (width < 64rem) {
   body:has([data-page="product"]) [data-shell="phone"] {
     display: none;
+  }
+}
+
+/*
+ * Phones on a product list (owner's category spec): the "Filter / Sort" bar sticks right under the
+ * header, which is 158px tall (logo, search, category pills) and slides up to its 49px search row
+ * while the page scrolls down (HeaderFrame's data-hidden). The bar follows it.
+ */
+@media (width < 64rem) {
+  [data-listing-toolbar] {
+    top: 9.875rem;
+    transition: top 200ms ease-out;
+  }
+  body:has(header[data-hidden="true"]) [data-listing-toolbar] {
+    top: 3.0625rem;
+  }
+}
+/* Desktop: the filter row sticks under the 124px header, or its 72px top row once the category row hides. */
+@media (width >= 64rem) {
+  [data-listing-filterbar] {
+    top: 7.75rem;
+    transition: top 200ms ease-out;
+  }
+  body:has(header[data-hidden="true"]) [data-listing-filterbar] {
+    top: 4.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-listing-toolbar],
+  [data-listing-filterbar] {
+    transition: none;
   }
 }
 
