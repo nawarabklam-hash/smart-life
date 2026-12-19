@@ -17,6 +17,22 @@ function snapshot(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
+/**
+ * Puts the saved mode back on the page (the same rule as ThemeScript: the saved choice, else the
+ * device's setting). For when React draws the root again in the browser (switching language),
+ * which drops the class the server's script had set.
+ */
+export function applySavedTheme() {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    // Storage off: fall back to the device's setting.
+  }
+  const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", dark);
+}
+
 /** Switches the page's mode now and remembers the choice on this device. */
 export function setTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
