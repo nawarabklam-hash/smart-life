@@ -16,11 +16,18 @@ import { cn } from "@/lib/utils";
  * The first picture loads first, the rest lazily (three WebP sizes from the server, ApiImage).
  * The parent keys this by colour, so a new colour starts again at the first picture.
  */
-export function ProductGallery({ images, alts }: { images: ProductImage[]; alts: string[] }) {
+export function ProductGallery({ images: all, alts: allAlts }: { images: ProductImage[]; alts: string[] }) {
   const t = useTranslations("Product");
   const shell = useTranslations("Shell");
   const trackRef = useRef<HTMLUListElement>(null);
-  const index = useSlideIndex(trackRef);
+  // Pictures that failed to load leave the gallery (owner's decision): the thumbnails, the dots and
+  // the "1/8" count only show the ones that work. When none works, the faded logo box shows.
+  const [broken, setBroken] = useState<ReadonlySet<number>>(() => new Set());
+  const markBroken = (id: number) => setBroken((was) => (was.has(id) ? was : new Set(was).add(id)));
+  const working = all.flatMap((image, i) => (broken.has(image.id) ? [] : [{ image, alt: allAlts[i] }]));
+  const images = working.map((each) => each.image);
+  const alts = working.map((each) => each.alt);
+  const index = Math.min(useSlideIndex(trackRef, 0, images.length), Math.max(images.length - 1, 0));
   const [viewerAt, setViewerAt] = useState<number | null>(null);
 
   if (images.length === 0) {
@@ -54,7 +61,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
                   i === index ? "border-primary ring-1 ring-primary ring-inset" : "border-border hover:border-control-border",
                 )}
               >
-                <ApiImage image={image} alt="" sizes="64px" className="size-full object-contain" />
+                <ApiImage image={image} alt="" sizes="64px" onFail={() => markBroken(image.id)} className="size-full object-contain" />
               </button>
             </li>
           ))}
@@ -85,6 +92,7 @@ export function ProductGallery({ images, alts }: { images: ProductImage[]; alts:
                   alt={alts[i]}
                   sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 100vw"
                   priority={i === 0}
+                  onFail={() => markBroken(image.id)}
                   className="size-full object-contain"
                 />
               </button>
@@ -132,7 +140,7 @@ function Viewer({ images, alts, start }: { images: ProductImage[]; alts: string[
   const t = useTranslations("Product");
   const trackRef = useRef<HTMLUListElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
-  const index = useSlideIndex(trackRef, start);
+  const index = useSlideIndex(trackRef, start, images.length);
   const [zoomAt, setZoomAt] = useState<{ x: number; y: number } | null>(null);
 
   // Open on the picture that was tapped.
@@ -237,7 +245,7 @@ function showSlide(trackRef: RefObject<HTMLUListElement | null>, index: number, 
 }
 
 /** Which slide of a snap track is in view, from an IntersectionObserver on its slides. */
-function useSlideIndex(trackRef: RefObject<HTMLUListElement | null>, initial = 0): number {
+function useSlideIndex(trackRef: RefObject<HTMLUListElement | null>, initial: number, count: number): number {
   const [index, setIndex] = useState(initial);
   useEffect(() => {
     const track = trackRef.current;
@@ -252,6 +260,7 @@ function useSlideIndex(trackRef: RefObject<HTMLUListElement | null>, initial = 0
     );
     for (const slide of Array.from(track.children)) observer.observe(slide);
     return () => observer.disconnect();
-  }, [trackRef]);
+    // Observed again when slides leave (a broken picture), so the new ones are watched.
+  }, [trackRef, count]);
   return index;
 }

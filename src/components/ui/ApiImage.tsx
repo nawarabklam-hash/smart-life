@@ -17,15 +17,23 @@ export function ApiImage({
   alt,
   sizes,
   priority = false,
+  onFail,
   className,
 }: {
   image: Image;
   alt: string;
   sizes: string;
   priority?: boolean;
+  /** Told once when the picture cannot load, for a caller that hides it rather than show the placeholder. */
+  onFail?: () => void;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailedState] = useState(false);
+  const setFailed = () => {
+    if (failed) return;
+    setFailedState(true);
+    onFail?.();
+  };
 
   if (failed) {
     return (
@@ -47,11 +55,11 @@ export function ApiImage({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={setFailed}
       // A picture from the server's HTML can fail before React is ready, so onError never fires:
       // a finished image with no width is a broken one.
       ref={(img) => {
-        if (img?.complete && img.naturalWidth === 0) setFailed(true);
+        if (img?.complete && img.naturalWidth === 0) setFailed();
       }}
       className={className}
     />
