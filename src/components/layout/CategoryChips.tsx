@@ -31,12 +31,14 @@ function ChipList({ categories, pathname }: { categories: ReadonlyArray<Category
   const t = useTranslations("Shell");
   return (
     <nav aria-label={t("categoriesNav")}>
-      <ul className="flex gap-2 overflow-x-auto overscroll-x-contain px-4 py-2 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+      {/* The side space sits on the first and last pill, not on the scrolling list: Safari drops a
+          scroll container's end padding, and the last pill would touch the edge. */}
+      <ul className="flex gap-2 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {categories.map((category) => {
           const href = links.category(category.slug);
           const active = pathname === href || Boolean(pathname?.startsWith(`${href}/`));
           return (
-            <li key={category.id}>
+            <li key={category.id} className="shrink-0 first:ps-4 last:pe-4 lg:first:ps-0 lg:last:pe-0">
               <Chip href={href} active={active}>
                 {category.name}
               </Chip>

@@ -105,6 +105,9 @@
   }
   body {
     @apply bg-surface text-fg font-sans antialiased;
+    /* The page never scrolls sideways (owner): rows that scroll do it inside their own box.
+       `clip`, not `hidden`, so the sticky header and list bars keep working. */
+    overflow-x: clip;
   }
 }
 

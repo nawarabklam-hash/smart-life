@@ -23,9 +23,10 @@ export async function SubcategoryPills({ category, parent }: { category: Categor
 
   return (
     <nav aria-label={t("subcategories")} className="-mx-4 mt-3 lg:mx-0 lg:mt-1">
-      <ul className="flex gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+      {/* Side space on the first and last pill (Safari drops a scroll container's end padding). */}
+      <ul className="flex gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {pills.map((pill) => (
-          <li key={pill.id}>
+          <li key={pill.id} className="shrink-0 first:ps-4 last:pe-4 lg:first:ps-0 lg:last:pe-0">
             <Link
               href={pill.href}
               aria-current={pill.active ? "page" : undefined}
