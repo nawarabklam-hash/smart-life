@@ -1,4 +1,4 @@
-import type { OptionTypeView, ProductDetail, ProductImage, VariantView } from "@/lib/api/types";
+import type { OptionTypeView, ProductDetail, VariantView } from "@/lib/api/types";
 
 /*
  * Pure helpers for the product page: variants (SRS §2.5) and images (SRS §2.6).
@@ -57,34 +57,14 @@ export function pickValue(product: ProductDetail, current: VariantView, type: Op
   return product.variants.find((variant) => variant.is_available && variant.value_ids.includes(valueId)) ?? current;
 }
 
-/** Values that have their own pictures (a colour), across the product. */
-function valuesWithImages(images: ProductImage[]): Set<number> {
-  return new Set(images.map((image) => image.option_value_id).filter((id): id is number => id != null));
-}
-
 /**
- * The pictures for a variant (SRS §2.6): its colour's pictures first, then the general ones.
- * Pictures of the other colours are left out. A colour without pictures shows the general ones.
- * `coverFirst` (the page as it opens, before the customer picks an option, owner's decision): the
- * cover (the first picture in the panel's order) leads instead, when it shows with this variant
- * (general, or of its colour). A cover of another colour never leads.
+ * Every picture shows, in the panel's order, the cover first (owner's decision, replacing SRS §2.6's
+ * "only the chosen colour's pictures"). When the customer picks a combination the gallery moves to
+ * the first picture of one of its values (its colour); null when none of its values has a picture,
+ * and the gallery then stays where it is.
  */
-export function imagesFor(product: ProductDetail, variant: VariantView, coverFirst = false): ProductImage[] {
-  const own = product.images.filter((image) => image.option_value_id != null && variant.value_ids.includes(image.option_value_id));
-  const general = product.images.filter((image) => image.option_value_id == null);
-  const ordered = [...own, ...general];
-  const cover = product.images[0];
-  if (!coverFirst || !cover || !ordered.includes(cover)) return ordered;
-  return [cover, ...ordered.filter((image) => image !== cover)];
-}
-
-/**
- * Changes only when the pictured value changes (a new colour): the gallery is keyed by it, so it
- * goes back to the first picture then, and keeps its place when only the capacity changes.
- */
-export function imageKey(product: ProductDetail, variant: VariantView): string {
-  const pictured = valuesWithImages(product.images);
-  return variant.value_ids.filter((id) => pictured.has(id)).join("-") || "general";
+export function firstImageFor(product: ProductDetail, variant: VariantView): number | null {
+  return product.images.find((image) => image.option_value_id != null && variant.value_ids.includes(image.option_value_id))?.id ?? null;
 }
 
 /** The colour name for picture alt texts ("iPhone 15 Pro, Black"): the value a picture belongs to. */

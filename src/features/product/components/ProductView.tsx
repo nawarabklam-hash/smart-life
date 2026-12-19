@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { DiscountBadge, OldPrice, SypAmount, Usd } from "@/components/product/Price";
 import type { Money, OptionTypeView, ProductDetail, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { imageKey, imagesFor, pickValue, valueName } from "../variants";
+import { firstImageFor, pickValue, valueName } from "../variants";
 import { BuyBox } from "./BuyBox";
 import { OptionPicker } from "./OptionPicker";
 import { ProductGallery } from "./ProductGallery";
@@ -38,31 +38,29 @@ export function ProductView({
   const minQty = variant.price_type === "wholesale" ? (product.wholesale_min_qty ?? null) : null;
   const [qty, setQty] = useState(minQty ?? 1);
 
-  // Until the customer picks an option on this page the cover leads the pictures (owner's decision),
-  // also on a link or a reload that names a combination (`?variant=`).
-  const [picked, setPicked] = useState(false);
+  // The picture to bring into view: none as the page opens (the cover shows), then the picked colour's.
+  const [showImageId, setShowImageId] = useState<number | null>(null);
 
   const pick = (type: OptionTypeView, valueId: number) => {
     const next = pickValue(product, variant, type, valueId);
     if (next.id === variant.id) return;
     setVariant(next);
-    setPicked(true);
+    const image = firstImageFor(product, next);
+    if (image !== null) setShowImageId(image);
     // The address names the combination (shareable, SRS §2.7), replacing the entry so Back leaves the page.
     const url = new URL(window.location.href);
     url.searchParams.set("variant", String(next.id));
     window.history.replaceState(window.history.state, "", url);
   };
 
-  const images = imagesFor(product, variant, !picked);
-  // "iPhone 15 Pro, Black": the picture's own colour, or the chosen one for a general picture.
-  const chosenColour = product.option_types.find((type) => type.display === "swatch");
-  const chosenColourName = chosenColour ? valueName(product, chosenColour.values.find((value) => variant.value_ids.includes(value.id))?.id) : null;
-  const alts = images.map((image) => [product.name, valueName(product, image.option_value_id) ?? chosenColourName].filter(Boolean).join("، "));
+  const images = product.images;
+  // "iPhone 15 Pro، Black": a picture of a value names it; a general picture is the product alone.
+  const alts = images.map((image) => [product.name, valueName(product, image.option_value_id)].filter(Boolean).join("، "));
 
   return (
     <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-14">
       <div className="px-4 lg:sticky lg:top-35 lg:px-0">
-        <ProductGallery key={`${imageKey(product, variant)}-${picked}`} images={images} alts={alts} />
+        <ProductGallery images={images} alts={alts} showImageId={showImageId} />
       </div>
 
       <div className="mt-5 px-4 lg:sticky lg:top-35 lg:mt-0 lg:px-0">
