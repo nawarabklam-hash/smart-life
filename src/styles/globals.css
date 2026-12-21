@@ -55,6 +55,9 @@
   --color-swatch-border: #c9d2d9;
   /* An empty checkbox's edge (owner's category spec). */
   --color-checkbox-border: #9aa4ac;
+  /* A button that cannot be pressed yet (checkout "Place order"): grey, never the brand blue. */
+  --color-disabled: #e8ecef;
+  --color-on-disabled: #737272;
   /* Every other row of a specifications table. */
   --color-surface-stripe: #f7f9fa;
 
@@ -104,6 +107,8 @@
   --color-control-border: #2a2e33;
   --color-swatch-border: #5a6068;
   --color-checkbox-border: #5a6068;
+  --color-disabled: #2a2e33;
+  --color-on-disabled: #a3a3a3;
   --color-surface-stripe: #1a1d21;
   --color-warning-soft: #33260f;
   --color-on-warning-soft: #ffcc80;

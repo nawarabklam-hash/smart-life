@@ -104,7 +104,15 @@ export function OrderSummary({
             disabled={submit.sending || submit.blocked}
             // Looks off until every required part is filled, yet a tap still shows what is missing.
             aria-disabled={submit.incomplete || undefined}
-            className={buttonStyles({ className: cn("h-12 w-full text-base font-bold", submit.incomplete && "opacity-50") })}
+            // Off (owner, 2026-12-21): grey with muted text, never blue. While sending it stays blue with the spinner.
+            className={buttonStyles({
+              className: cn(
+                "h-12 w-full text-base font-bold",
+                (submit.incomplete || (submit.blocked && !submit.sending)) &&
+                  "cursor-not-allowed bg-disabled text-on-disabled hover:bg-disabled disabled:pointer-events-auto disabled:opacity-100",
+                submit.sending && "disabled:opacity-100",
+              ),
+            })}
           >
             {submit.sending ? <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
             <SubmitLabel sending={submit.sending} total={quote?.total_syp} />

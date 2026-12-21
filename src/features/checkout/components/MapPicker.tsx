@@ -116,7 +116,8 @@ export default function MapPicker({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="relative isolate h-55 overflow-hidden rounded-xl border border-border" dir="ltr">
-        <div ref={box} aria-label={labels.map} aria-describedby={describedBy} className="size-full" />
+        {/* Dark mode: the tiles only, a little dimmer (owner, 2026-12-21); the pin and buttons stay as they are. */}
+        <div ref={box} aria-label={labels.map} aria-describedby={describedBy} className="size-full dark:[&_.leaflet-tile-pane]:brightness-85" />
         {/* The pin's tip sits on the map's centre. */}
         <div className="pointer-events-none absolute inset-0 z-1000 grid place-items-center" aria-hidden>
           <MapPin className="size-9 -translate-y-1/2 fill-primary text-on-primary drop-shadow-md" strokeWidth={1.75} />

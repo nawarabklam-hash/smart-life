@@ -34,7 +34,12 @@ export function ChoiceCard({
           radio.disabled ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
-        <input type="radio" className="mt-0.5 size-5 shrink-0 accent-primary focus-visible:outline-none" {...radio} />
+        {/* Our own circle (owner, 2026-12-21): an empty ring, then a blue ring with a dot when chosen. */}
+        <input
+          type="radio"
+          className="mt-0.5 size-5 shrink-0 appearance-none rounded-full border-[1.5px] border-checkbox-border bg-transparent checked:border-primary checked:bg-primary checked:shadow-[inset_0_0_0_3px_var(--color-surface)] focus-visible:outline-none"
+          {...radio}
+        />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">{title}</span>
           {description ? <span className="mt-0.5 block text-[13px]/5 text-fg-muted">{description}</span> : null}
