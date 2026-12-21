@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useFormState, useWatch, type UseFormReturn } from "react-hook-form";
 import { SypPrice } from "@/components/product/Price";
 import { ApiImage } from "@/components/ui/ApiImage";
+import { FullscreenDialog } from "@/components/ui/FullscreenDialog";
 import { Notice } from "@/components/ui/Notice";
 import type { PaymentInfo, PaymentMethod, Syp } from "@/lib/api/types";
 import { compressImage } from "@/lib/image-compress";
@@ -187,10 +188,14 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** The dashed upload area; once a photo is picked, its thumbnail with "Change" and "Remove". */
+/**
+ * The dashed upload area; once a photo is picked, its thumbnail (56px, owner's spec) with "Change"
+ * and "Remove". A press on the thumbnail shows the photo full screen.
+ */
 function ReceiptPicker({ receipt, message }: { receipt: Receipt; message?: string }) {
   const t = useTranslations("Checkout.payment");
   const input = useRef<HTMLInputElement>(null);
+  const [viewing, setViewing] = useState(false);
   const messageId = "checkout-receipt-message";
 
   const onChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -213,9 +218,22 @@ function ReceiptPicker({ receipt, message }: { receipt: Receipt; message?: strin
       />
       {receipt.preview ? (
         <div className="flex items-center gap-3 rounded-xl border border-border p-2.5">
-          {/* A local object URL of the customer's own photo: next/image cannot load it. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={receipt.preview} alt={t("preview")} className="size-16 shrink-0 rounded-lg object-cover" />
+          <button
+            type="button"
+            onClick={() => setViewing(true)}
+            aria-label={t("open")}
+            className="size-14 shrink-0 overflow-hidden rounded-lg border border-control-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {/* A local object URL of the customer's own photo: next/image cannot load it. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={receipt.preview} alt="" className="size-full object-cover" />
+          </button>
+          <FullscreenDialog open={viewing} onOpenChange={setViewing} title={t("preview")} closeLabel={t("close")}>
+            <div className="grid min-h-0 flex-1 place-items-center p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={receipt.preview} alt={t("preview")} className="max-h-full max-w-full object-contain" />
+            </div>
+          </FullscreenDialog>
           <span className="min-w-0 flex-1 text-sm font-semibold">{t("receipt")}</span>
           <button
             type="button"

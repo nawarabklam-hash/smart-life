@@ -78,7 +78,7 @@ async function PendingTrader() {
 /** While the session and the page's data load: the parts and the summary as shapes. */
 function CheckoutSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="lg:grid lg:grid-cols-[minmax(0,42.5rem)_21.25rem] lg:justify-between lg:gap-10">
+    <div role="status" aria-label={label} className="lg:grid lg:grid-cols-[minmax(0,1fr)_21.25rem] lg:gap-x-8">
       <div className="flex flex-col gap-4">
         {[0, 1, 2].map((index) => (
           <div key={index} className="h-44 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />

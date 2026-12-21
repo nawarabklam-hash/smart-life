@@ -62,7 +62,13 @@ export function OrderSummary({
             <SypPrice value={quote ? quote.subtotal_syp : cartSubtotal} short className="whitespace-nowrap" />
           </Row>
           <Row label={governorate ? t("delivery", { governorate }) : t("deliveryPlain")}>
-            {quote ? <DeliveryFee quote={quote} /> : <span className="text-fg-muted">—</span>}
+            {quote ? (
+              <DeliveryFee quote={quote} />
+            ) : state.kind === "needAddress" ? (
+              <span className="text-[13px] text-fg-muted">{t("chooseGovernorate")}</span>
+            ) : (
+              <span className="text-fg-muted">—</span>
+            )}
           </Row>
           {quote && Number(quote.discount_total) > 0 ? (
             <Row label={t("discount")}>
@@ -139,7 +145,8 @@ function DeliveryFee({ quote }: { quote: Quote }) {
 /** Under the total: the delivery days, or what is still needed, or why there is no total. */
 function SummaryNote({ state }: { state: SummaryState }) {
   const t = useTranslations("Checkout.summary");
-  if (state.kind === "needAddress") return <p className="mt-3 text-[13px] text-fg-muted">{t("chooseAddress")}</p>;
+  // No governorate yet: the delivery row already says so.
+  if (state.kind === "needAddress") return null;
   if (state.kind === "needPayment") return <p className="mt-3 text-[13px] text-fg-muted">{t("choosePayment")}</p>;
   if (state.kind === "loading") {
     return (
