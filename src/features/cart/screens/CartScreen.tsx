@@ -17,7 +17,7 @@ import { useCart, useCartActions } from "../hooks";
  * /cart (TD §8.1, owner's cart spec). Client side: the cart lives in the browser (a guest) or is
  * read through the BFF (signed in). Phones: its own top bar (Back, "Cart (3)") and a fixed bottom
  * bar with "Checkout · total" in place of the store's (globals.css, data-page="cart"). Desktop: the
- * lines, then a sticky summary column of 320px.
+ * lines in one card, then a sticky summary card of 320px; both cards start at the same top.
  */
 export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[] }) {
   const t = useTranslations("Cart");
@@ -47,7 +47,7 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
         ) : (
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
             <section aria-label={t("lines")}>
-              <ul>
+              <ul className="lg:rounded-2xl lg:bg-surface-card lg:px-5 lg:py-4">
                 {cart.lines.map((line) => (
                   <CartLineItem key={line.variant_id} line={line} mode={view.mode} setQty={actions.setQty} remove={actions.remove} />
                 ))}
@@ -132,7 +132,7 @@ function Summary({ cart, mode, updating, paymentMethods }: { cart: Cart; mode: C
   return (
     <aside
       aria-label={t("summary")}
-      className="mt-6 lg:sticky lg:top-35 lg:mt-0 lg:rounded-2xl lg:bg-surface-muted lg:p-5"
+      className="mt-6 lg:sticky lg:top-35 lg:mt-0 lg:rounded-2xl lg:bg-surface-card lg:p-5"
     >
       <h2 className="mb-3 text-base font-bold max-lg:sr-only">{t("summary")}</h2>
       <div className={cn("flex items-baseline justify-between gap-3 transition-opacity", updating && "opacity-60")} aria-busy={updating}>
@@ -189,20 +189,20 @@ function EmptyCart() {
 function CartSkeleton() {
   const t = useTranslations("Cart");
   return (
-    <div role="status" aria-label={t("loading")} className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
-      <ul>
+    <div role="status" aria-label={t("loading")} className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
+      <ul className="lg:rounded-2xl lg:bg-surface-card lg:px-5 lg:py-4">
         {[0, 1, 2].map((index) => (
-          <li key={index} className="flex gap-3 border-b border-border py-4 last:border-b-0">
-            <div className="size-17 shrink-0 animate-pulse rounded-card bg-surface-muted motion-reduce:animate-none lg:size-20" />
+          <li key={index} className="flex gap-3 border-b border-border py-4 last:border-b-0 lg:first:pt-0 lg:last:pb-0">
+            <div className="size-17 shrink-0 animate-pulse rounded-card bg-surface-muted lg:bg-border motion-reduce:animate-none lg:size-20" />
             <div className="flex-1 space-y-2 pt-1">
-              <div className="h-3.5 w-3/4 animate-pulse rounded bg-surface-muted motion-reduce:animate-none" />
-              <div className="h-3 w-1/3 animate-pulse rounded bg-surface-muted motion-reduce:animate-none" />
-              <div className="mt-3 h-8 w-24 animate-pulse rounded-full bg-surface-muted motion-reduce:animate-none" />
+              <div className="h-3.5 w-3/4 animate-pulse rounded bg-surface-muted lg:bg-border motion-reduce:animate-none" />
+              <div className="h-3 w-1/3 animate-pulse rounded bg-surface-muted lg:bg-border motion-reduce:animate-none" />
+              <div className="mt-3 h-8 w-24 animate-pulse rounded-full bg-surface-muted lg:bg-border motion-reduce:animate-none" />
             </div>
           </li>
         ))}
       </ul>
-      <div className="mt-6 h-40 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none max-lg:hidden lg:mt-0" />
+      <div className="mt-6 h-40 animate-pulse rounded-2xl bg-surface-card motion-reduce:animate-none max-lg:hidden lg:mt-0" />
     </div>
   );
 }

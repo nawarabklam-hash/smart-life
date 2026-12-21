@@ -22,7 +22,8 @@ function isGone(line: CartLine) {
 /**
  * One cart line (owner's cart spec).
  * Phones: picture 68px | name, option, then counter and price; the bin at the top end.
- * Desktop: picture 80px | name, option and "Remove" | counter | price.
+ * Desktop (owner, 2026-12-21): picture 80px | name, option and "Remove" (takes the rest) | counter,
+ * then 24px, then the price in a fixed 130px, so every counter and price line up in one column.
  * The notes the server asks for sit under the line: wholesale hint (with "+X"), price changed,
  * not enough stock.
  */
@@ -46,10 +47,10 @@ export function CartLineItem({
   const needed = line.wholesale_hint?.qty_needed ?? 0;
 
   return (
-    <li className="border-b border-border py-4 last:border-b-0">
+    <li className="border-b border-border py-4 last:border-b-0 lg:first:pt-0 lg:last:pb-0">
       <div
         className={cn(
-          "grid grid-cols-[4.25rem_minmax(0,1fr)_auto] gap-x-3 lg:grid-cols-[5rem_minmax(0,1fr)_auto_10rem] lg:items-center lg:gap-x-5",
+          "grid grid-cols-[4.25rem_minmax(0,1fr)_auto] gap-x-3 lg:grid-cols-[5rem_minmax(0,1fr)_auto_8.125rem] lg:items-center lg:gap-x-5",
           gone && "opacity-60",
         )}
       >
@@ -112,7 +113,7 @@ export function CartLineItem({
           )}
         </div>
 
-        <div className="col-start-3 row-start-2 mt-2 self-end text-end lg:col-start-4 lg:row-start-1 lg:mt-0 lg:self-center">
+        <div className="col-start-3 row-start-2 mt-2 self-end text-end lg:col-start-4 lg:row-start-1 lg:ms-1 lg:mt-0 lg:self-center">
           <LinePrice line={line} />
         </div>
       </div>
@@ -147,19 +148,26 @@ export function CartLineItem({
 }
 
 /**
- * The line's price in short pounds: its total in bold, then "X each" for more than one piece and
+ * The line's price in short pounds: its total in bold (with the "Wholesale" badge from `price_type`,
+ * as on the cards), then "X each" for more than one piece and
  * the struck old price (retail only, when the server sends one). A line that cannot be bought shows
  * why instead, in red.
  */
 function LinePrice({ line }: { line: CartLine }) {
   const t = useTranslations("Cart");
+  const tp = useTranslations("Product");
   if (isGone(line)) {
     return <p className="text-sm font-bold text-danger">{line.status === "removed" ? t("removed") : t("unavailable")}</p>;
   }
   const total = line.line_total_syp ?? null;
   return (
     <div className="space-y-0.5">
-      <SypPrice value={total ?? line.unit_price_syp} short className="block text-sm font-bold whitespace-nowrap" />
+      <div className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5">
+        <SypPrice value={total ?? line.unit_price_syp} short className="text-sm font-bold whitespace-nowrap" />
+        {line.price_type === "wholesale" ? (
+          <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft">{tp("wholesaleBadge")}</span>
+        ) : null}
+      </div>
       {line.qty > 1 && total ? (
         <p className="text-[11px] whitespace-nowrap text-fg-muted">
           {t.rich("perUnit", { price: () => <SypPrice value={line.unit_price_syp} short /> })}
