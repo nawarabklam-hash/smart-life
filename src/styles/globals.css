@@ -32,6 +32,8 @@
   --color-surface-muted: #f3f6f8;
   /* Cart cards (lines and summary, owner 2026-12-21): a touch lighter than surface-muted so fg-muted keeps AA (4.5:1). */
   --color-surface-card: #f6f9fb;
+  /* Behind a QR code (Sham Cash): white in both themes, or phones cannot scan it. */
+  --color-surface-qr: #ffffff;
   /* A white control under the mouse, faintly blue (desktop account button). */
   --color-surface-hover: #f3f9fd;
   --color-border: #e8ecef;
@@ -157,12 +159,12 @@
 }
 
 /*
- * Phones on the product page (owner's product spec) and the cart (owner's cart spec): the page
+ * Phones on the product page (owner's product spec), the cart and the checkout (owner's cart spec): the page
  * brings its own top bar and its own bottom bar takes the bottom bar's place, so the shell's phone
  * parts step aside. Pure CSS, so the server's first paint is already right.
  */
 @media (width < 64rem) {
-  body:has([data-page="product"], [data-page="cart"]) [data-shell="phone"] {
+  body:has([data-page="product"], [data-page="cart"], [data-page="checkout"]) [data-shell="phone"] {
     display: none;
   }
 }

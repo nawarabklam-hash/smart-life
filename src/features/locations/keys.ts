@@ -1,4 +1,4 @@
-/** Query keys of the account feature. */
-export const accountKeys = {
+/** Query keys of the locations data (store). */
+export const locationKeys = {
   districts: (locale: string, governorateId: number | undefined) => ["districts", locale, governorateId] as const,
 };

@@ -5,7 +5,7 @@ import { useState, type ChangeEvent } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { compressImage } from "@/lib/image-compress";
-import { useDistricts } from "../hooks";
+import { useDistricts } from "@/features/locations/hooks";
 import { OTHER_DISTRICT, type ShopValues } from "../schemas";
 import { useFieldError } from "./use-field-error";
 
