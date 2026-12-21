@@ -11,6 +11,7 @@ Each item: what, why, and where the web app uses it. The web app does not work a
 | 2 | Store token: the contract says "no expiry", SEC1 says 30 days | Contract |
 | 3 | A new exchange rate between the quote and the order must return `PRICE_CHANGED` | Store (checkout) |
 | 4 | Email settings on the server (`MAIL_RENDER_URL`, `MAIL_RENDER_SECRET`, `ADMIN_URL`) | Server (before launch) |
+| 5 | Product pictures on each order in `GET /orders` | Store (my orders) |
 
 ## 1. Cart line: the old price in Syrian pounds
 
@@ -74,3 +75,20 @@ and staff), staff invites, order and trader emails. The admin links in emails (p
 invites) are built from `ADMIN_URL`, so they must point at `/admin` in the store.
 
 **Where:** every email the backend sends. Once set, we test all emails together.
+
+## 5. My orders: product pictures on each order
+
+**What:** add two fields to `OrderSummary` (the items of `GET /orders`):
+
+- `thumbnails`: the pictures of the order's first 3 items, in the order's own item order, each an
+  `Image` as in `OrderItem.image` (an item without a picture is left out). An empty array when none
+  of them has one.
+- `line_count`: how many lines (products) the order has, so the card can show "+2" after the 3
+  pictures. (`item_count` counts pieces, not lines, so it cannot be used for this.)
+
+**Why:** the owner's design for "My orders" shows, on each order card, small pictures of the first
+3 products and "+X" for the rest. Today `OrderSummary` has no pictures, and calling
+`GET /orders/{number}` for every card would be one extra request per order, which we do not do.
+
+**Where:** the "My orders" page (`/account/orders`), built now without the pictures (the payment
+method sits in their place). When this lands, we add the pictures; nothing else changes.

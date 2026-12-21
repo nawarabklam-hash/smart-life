@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogIn, LogOut, Store, User, UserPlus, UserRound } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Package, Store, User, UserPlus, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useSearchParams } from "next/navigation";
@@ -86,6 +86,10 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
     >
       <AccountDetails user={user} />
       <MenuSeparator />
+      <MenuLinkItem href={links.accountOrders()}>
+        <Package className="size-5 text-fg-muted" aria-hidden />
+        {t("orders")}
+      </MenuLinkItem>
       <MenuLinkItem href={links.accountProfile(back)}>
         <UserRound className="size-5 text-fg-muted" aria-hidden />
         {t("profile")}

@@ -53,10 +53,6 @@ export function insideSyria(point: MapPoint): boolean {
   return point.lat >= SYRIA_BOUNDS.latMin && point.lat <= SYRIA_BOUNDS.latMax && point.lng >= SYRIA_BOUNDS.lngMin && point.lng <= SYRIA_BOUNDS.lngMax;
 }
 
-/** The receipt photo: JPG, PNG or WebP, up to 5 MB (contract PlaceOrderRequest.receipt). */
-export const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp"];
-export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
-
 /** The multipart body of POST /orders. Booleans go as "1", which Laravel's boolean rule accepts. */
 export function orderFormData({
   values,

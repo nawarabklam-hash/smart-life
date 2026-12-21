@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useForm, useFormState, useWatch, type FieldPath } from "react-hook-form";
 import { TextField } from "@/components/ui/Field";
 import { toast } from "@/components/ui/Toast";
+import { useReceipt } from "@/hooks/use-receipt";
 import { cartKeys } from "@/features/cart/keys";
 import { useCart } from "@/features/cart/hooks";
 import { useRouter } from "@/i18n/navigation";
@@ -19,7 +20,7 @@ import { checkoutSchema, insideSyria, NEW_ADDRESS, orderFormData, type CheckoutV
 import { AddressSection } from "./AddressSection";
 import { ExtrasSection } from "./ExtrasSection";
 import { OrderSummary, type SummaryState } from "./OrderSummary";
-import { PaymentSection, useReceipt } from "./PaymentSection";
+import { PaymentSection } from "./PaymentSection";
 import { Section } from "./Section";
 import { useCheckoutError } from "./use-checkout-error";
 

@@ -68,6 +68,8 @@
   --color-on-danger-soft: #c62828;
   --color-success-soft: #e8f5ec;
   --color-on-success-soft: #1e7b34;
+  /* The border of an order card that needs the customer (a rejected receipt; owner's orders spec). */
+  --color-danger-border: #f5c2c2;
 
   --radius-card: 0.75rem;
   /* Product pictures (owner's product spec). */
@@ -116,6 +118,7 @@
   --color-on-danger-soft: #f28b82;
   --color-success-soft: #16301e;
   --color-on-success-soft: #81c995;
+  --color-danger-border: #5a2a2a;
 }
 
 /* The body font comes from next/font (lib/fonts.ts) as --font-body. */
@@ -170,6 +173,10 @@
  */
 @media (width < 64rem) {
   body:has([data-page="product"], [data-page="cart"], [data-page="checkout"]) [data-shell="phone"] {
+    display: none;
+  }
+  /* My orders and an order (owner's orders spec): their own top bar, the bottom bar stays. */
+  body:has([data-page="orders"]) header[data-shell="phone"] {
     display: none;
   }
 }
