@@ -72,7 +72,11 @@ function orderSummary(order: EmailOrder, locale: Locale, t: Translator, options:
   const delivery = order.delivery
     ? [order.delivery.governorate_name, order.delivery.district_name, order.delivery.address_line].filter(Boolean).join(locale === "ar" ? "، " : ", ")
     : "";
-  const discounted = Boolean(order.discount_total && Number(order.discount_total) > 0);
+  const discounted = Boolean(order.discount_total_syp && Number(order.discount_total_syp) > 0);
+  // Pounds only (REQ16): shown as sent; an old order without an exchange rate has none.
+  const pounds = (value: string | null | undefined) => amount(value ?? t("order.priceUnavailable"));
+  const deliveryFee =
+    order.delivery_fee_syp == null ? t("order.deliveryByPhone") : Number(order.delivery_fee_syp) === 0 ? t("order.deliveryFree") : pounds(order.delivery_fee_syp_display);
 
   const items = options.full
     ? html`<p style="margin:20px 0 8px;font-size:15px;font-weight:700;color:${color.fg}">${t("order.items")}</p>
@@ -83,7 +87,7 @@ ${order.items.map(
 ${item.name}${item.variant ? html`<br><span style="color:${color.muted}">${item.variant}</span>` : ""}
 <br><span style="color:${color.muted}">${t("order.qty", { qty: item.qty })}</span>
 </td>
-<td style="padding:8px 0;border-top:1px solid ${color.border};font-size:15px;line-height:22px;text-align:${endSide(locale)};vertical-align:top">${amount(item.line_total_display)}</td>
+<td style="padding:8px 0;border-top:1px solid ${color.border};font-size:15px;line-height:22px;text-align:${endSide(locale)};vertical-align:top">${pounds(item.line_total_syp_display)}</td>
 </tr>`,
 )}
 </table>`
@@ -96,10 +100,10 @@ ${order.type === "wholesale" ? row(t("order.wholesale"), "✓", locale) : ""}
 </table>
 ${items}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 0;border-top:1px solid ${color.border}">
-${options.full ? row(t("order.subtotal"), amount(order.subtotal_display), locale) : ""}
-${options.full && discounted ? row(order.coupon_code ? t("order.coupon", { code: order.coupon_code }) : t("order.discount"), amount(`- ${order.discount_total_display ?? ""}`), locale) : ""}
-${row(t("order.total"), amount(order.total_display), locale, { strong: true })}
-${order.total_syp_display ? row(t("order.totalSyp"), amount(order.total_syp_display), locale) : ""}
+${options.full ? row(t("order.subtotal"), pounds(order.subtotal_syp_display), locale) : ""}
+${options.full && discounted ? row(order.coupon_code ? t("order.coupon", { code: order.coupon_code }) : t("order.discount"), amount(`- ${order.discount_total_syp_display ?? ""}`), locale) : ""}
+${options.full ? row(t("order.deliveryFee"), deliveryFee, locale) : ""}
+${row(t("order.total"), pounds(order.total_syp_display), locale, { strong: true })}
 ${method ? row(t("order.payment"), method, locale) : ""}
 ${options.full && delivery ? row(t("order.delivery"), delivery, locale) : ""}
 </table>`;

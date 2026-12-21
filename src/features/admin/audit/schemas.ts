@@ -8,8 +8,8 @@ export type AuditType = AuditLog["type"];
 export const AUDIT_PER_PAGE = 50;
 export const AUDIT_PAGES_PER_LOAD = 1;
 
-/** The `kind` filter (REQ13 25): the server's grouping of actions. */
-export const auditKinds = ["create", "update", "status", "remove"] as const;
+/** The `kind` filter (REQ13 25): the server's grouping of actions; `access` = a refused page (REQ14 1). */
+export const auditKinds = ["create", "update", "status", "remove", "access"] as const;
 export type AuditKindFilter = (typeof auditKinds)[number];
 
 /** The `type` filter's values, in the order of the screen's menu (contract, T28). */

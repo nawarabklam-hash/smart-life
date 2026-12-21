@@ -1,13 +1,18 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Check, FileQuestion, FileSearch, Lock, Search, type LucideIcon } from "lucide-react";
 import { tones } from "@/components/admin/tones";
 import { Button, buttonVariants } from "@/components/admin/ui/button";
+import { clientGet } from "@/lib/api/client";
+import { isApiError, type ApiError } from "@/lib/api/errors";
+import { damascusDayOf, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { auditHref } from "../audit/schemas";
 import { navItemFor, type NavItem, type Section } from "../nav";
 import { entities, entityIdFrom, type EntityKey } from "./error-states";
 import { OPEN_SEARCH_EVENT } from "./search-event";
@@ -17,7 +22,7 @@ export type QuickLink = { key: NavItem["key"]; href: string; section: Section };
 
 type Props =
   | { variant: "not-found"; links: QuickLink[] }
-  | { variant: "entity-not-found"; entity: EntityKey }
+  | { variant: "entity-not-found"; entity: EntityKey; canAudit?: boolean }
   | { variant: "forbidden"; allowed: string[] };
 
 const icons: Record<Props["variant"], LucideIcon> = { "not-found": FileQuestion, "entity-not-found": FileSearch, forbidden: Lock };
@@ -49,6 +54,9 @@ export function AdminErrorState(props: Props) {
       : t(`entity.${props.entity}.titleNoId`);
     text = t(`entity.${props.entity}.text`);
     primary = { href: entity.list, label: t(`entity.${props.entity}.list`) };
+    if (entity.api && id && /^[1-9]\d{0,9}$/.test(id)) {
+      extra = <DeletedNote api={`${entity.api}/${id}`} canAudit={props.canAudit ?? false} />;
+    }
   } else if (props.variant === "forbidden") {
     const item = navItemFor(pathname);
     title = t("forbidden.title");
@@ -147,5 +155,49 @@ function BackButton({ label }: { label: string }) {
     <Button type="button" variant="outline" className="h-11 rounded-lg px-5" onClick={() => router.back()}>
       {label}
     </Button>
+  );
+}
+
+/**
+ * "Deleted on … by …" (REQ14 2): the item's own endpoint answers 404 with when and by whom. Asked
+ * from here because the not-found page is drawn before the page that hit the 404 finishes. Nothing
+ * for an item that never existed. The audit link (that day's removals by that person) only for an
+ * account that can read the log.
+ */
+function DeletedNote({ api, canAudit }: { api: string; canAudit: boolean }) {
+  const t = useTranslations("AdminError");
+  const query = useQuery({
+    queryKey: ["admin", "deleted", api],
+    retry: false,
+    staleTime: Infinity,
+    queryFn: async (): Promise<{ at: string; by: { id?: number | null; name?: string | null } | null } | null> => {
+      try {
+        await clientGet({ bff: "/api/admin", path: api });
+        return null;
+      } catch (error) {
+        const at = isApiError(error) && error.status === 404 ? error.details.deleted_at : undefined;
+        if (typeof at !== "string") return null;
+        return { at, by: (error as ApiError).details.deleted_by as { id?: number | null; name?: string | null } | null };
+      }
+    },
+  });
+  const deleted = query.data;
+  if (!deleted) return null;
+  const day = damascusDayOf(deleted.at);
+  const audit = canAudit ? auditHref({ kind: "remove", actor: deleted.by?.id ?? undefined, period: "custom", from: day, to: day }) : null;
+  const date = formatDateTime(deleted.at);
+
+  return (
+    <p className="mt-3 w-full rounded-lg bg-row-hover px-4 py-3 text-[0.8125rem]/6">
+      {deleted.by?.name ? t("deleted.by", { date, name: deleted.by.name }) : t("deleted.system", { date })}
+      {audit ? (
+        <>
+          {" "}
+          <Link href={audit} className="font-semibold text-primary hover:underline">
+            {t("deleted.audit")}
+          </Link>
+        </>
+      ) : null}
+    </p>
   );
 }

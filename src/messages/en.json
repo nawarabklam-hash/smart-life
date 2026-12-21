@@ -24,7 +24,6 @@
       "discount": "Discount",
       "coupon": "Coupon {code}",
       "total": "Total",
-      "totalSyp": "In Syrian pounds",
       "payment": "Payment",
       "delivery": "Delivery to",
       "wholesale": "Wholesale order",
@@ -33,7 +32,11 @@
         "shamcash": "Sham Cash"
       },
       "view": "View order",
-      "reason": "Reason: {reason}"
+      "reason": "Reason: {reason}",
+      "deliveryFee": "Delivery",
+      "deliveryByPhone": "Agreed by phone",
+      "deliveryFree": "Free",
+      "priceUnavailable": "Not available"
     },
     "events": {
       "order_placed": {
