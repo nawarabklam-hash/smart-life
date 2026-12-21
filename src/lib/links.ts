@@ -9,6 +9,8 @@ export const links = {
   /** `variant`: open on that combination (a barcode match, a shared link). Canonical URLs leave it out. */
   product: (slug: string, variant?: number) => `/p/${encodeURIComponent(slug)}${variant ? `?variant=${variant}` : ""}`,
   search: () => "/search",
+  cart: () => "/cart",
+  checkout: () => "/checkout",
   page: (key: string) => `/pages/${key}`,
   login: (next?: string) => withNext("/auth/login", next),
   register: (next?: string) => withNext("/auth/register", next),

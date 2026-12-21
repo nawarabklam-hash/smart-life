@@ -3,8 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ToastProvider } from "@/components/ui/Toast";
 
-/** Client providers for the store: client data (TanStack Query, TD 05) and the text direction for Base UI popups. */
+/** Client providers for the store: client data (TanStack Query, TD 05), the text direction for Base UI popups, and short messages (toasts). */
 export function Providers({ direction, children }: { direction: "rtl" | "ltr"; children: ReactNode }) {
   // One QueryClient per browser tab, created once (never shared between users on the server).
   const [queryClient] = useState(
@@ -16,7 +17,9 @@ export function Providers({ direction, children }: { direction: "rtl" | "ltr"; c
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DirectionProvider direction={direction}>{children}</DirectionProvider>
+      <DirectionProvider direction={direction}>
+        <ToastProvider>{children}</ToastProvider>
+      </DirectionProvider>
     </QueryClientProvider>
   );
 }

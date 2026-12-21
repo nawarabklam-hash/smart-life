@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeScript } from "@/components/layout/ThemeScript";
+import { CartSession } from "@/features/cart/components/CartSession";
 import { directionOf, routing } from "@/i18n/routing";
 import { Providers } from "@/app/providers";
 import { env } from "@/lib/env";
@@ -60,6 +61,10 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
             </ViewTransition>
             <SiteFooter locale={locale} />
             <MobileNav locale={locale} />
+            {/* Per request (the session cookie): which cart this browser uses, and the merge after sign-in. */}
+            <Suspense fallback={null}>
+              <CartSession />
+            </Suspense>
           </Providers>
         </NextIntlClientProvider>
       </body>

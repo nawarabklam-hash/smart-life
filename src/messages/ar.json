@@ -395,7 +395,8 @@
     "next": "الصورة التالية",
     "noImage": "لا توجد صورة",
     "browseCategory": "تصفّح {category}",
-    "unavailableTitle": "غير متاح"
+    "unavailableTitle": "غير متاح",
+    "added": "أُضيف إلى السلة"
   },
   "Listing": {
     "breadcrumb": "مسار الصفحة",
@@ -444,5 +445,45 @@
     "noResults": "لا توجد نتائج لـ «{q}»",
     "noResultsHint": "جرّب كلمة أخرى أو اسم الماركة أو رقم الموديل.",
     "throttled": "طلبات كثيرة خلال وقت قصير. حاول بعد قليل."
+  },
+  "Cart": {
+    "title": "السلة",
+    "titleCount": "السلة ({count})",
+    "iconLabel": "{count, plural, one {السلة، قطعة واحدة} two {السلة، قطعتان} few {السلة، {count} قطع} other {السلة، {count} قطعة}}",
+    "back": "رجوع",
+    "lines": "المنتجات في السلة",
+    "loading": "جارٍ تحميل السلة",
+    "added": "أُضيف إلى السلة",
+    "viewCart": "عرض السلة",
+    "quickAdd": "أضف {name} إلى السلة",
+    "remove": "احذف",
+    "removeItem": "احذف {name}",
+    "perUnit": "<price></price> للقطعة",
+    "unavailable": "غير متوفّر",
+    "removed": "لم يعد متوفّراً في المتجر",
+    "wholesaleHint": "أضف {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} other {# قطعة}} للحصول على سعر الجملة (<price></price> للقطعة)",
+    "wholesaleAddLabel": "أضف {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} other {# قطعة}}",
+    "priceChanged": "تغيّر السعر منذ زيارتك الأخيرة",
+    "notEnoughStock": "الكمية المطلوبة غير متوفّرة، قلّل الكمية",
+    "blocking": "بعض المنتجات غير متوفّرة. احذفها لإتمام الطلب.",
+    "blockingQty": "بعض الكميات غير متوفّرة. قلّلها لإتمام الطلب.",
+    "removeUnavailable": "احذف غير المتوفّر",
+    "summary": "ملخّص الطلب",
+    "total": "المجموع ({count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}})",
+    "nextStep": "أجرة التوصيل والكوبون في الخطوة التالية",
+    "checkoutWithTotal": "إتمام الطلب · <total></total>",
+    "payment": "الدفع: {methods}",
+    "empty": {
+      "title": "سلّتك فارغة",
+      "text": "تصفّح المنتجات وأضف ما يعجبك.",
+      "cta": "تسوّق الآن"
+    },
+    "loadError": "تعذّر تحميل السلة. تحقّق من الاتصال وحاول مرة أخرى.",
+    "retry": "حاول مرة أخرى",
+    "errors": {
+      "generic": "تعذّر تعديل السلة. حاول مرة أخرى.",
+      "throttled": "طلبات كثيرة خلال وقت قصير. حاول بعد دقيقة.",
+      "full": "السلة ممتلئة: {max} منتجاً مختلفاً كحد أقصى."
+    }
   }
 }

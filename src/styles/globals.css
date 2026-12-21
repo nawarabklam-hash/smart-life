@@ -54,6 +54,14 @@
   /* Every other row of a specifications table. */
   --color-surface-stripe: #f7f9fa;
 
+  /* Cart and checkout notices (owner's cart spec, 2026-12-19): a soft background with its own text. */
+  --color-warning-soft: #fff4e5;
+  --color-on-warning-soft: #8a4b00;
+  --color-danger-soft: #fdecec;
+  --color-on-danger-soft: #c62828;
+  --color-success-soft: #e8f5ec;
+  --color-on-success-soft: #1e7b34;
+
   --radius-card: 0.75rem;
   /* Product pictures (owner's product spec). */
   --radius-media: 0.875rem;
@@ -92,6 +100,12 @@
   --color-swatch-border: #5a6068;
   --color-checkbox-border: #5a6068;
   --color-surface-stripe: #1a1d21;
+  --color-warning-soft: #33260f;
+  --color-on-warning-soft: #ffcc80;
+  --color-danger-soft: #3a1d1d;
+  --color-on-danger-soft: #f28b82;
+  --color-success-soft: #16301e;
+  --color-on-success-soft: #81c995;
 }
 
 /* The body font comes from next/font (lib/fonts.ts) as --font-body. */
@@ -140,12 +154,12 @@
 }
 
 /*
- * Phones on the product page (owner's product spec): the page brings its own top bar (back, logo,
- * search) and its buy bar takes the bottom bar's place, so the shell's phone parts step aside.
- * Pure CSS, so the server's first paint is already right.
+ * Phones on the product page (owner's product spec) and the cart (owner's cart spec): the page
+ * brings its own top bar and its own bottom bar takes the bottom bar's place, so the shell's phone
+ * parts step aside. Pure CSS, so the server's first paint is already right.
  */
 @media (width < 64rem) {
-  body:has([data-page="product"]) [data-shell="phone"] {
+  body:has([data-page="product"], [data-page="cart"]) [data-shell="phone"] {
     display: none;
   }
 }

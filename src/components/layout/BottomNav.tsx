@@ -1,6 +1,7 @@
 "use client";
 
 import { Ellipsis, House, LayoutGrid } from "lucide-react";
+import { CartTab } from "@/features/cart/components/CartLinks";
 import { useTranslations } from "next-intl";
 import { Suspense, useState, type MouseEvent, type ReactNode } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -15,12 +16,11 @@ import { ThemeChoice } from "./ThemeToggle";
 
 
 /**
- * Phone bottom bar (owner's store-shell spec): Home, Categories, WhatsApp (only with a number),
- * My account, More. Always shown on phones, except while typing (the keyboard is open). Not on
- * desktop. `pages` is rendered on the server and shown inside the "More" sheet;
- * `account` is the per-request account tab, rendered on the server inside <Suspense>.
- * (WhatsApp moves into "More" when the cart tab arrives.) `data-shell="phone"`: the product page's
- * buy bar takes its place there (globals.css).
+ * Phone bottom bar (owner's store-shell spec): Home, Categories, Cart, My account, More. WhatsApp
+ * (only with a number) is the first row inside "More". Always shown on phones, except while typing
+ * (the keyboard is open). Not on desktop. `pages` is rendered on the server and shown inside the
+ * "More" sheet; `account` is the per-request account tab, rendered on the server inside <Suspense>.
+ * `data-shell="phone"`: the product page's buy bar and the cart's bar take its place (globals.css).
  */
 export function BottomNav({ whatsapp, pages, account }: { whatsapp: string | null; pages: ReactNode; account: ReactNode }) {
   const t = useTranslations("Shell");
@@ -46,14 +46,6 @@ export function BottomNav({ whatsapp, pages, account }: { whatsapp: string | nul
         <Suspense fallback={<Tabs pathname={null} />}>
           <CurrentTabs />
         </Suspense>
-        {whatsapp ? (
-          <li className="flex flex-1">
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t("whatsappLabel")} className={cn(bottomNavItem, "text-fg-muted")}>
-              <BrandIcon name="whatsapp" className="size-6" />
-              {t("whatsapp")}
-            </a>
-          </li>
-        ) : null}
         <li className="flex flex-1">{account}</li>
         <li className="flex flex-1">
           <BottomSheet
@@ -70,6 +62,17 @@ export function BottomNav({ whatsapp, pages, account }: { whatsapp: string | nul
             closeLabel={t("close")}
           >
             <div className="space-y-5" onClick={closeOnLink}>
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center gap-3 rounded-card bg-surface-muted px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <BrandIcon name="whatsapp" className="size-6" />
+                  {t("whatsappLabel")}
+                </a>
+              ) : null}
               {pages}
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-fg-muted">{t("language.title")}</h3>
@@ -103,16 +106,23 @@ function Tabs({ pathname }: { pathname: string | null }) {
     },
   ];
 
-  return tabs.map(({ href, label, Icon, active }) => (
-    <li key={href} className="flex flex-1">
-      <Link
-        href={href}
-        aria-current={active ? "page" : undefined}
-        className={cn(bottomNavItem, active ? "font-bold text-primary" : "text-fg-muted")}
-      >
-        <Icon className="size-6" aria-hidden />
-        {label}
-      </Link>
-    </li>
-  ));
+  return (
+    <>
+      {tabs.map(({ href, label, Icon, active }) => (
+        <li key={href} className="flex flex-1">
+          <Link
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(bottomNavItem, active ? "font-bold text-primary" : "text-fg-muted")}
+          >
+            <Icon className="size-6" aria-hidden />
+            {label}
+          </Link>
+        </li>
+      ))}
+      <li className="flex flex-1">
+        <CartTab active={pathname === links.cart()} itemClassName={bottomNavItem} />
+      </li>
+    </>
+  );
 }
