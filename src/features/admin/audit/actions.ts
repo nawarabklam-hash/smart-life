@@ -7,7 +7,7 @@ import type { AuditLog } from "./schemas";
  * development so its sentence gets added.
  */
 
-export type AuditKind = "create" | "update" | "status" | "remove";
+export type AuditKind = "create" | "update" | "status" | "remove" | "access";
 
 const removeEnds = ["deleted", "cancel", "disabled", "blocked", "rejected", "reject_receipt", "suspended"];
 const createEnds = ["created", "invited", "duplicated", "images_uploaded", "note_added"];
@@ -31,6 +31,7 @@ function tail(action: string): string {
 }
 
 export function kindOf(action: string): AuditKind {
+  if (action === "access.denied") return "access";
   const end = tail(action);
   if (removeEnds.includes(end)) return "remove";
   if (createEnds.includes(end)) return "create";

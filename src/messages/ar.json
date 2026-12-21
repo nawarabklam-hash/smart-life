@@ -24,7 +24,6 @@
       "discount": "الخصم",
       "coupon": "الكوبون {code}",
       "total": "المجموع",
-      "totalSyp": "بالليرة السورية",
       "payment": "طريقة الدفع",
       "delivery": "التوصيل إلى",
       "wholesale": "طلب بأسعار الجملة",
@@ -33,7 +32,11 @@
         "shamcash": "شام كاش"
       },
       "view": "عرض الطلب",
-      "reason": "السبب: {reason}"
+      "reason": "السبب: {reason}",
+      "deliveryFee": "أجرة التوصيل",
+      "deliveryByPhone": "تُحدَّد بالهاتف",
+      "deliveryFree": "مجاني",
+      "priceUnavailable": "غير متاح"
     },
     "events": {
       "order_placed": {

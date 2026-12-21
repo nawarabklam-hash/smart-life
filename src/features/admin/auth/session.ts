@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
 import { isApiError } from "@/lib/api/errors";
-import { apiGet } from "@/lib/api/server";
+import { apiFetch, apiGet } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 import { adminLocale } from "../i18n";
 
@@ -48,9 +48,30 @@ export async function requireAdmin(): Promise<AdminUser> {
   return user;
 }
 
-/** For a section that needs an ability: the admin, or the "owner only" page (403 when not streamed yet). */
+/**
+ * For a section that needs an ability: the admin, or the "owner only" page (403 when not streamed yet).
+ * A refusal is written to the audit log first (REQ14 1): the page is drawn from the session's abilities,
+ * so the API would not see it otherwise.
+ */
 export async function requireAbility(ability: Ability): Promise<AdminUser> {
   const user = await requireAdmin();
-  if (!user.abilities.includes(ability)) forbidden(); // the "owner only" page (forbidden.tsx), never a silent redirect
+  if (!user.abilities.includes(ability)) {
+    await reportAccessDenied(ability);
+    forbidden(); // the "owner only" page (forbidden.tsx), never a silent redirect
+  }
   return user;
+}
+
+/**
+ * POST /admin/audit-logs/access-denied (REQ14 1). The server writes one row per account and ability
+ * every 10 minutes, so no check here. Best effort: a failure never stops the "owner only" page.
+ */
+async function reportAccessDenied(ability: Ability): Promise<void> {
+  const token = await getAdminToken();
+  if (!token) return;
+  try {
+    await apiFetch({ path: "/admin/audit-logs/access-denied", method: "POST", locale: adminLocale, token, body: { ability }, handleNotFound: true });
+  } catch {
+    // Logged or not, the page still says "owner only".
+  }
 }

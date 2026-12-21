@@ -26,12 +26,14 @@ export const typeFormSchema = z.object({
   unit_en: z.union([z.literal(""), z.string().max(20, "tooLong").regex(/^[^\d\s]/, "unitStart")]),
   unit_spaced: z.boolean(),
   display: z.enum(["swatch", "button"]),
+  // REQ14 5: picking one of its values changes the product's pictures (colours: yes by default).
+  has_images: z.boolean(),
 });
 
 export type TypeForm = z.infer<typeof typeFormSchema>;
 export type TypeFormField = keyof TypeForm;
 
-export const emptyTypeForm: TypeForm = { name_ar: "", name_en: "", unit: "", unit_en: "", unit_spaced: false, display: "button" };
+export const emptyTypeForm: TypeForm = { name_ar: "", name_en: "", unit: "", unit_en: "", unit_spaced: false, display: "button", has_images: false };
 
 export function typeToForm(type: AdminOptionType): TypeForm {
   return {
@@ -41,6 +43,7 @@ export function typeToForm(type: AdminOptionType): TypeForm {
     unit_en: type.unit_en ?? "",
     unit_spaced: type.unit_spaced ?? false,
     display: type.display ?? "button",
+    has_images: type.has_images ?? false,
   };
 }
 
@@ -55,6 +58,7 @@ export function typeFormToInput(form: TypeForm, fields: Iterable<TypeFormField>)
     unit_en: orNull(form.unit_en),
     unit_spaced: form.unit_spaced,
     display: form.display,
+    has_images: form.has_images,
   };
   const body: Record<string, unknown> = {};
   for (const field of fields) body[field] = all[field];

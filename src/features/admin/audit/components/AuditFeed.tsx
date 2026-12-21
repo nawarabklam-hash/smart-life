@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRight, ChevronDown, Pencil, Plus, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Pencil, Plus, ShieldAlert, X, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/admin/Badge";
 import { orderStatusTone } from "@/components/admin/OrderStatusBadge";
 import { Button } from "@/components/admin/ui/button";
@@ -22,6 +22,7 @@ const kinds: Record<AuditKind, { icon: LucideIcon; tone: string }> = {
   update: { icon: Pencil, tone: "bg-tab-count text-chip-ink" },
   status: { icon: ArrowLeftRight, tone: "bg-warning-soft text-warning" },
   remove: { icon: X, tone: "bg-danger-soft text-danger" },
+  access: { icon: ShieldAlert, tone: "bg-info-soft text-info" },
 };
 
 /*
@@ -36,12 +37,20 @@ const isOrderStatus = (value: unknown): value is keyof typeof orderStatusTone =>
 const subjectName = (log: AuditLog) => lookup(texts.subject, log.subject_type) ?? log.subject_type;
 const fieldName = (field: string) => lookup(texts.field, field) ?? field;
 
+/** "prices.manage" -> "الأسعار" (an access.denied row's ability, REQ14 1), from the staff page's names. */
+const abilityNames: Record<string, Record<string, string>> = adminMessages.Staff.abilities.names;
+function abilityName(value: string): string | undefined {
+  const [group, name] = value.split(".");
+  if (!group || !name || !Object.hasOwn(abilityNames, group)) return undefined;
+  return lookup(abilityNames[group] as Record<string, string>, name);
+}
+
 /** A value in one short line: codes in Arabic, yes / no, a dash for nothing. */
 function valueText(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? texts.yes : texts.no;
   if (typeof value === "number") return String(value);
-  if (typeof value === "string") return lookup(orderStatuses, value) ?? lookup(texts.value, value) ?? value;
+  if (typeof value === "string") return lookup(orderStatuses, value) ?? lookup(texts.value, value) ?? abilityName(value) ?? value;
   if (Array.isArray(value)) return value.map(valueText).join("، ");
   return JSON.stringify(value);
 }

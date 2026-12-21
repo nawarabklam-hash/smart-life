@@ -231,6 +231,11 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
       },
       onError: (failure) => {
         const apiError = apiErrorOf(failure);
+        // REQ14 5: switching pictures off while pictures are linked to its values (409 IN_USE).
+        if (apiError.code === "IN_USE" && fields.includes("has_images")) {
+          form.setError("has_images", { type: "server", message: apiError.message || t("error.generic") }, { shouldFocus: true });
+          return;
+        }
         let placed = false;
         for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
           if (isTypeFormField(field) && messages[0]) {
@@ -321,7 +326,10 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
                 <RadioGroup
                   value={field.value}
                   onValueChange={(value) => {
-                    if (value === "swatch" || value === "button") field.onChange(value);
+                    if (value !== "swatch" && value !== "button") return;
+                    field.onChange(value);
+                    // A new type follows the server's default (colours change the pictures) until it is set by hand.
+                    if (!type && !form.getFieldState("has_images").isDirty) form.setValue("has_images", value === "swatch");
                   }}
                   aria-labelledby={id("display")}
                   className="grid gap-2 sm:grid-cols-2"
@@ -342,6 +350,23 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
               )}
             />
             <FieldError errors={message("display")} />
+          </Field>
+          <Field data-invalid={!!message("has_images")}>
+            <Controller
+              control={form.control}
+              name="has_images"
+              render={({ field }) => (
+                <SwitchRow
+                  label={t("has_images")}
+                  hint={t("hasImagesHint")}
+                  on={t("hasImagesOn")}
+                  off={t("hasImagesOff")}
+                  checked={field.value}
+                  onChange={(checked) => field.onChange(checked)}
+                />
+              )}
+            />
+            <FieldError errors={message("has_images")} />
           </Field>
           <StorePreview name={nameAr} display={display} chips={chips} />
         </FormGroup>

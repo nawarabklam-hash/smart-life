@@ -15,9 +15,12 @@ import { OPEN_SEARCH_EVENT } from "./search-event";
 /** The quick links under "or go to" (owner's design), each in its own section's colours. */
 export type QuickLink = { key: NavItem["key"]; href: string; section: Section };
 
+/** A deleted item (REQ14 2): when, by whom (null: the system), and the audit log link when allowed. */
+export type DeletedInfo = { at: string; by: string | null; auditHref: string | null };
+
 type Props =
   | { variant: "not-found"; links: QuickLink[] }
-  | { variant: "entity-not-found"; entity: EntityKey }
+  | { variant: "entity-not-found"; entity: EntityKey; deleted?: DeletedInfo }
   | { variant: "forbidden"; allowed: string[] };
 
 const icons: Record<Props["variant"], LucideIcon> = { "not-found": FileQuestion, "entity-not-found": FileSearch, forbidden: Lock };
@@ -49,6 +52,22 @@ export function AdminErrorState(props: Props) {
       : t(`entity.${props.entity}.titleNoId`);
     text = t(`entity.${props.entity}.text`);
     primary = { href: entity.list, label: t(`entity.${props.entity}.list`) };
+    const deleted = props.deleted;
+    if (deleted) {
+      extra = (
+        <p className="mt-3 w-full rounded-lg bg-row-hover px-4 py-3 text-[0.8125rem]/6">
+          {deleted.by ? t("deleted.by", { date: deleted.at, name: deleted.by }) : t("deleted.system", { date: deleted.at })}
+          {deleted.auditHref ? (
+            <>
+              {" "}
+              <Link href={deleted.auditHref} className="font-semibold text-primary hover:underline">
+                {t("deleted.audit")}
+              </Link>
+            </>
+          ) : null}
+        </p>
+      );
+    }
   } else if (props.variant === "forbidden") {
     const item = navItemFor(pathname);
     title = t("forbidden.title");

@@ -869,13 +869,13 @@ function Section({
 
 /**
  * The values a picture can belong to, grouped by option type: the values in use of the product's
- * colour (swatch) types (SRS §2.6). Other types that change the look (a screen size) join when the
- * contract says which types carry pictures (BACKEND_REQUESTS 5): a storage size never does.
+ * types that change the pictures (`has_images`, REQ14 5: colours by default, a screen size when the
+ * owner ticks it; a storage size never). Linking a value of another type is refused by the server.
  */
 function imageColours(product: AdminProductDetail, types: AdminOptionType[]): ImageOptionGroup[] {
   return product.option_types.flatMap((used) => {
     const type = types.find((each) => each.id === used.option_type_id);
-    if (type?.display !== "swatch") return [];
+    if (!type?.has_images) return [];
     const ids = new Set(used.value_ids ?? []);
     const values = type.values.filter((value) => ids.has(value.id)).map((value) => ({ id: value.id, label: value.label, hex: value.color_hex ?? null }));
     return values.length > 0 ? [{ id: type.id, name: type.name_ar ?? "", values }] : [];

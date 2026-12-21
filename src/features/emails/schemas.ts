@@ -35,13 +35,18 @@ const orderSchema = z.object({
   delivery: z
     .object({ governorate_name: text, district_name: text, address_line: text })
     .nullish(),
+  // REQ16 (owner's decision 2026-12-19): the customer sees Syrian pounds only. Each amount comes ready
+  // ("217,000 ل.س" / "217,000 SYP"), null for an old order placed before the first exchange rate.
+  // The dollar fields are still sent until the templates move, then removed: never read them.
   items: z
-    .array(z.object({ name: z.string(), variant: text, qty: z.number(), line_total_display: text }))
+    .array(z.object({ name: z.string(), variant: text, qty: z.number(), line_total_syp_display: text }))
     .default([]),
-  subtotal_display: text,
-  discount_total: text,
-  discount_total_display: text,
-  total_display: text,
+  subtotal_syp_display: text,
+  discount_total_syp: text,
+  discount_total_syp_display: text,
+  // null: the delivery fee is agreed by phone (not free); "0": free delivery.
+  delivery_fee_syp: text,
+  delivery_fee_syp_display: text,
   total_syp_display: text,
   coupon_code: text,
 });
