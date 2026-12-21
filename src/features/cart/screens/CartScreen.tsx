@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { PageTopBar } from "@/components/layout/PageTopBar";
 import { SypPrice } from "@/components/product/Price";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Notice } from "@/components/ui/Notice";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import type { Cart, PaymentMethod } from "@/lib/api/types";
 import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,7 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
 
   return (
     <div data-page="cart" className="pb-32 lg:pb-16">
-      <TopBar title={title} />
+      <PageTopBar title={title} backLabel={t("back")} />
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-6">
         <h1 className="mt-8 mb-2 text-2xl font-bold max-lg:sr-only">{title}</h1>
 
@@ -57,34 +58,6 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
             <Summary cart={cart} mode={view.mode} updating={view.updating} paymentMethods={paymentMethods} />
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-/** Phones: Back (its arrow follows the direction) and the title. The store's header steps aside here. */
-function TopBar({ title }: { title: string }) {
-  const t = useTranslations("Cart");
-  const router = useRouter();
-  const back = () => {
-    if (window.history.length > 1) router.back();
-    else router.push(links.home());
-  };
-  return (
-    <div className="sticky top-0 z-40 border-b border-border bg-surface lg:hidden">
-      <div className="flex h-14 items-center gap-1 px-2">
-        <button
-          type="button"
-          onClick={back}
-          aria-label={t("back")}
-          className="grid size-11 place-items-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-        >
-          <ArrowRight className="size-6 ltr:hidden" aria-hidden />
-          <ArrowLeft className="size-6 rtl:hidden" aria-hidden />
-        </button>
-        <p className="text-base font-bold" aria-hidden>
-          {title}
-        </p>
       </div>
     </div>
   );

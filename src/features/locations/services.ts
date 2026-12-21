@@ -22,3 +22,17 @@ export async function getAllGovernorates(locale: Locale): Promise<Governorate[]>
   });
   return response.data;
 }
+
+/**
+ * The governorates open for delivery (`for=delivery`), with their map centre: the checkout address.
+ * Not cached: the backend sends no revalidation tag for governorates, and a governorate opened or
+ * closed for delivery must show at once. The checkout page is per request anyway.
+ */
+export async function getDeliveryGovernorates(locale: Locale): Promise<Governorate[]> {
+  const response = await apiGet<ItemResponse<Governorate[]>>({
+    path: "/locations/governorates",
+    locale,
+    query: { for: "delivery" },
+  });
+  return response.data;
+}

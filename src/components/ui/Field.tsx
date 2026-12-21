@@ -111,6 +111,22 @@ export function SelectField({ label, error, hint, optionalLabel, className, chil
   );
 }
 
+/** Several lines of text (notes): the same frame, grows with the page rather than scrolling inside. */
+export function TextAreaField({ label, error, hint, optionalLabel, className, ...textarea }: Common & ComponentProps<"textarea">) {
+  const id = useId();
+  return (
+    <FieldFrame id={id} label={label} error={error} hint={hint} optionalLabel={optionalLabel}>
+      <textarea
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? `${id}-message` : undefined}
+        className={cn(control, "h-auto min-h-24 resize-y py-2.5", className)}
+        {...textarea}
+      />
+    </FieldFrame>
+  );
+}
+
 /** A message for the whole form: the server's error, or a success note. */
 export function FormAlert({ tone = "danger", children }: { tone?: "danger" | "success"; children: ReactNode }) {
   return (
