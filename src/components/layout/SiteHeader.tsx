@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AccountMenuFallback } from "@/features/account/components/AccountMenu";
 import { HeaderAccount } from "@/features/account/components/HeaderAccount";
+import { HeaderCartButton } from "@/features/cart/components/CartLinks";
 import { LogoHorizontal } from "@/components/ui/LogoHorizontal";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { getCategoryTree } from "@/features/categories/services";
@@ -20,8 +21,8 @@ const container = "mx-auto w-full max-w-7xl px-4 lg:px-6";
 
 /**
  * Store header (owner's store-shell spec). Phone: logo + language, then the search box, then the
- * category pills. Desktop: logo, search, then WhatsApp, mode, language and the account (the
- * cart joins once it works), then the category bar. Data is the cached public settings and category tree.
+ * category pills. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
+ * then the category bar. Data is the cached public settings and category tree.
  */
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
   const [t, settings, categories] = await Promise.all([
@@ -72,8 +73,9 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
               variant="long"
               className="min-h-10 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted"
             />
+            <HeaderCartButton className={toolButton} />
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-            {/* Per request (the session cookie), so it streams in; the cart joins here once it works. */}
+            {/* Per request (the session cookie), so it streams in. */}
             <Suspense fallback={<AccountMenuFallback />}>
               <HeaderAccount locale={locale} />
             </Suspense>

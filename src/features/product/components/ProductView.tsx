@@ -81,7 +81,7 @@ export function ProductView({
           </div>
         ) : null}
 
-        <BuyBox qty={qty} onQtyChange={setQty} available={variant.is_available} />
+        <BuyBox variantId={variant.id} qty={qty} onQtyChange={setQty} available={variant.is_available} />
 
         <div className="mt-5 border-t border-border pt-4">{details}</div>
       </div>

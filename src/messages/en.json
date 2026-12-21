@@ -395,7 +395,8 @@
     "next": "Next picture",
     "noImage": "No picture",
     "browseCategory": "Browse {category}",
-    "unavailableTitle": "Unavailable"
+    "unavailableTitle": "Unavailable",
+    "added": "Added to cart"
   },
   "Listing": {
     "breadcrumb": "Breadcrumb",
@@ -444,5 +445,45 @@
     "noResults": "No results for “{q}”",
     "noResultsHint": "Try another word, a brand name or a model number.",
     "throttled": "Too many searches in a short time. Please try again shortly."
+  },
+  "Cart": {
+    "title": "Cart",
+    "titleCount": "Cart ({count})",
+    "iconLabel": "{count, plural, one {Cart, 1 item} other {Cart, # items}}",
+    "back": "Back",
+    "lines": "Items in your cart",
+    "loading": "Loading your cart",
+    "added": "Added to cart",
+    "viewCart": "View cart",
+    "quickAdd": "Add {name} to cart",
+    "remove": "Remove",
+    "removeItem": "Remove {name}",
+    "perUnit": "<price></price> each",
+    "unavailable": "Out of stock",
+    "removed": "No longer sold",
+    "wholesaleHint": "Add {count, plural, one {1 more piece} other {# more pieces}} for the wholesale price (<price></price> each)",
+    "wholesaleAddLabel": "Add {count, plural, one {1 piece} other {# pieces}}",
+    "priceChanged": "The price has changed since your last visit",
+    "notEnoughStock": "Not enough in stock: lower the quantity",
+    "blocking": "Some items are out of stock. Remove them to check out.",
+    "blockingQty": "Some quantities are not in stock. Lower them to check out.",
+    "removeUnavailable": "Remove out of stock",
+    "summary": "Order summary",
+    "total": "Total ({count, plural, one {1 item} other {# items}})",
+    "nextStep": "Delivery and coupons come in the next step",
+    "checkoutWithTotal": "Check out · <total></total>",
+    "payment": "Payment: {methods}",
+    "empty": {
+      "title": "Your cart is empty",
+      "text": "Browse the products and add what you like.",
+      "cta": "Start shopping"
+    },
+    "loadError": "Could not load your cart. Check your connection and try again.",
+    "retry": "Try again",
+    "errors": {
+      "generic": "Could not update your cart. Please try again.",
+      "throttled": "Too many requests in a short time. Try again in a minute.",
+      "full": "Your cart is full: {max} different items at most."
+    }
   }
 }

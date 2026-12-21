@@ -31,3 +31,8 @@ export type CategorySummary = Schemas["CategorySummary"];
 export type CategoryPage = Schemas["CategoryPage"];
 export type BrandSummary = Schemas["BrandSummary"];
 export type Facets = Schemas["Facets"];
+
+/* Cart (store). */
+export type Cart = Schemas["Cart"];
+export type CartLine = Schemas["CartLine"];
+export type CartItemInput = Schemas["CartItemInput"];
