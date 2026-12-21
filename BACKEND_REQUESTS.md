@@ -10,6 +10,7 @@ Each item: what, why, and where the web app uses it. The web app does not work a
 | 1 | `previous_unit_price_syp` on a cart line | Store (cart) |
 | 2 | Store token: the contract says "no expiry", SEC1 says 30 days | Contract |
 | 3 | A new exchange rate between the quote and the order must return `PRICE_CHANGED` | Store (checkout) |
+| 4 | Email settings on the server (`MAIL_RENDER_URL`, `MAIL_RENDER_SECRET`, `ADMIN_URL`) | Server (before launch) |
 
 ## 1. Cart line: the old price in Syrian pounds
 
@@ -55,3 +56,21 @@ confirm before sending again (it already handles this code).
 
 **Where:** the checkout page (`/checkout`), being built now. Nothing changes on our side when this
 lands.
+
+## 4. Email settings on the server (needed before launch)
+
+**What:** set these three values in the backend's environment, locally and on the server:
+
+| Variable | Value |
+|---|---|
+| `MAIL_RENDER_URL` | `{store URL}/api/email-render` (locally `http://localhost:3000/api/email-render`) |
+| `MAIL_RENDER_SECRET` | the same secret as the web app's `MAIL_RENDER_SECRET` (the owner sends it separately, never in this file) |
+| `ADMIN_URL` | `{store URL}/admin` (locally `http://localhost:3000/admin`): the admin panel lives inside the store app, not on port 3001 |
+
+**Why:** the backend renders no email itself (contract `x-email-render`, T27): for every email it
+asks our `/api/email-render`, signed with `MAIL_RENDER_SECRET`. That route is built on our side.
+Without these values no email leaves the server: password resets ("forgot password" for customers
+and staff), staff invites, order and trader emails. The admin links in emails (password reset,
+invites) are built from `ADMIN_URL`, so they must point at `/admin` in the store.
+
+**Where:** every email the backend sends. Once set, we test all emails together.
