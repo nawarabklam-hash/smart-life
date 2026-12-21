@@ -36,3 +36,12 @@ export type Facets = Schemas["Facets"];
 export type Cart = Schemas["Cart"];
 export type CartLine = Schemas["CartLine"];
 export type CartItemInput = Schemas["CartItemInput"];
+
+/* Checkout and orders (store). */
+export type Address = Schemas["Address"];
+export type Governorate = Schemas["Governorate"];
+export type District = Schemas["District"];
+export type PaymentInfo = Schemas["PaymentInfo"];
+export type Quote = Schemas["Quote"];
+export type QuoteRequest = Schemas["QuoteRequest"];
+export type Order = Schemas["Order"];

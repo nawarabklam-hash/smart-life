@@ -11,6 +11,8 @@ export const links = {
   search: () => "/search",
   cart: () => "/cart",
   checkout: () => "/checkout",
+  /** TD §8.1: where a placed order lands (the page itself comes with the orders PR). */
+  checkoutSuccess: (number: string) => `/checkout/success/${encodeURIComponent(number)}`,
   page: (key: string) => `/pages/${key}`,
   login: (next?: string) => withNext("/auth/login", next),
   register: (next?: string) => withNext("/auth/register", next),
