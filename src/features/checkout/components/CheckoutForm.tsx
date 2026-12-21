@@ -128,7 +128,8 @@ export function CheckoutForm({
   const quoteInput: QuoteRequest | null =
     governorate && method ? { governorate_id: governorate.id, payment_method: method, coupon_code: canUseCoupon ? coupon : null } : null;
   const quote = useQuote(quoteInput);
-  const result: QuoteResult | undefined = quote.data;
+  // No governorate (a new address not filled yet): no summary at all, never the last address's one.
+  const result: QuoteResult | undefined = quoteInput ? quote.data : undefined;
 
   // Errors from either the quote or the last send, by the code the contract gives them.
   const sendError = isApiError(send.error) ? send.error : null;
@@ -283,7 +284,7 @@ export function CheckoutForm({
   const sending = send.isPending || send.isSuccess;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="lg:grid lg:grid-cols-[minmax(0,42.5rem)_21.25rem] lg:items-start lg:justify-between lg:gap-10">
+    <form onSubmit={onSubmit} noValidate className="lg:grid lg:grid-cols-[minmax(0,1fr)_21.25rem] lg:items-start lg:gap-x-8">
       <div className="flex flex-col gap-4">
         <Section id={PARTS.info} number={1} title={t("info.title")}>
           <div className="flex flex-col gap-4">
@@ -343,7 +344,7 @@ export function CheckoutForm({
         cartSubtotal={cart.cart?.subtotal_syp}
         governorate={governorate?.name ?? null}
         priceChanged={sendError?.code === "PRICE_CHANGED"}
-        submit={{ sending, incomplete, blocked: quote.isFetching, message: submitMessage }}
+        submit={{ sending, incomplete, blocked: !result || quote.isFetching, message: submitMessage }}
       />
     </form>
   );

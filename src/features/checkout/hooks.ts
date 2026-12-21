@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { cartKeys } from "@/features/cart/keys";
 import { clientFetch } from "@/lib/api/client";
@@ -34,7 +34,10 @@ export function useQuote(input: QuoteRequest | null) {
   return useQuery({
     queryKey: checkoutKeys.quote(locale, input),
     enabled: input !== null,
-    placeholderData: keepPreviousData,
+    // The old summary stays on screen (faded) only while the same governorate is re-priced (a coupon,
+    // a payment method). Another address clears it at once: its fee would be the wrong one (owner).
+    placeholderData: (previous, previousQuery) =>
+      input && previousQuery?.queryKey[3]?.governorate_id === input.governorate_id ? previous : undefined,
     staleTime: 30_000,
     retry: false,
     queryFn: async (): Promise<QuoteResult> => {

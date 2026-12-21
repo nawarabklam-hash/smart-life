@@ -543,7 +543,9 @@
       "uploadHint": "JPG, PNG or WebP, up to 5 MB.",
       "change": "Change",
       "remove": "Remove",
-      "preview": "The chosen receipt photo"
+      "preview": "The chosen receipt photo",
+      "open": "View the receipt photo full size",
+      "close": "Close"
     },
     "extras": {
       "title": "Notes or a discount coupon",
@@ -567,7 +569,7 @@
       "total": "Total",
       "days": "Arrives in {min}–{max, plural, one {# day} other {# days}}",
       "daysOne": "Arrives in {count, plural, =0 {the same day} one {# day} other {# days}}",
-      "chooseAddress": "Choose an address to work out delivery.",
+      "chooseGovernorate": "Choose a governorate to work out delivery",
       "choosePayment": "Choose a payment method to work out the total.",
       "updating": "Updating the total",
       "priceChanged": "Prices or the delivery fee changed. Check the total, then confirm the order.",
