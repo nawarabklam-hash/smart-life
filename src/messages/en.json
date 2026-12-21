@@ -182,7 +182,8 @@
       },
       "becomeTrader": "Become a trader",
       "traderAccount": "Trader account",
-      "profile": "My details"
+      "profile": "My details",
+      "orders": "My orders"
     }
   },
   "Errors": {
@@ -299,7 +300,8 @@
       "profile": "My details",
       "becomeTrader": "Become a trader",
       "trader": "Trader account",
-      "previous": "Back"
+      "previous": "Back",
+      "orders": "My orders"
     },
     "saved": "Saved.",
     "profile": {
@@ -537,15 +539,7 @@
       "account": "Account number",
       "accountName": "Account name",
       "copy": "Copy",
-      "copied": "Copied ✓",
-      "receipt": "Receipt photo",
-      "upload": "Upload the receipt photo",
-      "uploadHint": "JPG, PNG or WebP, up to 5 MB.",
-      "change": "Change",
-      "remove": "Remove",
-      "preview": "The chosen receipt photo",
-      "open": "View the receipt photo full size",
-      "close": "Close"
+      "copied": "Copied ✓"
     },
     "extras": {
       "title": "Notes or a discount coupon",
@@ -594,12 +588,120 @@
       "outsideSyria": "Put the pin inside Syria.",
       "paymentRequired": "Choose a payment method.",
       "receiptRequired": "Upload the receipt photo.",
-      "receiptType": "The photo must be JPG, PNG or WebP.",
-      "receiptSize": "The photo is larger than 5 MB.",
       "couponRequired": "Enter the coupon code.",
       "throttled": "Too many requests in a short time. Try again in a minute.",
       "generic": "Something went wrong. Please try again.",
       "itemsGone": "Some items are no longer available. Check your cart."
     }
+  },
+  "Receipt": {
+    "title": "Receipt photo",
+    "upload": "Upload the receipt photo",
+    "hint": "JPG, PNG or WebP, up to 5 MB.",
+    "change": "Change",
+    "remove": "Remove",
+    "preview": "The chosen receipt photo",
+    "open": "View the receipt photo full size",
+    "close": "Close",
+    "wrongType": "The photo must be JPG, PNG or WebP.",
+    "tooBig": "The photo is larger than 5 MB.",
+    "unavailable": "The receipt photo cannot be shown."
+  },
+  "Orders": {
+    "back": "Back",
+    "status": {
+      "PENDING_RECEIPT_REVIEW": "Awaiting receipt review",
+      "RECEIPT_REJECTED": "Receipt rejected",
+      "PENDING_CONFIRMATION": "Awaiting confirmation",
+      "CONFIRMED": "Confirmed",
+      "PREPARING": "Being prepared",
+      "OUT_FOR_DELIVERY": "Out for delivery",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "payment": {
+      "cod": "Cash on delivery",
+      "shamcash": "Sham Cash"
+    },
+    "timeline": {
+      "reason": "Reason",
+      "cancelReason": "Cancellation reason"
+    },
+    "success": {
+      "title": "We received your order",
+      "loading": "Loading the order",
+      "number": "Order number",
+      "copy": "Copy",
+      "copied": "Copied ✓",
+      "shamcash": "We are checking the receipt photo now, and we will contact you to confirm the order and arrange delivery.",
+      "cod": "We will call you to confirm the order and arrange delivery.",
+      "details": "Order details",
+      "continue": "Continue shopping"
+    },
+    "list": {
+      "title": "My orders",
+      "loading": "Loading your orders",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "more": "Show more",
+      "empty": "No orders yet",
+      "shop": "Shop now",
+      "loadError": "Your orders could not be loaded.",
+      "retry": "Try again"
+    },
+    "detail": {
+      "title": "Order details",
+      "loading": "Loading the order",
+      "numberLabel": "Order",
+      "timeline": "Order status",
+      "items": "Products ({count})",
+      "openProduct": "Open the product page: {name}",
+      "payment": "Payment summary",
+      "subtotal": "Products",
+      "delivery": "Delivery",
+      "byPhone": "Set by phone",
+      "free": "Free",
+      "discount": "Discount",
+      "total": "Total",
+      "method": "Payment method",
+      "address": "Delivery address",
+      "area": "Area",
+      "areaWith": "{governorate}, {district}",
+      "line": "Address",
+      "place": "Preferred handover place",
+      "notes": "Notes",
+      "contact": "Contact us"
+    },
+    "alert": {
+      "reviewing": "We are checking the receipt photo, and we will contact you soon.",
+      "refund": "We will refund the amount paid through Sham Cash, and we will contact you.",
+      "rejected": "The receipt photo was rejected",
+      "reason": "Reason",
+      "upload": "Upload a new receipt",
+      "send": "Send the receipt",
+      "sending": "Sending…",
+      "failed": "The receipt could not be uploaded. Try again.",
+      "throttled": "Too many requests in a short time. Try again in a minute."
+    },
+    "cancel": {
+      "button": "Cancel order",
+      "title": "Cancel the order",
+      "text": "Choose a reason or write your own.",
+      "reasonsLabel": "Ready reasons",
+      "reason": "Cancellation reason",
+      "reasons": {
+        "mistake": "I ordered by mistake",
+        "change": "I want to change the order",
+        "betterPrice": "I found a better price",
+        "late": "Delivery is late",
+        "other": "Another reason"
+      },
+      "reasonRequired": "Write the cancellation reason.",
+      "reasonTooLong": "The reason is longer than 1000 characters.",
+      "confirm": "Confirm cancellation",
+      "back": "Back",
+      "failed": "The order could not be cancelled. Try again.",
+      "throttled": "Too many requests in a short time. Try again in a minute."
+    },
+    "whatsappMessage": "Hello, I have a question about my order {number}"
   }
 }

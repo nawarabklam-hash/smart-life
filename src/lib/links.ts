@@ -11,7 +11,7 @@ export const links = {
   search: () => "/search",
   cart: () => "/cart",
   checkout: () => "/checkout",
-  /** TD §8.1: where a placed order lands (the page itself comes with the orders PR). */
+  /** TD §8.1: where a placed order lands. */
   checkoutSuccess: (number: string) => `/checkout/success/${encodeURIComponent(number)}`,
   page: (key: string) => `/pages/${key}`,
   login: (next?: string) => withNext("/auth/login", next),
@@ -21,6 +21,8 @@ export const links = {
   /** `back`: the page "Back" returns to (owner: wherever the customer opened it from). */
   accountProfile: (back?: string) => withBack("/account/profile", back),
   accountTrader: (back?: string) => withBack("/account/trader", back),
+  accountOrders: () => "/account/orders",
+  accountOrder: (number: string) => `/account/orders/${encodeURIComponent(number)}`,
 } as const;
 
 /**

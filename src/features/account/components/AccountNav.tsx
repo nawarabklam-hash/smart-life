@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, LogOut, Store, UserRound } from "lucide-react";
+import { ChevronLeft, LogOut, Package, Store, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Link } from "@/i18n/navigation";
@@ -14,7 +14,7 @@ const row =
 /**
  * The account's sections as a list, on /account: the phone's way in (its bottom-bar tab), where
  * there is no header menu. "Become a trader" for an account that never applied, "Trader account"
- * otherwise. A section's "Back" returns here. Addresses and orders join with their pages.
+ * otherwise. A section's "Back" returns here. Addresses join with their page.
  */
 export function AccountNav({ user }: { user: AccountSummary }) {
   const t = useTranslations("Account.nav");
@@ -23,6 +23,7 @@ export function AccountNav({ user }: { user: AccountSummary }) {
   const [pending, startTransition] = useTransition();
 
   const items = [
+    { href: links.accountOrders(), label: t("orders"), Icon: Package },
     { href: links.accountProfile(links.account()), label: t("profile"), Icon: UserRound },
     { href: links.accountTrader(links.account()), label: user.trader_status ? t("trader") : t("becomeTrader"), Icon: Store },
   ];
