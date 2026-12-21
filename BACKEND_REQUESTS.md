@@ -9,6 +9,7 @@ Each item: what, why, and where the web app uses it. The web app does not work a
 |---|---|---|
 | 1 | `previous_unit_price_syp` on a cart line | Store (cart) |
 | 2 | Store token: the contract says "no expiry", SEC1 says 30 days | Contract |
+| 3 | A new exchange rate between the quote and the order must return `PRICE_CHANGED` | Store (checkout) |
 
 ## 1. Cart line: the old price in Syrian pounds
 
@@ -36,3 +37,21 @@ cookie and sending the customer to the login page. One clear answer avoids a coo
 its token.
 
 **Where:** the store login and the BFF (`/api/proxy`), when accounts are built.
+
+## 3. Checkout: the order must not change the amount in pounds silently
+
+**What:** `POST /orders` should return `409 PRICE_CHANGED` (with `details.quote`, as today) when the
+order's `total_syp` differs from the `total_syp` of the quote the customer saw. Today the contract
+says the opposite (`x-implementation-notes`, the exchange-rate note): the rate is not part of
+`quote_hash`, so a rate change between `/checkout/quote` and `POST /orders` does not return
+`PRICE_CHANGED`, and the order silently takes the new rate. One way: put `total_syp` (or the rate)
+in `quote_hash`. Any other way is fine if the result is the same.
+
+**Why:** the store shows Syrian pounds only (owner's decision, 2026-12-19). The customer sees, for
+example, 1,500,000 SYP, sends exactly that with Sham Cash and uploads the receipt, then the order is
+saved with another amount. The receipt no longer matches the order, and the customer paid an amount
+they never saw. With `PRICE_CHANGED` the web app shows the new total and asks the customer to
+confirm before sending again (it already handles this code).
+
+**Where:** the checkout page (`/checkout`), being built now. Nothing changes on our side when this
+lands.
