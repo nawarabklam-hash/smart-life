@@ -18,16 +18,20 @@ export type EntityKey =
   | "page"
   | "governorate";
 
-export const entities: Record<EntityKey, { section: Section; list: string; showId: boolean }> = {
+/**
+ * `api`: the item's endpoint under /admin, for the kinds that can be deleted: its 404 then says when
+ * and by whom (REQ14 2). Orders, customers, traders, pages and governorates are never deleted.
+ */
+export const entities: Record<EntityKey, { section: Section; list: string; showId: boolean; api?: string }> = {
   order: { section: "sales", list: "/admin/orders", showId: true },
   customer: { section: "sales", list: "/admin/customers", showId: true },
   trader: { section: "sales", list: "/admin/traders", showId: true },
-  product: { section: "catalog", list: "/admin/products", showId: true },
-  category: { section: "catalog", list: "/admin/categories", showId: true },
-  brand: { section: "catalog", list: "/admin/brands", showId: true },
-  optionType: { section: "catalog", list: "/admin/option-types", showId: true },
-  coupon: { section: "marketing", list: "/admin/coupons", showId: true },
-  banner: { section: "marketing", list: "/admin/content/banners", showId: true },
+  product: { section: "catalog", list: "/admin/products", showId: true, api: "/products" },
+  category: { section: "catalog", list: "/admin/categories", showId: true, api: "/categories" },
+  brand: { section: "catalog", list: "/admin/brands", showId: true, api: "/brands" },
+  optionType: { section: "catalog", list: "/admin/option-types", showId: true, api: "/option-types" },
+  coupon: { section: "marketing", list: "/admin/coupons", showId: true, api: "/coupons" },
+  banner: { section: "marketing", list: "/admin/content/banners", showId: true, api: "/banners" },
   page: { section: "marketing", list: "/admin/content/pages", showId: false },
   governorate: { section: "system", list: "/admin/locations", showId: true },
 };

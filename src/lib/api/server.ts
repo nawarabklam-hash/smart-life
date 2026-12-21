@@ -1,6 +1,5 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { rememberNotFound } from "./not-found-details";
 import { env } from "@/lib/env";
 import { ApiError, readErrorBody } from "./errors";
 import { buildQuery, type Query } from "./query";
@@ -63,12 +62,8 @@ export async function apiFetch<T>(request: ApiRequest): Promise<T> {
   }
 
   if (!response.ok) {
-    const errorBody = await readErrorBody(response);
-    if (response.status === 404 && !handleNotFound) {
-      rememberNotFound(errorBody?.details);
-      notFound();
-    }
-    throw new ApiError(response.status, errorBody);
+    if (response.status === 404 && !handleNotFound) notFound();
+    throw new ApiError(response.status, await readErrorBody(response));
   }
 
   if (response.status === 204) return undefined as T;
