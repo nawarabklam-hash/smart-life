@@ -706,5 +706,13 @@
     },
     "whatsappMessage": "Hello, I have a question about my order {number}",
     "backToOrders": "Back to my orders"
+  },
+  "Categories": {
+    "title": "Categories",
+    "description": "Browse every product category at Smart Life.",
+    "viewAll": "View all {name}",
+    "viewAllShort": "View all",
+    "empty": "No categories yet",
+    "browseHome": "Browse the home page"
   }
 }

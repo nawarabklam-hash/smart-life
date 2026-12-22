@@ -3,6 +3,7 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * A small panel under a button (Base UI Popover): opens on click, focus moves inside, Escape or a
@@ -15,6 +16,7 @@ export function Popover({
   onOpenChange,
   trigger,
   triggerClassName,
+  popupClassName,
   label,
   closeLabel,
   children,
@@ -23,6 +25,8 @@ export function Popover({
   onOpenChange: (open: boolean) => void;
   trigger: ReactNode;
   triggerClassName?: string;
+  /** Extra classes for the panel (its width). */
+  popupClassName?: string;
   /** The panel's title, shown at its top. */
   label: string;
   /** The × button's accessible name. */
@@ -35,7 +39,7 @@ export function Popover({
       <BasePopover.Portal>
         <BasePopover.Positioner side="bottom" align="start" sideOffset={8} className="z-50">
           <BasePopover.Popup
-            className="w-70 origin-(--transform-origin) rounded-media border border-border bg-surface text-fg shadow-lg outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none"
+            className={cn("w-70 origin-(--transform-origin) rounded-media border border-border bg-surface text-fg shadow-lg outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none", popupClassName)}
           >
             <div className="flex items-center justify-between gap-3 ps-4 pe-2 pt-2">
               <BasePopover.Title className="text-sm font-bold">{label}</BasePopover.Title>

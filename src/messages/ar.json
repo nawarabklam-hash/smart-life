@@ -706,5 +706,13 @@
     },
     "whatsappMessage": "مرحباً، أستفسر عن طلبي رقم {number}",
     "backToOrders": "العودة إلى طلباتي"
+  },
+  "Categories": {
+    "title": "الفئات",
+    "description": "تصفّح كل فئات المنتجات في Smart Life.",
+    "viewAll": "عرض كل {name}",
+    "viewAllShort": "عرض الكل",
+    "empty": "لا توجد فئات حالياً",
+    "browseHome": "تصفّح الرئيسية"
   }
 }
