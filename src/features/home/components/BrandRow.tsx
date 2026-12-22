@@ -10,8 +10,8 @@ import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 /**
- * "Shop by brand" (owner's home spec): a 72px circle per brand (its logo, or its first letter) with
- * the name under it, opening the brand page. Phones: a row swiped sideways. Desktop: 8 a row; with
+ * "Shop by brand" (owner's home spec): a 72px circle per brand, opening the brand page: its logo with
+ * the name under it, or without a logo the whole name inside the circle (and not again under it). Phones: a row swiped sideways. Desktop: 8 a row; with
  * more, the same row scrolls and two arrows move it a page (8 brands) at a time; an arrow with
  * nothing past it is hidden.
  */
@@ -61,9 +61,11 @@ export function BrandRow({ brands }: { brands: BrandSummary[] }) {
                 brand={brand}
                 sizes="72px"
                 className="size-18 transition-colors group-hover:border-primary"
-                letterClassName="text-2xl"
+                fallback="name"
               />
-              <span className="line-clamp-2 text-center text-[0.6875rem] leading-tight font-medium">{brand.name}</span>
+              {brand.logo ? (
+                <span className="line-clamp-2 text-center text-[0.6875rem] leading-tight font-medium">{brand.name}</span>
+              ) : null}
             </Link>
           </li>
         ))}
