@@ -11,6 +11,8 @@ Each item: what, why, and where the web app uses it. The web app does not work a
 | 2 | A new exchange rate between the quote and the order must return `PRICE_CHANGED` | Store (checkout) |
 | 3 | Email settings on the server (`MAIL_RENDER_URL`, `MAIL_RENDER_SECRET`, `ADMIN_URL`) | Server (before launch) |
 | 4 | Product pictures on each order in `GET /orders` | Store (my orders) |
+| 5 | A list of all products, with sort and pages (low priority) | Store (home) |
+| 6 | Categories in a brand's facets, and a `category` filter on a brand's products (low priority) | Store (brand page) |
 
 ## 1. Cart line: the old price in Syrian pounds
 
@@ -78,3 +80,34 @@ invites) are built from `ADMIN_URL`, so they must point at `/admin` in the store
 
 **Where:** the "My orders" page (`/account/orders`), built now without the pictures (the payment
 method sits in their place). When this lands, we add the pictures; nothing else changes.
+
+## 5. A list of all products (low priority)
+
+**What:** `GET /products` (or any path you prefer): every visible product as `ProductCard`, with
+the same parameters as the category list: `sort` (`newest`, `price_asc`, `price_desc`), `page`,
+`per_page` (up to 48), `available`, `opt[..][]`, `brand[]`; and its facets endpoint like
+`/categories/{slug}/facets`. Same rules as the other lists (retail for guests, wholesale with a
+trader's token, hidden products left out).
+
+**Why:** the home page's "New arrivals" (the 12 of `/home.latest`) and "Featured products" sections
+need a "View all" link. Today there is no list without a category, a brand or a search word
+(`/search` needs `q` of 2 letters or more), so the home page is built without that link.
+
+**Where:** the home page (`/`), built now without "View all". When this lands, we add the link to a
+new "all products" page; nothing else changes.
+
+## 6. Brand page: filter by category (low priority)
+
+**What:**
+- In `GET /brands/{slug}/facets`: add `categories`, the categories that have products of this brand,
+  each with `id`, `slug`, `name` and `count` (like `brands` in other facets).
+- In `GET /brands/{slug}/products` and its facets: accept a `category` filter (a category id or
+  slug; a main category includes its sub-categories, as on the category page).
+
+**Why:** the owner's design for the brand page (`/b/{slug}`) shows, under the title, a row of buttons:
+"All", then each category with products of this brand (for example Samsung: Mobiles, Headphones,
+TVs). Today the brand facets have no categories and the brand list cannot be filtered by category,
+so the page is built without that row.
+
+**Where:** the brand page (`/b/{slug}`), built now without the category buttons. When this lands, we
+add the row; nothing else changes.

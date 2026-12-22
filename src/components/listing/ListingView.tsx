@@ -31,6 +31,7 @@ import { SortControl } from "./SortControl";
  */
 export async function ListingView({
   title,
+  logo,
   breadcrumb,
   above,
   empty,
@@ -42,6 +43,8 @@ export async function ListingView({
   list,
 }: {
   title: ReactNode;
+  /** Shown before the title, outside the heading (the brand page's logo). */
+  logo?: ReactNode;
   breadcrumb?: ReactNode;
   above?: ReactNode;
   /** What an empty list without filters says (SRS §7.2). */
@@ -73,10 +76,13 @@ export async function ListingView({
       {breadcrumb}
       {/* Desktop spacing (owner's spec): trail 8px, title 12px, pills 12px, filters 20px, grid. */}
       <div className="mt-3 flex items-center justify-between gap-4 lg:mt-1">
-        <h1 className="text-lg font-bold lg:text-2xl">
-          {title}
-          <span className="ms-2 text-sm font-normal text-fg-muted">{t("count", { count: total, formatted: formatCount(total) })}</span>
-        </h1>
+        <div className="flex min-w-0 items-center gap-3">
+          {logo}
+          <h1 className="text-lg font-bold lg:text-2xl">
+            {title}
+            <span className="ms-2 text-sm font-normal text-fg-muted">{t("count", { count: total, formatted: formatCount(total) })}</span>
+          </h1>
+        </div>
         {tools ? (
           <div className="shrink-0 max-lg:hidden">
             <SortControl variant="menu" options={sortOptions} />
