@@ -175,8 +175,9 @@
   body:has([data-page="product"], [data-page="cart"], [data-page="checkout"]) [data-shell="phone"] {
     display: none;
   }
-  /* My orders and an order (owner's orders spec): their own top bar, the bottom bar stays. */
-  body:has([data-page="orders"]) header[data-shell="phone"] {
+  /* My orders, an order (owner's orders spec) and the categories (owner's categories spec): their
+     own top bar, the bottom bar stays. */
+  body:has([data-page="orders"], [data-page="categories"]) header[data-shell="phone"] {
     display: none;
   }
 }

@@ -88,7 +88,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
       {hasCategories ? (
         <div className="border-b border-border bg-surface transition-opacity duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
           <div className="mx-auto w-full max-w-7xl lg:px-6">
-            <CategoryChips categories={categories.map(({ id, slug, name }) => ({ id, slug, name }))} />
+            <CategoryChips categories={categories} />
           </div>
         </div>
       ) : null}
