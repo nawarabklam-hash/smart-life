@@ -7,14 +7,21 @@ import { links } from "@/lib/links";
  * prefix ("/pages/about"). URLs are relative: `metadataBase` in the store layout makes them absolute.
  */
 export function storeAlternates(locale: AppLocale, path: string): Metadata["alternates"] {
-  const suffix = path === "/" ? "" : path;
   return {
-    canonical: `/${locale}${suffix}`,
+    canonical: localePath(locale, path),
     languages: {
-      ...Object.fromEntries(routing.locales.map((other) => [other, `/${other}${suffix}`])),
-      "x-default": `/${routing.defaultLocale}${suffix}`,
+      ...Object.fromEntries(routing.locales.map((other) => [other, localePath(other, path)])),
+      "x-default": localePath(routing.defaultLocale, path),
     },
   };
+}
+
+/**
+ * A store path in one language: "/ar", "/en/c/mobiles". The one builder behind the canonical links
+ * and the sitemap, so both always carry exactly the same address.
+ */
+export function localePath(locale: AppLocale, path: string): string {
+  return `/${locale}${path === "/" ? "" : path}`;
 }
 
 /**

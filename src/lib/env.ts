@@ -9,6 +9,9 @@ import { z } from "zod";
 const schema = z.object({
   API_URL: z.url(),
   NEXT_PUBLIC_SITE_URL: z.url(),
+  // Search engines may index the site only when "on" (production). Anything else (staging, local):
+  // robots.txt disallows everything and the sitemap is empty, so a test copy never competes with the store.
+  SITE_INDEXING: z.enum(["on", "off"]).default("off"),
   // Optional until the features that need them are built (auth, revalidation).
   COOKIE_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),
@@ -19,6 +22,7 @@ const schema = z.object({
 const parsed = schema.safeParse({
   API_URL: process.env.API_URL,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  SITE_INDEXING: process.env.SITE_INDEXING || undefined,
   COOKIE_SECRET: process.env.COOKIE_SECRET || undefined,
   REVALIDATE_SECRET: process.env.REVALIDATE_SECRET || undefined,
   MAIL_RENDER_SECRET: process.env.MAIL_RENDER_SECRET || undefined,

@@ -1,4 +1,4 @@
-import type { components } from "./schema";
+import type { components, operations } from "./schema";
 
 /**
  * Short names for types generated from openapi.yaml (schema.d.ts is generated: run `npm run gen:api`).
@@ -33,6 +33,9 @@ export type CategoryPage = Schemas["CategoryPage"];
 export type BrandSummary = Schemas["BrandSummary"];
 export type BrandPage = Schemas["BrandPage"];
 export type Home = Schemas["Home"];
+export type SitemapEntry = Schemas["SitemapEntry"];
+/** GET /sitemap's `data`: the public products, categories, brands and pages (slug + updated_at). */
+export type SitemapData = operations["getSitemap"]["responses"][200]["content"]["application/json"]["data"];
 export type Banner = Schemas["Banner"];
 export type Facets = Schemas["Facets"];
 
