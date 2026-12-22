@@ -8,6 +8,7 @@ import { homeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BannerCarousel } from "../components/BannerCarousel";
 import { BrandRow } from "../components/BrandRow";
+import { WelcomeBanner } from "../components/WelcomeBanner";
 import { getHomeForVisitor } from "../services";
 
 /** Featured products on desktop: up to two rows of five (owner's home spec). */
@@ -46,24 +47,21 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
 async function HomeSections({ locale }: { locale: AppLocale }) {
   const [t, home] = await Promise.all([getTranslations("Home"), getHomeForVisitor(locale)]);
   const featured = home.featured.slice(0, FEATURED_MAX);
-  // The first product pictures load at once only when no banner is above them.
-  const noBanner = home.banners.length === 0;
 
   return (
     <div className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
-      {home.banners.length > 0 ? (
-        <div className={cn(section, "max-lg:px-0")}>
-          <BannerCarousel banners={home.banners} />
-        </div>
-      ) : null}
+      {/* The panel's banners, or our welcome banner when there are none (never both). */}
+      <div className={cn(section, "max-lg:px-0")}>
+        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} /> : <WelcomeBanner />}
+      </div>
 
       {featured.length > 0 ? (
         <Section title={t("featured")}>
           {/* Phones: a row swiped sideways, a card 42% wide. Desktop: five a row, two rows at most. */}
           <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-x-5 lg:gap-y-8 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-            {featured.map((product, index) => (
+            {featured.map((product) => (
               <li key={product.id} className="flex w-[42%] shrink-0 snap-start lg:w-auto">
-                <ProductCard product={product} className="w-full" priority={noBanner && index < 2} sizes="(min-width: 1280px) 232px, (min-width: 1024px) 19vw, 42vw" />
+                <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 232px, (min-width: 1024px) 19vw, 42vw" />
               </li>
             ))}
           </ul>
