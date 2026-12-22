@@ -79,15 +79,16 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
 
 /**
  * The home's one product grid (owner, 2026-12-22), for "Featured" and "New arrivals" alike: the
- * same card at the same size everywhere on the page. Two columns on phones, six on desktop; a short
+ * same card at the same size everywhere on the page. Two columns on phones, five on small desktops
+ * (1024-1279px, so a card never gets too narrow), six from 1280px; a short
  * list keeps the column width and starts at the inline start (never stretched to fill the row).
  */
 function ProductGrid({ products }: { products: Card[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-x-5 lg:gap-y-8">
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-6">
       {products.map((product) => (
         <li key={product.id} className="flex">
-          <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 190px, (min-width: 1024px) 16vw, 50vw" />
+          <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 190px, (min-width: 1024px) 19vw, 50vw" />
         </li>
       ))}
     </ul>
@@ -113,9 +114,9 @@ function HomeSkeleton({ label }: { label: string }) {
       </div>
       <div className={section} aria-hidden>
         <div className={`${block} mb-4 h-5 w-36 rounded-md`} />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6">
           {Array.from({ length: 6 }, (_, index) => (
-            <CardShape key={index} className={index >= 2 ? "max-lg:hidden" : undefined} />
+            <CardShape key={index} className={index >= 5 ? "max-xl:hidden" : index >= 2 ? "max-lg:hidden" : undefined} />
           ))}
         </div>
       </div>
@@ -132,9 +133,9 @@ function HomeSkeleton({ label }: { label: string }) {
       </div>
       <div className={section} aria-hidden>
         <div className={`${block} mb-4 h-5 w-28 rounded-md`} />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-5">
-          {Array.from({ length: 6 }, (_, index) => (
-            <CardShape key={index} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6">
+          {Array.from({ length: 12 }, (_, index) => (
+            <CardShape key={index} className={index >= 6 ? "max-lg:hidden" : undefined} />
           ))}
         </div>
       </div>
