@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { RememberBrowse } from "@/components/layout/RememberBrowse";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { CartSession } from "@/features/cart/components/CartSession";
@@ -61,6 +62,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
             </ViewTransition>
             <SiteFooter locale={locale} />
             <MobileNav locale={locale} />
+            <RememberBrowse />
             {/* Per request (the session cookie): which cart this browser uses, and the merge after sign-in. */}
             <Suspense fallback={null}>
               <CartSession />

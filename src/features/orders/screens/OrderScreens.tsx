@@ -2,6 +2,7 @@ import { CircleCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTopBar } from "@/components/layout/PageTopBar";
+import { BackLink } from "@/components/ui/BackLink";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { getStoreToken, requireStoreUser } from "@/features/account/session";
@@ -81,6 +82,9 @@ async function Order({ locale, params }: { locale: AppLocale; params: NumberPara
   return (
     <>
       <TopBar title={order.number} backLabel={t("back")} fallback={links.accountOrders()} />
+      <BackLink href={links.accountOrders()} className="mb-2 self-start">
+        {t("backToOrders")}
+      </BackLink>
       <OrderDetail initial={order} whatsapp={settings.store.whatsapp ?? null} />
     </>
   );

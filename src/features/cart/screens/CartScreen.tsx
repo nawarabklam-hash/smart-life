@@ -4,7 +4,9 @@ import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { SypPrice } from "@/components/product/Price";
+import { BackLink } from "@/components/ui/BackLink";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { useLastBrowse } from "@/hooks/use-last-browse";
 import { Notice } from "@/components/ui/Notice";
 import { Link } from "@/i18n/navigation";
 import type { Cart, PaymentMethod } from "@/lib/api/types";
@@ -32,7 +34,10 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
     <div data-page="cart" className="pb-32 lg:pb-16">
       <PageTopBar title={title} backLabel={t("back")} />
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-6">
-        <h1 className="mt-8 mb-2 text-2xl font-bold max-lg:sr-only">{title}</h1>
+        <BackLink href={useLastBrowse() ?? links.home()} className="mt-8">
+          {t("continueShopping")}
+        </BackLink>
+        <h1 className="mb-2 text-2xl font-bold max-lg:sr-only lg:mt-2">{title}</h1>
 
         {view.empty ? (
           <EmptyCart />
