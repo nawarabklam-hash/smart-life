@@ -517,32 +517,44 @@ export function ProductEditor({
                   {t("category_id")}
                   <Required />
                 </FieldLabel>
-                <NativeSelect
-                  id={id("category_id")}
-                  className={selectClass}
-                  aria-invalid={!!message("category_id")}
-                  aria-required
-                  {...form.register("category_id")}
-                >
-                  <NativeSelectOption value="" disabled>
-                    {t("categoryPick")}
-                  </NativeSelectOption>
-                  {categoryChoices(categories).map(({ group, options }) => {
-                    const items = options.map((category) => (
-                      <NativeSelectOption key={category.id} value={String(category.id)}>
-                        {category.name_ar}
-                        {category.is_visible === false ? ` ${t("hiddenSuffix")}` : ""}
+                {/* Controlled like the brand: the registered (uncontrolled) select kept the old category in the
+                    form, so changing it left Save disabled (owner, 2026-12-22). */}
+                <Controller
+                  control={form.control}
+                  name="category_id"
+                  render={({ field }) => (
+                    <NativeSelect
+                      id={id("category_id")}
+                      className={selectClass}
+                      aria-invalid={!!message("category_id")}
+                      aria-required
+                      name={field.name}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                    >
+                      <NativeSelectOption value="" disabled>
+                        {t("categoryPick")}
                       </NativeSelectOption>
-                    ));
-                    return group ? (
-                      <NativeSelectOptGroup key={group.id} label={`${group.name_ar ?? ""}${group.is_visible === false ? ` ${t("hiddenSuffix")}` : ""}`}>
-                        {items}
-                      </NativeSelectOptGroup>
-                    ) : (
-                      items
-                    );
-                  })}
-                </NativeSelect>
+                      {categoryChoices(categories).map(({ group, options }) => {
+                        const items = options.map((category) => (
+                          <NativeSelectOption key={category.id} value={String(category.id)}>
+                            {category.name_ar}
+                            {category.is_visible === false ? ` ${t("hiddenSuffix")}` : ""}
+                          </NativeSelectOption>
+                        ));
+                        return group ? (
+                          <NativeSelectOptGroup key={group.id} label={`${group.name_ar ?? ""}${group.is_visible === false ? ` ${t("hiddenSuffix")}` : ""}`}>
+                            {items}
+                          </NativeSelectOptGroup>
+                        ) : (
+                          items
+                        );
+                      })}
+                    </NativeSelect>
+                  )}
+                />
                 <FieldError errors={message("category_id")} />
               </Field>
 
