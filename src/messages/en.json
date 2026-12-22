@@ -4,7 +4,19 @@
     "description": "Consumer electronics store"
   },
   "Home": {
-    "title": "Smart Life"
+    "title": "Smart Life",
+    "heading": "Smart Life, electronics store",
+    "metaTitle": "Smart Life | Electronics and phones store in Syria",
+    "metaDescription": "Shop phones, accessories and electronics at Smart Life in Syrian pounds, with delivery and cash on delivery.",
+    "banners": "Offers",
+    "bannerN": "Offer {n} of {total}",
+    "welcomeAlt": "Smart Life, all your electronics in one place",
+    "previous": "Previous",
+    "next": "Next",
+    "featured": "Featured products",
+    "brands": "Shop by brand",
+    "latest": "New arrivals",
+    "loading": "Loading the home page"
   },
   "Emails": {
     "greeting": "Hello {name},",

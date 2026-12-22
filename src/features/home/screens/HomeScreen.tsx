@@ -1,0 +1,154 @@
+import { getTranslations } from "next-intl/server";
+import { Suspense, type ReactNode } from "react";
+import { ProductCard } from "@/components/product/ProductCard";
+import type { ProductCard as Card } from "@/lib/api/types";
+import { getPublicSettings } from "@/features/settings/services";
+import type { AppLocale } from "@/i18n/routing";
+import { env } from "@/lib/env";
+import { homeJsonLd } from "@/lib/seo";
+import { cn } from "@/lib/utils";
+import { BannerCarousel } from "../components/BannerCarousel";
+import { BrandRow } from "../components/BrandRow";
+import { WelcomeBanner } from "../components/WelcomeBanner";
+import { getHomeForVisitor } from "../services";
+
+/** At most 10 featured products (owner's home spec). */
+const FEATURED_MAX = 10;
+
+const section = "mx-auto w-full max-w-7xl px-4 lg:px-6";
+const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animate-none";
+
+/**
+ * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
+ * Top to bottom: banners, featured products, shop by brand, new arrivals; 32px between sections on
+ * phones, 48px on desktop. A section without data from /home is left out with its title. No
+ * categories section (they are in the header) and no "View all" (the contract has no all-products
+ * list: BACKEND_REQUESTS 5). One h1 for screen readers and search engines.
+ * The data depends on who is looking (an approved trader sees wholesale prices), so it streams
+ * inside <Suspense>, with each section's shape in grey meanwhile.
+ */
+export async function HomeScreen({ locale }: { locale: AppLocale }) {
+  const [t, settings] = await Promise.all([getTranslations("Home"), getPublicSettings(locale)]);
+  const social = Object.values(settings.store.social ?? {}).filter((url): url is string => Boolean(url));
+
+  return (
+    <>
+      <h1 className="sr-only">{t("heading")}</h1>
+      <Suspense fallback={<HomeSkeleton label={t("loading")} />}>
+        <HomeSections locale={locale} />
+      </Suspense>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: homeJsonLd({ locale, siteUrl: env.NEXT_PUBLIC_SITE_URL, name: settings.store.name, social }) }}
+      />
+    </>
+  );
+}
+
+async function HomeSections({ locale }: { locale: AppLocale }) {
+  const [t, home] = await Promise.all([getTranslations("Home"), getHomeForVisitor(locale)]);
+  const featured = home.featured.slice(0, FEATURED_MAX);
+
+  return (
+    <div className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
+      {/* The panel's banners, or our welcome banner when there are none (never both). */}
+      <div className={cn(section, "max-lg:px-0")}>
+        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} /> : <WelcomeBanner />}
+      </div>
+
+      {featured.length > 0 ? (
+        <Section title={t("featured")}>
+          <ProductGrid products={featured} />
+        </Section>
+      ) : null}
+
+      {home.brands.length > 0 ? (
+        <Section title={t("brands")}>
+          <BrandRow brands={home.brands} />
+        </Section>
+      ) : null}
+
+      {home.latest.length > 0 ? (
+        <Section title={t("latest")}>
+          <ProductGrid products={home.latest} />
+        </Section>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The home's one product grid (owner, 2026-12-22), for "Featured" and "New arrivals" alike: the
+ * same card at the same size everywhere on the page. Two columns on phones, five on small desktops
+ * (1024-1279px, so a card never gets too narrow), six from 1280px; a short
+ * list keeps the column width and starts at the inline start (never stretched to fill the row).
+ */
+function ProductGrid({ products }: { products: Card[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-6">
+      {products.map((product) => (
+        <li key={product.id} className="flex">
+          <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 190px, (min-width: 1024px) 19vw, 50vw" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A titled section: the title at the start, 17px bold (owner's spec). */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={section}>
+      <h2 className="mb-3 text-[1.0625rem] font-bold lg:mb-4">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** The sections' shapes in grey: a banner, a row of cards, a row of circles, a grid of cards. */
+function HomeSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
+      <div className={section} aria-hidden>
+        <div className={`${block} aspect-video rounded-gallery lg:aspect-3/1 lg:rounded-banner`} />
+      </div>
+      <div className={section} aria-hidden>
+        <div className={`${block} mb-4 h-5 w-36 rounded-md`} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6">
+          {Array.from({ length: 6 }, (_, index) => (
+            <CardShape key={index} className={index >= 5 ? "max-xl:hidden" : index >= 2 ? "max-lg:hidden" : undefined} />
+          ))}
+        </div>
+      </div>
+      <div className={section} aria-hidden>
+        <div className={`${block} mb-4 h-5 w-40 rounded-md`} />
+        <div className="flex gap-4 overflow-hidden lg:justify-between">
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className="flex w-20 shrink-0 flex-col items-center gap-2">
+              <div className={`${block} size-18 rounded-full`} />
+              <div className={`${block} h-2.5 w-12 rounded-md`} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className={section} aria-hidden>
+        <div className={`${block} mb-4 h-5 w-28 rounded-md`} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6">
+          {Array.from({ length: 12 }, (_, index) => (
+            <CardShape key={index} className={index >= 6 ? "max-lg:hidden" : undefined} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CardShape({ className }: { className?: string }) {
+  return (
+    <div className={cn("space-y-2", className)}>
+      <div className={`${block} aspect-square`} />
+      <div className={`${block} h-3 w-3/4 rounded-md`} />
+      <div className={`${block} h-3 w-1/2 rounded-md`} />
+    </div>
+  );
+}

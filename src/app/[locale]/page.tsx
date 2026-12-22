@@ -1,12 +1,26 @@
-import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { locale as rootLocale } from "next/root-params";
+import { getTranslations } from "next-intl/server";
+import { HomeScreen } from "@/features/home/screens/HomeScreen";
+import type { AppLocale } from "@/i18n/routing";
+import { links } from "@/lib/links";
+import { storeAlternates } from "@/lib/seo";
 
-/** Temporary home: only proves language, direction, font and colours work. Built properly in the home feature. */
-export default function HomePage() {
-  const t = useTranslations("Home");
+/**
+ * /{locale}: the home page (TD §8.1, owner's home spec). Its own full title (not the "%s | Smart
+ * Life" template), a short description, the canonical and the /ar - /en alternates.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await rootLocale()) as AppLocale;
+  const t = await getTranslations("Home");
+  return {
+    title: { absolute: t("metaTitle") },
+    description: t("metaDescription"),
+    alternates: storeAlternates(locale, links.home()),
+    openGraph: { type: "website", title: t("metaTitle"), description: t("metaDescription"), url: `/${locale}` },
+  };
+}
 
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-16">
-      <h1 className="text-3xl font-bold text-primary">{t("title")}</h1>
-    </main>
-  );
+export default async function HomePage() {
+  return <HomeScreen locale={(await rootLocale()) as AppLocale} />;
 }

@@ -4,7 +4,19 @@
     "description": "متجر الأجهزة الإلكترونية"
   },
   "Home": {
-    "title": "Smart Life"
+    "title": "Smart Life",
+    "heading": "Smart Life، متجر إلكترونيات",
+    "metaTitle": "Smart Life | متجر إلكترونيات وموبايلات في سوريا",
+    "metaDescription": "تسوّق الموبايلات والإكسسوارات والإلكترونيات من Smart Life بالليرة السورية، مع التوصيل والدفع عند الاستلام.",
+    "banners": "العروض",
+    "bannerN": "العرض {n} من {total}",
+    "welcomeAlt": "Smart Life، كل إلكترونياتك في مكان واحد",
+    "previous": "السابق",
+    "next": "التالي",
+    "featured": "منتجات مميزة",
+    "brands": "تسوّق حسب الماركة",
+    "latest": "وصل حديثاً",
+    "loading": "جارٍ تحميل الصفحة الرئيسية"
   },
   "Emails": {
     "greeting": "مرحبًا {name}،",

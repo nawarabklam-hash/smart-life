@@ -32,6 +32,8 @@ export type CategoryNode = Schemas["CategoryNode"];
 export type CategoryPage = Schemas["CategoryPage"];
 export type BrandSummary = Schemas["BrandSummary"];
 export type BrandPage = Schemas["BrandPage"];
+export type Home = Schemas["Home"];
+export type Banner = Schemas["Banner"];
 export type Facets = Schemas["Facets"];
 
 /* Cart (store). */

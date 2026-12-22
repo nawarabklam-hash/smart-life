@@ -69,3 +69,38 @@ export function listJsonLd({
   }
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
+
+/**
+ * The home page's schema.org data (owner's home spec): the store as an Organization (name, logo,
+ * social links from the settings) and the WebSite with a SearchAction on the search page.
+ * Escapes "<" so the JSON cannot close its <script>.
+ */
+export function homeJsonLd({ locale, siteUrl, name, social }: { locale: AppLocale; siteUrl: string; name: string; social: string[] }): string {
+  const home = new URL(`/${locale}`, siteUrl).toString();
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}#organization`,
+        name,
+        url: home,
+        logo: new URL("/icon.png", siteUrl).toString(),
+        ...(social.length > 0 ? { sameAs: social } : {}),
+      },
+      {
+        "@type": "WebSite",
+        name,
+        url: home,
+        inLanguage: locale,
+        publisher: { "@id": `${siteUrl}#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${new URL(`/${locale}${links.search()}`, siteUrl).toString()}?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

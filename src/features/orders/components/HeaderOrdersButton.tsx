@@ -13,7 +13,7 @@ import { useHasOrders } from "../hooks";
  * on, so a new visitor never sees it (and only with a session: the header checks the cookie). It
  * stays in the account menu too.
  */
-export function HeaderOrdersButton({ className, icon = false }: { className?: string; icon?: boolean }) {
+export function HeaderOrdersButton({ className, iconClassName }: { className?: string; iconClassName?: string }) {
   const t = useTranslations("Shell.account");
   const { data: hasOrders } = useHasOrders();
   if (!hasOrders) return null;
@@ -25,8 +25,8 @@ export function HeaderOrdersButton({ className, icon = false }: { className?: st
         className,
       )}
     >
-      {/* Desktop (owner, 2026-12-22): a small box before the word, in the text's colour. */}
-      {icon ? <Package className="size-5 shrink-0" aria-hidden /> : null}
+      {/* Owner, 2026-12-22: a box before the word, in the text's colour (20px desktop, 18px phone). */}
+      {iconClassName ? <Package className={cn("shrink-0", iconClassName)} aria-hidden /> : null}
       {t("orders")}
     </Link>
   );
