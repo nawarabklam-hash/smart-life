@@ -2,24 +2,24 @@
 
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Suspense, useState, type MouseEvent } from "react";
-import { Popover } from "@/components/ui/Popover";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Menu, MenuLinkItem } from "@/components/ui/Menu";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { CategoryNode } from "@/lib/api/types";
 import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
-import { CategoryBrowser } from "./CategoryBrowser";
 
-/** Above this many main categories, desktop shows "All categories ▾" and the first FIRST_PILLS only. */
-const MAX_PILLS = 6;
-const FIRST_PILLS = 5;
+/** Space between two pills (gap-2), in px. */
+const GAP = 8;
+const DESKTOP = "(min-width: 64rem)";
 
 /**
  * The main categories as pill links, in the server's order (owner's store-shell spec).
- * Phone: every category, scrolling sideways. Desktop: one line, never two (owner's categories spec):
- * up to 6 pills; with more, "All categories ▾" first, then the first 5, and the panel holds them all
- * (the phone browser's column and sub-categories). It opens on click, Enter or Space, and closes with
- * Escape, a click outside or a link followed (Base UI Popover).
+ * Phone: every category, scrolling sideways.
+ * Desktop (owner, 2026-12-22): one line, never two. As many pills as fit the line's real width,
+ * then "More ▾" at the line's end holding only the ones that did not fit; when all fit there is no
+ * "More". The widths come from a hidden copy of every pill (the browser's own text measure), again
+ * whenever the line changes size. Before that first measure, every pill shows and the line clips.
  * The current one is filled with `primary`. Reading the URL waits inside <Suspense> (Cache
  * Components): until then the pills show with none selected.
  */
@@ -37,31 +37,140 @@ function CurrentChips({ categories }: { categories: ReadonlyArray<CategoryNode> 
 
 function ChipList({ categories, pathname }: { categories: ReadonlyArray<CategoryNode>; pathname: string | null }) {
   const t = useTranslations("Shell");
-  const many = categories.length > MAX_PILLS;
+  const fitting = useFittingCount(categories.length);
+  const { lineRef, measureRef } = fitting;
+  const fade = useEndFade(lineRef);
+  // null: not measured yet, or a phone. Then every pill shows.
+  const shown = fitting.count ?? categories.length;
+  const rest = categories.slice(shown);
+  const isActive = (slug: string) => {
+    const href = links.category(slug);
+    return pathname === href || Boolean(pathname?.startsWith(`${href}/`));
+  };
+
   return (
-    <nav aria-label={t("categoriesNav")}>
+    <nav aria-label={t("categoriesNav")} className="relative">
       {/* The side space sits on the first and last pill, not on the scrolling list: Safari drops a
           scroll container's end padding, and the last pill would touch the edge. */}
-      <ul className="flex gap-2 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
-        {many ? (
+      {/* Phone (owner, 2026-12-22): the line fades out at its end while more pills wait there. */}
+      <ul
+        ref={lineRef}
+        data-fade={fade}
+        className="flex gap-2 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] lg:overflow-hidden [&::-webkit-scrollbar]:hidden max-lg:data-[fade=true]:ltr:[mask-image:linear-gradient(to_left,transparent,black_3rem)] max-lg:data-[fade=true]:rtl:[mask-image:linear-gradient(to_right,transparent,black_3rem)]"
+      >
+        {categories.map((category, index) => (
+          <li key={category.id} className={cn("shrink-0 last:pe-4 lg:last:pe-0", index === 0 && "ps-4 lg:ps-0", index >= shown && "lg:hidden")}>
+            <Link href={links.category(category.slug)} aria-current={isActive(category.slug) ? "page" : undefined} className={chip(isActive(category.slug))}>
+              {category.name}
+            </Link>
+          </li>
+        ))}
+        {rest.length > 0 ? (
           <li className="shrink-0 max-lg:hidden">
-            <AllCategories categories={categories} active={pathname === links.categories()} />
+            <Menu
+              trigger={
+                <>
+                  {t("more")}
+                  <ChevronDown className="size-4 transition-transform [[data-popup-open]_&]:rotate-180 motion-reduce:transition-none" aria-hidden />
+                </>
+              }
+              triggerClassName={chip(rest.some((category) => isActive(category.slug)))}
+              popupClassName="w-55 min-w-0 max-h-100 overflow-y-auto rounded-media p-1.5 shadow-header dark:bg-surface-card dark:shadow-header-dark"
+            >
+              {rest.map((category) => (
+                <MenuLinkItem
+                  key={category.id}
+                  href={links.category(category.slug)}
+                  className="min-h-10 rounded-lg px-3.5 font-medium data-highlighted:bg-surface-muted dark:data-highlighted:bg-border"
+                >
+                  {category.name}
+                </MenuLinkItem>
+              ))}
+            </Menu>
           </li>
         ) : null}
-        {categories.map((category, index) => {
-          const href = links.category(category.slug);
-          const active = pathname === href || Boolean(pathname?.startsWith(`${href}/`));
-          return (
-            <li key={category.id} className={cn("shrink-0 last:pe-4 lg:last:pe-0", index === 0 && "ps-4 lg:ps-0", many && index >= FIRST_PILLS && "lg:hidden")}>
-              <Link href={href} aria-current={active ? "page" : undefined} className={chip(active)}>
-                {category.name}
-              </Link>
-            </li>
-          );
-        })}
       </ul>
+      {/* Every pill and "More", out of sight and out of reach, only to read their widths. */}
+      <div aria-hidden inert className="invisible absolute inset-x-0 top-0 h-0 overflow-hidden max-lg:hidden">
+        <div ref={measureRef} className="flex w-max gap-2">
+          {categories.map((category) => (
+            <span key={category.id} className={chip(true)}>
+              {category.name}
+            </span>
+          ))}
+          <span className={chip(false)}>
+            {t("more")}
+            <ChevronDown className="size-4" aria-hidden />
+          </span>
+        </div>
+      </div>
     </nav>
   );
+}
+
+/**
+ * How many pills fit the desktop line: all of them if they fit, otherwise the most that fit next to
+ * "More". Re-measured when the line changes width (window resize, fonts loaded). Null on phones.
+ */
+function useFittingCount(total: number) {
+  const lineRef = useRef<HTMLUListElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const line = lineRef.current;
+    const measure = measureRef.current;
+    if (!line || !measure) return;
+    const desktop = window.matchMedia(DESKTOP);
+
+    const update = () => {
+      if (!desktop.matches) return setCount(null);
+      const widths = [...measure.children].map((child) => child.getBoundingClientRect().width);
+      const more = widths.pop() ?? 0;
+      const room = line.clientWidth;
+      const all = widths.reduce((sum, width) => sum + width, 0) + GAP * Math.max(widths.length - 1, 0);
+      if (all <= room) return setCount(total);
+      let used = more;
+      let fit = 0;
+      while (fit < widths.length && used + GAP + widths[fit] <= room) {
+        used += GAP + widths[fit];
+        fit += 1;
+      }
+      setCount(fit);
+    };
+
+    const observer = new ResizeObserver(update);
+    observer.observe(line);
+    observer.observe(measure);
+    desktop.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      desktop.removeEventListener("change", update);
+    };
+  }, [total]);
+
+  return { lineRef, measureRef, count };
+}
+
+/**
+ * Whether the line has more pills past its end (phones scroll it sideways): true until it is
+ * scrolled to the end, false when everything fits. scrollLeft is negative in RTL, hence the abs.
+ */
+function useEndFade(lineRef: React.RefObject<HTMLUListElement | null>) {
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    const line = lineRef.current;
+    if (!line) return;
+    const update = () => setFade(Math.abs(line.scrollLeft) + line.clientWidth < line.scrollWidth - 2);
+    const observer = new ResizeObserver(update);
+    observer.observe(line);
+    line.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      line.removeEventListener("scroll", update);
+    };
+  }, [lineRef]);
+  return fade;
 }
 
 function chip(active: boolean) {
@@ -71,41 +180,5 @@ function chip(active: boolean) {
     active
       ? "bg-primary text-on-primary lg:font-bold dark:lg:font-medium"
       : "bg-surface-muted text-fg hover:bg-border lg:hover:bg-brand-soft dark:lg:hover:bg-border",
-  );
-}
-
-function AllCategories({ categories, active }: { categories: ReadonlyArray<CategoryNode>; active: boolean }) {
-  const t = useTranslations("Shell");
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(categories[0]);
-  // A link inside the panel was followed: close it.
-  const closeOnLink = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest("a")) setOpen(false);
-  };
-  return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      label={t("allCategories")}
-      closeLabel={t("close")}
-      triggerClassName={chip(active || open)}
-      popupClassName="w-[min(36rem,calc(100vw-2rem))]"
-      trigger={
-        <>
-          {t("allCategories")}
-          <ChevronDown className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
-        </>
-      }
-    >
-      <div className="mt-2 overflow-hidden rounded-b-media border-t border-border" onClick={closeOnLink}>
-        <CategoryBrowser
-          categories={categories}
-          selected={categories.find((category) => category.id === selected.id) ?? categories[0]}
-          onSelect={setSelected}
-          columnClassName="max-h-[min(28rem,70dvh)] self-stretch"
-          contentClassName="max-h-[min(28rem,70dvh)] overflow-y-auto"
-        />
-      </div>
-    </Popover>
   );
 }
