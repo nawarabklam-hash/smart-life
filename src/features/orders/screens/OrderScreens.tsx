@@ -1,6 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { ContinueShopping } from "@/components/layout/ContinueShopping";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { BackLink } from "@/components/ui/BackLink";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -38,6 +39,7 @@ export async function OrdersScreen({ locale }: { locale: AppLocale }) {
   return (
     <div data-page="orders">
       <TopBar title={t("list.title")} backLabel={t("back")} fallback={links.account()} />
+      <ContinueShopping label={t("continueShopping")} className="mb-2" />
       <h1 className="mb-6 text-2xl font-bold max-lg:sr-only">{t("list.title")}</h1>
       <Suspense fallback={<OrdersSkeleton label={t("list.loading")} />}>
         <SignedIn locale={locale} path={links.accountOrders()}>
