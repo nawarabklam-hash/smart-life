@@ -16,7 +16,8 @@ import { apiQuery, type Filters, type ListingState } from "@/lib/listing";
 type ProductList = ListResponse<ProductCard>;
 
 /** Where a list comes from: the API paths, and the search text for the search page. */
-export type ListingSource = { products: string; facets: string; q?: string };
+/** `noBrands`: a brand's own page, where a brand filter makes no sense (its facets' brands are dropped). */
+export type ListingSource = { products: string; facets: string; q?: string; noBrands?: boolean };
 
 /** The filter panel waits this long after the last change before asking (the search API allows 60 a minute). */
 const PREVIEW_DELAY_MS = 400;
@@ -75,7 +76,7 @@ export function useFilterPreview({
         clientGet<ProductList>({ bff: "/api/proxy", path: source.products, query, locale }),
         clientGet<{ data: Facets }>({ bff: "/api/proxy", path: source.facets, query: facetsQuery, locale }),
       ]);
-      return { total: list.meta.total, facets: facets.data };
+      return { total: list.meta.total, facets: source.noBrands ? { ...facets.data, brands: [] } : facets.data };
     },
     enabled,
     placeholderData: keepPreviousData,
