@@ -24,19 +24,22 @@ export function QuickAdd({ variantId, productName }: { variantId: number; produc
   };
 
   return (
+    // Owner, 2026-12-22: a 40px circle on phones (44px on desktop), always a 44px area to press.
     <button
       type="button"
       onClick={onClick}
       aria-label={t("quickAdd", { name: productName })}
-      className="pointer-events-auto grid size-11 place-items-center rounded-full bg-surface text-primary shadow-header transition-[background-color,scale] hover:bg-brand-soft active:scale-94 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none dark:shadow-header-dark"
+      className="group/add pointer-events-auto grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      {pending ? (
-        <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden />
-      ) : added ? (
-        <Check className="size-5" aria-hidden />
-      ) : (
-        <Plus className="size-5" strokeWidth={2.5} aria-hidden />
-      )}
+      <span className="grid size-10 place-items-center rounded-full bg-surface text-primary shadow-header transition-[background-color,scale] group-hover/add:bg-brand-soft group-active/add:scale-94 motion-reduce:transition-none lg:size-11 dark:shadow-header-dark">
+        {pending ? (
+          <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden />
+        ) : added ? (
+          <Check className="size-5" aria-hidden />
+        ) : (
+          <Plus className="size-5" strokeWidth={2.5} aria-hidden />
+        )}
+      </span>
     </button>
   );
 }

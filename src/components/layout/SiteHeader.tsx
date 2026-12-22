@@ -30,9 +30,9 @@ const container = "mx-auto w-full max-w-7xl px-4 lg:px-6";
  * "My orders" (owner, 2026-12-22), only with a session cookie (reading it is per request, so it
  * streams inside <Suspense>); the button itself shows once the customer has an order.
  */
-async function HeaderOrders({ className, icon }: { className?: string; icon?: boolean }) {
+async function HeaderOrders({ className, iconClassName }: { className?: string; iconClassName?: string }) {
   if (!(await getStoreToken())) return null;
-  return <HeaderOrdersButton className={className} icon={icon} />;
+  return <HeaderOrdersButton className={className} iconClassName={iconClassName} />;
 }
 
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
@@ -73,7 +73,8 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
           </div>
           <div className="flex-1 lg:hidden" />
           <Suspense fallback={null}>
-            <HeaderOrders className="lg:hidden" />
+            {/* Phone (owner, 2026-12-22): an 18px box and 13px text, 44px to press, 8px before EN. */}
+            <HeaderOrders className="gap-1.5 text-[0.8125rem] lg:hidden" iconClassName="size-4.5" />
           </Suspense>
           <LanguageSwitch variant="short" className="lg:hidden" />
           <div className="ms-auto flex shrink-0 items-center gap-1 max-lg:hidden">
@@ -91,7 +92,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             <Suspense fallback={null}>
               <HeaderOrders
-                icon
+                iconClassName="size-5"
                 className="min-h-10 gap-1.5 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted"
               />
             </Suspense>

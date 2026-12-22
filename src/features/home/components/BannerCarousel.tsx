@@ -13,8 +13,9 @@ const MAX_BANNERS = 5;
 
 /**
  * The home banners (owner's home spec), a plain CSS scroll-snap row, no slider library, no autoplay.
- * - Phones: swiped with a finger, each banner the screen's width less 32px, 16:9, the next one
- *   peeking; small dots under it.
+ * - Phones (owner, 2026-12-22): swiped with a finger (scroll snap), no arrows. Each slide is the
+ *   row's full width with 16px inside on both sides, so the next banner never peeks; the picture
+ *   whole at 16:9, never cropped. Dots under it: the current one wider and blue, a tap goes to it.
  * - Desktop: one banner across the container, 3:1, arrows on its sides and dots under it.
  * - One banner: no dots, no arrows.
  * The first banner's picture loads first (the page's largest paint), the rest lazily; each picture
@@ -60,7 +61,7 @@ export function BannerCarousel({ banners: all }: { banners: Banner[] }) {
       <div className="relative">
         <ul
           ref={rowRef}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 [scrollbar-width:none] lg:gap-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {banners.map((banner, index) => (
             <li
@@ -68,10 +69,7 @@ export function BannerCarousel({ banners: all }: { banners: Banner[] }) {
               data-index={index}
               aria-roledescription="slide"
               aria-label={t("bannerN", { n: index + 1, total: banners.length })}
-              className={cn(
-                "shrink-0 snap-center",
-                many ? "w-[calc(100%-2rem)] lg:w-full" : "w-full",
-              )}
+              className="w-full shrink-0 snap-center px-4 lg:px-0"
             >
               <BannerLink banner={banner}>
                 <BannerPicture banner={banner} first={index === 0} />
@@ -216,7 +214,7 @@ function BannerPicture({ banner, first }: { banner: Banner; first: boolean }) {
         loading={first ? "eager" : "lazy"}
         fetchPriority={first ? "high" : undefined}
         decoding="async"
-        className="aspect-video w-full rounded-gallery bg-surface-muted object-cover lg:aspect-3/1 lg:rounded-banner"
+        className="aspect-video w-full rounded-gallery bg-surface-muted object-contain lg:aspect-3/1 lg:rounded-banner lg:object-cover"
       />
     </picture>
   );

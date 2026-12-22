@@ -86,7 +86,8 @@ export function ProductCard({
         ) : null}
       </Link>
       {quickAdd ? (
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-end justify-end p-2">
+        // The circle 8px from the picture's corner (phones: 6px + the 2px between the 44px area and the 40px circle).
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-end justify-end p-1.5 lg:p-2">
           <QuickAdd variantId={quickAdd} productName={product.name} />
         </div>
       ) : null}

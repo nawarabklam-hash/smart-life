@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
+import type { ProductCard as Card } from "@/lib/api/types";
 import { getPublicSettings } from "@/features/settings/services";
 import type { AppLocale } from "@/i18n/routing";
 import { env } from "@/lib/env";
@@ -11,7 +12,7 @@ import { BrandRow } from "../components/BrandRow";
 import { WelcomeBanner } from "../components/WelcomeBanner";
 import { getHomeForVisitor } from "../services";
 
-/** Featured products on desktop: up to two rows of five (owner's home spec). */
+/** At most 10 featured products (owner's home spec). */
 const FEATURED_MAX = 10;
 
 const section = "mx-auto w-full max-w-7xl px-4 lg:px-6";
@@ -57,14 +58,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
 
       {featured.length > 0 ? (
         <Section title={t("featured")}>
-          {/* Phones: a row swiped sideways, a card 42% wide. Desktop: five a row, two rows at most. */}
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-x-5 lg:gap-y-8 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-            {featured.map((product) => (
-              <li key={product.id} className="flex w-[42%] shrink-0 snap-start lg:w-auto">
-                <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 232px, (min-width: 1024px) 19vw, 42vw" />
-              </li>
-            ))}
-          </ul>
+          <ProductGrid products={featured} />
         </Section>
       ) : null}
 
@@ -76,17 +70,27 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
 
       {home.latest.length > 0 ? (
         <Section title={t("latest")}>
-          {/* Phones: two a row. Desktop: six a row (two rows of the 12). */}
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-x-5 lg:gap-y-8">
-            {home.latest.map((product) => (
-              <li key={product.id} className="flex">
-                <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 190px, (min-width: 1024px) 16vw, 50vw" />
-              </li>
-            ))}
-          </ul>
+          <ProductGrid products={home.latest} />
         </Section>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The home's one product grid (owner, 2026-12-22), for "Featured" and "New arrivals" alike: the
+ * same card at the same size everywhere on the page. Two columns on phones, six on desktop; a short
+ * list keeps the column width and starts at the inline start (never stretched to fill the row).
+ */
+function ProductGrid({ products }: { products: Card[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-x-5 lg:gap-y-8">
+      {products.map((product) => (
+        <li key={product.id} className="flex">
+          <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 190px, (min-width: 1024px) 16vw, 50vw" />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -109,9 +113,9 @@ function HomeSkeleton({ label }: { label: string }) {
       </div>
       <div className={section} aria-hidden>
         <div className={`${block} mb-4 h-5 w-36 rounded-md`} />
-        <div className="flex gap-3 overflow-hidden lg:grid lg:grid-cols-5 lg:gap-5">
-          {Array.from({ length: 5 }, (_, index) => (
-            <CardShape key={index} className="w-[42%] shrink-0 lg:w-auto" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-5">
+          {Array.from({ length: 6 }, (_, index) => (
+            <CardShape key={index} className={index >= 2 ? "max-lg:hidden" : undefined} />
           ))}
         </div>
       </div>
