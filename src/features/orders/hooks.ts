@@ -11,6 +11,23 @@ type Locale = "ar" | "en";
 
 const orderPath = (number: string) => `/orders/${encodeURIComponent(number)}`;
 
+/**
+ * Does the signed-in user have any order? GET /orders with one per page, read once and kept: placing
+ * an order refreshes it (checkout), and an order never disappears. Any failure (a stale session):
+ * no, quietly. Only rendered for someone with a session cookie.
+ */
+export function useHasOrders() {
+  return useQuery({
+    queryKey: orderKeys.exists,
+    queryFn: () =>
+      clientGet<ListResponse<OrderSummary>>({ bff: "/api/proxy", path: "/orders", query: { page: 1, per_page: 1 } }).then(
+        (response) => response.meta.total > 0,
+      ),
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
 /** GET /orders, newest first (contract), 12 at a time with "Show more". */
 export function useMyOrders() {
   const locale = useLocale() as Locale;

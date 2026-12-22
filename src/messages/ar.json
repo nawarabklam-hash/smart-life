@@ -705,7 +705,7 @@
       "throttled": "طلبات كثيرة خلال وقت قصير. حاول بعد دقيقة."
     },
     "whatsappMessage": "مرحباً، أستفسر عن طلبي رقم {number}",
-    "backToOrders": "العودة إلى طلباتي"
+    "continueShopping": "متابعة التسوق"
   },
   "Categories": {
     "title": "الفئات",
