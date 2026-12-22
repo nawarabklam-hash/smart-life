@@ -1,10 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { components } from "@/lib/api/schema";
 import { apiGet } from "@/lib/api/server";
-import type { Locale } from "@/lib/api/types";
-
-export type CategoryNode = components["schemas"]["CategoryNode"];
+import type { CategoryNode, Locale } from "@/lib/api/types";
 
 /**
  * GET /categories: the visible category tree (main categories with their children), in the
