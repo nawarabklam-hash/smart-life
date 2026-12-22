@@ -8,10 +8,9 @@ Each item: what, why, and where the web app uses it. The web app does not work a
 | # | Item | Area |
 |---|---|---|
 | 1 | `previous_unit_price_syp` on a cart line | Store (cart) |
-| 2 | Store token: the contract says "no expiry", SEC1 says 30 days | Contract |
-| 3 | A new exchange rate between the quote and the order must return `PRICE_CHANGED` | Store (checkout) |
-| 4 | Email settings on the server (`MAIL_RENDER_URL`, `MAIL_RENDER_SECRET`, `ADMIN_URL`) | Server (before launch) |
-| 5 | Product pictures on each order in `GET /orders` | Store (my orders) |
+| 2 | A new exchange rate between the quote and the order must return `PRICE_CHANGED` | Store (checkout) |
+| 3 | Email settings on the server (`MAIL_RENDER_URL`, `MAIL_RENDER_SECRET`, `ADMIN_URL`) | Server (before launch) |
+| 4 | Product pictures on each order in `GET /orders` | Store (my orders) |
 
 ## 1. Cart line: the old price in Syrian pounds
 
@@ -27,20 +26,7 @@ converts or computes prices, so it cannot show it.
 **Where:** the cart and cart drawer (`POST /cart/preview`, `GET /cart` and the other cart responses),
 when the cart is built.
 
-## 2. Store token: two answers on expiry
-
-**What:** the contract gives two answers. `components.securitySchemes.storeToken` says the store
-token has no automatic expiry ("بلا انتهاء تلقائي"). `x-frontend-changes.SEC1` and `x-implementation-notes.SEC1` say
-it expires after 30 days with `401 UNAUTHENTICATED`. Please fix the `storeToken` description to say
-what the server does (we understand: 30 days, `SANCTUM_EXPIRATION`).
-
-**Why:** the web app sets its login cookie's lifetime from this, and handles the 401 by clearing the
-cookie and sending the customer to the login page. One clear answer avoids a cookie that outlives
-its token.
-
-**Where:** the store login and the BFF (`/api/proxy`), when accounts are built.
-
-## 3. Checkout: the order must not change the amount in pounds silently
+## 2. Checkout: the order must not change the amount in pounds silently
 
 **What:** `POST /orders` should return `409 PRICE_CHANGED` (with `details.quote`, as today) when the
 order's `total_syp` differs from the `total_syp` of the quote the customer saw. Today the contract
@@ -58,7 +44,7 @@ confirm before sending again (it already handles this code).
 **Where:** the checkout page (`/checkout`), being built now. Nothing changes on our side when this
 lands.
 
-## 4. Email settings on the server (needed before launch)
+## 3. Email settings on the server (needed before launch)
 
 **What:** set these three values in the backend's environment, locally and on the server:
 
@@ -76,7 +62,7 @@ invites) are built from `ADMIN_URL`, so they must point at `/admin` in the store
 
 **Where:** every email the backend sends. Once set, we test all emails together.
 
-## 5. My orders: product pictures on each order
+## 4. My orders: product pictures on each order
 
 **What:** add two fields to `OrderSummary` (the items of `GET /orders`):
 
