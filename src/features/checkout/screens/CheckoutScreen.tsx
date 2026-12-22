@@ -2,6 +2,7 @@ import { Clock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTopBar } from "@/components/layout/PageTopBar";
+import { BackLink } from "@/components/ui/BackLink";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { getStoreToken, requireStoreUser } from "@/features/account/session";
 import { getDeliveryGovernorates } from "@/features/locations/services";
@@ -23,7 +24,10 @@ export async function CheckoutScreen({ locale }: { locale: AppLocale }) {
     <div data-page="checkout" className="pb-32 lg:pb-16">
       <PageTopBar title={t("title")} backLabel={t("back")} fallback={links.cart()} />
       <div className="mx-auto w-full max-w-7xl px-4 pt-4 lg:px-6 lg:pt-0">
-        <h1 className="mt-8 mb-6 text-2xl font-bold max-lg:sr-only">{t("title")}</h1>
+        <BackLink href={links.cart()} className="mt-8">
+          {t("backToCart")}
+        </BackLink>
+        <h1 className="mb-6 text-2xl font-bold max-lg:sr-only lg:mt-2">{t("title")}</h1>
         <Suspense fallback={<CheckoutSkeleton label={t("loading")} />}>
           <Checkout locale={locale} />
         </Suspense>

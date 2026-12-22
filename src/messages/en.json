@@ -486,7 +486,8 @@
       "generic": "Could not update your cart. Please try again.",
       "throttled": "Too many requests in a short time. Try again in a minute.",
       "full": "Your cart is full: {max} different items at most."
-    }
+    },
+    "continueShopping": "Continue shopping"
   },
   "Checkout": {
     "title": "Checkout",
@@ -592,7 +593,8 @@
       "throttled": "Too many requests in a short time. Try again in a minute.",
       "generic": "Something went wrong. Please try again.",
       "itemsGone": "Some items are no longer available. Check your cart."
-    }
+    },
+    "backToCart": "Back to cart"
   },
   "Receipt": {
     "title": "Receipt photo",
@@ -702,7 +704,8 @@
       "failed": "The order could not be cancelled. Try again.",
       "throttled": "Too many requests in a short time. Try again in a minute."
     },
-    "whatsappMessage": "Hello, I have a question about my order {number}"
+    "whatsappMessage": "Hello, I have a question about my order {number}",
+    "backToOrders": "Back to my orders"
   },
   "Categories": {
     "title": "Categories",
