@@ -39,6 +39,7 @@ function ChipList({ categories, pathname }: { categories: ReadonlyArray<Category
   const t = useTranslations("Shell");
   const fitting = useFittingCount(categories.length);
   const { lineRef, measureRef } = fitting;
+  const fade = useEndFade(lineRef);
   // null: not measured yet, or a phone. Then every pill shows.
   const shown = fitting.count ?? categories.length;
   const rest = categories.slice(shown);
@@ -51,9 +52,11 @@ function ChipList({ categories, pathname }: { categories: ReadonlyArray<Category
     <nav aria-label={t("categoriesNav")} className="relative">
       {/* The side space sits on the first and last pill, not on the scrolling list: Safari drops a
           scroll container's end padding, and the last pill would touch the edge. */}
+      {/* Phone (owner, 2026-12-22): the line fades out at its end while more pills wait there. */}
       <ul
         ref={lineRef}
-        className="flex gap-2 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] lg:overflow-hidden [&::-webkit-scrollbar]:hidden"
+        data-fade={fade}
+        className="flex gap-2 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] lg:overflow-hidden [&::-webkit-scrollbar]:hidden max-lg:data-[fade=true]:ltr:[mask-image:linear-gradient(to_left,transparent,black_3rem)] max-lg:data-[fade=true]:rtl:[mask-image:linear-gradient(to_right,transparent,black_3rem)]"
       >
         {categories.map((category, index) => (
           <li key={category.id} className={cn("shrink-0 last:pe-4 lg:last:pe-0", index === 0 && "ps-4 lg:ps-0", index >= shown && "lg:hidden")}>
@@ -147,6 +150,27 @@ function useFittingCount(total: number) {
   }, [total]);
 
   return { lineRef, measureRef, count };
+}
+
+/**
+ * Whether the line has more pills past its end (phones scroll it sideways): true until it is
+ * scrolled to the end, false when everything fits. scrollLeft is negative in RTL, hence the abs.
+ */
+function useEndFade(lineRef: React.RefObject<HTMLUListElement | null>) {
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    const line = lineRef.current;
+    if (!line) return;
+    const update = () => setFade(Math.abs(line.scrollLeft) + line.clientWidth < line.scrollWidth - 2);
+    const observer = new ResizeObserver(update);
+    observer.observe(line);
+    line.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      line.removeEventListener("scroll", update);
+    };
+  }, [lineRef]);
+  return fade;
 }
 
 function chip(active: boolean) {
