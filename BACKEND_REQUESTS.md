@@ -25,8 +25,9 @@ item 8 of the previous file). When a line's status is `price_changed`, the cart 
 struck through next to the new one. Today the old price comes in dollars only, and the web app never
 converts or computes prices, so it cannot show it.
 
-**Where:** the cart and cart drawer (`POST /cart/preview`, `GET /cart` and the other cart responses),
-when the cart is built.
+**Where:** the cart and cart drawer (`POST /cart/preview`, `GET /cart` and the other cart responses).
+The cart is built: today a changed line shows the new price and a "price changed" note, without the
+old price. When this lands, we add the old price struck through; nothing else changes.
 
 ## 2. Checkout: the order must not change the amount in pounds silently
 
@@ -43,8 +44,8 @@ saved with another amount. The receipt no longer matches the order, and the cust
 they never saw. With `PRICE_CHANGED` the web app shows the new total and asks the customer to
 confirm before sending again (it already handles this code).
 
-**Where:** the checkout page (`/checkout`), being built now. Nothing changes on our side when this
-lands.
+**Where:** the checkout page (`/checkout`), already built and handling `PRICE_CHANGED`. Nothing
+changes on our side when this lands.
 
 ## 3. Email settings on the server (needed before launch)
 
