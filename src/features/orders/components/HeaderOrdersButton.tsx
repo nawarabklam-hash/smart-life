@@ -1,5 +1,6 @@
 "use client";
 
+import { Package } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
@@ -9,9 +10,10 @@ import { useHasOrders } from "../hooks";
 /**
  * "My orders" in the header (owner, 2026-12-22): the word itself, styled like the language switch
  * next to it (desktop: next to the cart; phone: next to "EN"). Shown from the customer's first order
- * on, so a new visitor never sees it. It stays in the account menu too.
+ * on, so a new visitor never sees it (and only with a session: the header checks the cookie). It
+ * stays in the account menu too.
  */
-export function HeaderOrdersButton({ className }: { className?: string }) {
+export function HeaderOrdersButton({ className, icon = false }: { className?: string; icon?: boolean }) {
   const t = useTranslations("Shell.account");
   const { data: hasOrders } = useHasOrders();
   if (!hasOrders) return null;
@@ -23,6 +25,8 @@ export function HeaderOrdersButton({ className }: { className?: string }) {
         className,
       )}
     >
+      {/* Desktop (owner, 2026-12-22): a small box before the word, in the text's colour. */}
+      {icon ? <Package className="size-5 shrink-0" aria-hidden /> : null}
       {t("orders")}
     </Link>
   );

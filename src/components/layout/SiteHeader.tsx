@@ -30,9 +30,9 @@ const container = "mx-auto w-full max-w-7xl px-4 lg:px-6";
  * "My orders" (owner, 2026-12-22), only with a session cookie (reading it is per request, so it
  * streams inside <Suspense>); the button itself shows once the customer has an order.
  */
-async function HeaderOrders({ className }: { className?: string }) {
+async function HeaderOrders({ className, icon }: { className?: string; icon?: boolean }) {
   if (!(await getStoreToken())) return null;
-  return <HeaderOrdersButton className={className} />;
+  return <HeaderOrdersButton className={className} icon={icon} />;
 }
 
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
@@ -87,11 +87,15 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
               variant="long"
               className="min-h-10 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted"
             />
+            {/* Owner, 2026-12-22: the line, then My orders, the cart and the account. */}
+            <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             <Suspense fallback={null}>
-              <HeaderOrders className="min-h-10 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted" />
+              <HeaderOrders
+                icon
+                className="min-h-10 gap-1.5 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted"
+              />
             </Suspense>
             <HeaderCartButton className={toolButton} />
-            <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             {/* Per request (the session cookie), so it streams in. */}
             <Suspense fallback={<AccountMenuFallback />}>
               <HeaderAccount locale={locale} />
