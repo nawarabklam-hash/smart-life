@@ -30,7 +30,7 @@ const container = "mx-auto w-full max-w-7xl px-4 lg:px-6";
  * "My orders" (owner, 2026-12-22), only with a session cookie (reading it is per request, so it
  * streams inside <Suspense>); the button itself shows once the customer has an order.
  */
-async function HeaderOrders({ className }: { className: string }) {
+async function HeaderOrders({ className }: { className?: string }) {
   if (!(await getStoreToken())) return null;
   return <HeaderOrdersButton className={className} />;
 }
@@ -48,10 +48,6 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
   // Dark mode keeps the earlier look.
   const toolButton =
     "grid size-10 place-items-center rounded-full bg-brand-soft text-primary transition-[background-color,scale] duration-150 hover:bg-brand-soft-hover active:scale-96 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:bg-transparent dark:text-fg dark:hover:bg-surface-muted";
-
-  // Phone header tools sit plain on the bar, like the language switch.
-  const phoneTool =
-    "grid size-10 place-items-center rounded-full text-fg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary";
 
   return (
     <HeaderFrame>
@@ -77,7 +73,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
           </div>
           <div className="flex-1 lg:hidden" />
           <Suspense fallback={null}>
-            <HeaderOrders className={`${phoneTool} lg:hidden`} />
+            <HeaderOrders className="lg:hidden" />
           </Suspense>
           <LanguageSwitch variant="short" className="lg:hidden" />
           <div className="ms-auto flex shrink-0 items-center gap-1 max-lg:hidden">
@@ -92,7 +88,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
               className="min-h-10 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted"
             />
             <Suspense fallback={null}>
-              <HeaderOrders className={toolButton} />
+              <HeaderOrders className="min-h-10 bg-brand-soft px-4 font-bold text-primary-on-soft hover:bg-brand-soft-hover dark:bg-transparent dark:font-semibold dark:text-fg dark:hover:bg-surface-muted" />
             </Suspense>
             <HeaderCartButton className={toolButton} />
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
