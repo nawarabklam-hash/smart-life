@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { cartKeys } from "@/features/cart/keys";
+import { orderKeys } from "@/features/orders/keys";
 import { clientFetch } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
 import type { Order, Quote, QuoteRequest } from "@/lib/api/types";
@@ -62,6 +63,10 @@ export function usePlaceOrder() {
   return useMutation({
     mutationFn: (body: FormData) =>
       clientFetch<{ data: Order }>({ bff: "/api/proxy", path: "/orders", method: "POST", body, locale }).then((response) => response.data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: cartKeys.all }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: cartKeys.all });
+      // The header's "My orders" button shows from the first order on.
+      void queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    },
   });
 }
