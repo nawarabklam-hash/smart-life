@@ -705,7 +705,6 @@
       "throttled": "Too many requests in a short time. Try again in a minute."
     },
     "whatsappMessage": "Hello, I have a question about my order {number}",
-    "backToOrders": "Back to my orders",
     "continueShopping": "Continue shopping"
   },
   "Categories": {
