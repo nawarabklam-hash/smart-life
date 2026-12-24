@@ -49,4 +49,4 @@ jobs:
           envs: TAG
           script: |
             set -euo pipefail
-            /usr/local/bin/smartlife-deploy production "$TAG"
+            /usr/local/bin/smartlife-deploy-v2 production web "$TAG"
