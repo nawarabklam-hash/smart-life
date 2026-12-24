@@ -41,8 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# PRIVATE: NEVER COMMIT. Reference documents and the backend API contract.
-# Keep them local only. Do not remove these lines.
+# PRIVATE: NEVER COMMIT. Reference documents (SRS and TD).
+# Keep them local only. Do not remove this line.
 /docs/
-/openapi.yaml
-/src/lib/api/schema.d.ts
