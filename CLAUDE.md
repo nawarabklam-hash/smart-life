@@ -12,9 +12,10 @@ The UI is bilingual: Arabic (default, RTL) and English (LTR). Code, comments and
 **Source of truth:** the SRS v1.1 and the Technical Design v1.1 (TD). Cite the section when you rely
 on one: `SRS §2.7`, `TD §8.2`. Both PDFs are in `docs/`. Where the owner has decided otherwise in this
 file, this file wins over the TD.
-**`docs/`, `openapi.yaml` and the generated `src/lib/api/schema.d.ts` are private: never
-commit them, never remove them from `.gitignore`, never paste their content into a public place.**
-A fresh clone or a deploy server needs a copy of `openapi.yaml` and `npm run gen:api` before it can build.
+**`docs/` is private: never commit it, never remove it from `.gitignore`.**
+`openapi.yaml` and the generated `src/lib/api/schema.d.ts` are committed, so the server can build
+(owner's decision, 2026-12-24; this repo is to be private). Always commit the two together.
+Never paste the content of any of these into a public place.
 
 - **Business behavior** (prices, stock, cart, checkout, who sees what, texts shown to customers,
   routes and URLs): follows the docs. If the docs do not decide it, say so and ask the owner.
@@ -121,7 +122,7 @@ smart-life-web/                        # the Next.js app (store + admin)
 ├── CLAUDE.md                          # this file
 ├── BACKEND_REQUESTS.md                # what we need from the backend developer
 ├── docs/                              # SRS and TD PDFs (private, git-ignored)
-├── openapi.yaml                       # copy of the backend contract (private, git-ignored)
+├── openapi.yaml                       # copy of the backend contract (committed, never edit by hand)
 └── src/
     ├── app/                           # routes only. Pages are thin: they render a screen from features
     │   ├── [locale]/                  # STOREFRONT: /ar and /en
