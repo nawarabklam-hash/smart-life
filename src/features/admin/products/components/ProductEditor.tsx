@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type ReactNode, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +15,7 @@ import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { Switch } from "@/components/admin/ui/switch";
 import { Textarea } from "@/components/admin/ui/textarea";
-import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
+import { LazyRichTextEditor } from "@/features/admin/editor/components/LazyRichTextEditor";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
 import { slugFrom } from "@/lib/slug";
@@ -37,7 +37,7 @@ import {
   type ProductForm as FormValues,
   type ProductFormField,
 } from "../schemas";
-import { buildUpdate, draftsOf, serverRowErrors, type AdminOptionType, type VariantDraft } from "../variants";
+import { buildUpdate, draftsOf, rebaseDrafts, serverRowErrors, type AdminOptionType, type VariantDraft } from "../variants";
 import { OptionsEditor } from "./OptionsEditor";
 import { IMAGES_ADD_ID, ProductImages, type ImageOptionGroup, type QueuedImage } from "./ProductImages";
 import { VisibilitySwitch } from "./ProductSwitches";
@@ -103,6 +103,9 @@ export function ProductEditor({
   const [refreshing, startRefresh] = useTransition();
   const [status, setStatus] = useState<Status>();
   const [lang, setLang] = useState<"ar" | "en">("ar");
+  // The English description's editor is made when English is first opened, then kept.
+  const [englishOpened, setEnglishOpened] = useState(false);
+  if (lang === "en" && !englishOpened) setEnglishOpened(true);
   const [seoOpen, setSeoOpen] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   // New product: the pictures wait here until "create product" (they need the product's id).
@@ -114,27 +117,44 @@ export function ProductEditor({
   const [addedBrands, setAddedBrands] = useState<AdminBrand[]>([]);
   const brands = [...initialBrands, ...addedBrands.filter((added) => !initialBrands.some((brand) => brand.id === added.id))];
 
-  const initialForm = product ? productToForm(product) : emptyProductForm;
-  const form = useForm<FormValues>({ resolver: zodResolver(productFormSchema), defaultValues: initialForm });
-  const savedDrafts = product ? draftsOf(product.variants) : [newDraft];
+  // The server's last known copy, which "changed" is measured against. A new copy arrives after any
+  // refresh (a picture uploaded, the store switch, options...): what is typed and not saved yet stays.
+  const [firstForm] = useState<FormValues>(() => (product ? productToForm(product) : emptyProductForm));
+  const savedForm = useRef(firstForm);
+  const form = useForm<FormValues>({ resolver: zodResolver(productFormSchema), defaultValues: firstForm });
+  const [savedDrafts, setSavedDrafts] = useState<VariantDraft[]>(() => (product ? draftsOf(product.variants) : [newDraft]));
   const [drafts, setDrafts] = useState<VariantDraft[]>(savedDrafts);
   const [rowErrors, setRowErrors] = useState<RowErrors>({});
   const [source, setSource] = useState(product);
   if (product && source !== product) {
-    // The server's copy changed (saved, or options regenerated the variants): start from it again.
+    const next = draftsOf(product.variants);
     setSource(product);
-    setDrafts(draftsOf(product.variants));
-    setRowErrors({});
+    setSavedDrafts(next);
+    setDrafts(rebaseDrafts(savedDrafts, drafts, next));
   }
+
+  /** Takes the server's values `next`, except in the fields edited since `from` (what was last saved or sent). */
+  function adoptForm(next: FormValues, from: FormValues) {
+    const keys = Object.keys(next) as ProductFormField[];
+    if (from === savedForm.current && keys.every((key) => next[key] === from[key])) return;
+    const now = { ...form.getValues() };
+    savedForm.current = next;
+    form.reset(next, { keepValues: true, keepErrors: true });
+    for (const key of keys) form.setValue(key, now[key] === from[key] ? next[key] : now[key], { shouldDirty: true });
+  }
+  const followServer = useEffectEvent((copy: AdminProductDetail) => adoptForm(productToForm(copy), savedForm.current));
   useEffect(() => {
-    if (product) form.reset(productToForm(product));
-  }, [form, product]);
+    if (product) followServer(product);
+  }, [product]);
 
   // A product without options has one variant: its prices sit in the card. A new product is one too.
   const single = creating || (product.option_types.length === 0 && drafts.length === 1) ? drafts[0] : undefined;
   const variantsDirty = JSON.stringify(drafts) !== JSON.stringify(savedDrafts);
   const dirty = form.formState.isDirty || variantsDirty || queue.length > 0;
-  const busy = saveProduct.isPending || saveVariants.isPending || uploadImages.isPending || refreshing;
+  // isSubmitting covers the moments between two requests of one save.
+  const busy = form.formState.isSubmitting || saveProduct.isPending || saveVariants.isPending || uploadImages.isPending || refreshing;
+  // Edited again after "saved": the bar says "unsaved".
+  const shownStatus = status?.kind === "saved" && dirty ? undefined : status;
 
   // A long form is easy to lose: the browser asks before closing or reloading with unsaved changes.
   useLeaveWarning(dirty);
@@ -164,7 +184,7 @@ export function ProductEditor({
   }
 
   function undo() {
-    form.reset(initialForm);
+    form.reset(savedForm.current);
     setDrafts(savedDrafts);
     setRowErrors({});
     setStatus(undefined);
@@ -225,91 +245,98 @@ export function ProductEditor({
     startRefresh(() => router.push(`/admin/products/${created.id}${search}`));
   }
 
-  const submit = form.handleSubmit(
-    async (values) => {
-      setStatus(undefined);
-      if (!creating && values.slug.trim() === "") {
-        reveal("slug");
-        form.setError("slug", { type: "client", message: "slugRequired" });
-        return;
-      }
-      // New: every field. Edit: only what differs from the saved product. Wholesale only with prices.manage.
-      const fields = (Object.keys(values) as ProductFormField[]).filter(
-        (key) => (canPrices || !wholesaleFields.has(key)) && (creating || values[key] !== initialForm[key]),
-      );
-      const variants = buildUpdate(savedDrafts, drafts, canPrices);
-      if ("errors" in variants) {
-        setRowErrors(
-          Object.fromEntries(
-            Object.entries(variants.errors).map(([rowId, row]) => [
-              rowId,
-              Object.fromEntries(Object.entries(row).map(([field, key]) => [field, tVariants(`error.${key}` as Parameters<typeof tVariants>[0])])),
-            ]),
-          ),
+  const submit = (event: SyntheticEvent) =>
+    form.handleSubmit(
+      async (values) => {
+        const typed = { ...form.getValues() };
+        setStatus(undefined);
+        setRowErrors({});
+        if (!creating && values.slug.trim() === "") {
+          reveal("slug");
+          form.setError("slug", { type: "client", message: "slugRequired" });
+          return;
+        }
+        // New: every field. Edit: only what differs from the saved product. Wholesale only with prices.manage.
+        const fields = (Object.keys(values) as ProductFormField[]).filter(
+          (key) => (canPrices || !wholesaleFields.has(key)) && (creating || values[key] !== savedForm.current[key]),
         );
-        setStatus({ kind: "error", text: tVariants("error.rows") });
-        return;
-      }
-      if (creating) {
-        await create(values, fields);
-        return;
-      }
-      if (fields.length === 0 && variants.variants.length === 0) {
-        setStatus({ kind: "info", text: tEdit("unchanged") });
-        return;
-      }
+        const variants = buildUpdate(savedDrafts, drafts, canPrices);
+        if ("errors" in variants) {
+          setRowErrors(
+            Object.fromEntries(
+              Object.entries(variants.errors).map(([rowId, row]) => [
+                rowId,
+                Object.fromEntries(Object.entries(row).map(([field, key]) => [field, tVariants(`error.${key}` as Parameters<typeof tVariants>[0])])),
+              ]),
+            ),
+          );
+          setStatus({ kind: "error", text: tVariants("error.rows") });
+          return;
+        }
+        if (creating) {
+          await create(values, fields);
+          return;
+        }
+        if (fields.length === 0 && variants.variants.length === 0) {
+          setStatus({ kind: "info", text: tEdit("unchanged") });
+          return;
+        }
 
-      // 1. The product's own fields.
-      if (fields.length) {
-        try {
-          await saveProduct.mutateAsync(formToInput(values, fields));
-        } catch (failure) {
-          const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
-          let placed = false;
-          for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
-            if (isProductFormField(field) && messages[0]) {
-              if (!placed) reveal(field);
-              form.setError(field, { type: "server", message: messages[0] });
-              placed = true;
+        // 1. The product's own fields.
+        if (fields.length) {
+          try {
+            // Saved from here on, whatever happens to the prices below.
+            adoptForm(productToForm(await saveProduct.mutateAsync(formToInput(values, fields))), typed);
+          } catch (failure) {
+            const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
+            let placed = false;
+            for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
+              if (isProductFormField(field) && messages[0]) {
+                if (!placed) reveal(field);
+                form.setError(field, { type: "server", message: messages[0] });
+                placed = true;
+              }
             }
+            if (!placed) setStatus({ kind: "error", text: apiError.message || t("error.generic") });
+            else setStatus({ kind: "error", text: tEdit("fixFields") });
+            if (apiError.status === 401 || apiError.status === 404) startRefresh(() => router.refresh());
+            return;
           }
-          if (!placed) setStatus({ kind: "error", text: apiError.message || t("error.generic") });
-          else setStatus({ kind: "error", text: tEdit("fixFields") });
-          if (apiError.status === 401 || apiError.status === 404) startRefresh(() => router.refresh());
-          return;
         }
-      }
 
-      // 2. The variants: prices, barcodes, availability and order.
-      if (variants.variants.length) {
-        try {
-          await saveVariants.mutateAsync({ id: product.id, variants: variants.variants });
-        } catch (failure) {
-          const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
-          const rows = serverRowErrors(apiError.fieldErrors, variants.variants);
-          if (Object.keys(rows).length) {
-            setRowErrors(rows);
-            setStatus({ kind: "error", text: tVariants("error.rows") });
-          } else {
-            setStatus({ kind: "error", text: apiError.message || tVariants("error.generic") });
+        // 2. The variants: prices, barcodes, availability and order.
+        if (variants.variants.length) {
+          try {
+            const { data } = await saveVariants.mutateAsync({ id: product.id, variants: variants.variants });
+            const next = draftsOf(data.variants);
+            setSavedDrafts(next);
+            setDrafts((list) => rebaseDrafts(drafts, list, next));
+          } catch (failure) {
+            const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
+            const rows = serverRowErrors(apiError.fieldErrors, variants.variants);
+            if (Object.keys(rows).length) {
+              setRowErrors(rows);
+              setStatus({ kind: "error", text: tVariants("error.rows") });
+            } else {
+              setStatus({ kind: "error", text: apiError.message || tVariants("error.generic") });
+            }
+            // The product's fields may already be saved: the rest of the page shows it. What is typed stays.
+            startRefresh(() => router.refresh());
+            return;
           }
-          // The product's fields may already be saved: read the page again so they show as saved.
-          startRefresh(() => router.refresh());
-          return;
         }
-      }
 
-      startRefresh(() => {
-        setStatus({ kind: "saved", text: tEdit("saved") });
-        router.refresh();
-      });
-    },
-    (errors) => {
-      const first = (Object.keys(errors) as ProductFormField[])[0];
-      if (first) reveal(first);
-      setStatus({ kind: "error", text: tEdit("fixFields") });
-    },
-  );
+        startRefresh(() => {
+          setStatus({ kind: "saved", text: tEdit("saved") });
+          router.refresh();
+        });
+      },
+      (errors) => {
+        const first = (Object.keys(errors) as ProductFormField[])[0];
+        if (first) reveal(first);
+        setStatus({ kind: "error", text: tEdit("fixFields") });
+      },
+    )(event);
 
   const text = (field: ProductFormField, options: { ltr?: boolean; auto?: boolean; max: number; hint?: string; mono?: boolean; required?: boolean }) => (
     <Field data-invalid={!!message(field)}>
@@ -346,7 +373,7 @@ export function ProductEditor({
         control={form.control}
         name={field}
         render={({ field: control }) => (
-          <RichTextEditor
+          <LazyRichTextEditor
             id={id(field)}
             value={control.value}
             onChange={control.onChange}
@@ -601,7 +628,7 @@ export function ProductEditor({
             </div>
 
             <div className={en ? "hidden" : "grid"}>{richText("description_ar", "rtl")}</div>
-            <div className={en ? "grid" : "hidden"}>{richText("description_en", "ltr")}</div>
+            <div className={en ? "grid" : "hidden"}>{englishOpened ? richText("description_en", "ltr") : null}</div>
           </div>
         </section>
 
@@ -725,16 +752,16 @@ export function ProductEditor({
       <div className="sticky bottom-0 z-10 lg:col-span-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-card/95 px-4 py-3 shadow-sm ring-1 ring-foreground/10 backdrop-blur">
           <p
-            role={status?.kind === "error" ? "alert" : "status"}
+            role={shownStatus?.kind === "error" ? "alert" : "status"}
             className={cn(
               "flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm",
-              status?.kind === "error" ? "text-destructive" : status?.kind === "saved" ? "font-medium text-success" : "text-soft-foreground",
+              shownStatus?.kind === "error" ? "text-destructive" : shownStatus?.kind === "saved" ? "font-medium text-success" : "text-soft-foreground",
             )}
           >
-            {status ? (
+            {shownStatus ? (
               <>
-                {status.kind === "saved" ? <CircleCheck className="size-4.5 shrink-0" aria-hidden /> : null}
-                {status.text}
+                {shownStatus.kind === "saved" ? <CircleCheck className="size-4.5 shrink-0" aria-hidden /> : null}
+                {shownStatus.text}
               </>
             ) : creating ? (
               tEdit("createHint")

@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/admin/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { Textarea } from "@/components/admin/ui/textarea";
-import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
+import { LazyRichTextEditor } from "@/features/admin/editor/components/LazyRichTextEditor";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { ApiError } from "@/lib/api/errors";
@@ -204,7 +204,7 @@ export function PageForm({
           control={form.control}
           name={field}
           render={({ field: control }) => (
-            <RichTextEditor
+            <LazyRichTextEditor
               id={id(field)}
               value={control.value}
               onChange={(html) => {

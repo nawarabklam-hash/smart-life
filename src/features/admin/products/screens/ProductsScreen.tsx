@@ -18,9 +18,9 @@ type SearchParams = Record<string, string | string[] | undefined>;
 /** /admin/products (SRS §6.5): the products, with tabs, search, filter chips and pages. */
 export async function ProductsScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Products");
-  const { token, canPrices, canDelete } = await productAccess();
   const query = parseProductsQuery(await searchParams);
-  const [products, refs] = await Promise.all([listProducts(token, query), listCatalogRefs(token)]);
+  const { data, canPrices, canDelete } = await productAccess((token) => Promise.all([listProducts(token, query), listCatalogRefs(token)]));
+  const [products, refs] = data;
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">

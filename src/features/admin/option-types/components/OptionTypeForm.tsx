@@ -85,6 +85,7 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
   const swatch = display === "swatch";
   const busy = save.isPending || createValue.isPending || refreshing;
   const dirty = form.formState.isDirty;
+  const showSaved = saved && !dirty; // typing again after a save: "unsaved", not "saved"
   const missingColors = swatch ? chips.filter((chip) => !chip.color_hex).length : 0;
 
   const message = (field: TypeFormField) => {
@@ -424,12 +425,12 @@ export function OptionTypeForm({ type, canDelete = false }: { type?: AdminOption
               role={serverMessage ? "alert" : "status"}
               className={cn(
                 "flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm",
-                serverMessage ? "text-destructive" : saved ? "font-medium text-success" : "text-soft-foreground",
+                serverMessage ? "text-destructive" : showSaved ? "font-medium text-success" : "text-soft-foreground",
               )}
             >
               {serverMessage ? (
                 serverMessage
-              ) : saved ? (
+              ) : showSaved ? (
                 <>
                   <CircleCheck className="size-4.5 shrink-0" aria-hidden />
                   {t("saved")}

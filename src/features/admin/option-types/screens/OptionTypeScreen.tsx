@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { DeleteOptionType } from "../components/DeleteOptionType";
@@ -20,8 +21,7 @@ export async function OptionTypeScreen({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const t = adminT("OptionTypes");
-  const { token, canDelete } = await optionTypeAccess();
-  const type = await getOptionType(token, await optionTypeId(params));
+  const { data: type, canDelete } = await optionTypeAccess(async (token) => getOptionType(token, await optionTypeId(params)));
   // Just created, but some of its first values were not saved (see OptionTypeForm): say so once.
   const valuesFailed = (await searchParams).values === "failed";
 
@@ -46,7 +46,9 @@ export async function OptionTypeScreen({
         </p>
       ) : null}
 
-      <OptionTypeForm type={type} canDelete={canDelete} />
+      <FreshOnVisit>
+        <OptionTypeForm type={type} canDelete={canDelete} />
+      </FreshOnVisit>
     </div>
   );
 }
