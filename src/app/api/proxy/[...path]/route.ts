@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { STORE_COOKIE } from "@/features/account/session";
 import { routing } from "@/i18n/routing";
+import { isCrossSiteWrite } from "@/lib/api/same-origin";
 import { env } from "@/lib/env";
 
 /**
@@ -23,12 +24,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/proxy/[...p
     return errorResponse(404);
   }
 
-  // Cookies are SameSite=Lax, which already blocks cross-site POSTs; this also refuses a
-  // state-changing call whose Origin is another site.
-  if (request.method !== "GET") {
-    const origin = request.headers.get("origin");
-    if (origin !== null && origin !== request.nextUrl.origin) return errorResponse(403);
-  }
+  if (isCrossSiteWrite(request)) return errorResponse(403);
 
   const language = request.headers.get("accept-language");
   const headers: Record<string, string> = {

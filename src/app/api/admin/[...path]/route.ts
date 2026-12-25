@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { isCrossSiteWrite } from "@/lib/api/same-origin";
 import { env } from "@/lib/env";
 import { ADMIN_COOKIE } from "@/features/admin/auth/session";
 import { adminLocale } from "@/features/admin/i18n";
@@ -25,12 +26,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
     return errorResponse(404);
   }
 
-  // Cookies are SameSite=Lax, which already blocks cross-site POSTs; this also refuses a
-  // state-changing call whose Origin is another site.
-  if (request.method !== "GET") {
-    const origin = request.headers.get("origin");
-    if (origin !== null && origin !== request.nextUrl.origin) return errorResponse(403);
-  }
+  if (isCrossSiteWrite(request)) return errorResponse(403);
 
   const token = request.cookies.get(ADMIN_COOKIE)?.value;
   if (!token) return errorResponse(401);
