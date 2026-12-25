@@ -1,6 +1,7 @@
 import { TicketPercent } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { formatCouponDiscount } from "@/lib/format";
@@ -9,7 +10,7 @@ import { CouponForm } from "../components/CouponForm";
 import { CouponStatusToggle } from "../components/CouponStatusToggle";
 import { CouponUsages } from "../components/CouponUsages";
 import { DeleteCoupon } from "../components/DeleteCoupon";
-import { couponId, couponsToken } from "../load";
+import { couponId, loadForCoupons } from "../load";
 import { getCoupon, listCategories, listCouponUsages } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -26,16 +27,13 @@ export async function CouponScreen({
   searchParams: Promise<SearchParams>;
 }) {
   const t = adminT("Coupons");
-  const token = await couponsToken();
   const id = await couponId(params);
   const pageParam = (await searchParams).page;
   const page = Math.max(1, Number.parseInt(Array.isArray(pageParam) ? (pageParam[0] ?? "1") : (pageParam ?? "1"), 10) || 1);
 
-  const [coupon, usages, categories] = await Promise.all([
-    getCoupon(token, id),
-    listCouponUsages(token, id, page),
-    listCategories(token),
-  ]);
+  const [coupon, usages, categories] = await loadForCoupons((token) =>
+    Promise.all([getCoupon(token, id), listCouponUsages(token, id, page), listCategories(token)]),
+  );
   const now = new Date().toISOString();
 
   return (
@@ -66,7 +64,9 @@ export async function CouponScreen({
       />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <CouponForm coupon={coupon} categories={categories} />
+        <FreshOnVisit>
+          <CouponForm coupon={coupon} categories={categories} />
+        </FreshOnVisit>
         <CouponUsages couponId={coupon.id} usages={usages} />
       </div>
     </div>

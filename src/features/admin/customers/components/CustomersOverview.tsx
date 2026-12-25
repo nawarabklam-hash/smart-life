@@ -12,7 +12,7 @@ const PENDING_TRADERS = "/admin/traders?status=pending";
  * Over the customers list (owner's design): all accounts, the ones who signed up this month (opens the
  * list filtered to them), and, for an admin with traders.manage, the traders waiting for approval
  * (amber when there are some); then a bar while traders wait. Counts come from the API.
- * `pending` is null without the ability.
+ * `pending` is undefined without the ability; null is a figure that could not be read.
  */
 export function CustomersOverview({
   total,
@@ -20,25 +20,25 @@ export function CustomersOverview({
   newHref,
   pending,
 }: {
-  total: number;
-  newThisMonth: number;
+  total: number | null;
+  newThisMonth: number | null;
   newHref: string;
-  pending: number | null;
+  pending: number | null | undefined;
 }) {
   const t = adminT("Customers");
 
   return (
     <>
-      <ul className={cn("stagger grid grid-cols-2 gap-3", pending === null ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
-        <li className={cn(pending !== null && "col-span-2 lg:col-span-1")}>
+      <ul className={cn("stagger grid grid-cols-2 gap-3", pending === undefined ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
+        <li className={cn(pending !== undefined && "col-span-2 lg:col-span-1")}>
           <StatCard label={t("stats.total")} value={total} href="/admin/customers" />
         </li>
-        {pending !== null ? (
+        {pending !== undefined ? (
           <li>
             <StatCard
               label={t("stats.pending")}
               value={pending}
-              valueClassName={pending > 0 ? "text-warning" : undefined}
+              valueClassName={pending ? "text-warning" : undefined}
               href={PENDING_TRADERS}
             />
           </li>

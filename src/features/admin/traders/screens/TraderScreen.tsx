@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { FileImage, History, ShieldAlert, Store } from "lucide-react";
 import { AccountOrders } from "@/components/admin/AccountOrders";
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { TraderStatusBadge } from "@/components/admin/TraderStatusBadge";
 import { listCustomerOrders } from "@/features/admin/customers/services";
@@ -54,12 +55,12 @@ export async function TraderScreen({
 }) {
   const t = adminT("Traders");
   const tStatus = adminT("TraderStatus");
-  const { token, canCustomers, canOrders } = await tradersAccess();
   const id = await traderId(params);
   const pageParam = (await searchParams).page;
   const page = Math.max(1, Number.parseInt(Array.isArray(pageParam) ? (pageParam[0] ?? "1") : (pageParam ?? "1"), 10) || 1);
 
-  const [trader, orders] = await Promise.all([getTrader(token, id), canOrders ? listCustomerOrders(token, id, page) : null]);
+  const { token, data, canCustomers, canOrders } = await tradersAccess((token) => getTrader(token, id));
+  const [trader, orders] = await Promise.all([data, canOrders ? listCustomerOrders(token, id, page) : null]);
   const profile = trader.profile;
   // Newest first: what happened last is what the owner needs.
   // Fields are optional in the contract: an entry without a status says nothing, so it is skipped.
@@ -72,7 +73,11 @@ export async function TraderScreen({
         title={trader.shop_name}
         back={<BackLink list={tradersHref({ status: trader.status })} label={t("back")} />}
         meta={<TraderStatusBadge status={trader.status} />}
-        actions={<TraderActions id={trader.id} shop={trader.shop_name} status={trader.status} />}
+        actions={
+          <FreshOnVisit>
+            <TraderActions id={trader.id} shop={trader.shop_name} status={trader.status} />
+          </FreshOnVisit>
+        }
       />
 
       {/* A blocked account. (phone_matches_blocked is always false since one phone = one account, REQ9.) */}

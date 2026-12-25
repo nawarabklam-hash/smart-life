@@ -69,12 +69,12 @@ export async function requireAbility(ability: Ability): Promise<AdminUser> {
  * of two. Nothing is shown before the check passes, and the API checks the token again for each
  * call. An error in `data` counts only when the page awaits it, so an ended session still goes to login.
  */
-export async function requireAbilityWith<T>(ability: Ability, load: (token: string) => Promise<T>): Promise<{ user: AdminUser; data: Promise<T> }> {
+export async function requireAbilityWith<T>(ability: Ability, load: (token: string) => Promise<T>): Promise<{ user: AdminUser; token: string; data: Promise<T> }> {
   const token = await getAdminToken();
   if (!token) redirect("/admin/login");
   const data = load(token);
   data.catch(() => undefined);
-  return { user: await requireAbility(ability), data };
+  return { user: await requireAbility(ability), token, data };
 }
 
 /**

@@ -8,7 +8,7 @@ import { TradersTable } from "../components/TradersTable";
 import { TradersTabs } from "../components/TradersTabs";
 import { tradersAccess } from "../load";
 import { parseTradersQuery, tradersHref, type TradersQuery } from "../schemas";
-import { listTraders } from "../services";
+import { listTraders, type TradersPage } from "../services";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -19,16 +19,9 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export async function TradersScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Traders");
-  const { token } = await tradersAccess();
   const urlQuery = parseTradersQuery(await searchParams);
-  // One request gives the tab and every tab's count. With no tab in the URL, pending opens first;
-  // when nobody waits, approved does (a second request only then).
-  let query: TradersQuery = { ...urlQuery, status: urlQuery.status ?? "pending" };
-  let traders = await listTraders(token, query);
-  if (!urlQuery.status && traders.meta.status_counts.pending === 0) {
-    query = { ...query, status: "approved" };
-    traders = await listTraders(token, query);
-  }
+  const { data } = await tradersAccess((token) => loadTraders(token, urlQuery));
+  const { traders, query } = await data;
   const counts = traders.meta.status_counts;
 
   return (
@@ -41,7 +34,7 @@ export async function TradersScreen({ searchParams }: { searchParams: Promise<Se
       />
 
       <TradersTabs query={query} counts={counts} />
-      <TradersSearch key={JSON.stringify(query)} query={query} />
+      <TradersSearch key={JSON.stringify({ status: query.status, sort: query.sort })} query={query} />
 
       {traders.data.length === 0 ? (
         <EmptyState
@@ -56,4 +49,18 @@ export async function TradersScreen({ searchParams }: { searchParams: Promise<Se
       <ListPagination meta={traders.meta} href={(page) => tradersHref({ ...query, page })} />
     </div>
   );
+}
+
+/**
+ * One request gives a tab and every tab's count. With no tab in the URL both possible first tabs are
+ * asked for at once: pending when someone waits, else approved.
+ */
+async function loadTraders(token: string, urlQuery: ReturnType<typeof parseTradersQuery>): Promise<{ traders: TradersPage; query: TradersQuery }> {
+  const tab = async (status: TradersQuery["status"]) => {
+    const query: TradersQuery = { ...urlQuery, status };
+    return { traders: await listTraders(token, query), query };
+  };
+  if (urlQuery.status) return tab(urlQuery.status);
+  const [pending, approved] = await Promise.all([tab("pending"), tab("approved")]);
+  return pending.traders.meta.status_counts.pending === 0 ? approved : pending;
 }
