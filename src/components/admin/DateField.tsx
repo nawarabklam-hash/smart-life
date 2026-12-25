@@ -6,7 +6,8 @@ import { CalendarDays, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/admin/ui/popover";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Calendar, dateToDay, dayToDate } from "./Calendar";
+import { dateToDay, dayToDate } from "./calendar-day";
+import { LazyCalendar } from "./LazyCalendar";
 
 /**
  * A date field for the admin (owner's request): shows the day in Arabic ("13 كانون الأول 2026") and
@@ -62,7 +63,7 @@ export function DateField({
           <span className="truncate">{date ? formatDate(`${day}T12:00:00+03:00`) : (placeholder ?? t("pick"))}</span>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-2">
-          <Calendar
+          <LazyCalendar
             mode="single"
             selected={date}
             defaultMonth={date}

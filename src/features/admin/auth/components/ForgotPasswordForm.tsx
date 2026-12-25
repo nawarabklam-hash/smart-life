@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,17 @@ export function ForgotPasswordForm() {
   const [pending, startTransition] = useTransition();
   const form = useForm<ForgotInput>({ resolver: zodResolver(forgotSchema), defaultValues: { email: "" } });
   const error = form.formState.errors.email;
+
+  // Next keeps a page you left alive, hidden: the form starts again on the next visit.
+  const { reset } = form;
+  useLayoutEffect(
+    () => () => {
+      reset();
+      setSent(false);
+      setServerMessage(undefined);
+    },
+    [reset],
+  );
 
   const onSubmit = form.handleSubmit((values) => {
     setServerMessage(undefined);

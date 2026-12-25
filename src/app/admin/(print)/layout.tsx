@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { PanelTexts } from "@/features/admin/shell/PanelTexts";
 import "@/styles/admin-print.css";
 
 /**
@@ -7,5 +8,9 @@ import "@/styles/admin-print.css";
  * cookie, so it sits inside <Suspense> (Cache Components).
  */
 export default function PrintLayout({ children }: { children: ReactNode }) {
-  return <Suspense fallback={null}>{children}</Suspense>;
+  return (
+    <PanelTexts>
+      <Suspense fallback={null}>{children}</Suspense>
+    </PanelTexts>
+  );
 }

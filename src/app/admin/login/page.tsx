@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/ui/Logo";
+import { AuthTexts } from "@/features/admin/auth/components/AuthTexts";
 import { LoginForm } from "@/features/admin/auth/components/LoginForm";
 import { LoginShowcase } from "@/features/admin/auth/components/LoginShowcase";
 import { adminT } from "@/features/admin/i18n";
@@ -26,7 +27,9 @@ export default function AdminLoginPage() {
             <p className="mt-2 text-base/7 text-muted-foreground text-pretty">{t("subheading")}</p>
           </header>
 
-          <LoginForm />
+          <AuthTexts>
+            <LoginForm />
+          </AuthTexts>
         </div>
       </section>
 
@@ -36,7 +39,7 @@ export default function AdminLoginPage() {
           variant="mono"
           withText={false}
           title=""
-          className={`pointer-events-none absolute -bottom-24 -start-24 h-112 opacity-10 ${enterAnimation}`}
+          className={`pointer-events-none absolute -bottom-24 -inset-s-24 h-112 opacity-10 ${enterAnimation}`}
         />
 
         <div className="relative flex w-full max-w-md flex-col items-center text-center">
