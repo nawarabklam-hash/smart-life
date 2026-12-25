@@ -162,7 +162,7 @@ export function ProductRowMenu({ product, href }: { product: AdminProductListIte
         {busy ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : <Ellipsis className="size-5" aria-hidden />}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-56 gap-0 p-1.5" onClick={(event) => event.stopPropagation()}>
-        <Link href={href} className={item}>
+        <Link href={href} onClick={() => setOpen(false)} className={item}>
           <Pencil className="size-4 text-soft-foreground" aria-hidden />
           {t("edit")}
         </Link>

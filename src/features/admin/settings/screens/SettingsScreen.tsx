@@ -1,4 +1,5 @@
 import { Settings } from "lucide-react";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { Tabs } from "@/components/admin/Tabs";
 import { adminT } from "@/features/admin/i18n";
@@ -6,7 +7,7 @@ import { ExchangeTab } from "../components/ExchangeTab";
 import { PaymentTab } from "../components/PaymentTab";
 import { SettingsWorkspace } from "../components/SettingsWorkspace";
 import { StoreTab } from "../components/StoreTab";
-import { settingsToken } from "../load";
+import { loadForSettings } from "../load";
 import { exchangeNeedsLook, parseSettingsTab, settingsHref, settingsTabs, shamcashNeedsLook } from "../schemas";
 import { getSettings } from "../services";
 
@@ -18,8 +19,7 @@ import { getSettings } from "../services";
 export async function SettingsScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = adminT("Settings");
   const tab = parseSettingsTab((await searchParams).tab);
-  const token = await settingsToken();
-  const { store, payments, shamcash, exchange } = await getSettings(token);
+  const { store, payments, shamcash, exchange } = await loadForSettings(getSettings);
   const now = new Date();
   const look = { store: false, payment: shamcashNeedsLook(payments, shamcash), exchange: exchangeNeedsLook(exchange, now) };
 
@@ -37,11 +37,13 @@ export async function SettingsScreen({ searchParams }: { searchParams: Promise<R
           dotLabel: t("tabs.needsLook"),
         }))}
       />
-      <SettingsWorkspace key={tab}>
-        {tab === "store" ? <StoreTab store={store} /> : null}
-        {tab === "payment" ? <PaymentTab payments={payments} shamcash={shamcash} /> : null}
-        {tab === "exchange" ? <ExchangeTab exchange={exchange} now={now.toISOString()} /> : null}
-      </SettingsWorkspace>
+      <FreshOnVisit>
+        <SettingsWorkspace key={tab}>
+          {tab === "store" ? <StoreTab store={store} /> : null}
+          {tab === "payment" ? <PaymentTab payments={payments} shamcash={shamcash} /> : null}
+          {tab === "exchange" ? <ExchangeTab exchange={exchange} now={now.toISOString()} /> : null}
+        </SettingsWorkspace>
+      </FreshOnVisit>
     </div>
   );
 }

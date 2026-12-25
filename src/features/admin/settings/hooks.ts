@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { clientFetch } from "@/lib/api/client";
 import type { ItemResponse } from "@/lib/api/types";
+import { saveStoreSettings } from "../store-settings";
 import type { ExchangeRateSettings, PaymentSettings, ShamcashSettings, StoreSettings } from "./schemas";
 
 /*
@@ -10,7 +11,7 @@ import type { ExchangeRateSettings, PaymentSettings, ShamcashSettings, StoreSett
  * page refreshes from the server after a success.
  */
 
-function useSaveSetting<T>(group: "store" | "payments" | "shamcash" | "exchange-rate") {
+function useSaveSetting<T>(group: "payments" | "shamcash" | "exchange-rate") {
   return useMutation({
     mutationFn: async (input: T) => {
       const response = await clientFetch<ItemResponse<T>>({ bff: "/api/admin", path: `/settings/${group}`, method: "PUT", body: input });
@@ -19,7 +20,8 @@ function useSaveSetting<T>(group: "store" | "payments" | "shamcash" | "exchange-
   });
 }
 
-export const useSaveStore = () => useSaveSetting<StoreSettings>("store");
+/** The names and the logo; the rest of the store group stays as it is on the server. */
+export const useSaveStore = () => useMutation({ mutationFn: (changes: Partial<StoreSettings>) => saveStoreSettings(changes) });
 export const useSavePayments = () => useSaveSetting<PaymentSettings>("payments");
 export const useSaveShamcash = () => useSaveSetting<ShamcashSettings>("shamcash");
 export const useSaveExchangeRate = () => useSaveSetting<ExchangeRateSettings>("exchange-rate");

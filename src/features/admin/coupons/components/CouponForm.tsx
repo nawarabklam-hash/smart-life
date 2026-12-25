@@ -15,6 +15,7 @@ import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/admin/ui/radio-group";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { shiftDay } from "@/lib/damascus";
 import { damascusDays } from "@/lib/format";
@@ -83,6 +84,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
       return;
     }
 
+    const sent = structuredClone(form.getValues());
     save.mutate(formToInput(values, coupon ? changed : undefined), {
       onSuccess: (result) =>
         startRefresh(() => {
@@ -90,7 +92,7 @@ export function CouponForm({ coupon, categories }: { coupon?: Coupon; categories
             router.push(`/admin/coupons/${result.id}`);
             return;
           }
-          form.reset(couponToForm(result));
+          adoptSaved(form, couponToForm(result), sent);
           setSaved(true);
           router.refresh();
         }),

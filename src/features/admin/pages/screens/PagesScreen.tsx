@@ -21,8 +21,8 @@ const pageIcons: Record<PageKey, LucideIcon> = { about: Store, contact: Phone, w
  */
 export async function PagesScreen() {
   const t = adminT("Pages");
-  const { token, canContact } = await pagesAccess();
-  const [pages, store] = await Promise.all([listPages(token), canContact ? getStoreContact(token) : null]);
+  const { token, data, canContact } = await pagesAccess(listPages);
+  const [pages, store] = await Promise.all([data, canContact ? getStoreContact(token) : null]);
 
   const isReady = (key: PageKey, page: AdminPage | undefined) =>
     !isEmptyHtml(page?.content_ar) || Boolean(page?.image_path) || (key === "contact" && Boolean(store?.phone || store?.whatsapp));

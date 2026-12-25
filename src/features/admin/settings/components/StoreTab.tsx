@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Controller, useForm, useWatch, type FieldPath } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Info, TriangleAlert } from "lucide-react";
@@ -12,13 +12,11 @@ import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { useSaveStore } from "../hooks";
 import { storeFormSchema, storeFormToInput, storeToForm, type StoreForm, type StoreSettings } from "../schemas";
 import { failureText, useFieldMessage } from "./field-messages";
 import { PlainCard, useSettingsTab } from "./SettingsWorkspace";
-
-/** The server's field names to this form's: map.lat → lat, social.facebook stays as is. */
-const formField = (field: string) => (field === "map.lat" ? "lat" : field === "map.lng" ? "lng" : field === "map" ? "lat" : field);
 
 /** Any Arabic letter: an Arabic name typed in Latin letters gets a small warning. */
 const arabicLetter = /[؀-ۿ]/;
@@ -26,7 +24,7 @@ const arabicLetter = /[؀-ۿ]/;
 /**
  * "Store information" (SRS §6.12): the names and the logo, with the logo shown on the store's light
  * header and dark footer. The contact information of the same group lives on the contact page
- * (owner, 2026-12-14); it still travels with this form unchanged, as PUT replaces the whole group.
+ * (owner, 2026-12-14); saving here leaves it as it is.
  */
 export function StoreTab({ store }: { store: StoreSettings }) {
   const t = useTranslations("Settings");
@@ -47,17 +45,17 @@ export function StoreTab({ store }: { store: StoreSettings }) {
       setStatus(undefined);
       void form.handleSubmit(
         async (values) => {
+          const sent = structuredClone(form.getValues());
           try {
             const saved = await save.mutateAsync(storeFormToInput(values));
-            form.reset(storeToForm(saved));
+            adoptSaved(form, storeToForm(saved), sent);
             setStatus({ kind: "saved", text: t("common.saved") });
             startRefresh(() => router.refresh());
             resolve(true);
           } catch (failure) {
             const text = failureText(failure, t("common.error"), (field, message) => {
-              const target = formField(field);
-              if (!(target in values) && !target.startsWith("social.")) return false;
-              form.setError(target as FieldPath<StoreForm>, { type: "server", message });
+              if (!(field in values)) return false;
+              form.setError(field as keyof StoreForm, { type: "server", message });
               return true;
             });
             if (text) setStatus({ kind: "error", text });
@@ -146,7 +144,17 @@ export function StoreTab({ store }: { store: StoreSettings }) {
         </Link>
       </p>
 
-      <SaveBar pinned dirty={form.formState.isDirty} busy={busy} status={status} submitLabel={t("common.save")} onUndo={() => form.reset()} />
+      <SaveBar
+        pinned
+        dirty={form.formState.isDirty}
+        busy={busy}
+        status={status}
+        submitLabel={t("common.save")}
+        onUndo={() => {
+          form.reset();
+          setStatus(undefined);
+        }}
+      />
     </form>
   );
 }

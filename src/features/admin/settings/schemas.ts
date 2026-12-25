@@ -13,91 +13,24 @@ export type ExchangeRateSettings = Schemas["ExchangeRateSettings"];
  */
 
 const text = (max: number) => z.string().trim().max(max, "tooLong");
-const optionalHttps = z
-  .string()
-  .trim()
-  .max(255, "tooLong")
-  .refine((value) => value === "" || /^https:\/\/\S+\.\S+/.test(value), "url");
-const coordinate = (limit: number, message: "lat" | "lng") =>
-  z
-    .string()
-    .trim()
-    .refine((value) => value === "" || (/^-?\d+(\.\d+)?$/.test(value) && Math.abs(Number(value)) <= limit), message);
 
-export const socialNetworks = ["facebook", "instagram", "telegram", "tiktok", "youtube"] as const;
-export type SocialNetwork = (typeof socialNetworks)[number];
-
-export const storeFormSchema = z
-  .object({
-    name_ar: z.string().trim().min(1, "required").max(120, "tooLong"),
-    name_en: text(120),
-    logo_path: z.string(),
-    whatsapp: z
-      .string()
-      .trim()
-      .refine((value) => value === "" || /^\d{8,15}$/.test(value), "whatsapp"),
-    phone: text(30),
-    address_ar: text(255),
-    address_en: text(255),
-    email: z
-      .string()
-      .trim()
-      .max(190, "tooLong")
-      .refine((value) => value === "" || z.email().safeParse(value).success, "email"),
-    // Edited on the contact page; carried here because the group is saved whole (REQ13 15).
-    hours_ar: z.string(),
-    hours_en: z.string(),
-    map_url: z.string(),
-    lat: coordinate(90, "lat"),
-    lng: coordinate(180, "lng"),
-    social: z.object(Object.fromEntries(socialNetworks.map((network) => [network, optionalHttps])) as Record<SocialNetwork, typeof optionalHttps>),
-  })
-  .superRefine((value, context) => {
-    if ((value.lat === "") !== (value.lng === "")) {
-      context.addIssue({ code: "custom", path: [value.lat === "" ? "lat" : "lng"], message: "mapBoth" });
-    }
-  });
+/** Names and logo. The contact information of the same group is edited on the contact page. */
+export const storeFormSchema = z.object({
+  name_ar: z.string().trim().min(1, "required").max(120, "tooLong"),
+  name_en: text(120),
+  logo_path: z.string(),
+});
 export type StoreForm = z.infer<typeof storeFormSchema>;
 
 export function storeToForm(store: StoreSettings): StoreForm {
-  return {
-    name_ar: store.name_ar ?? "",
-    name_en: store.name_en ?? "",
-    logo_path: store.logo_path ?? "",
-    whatsapp: store.whatsapp ?? "",
-    phone: store.phone ?? "",
-    address_ar: store.address_ar ?? "",
-    address_en: store.address_en ?? "",
-    email: store.email ?? "",
-    hours_ar: store.hours_ar ?? "",
-    hours_en: store.hours_en ?? "",
-    map_url: store.map_url ?? "",
-    lat: store.map?.lat === undefined || store.map?.lat === null ? "" : String(store.map.lat),
-    lng: store.map?.lng === undefined || store.map?.lng === null ? "" : String(store.map.lng),
-    social: Object.fromEntries(socialNetworks.map((network) => [network, store.social?.[network] ?? ""])) as Record<SocialNetwork, string>,
-  };
+  return { name_ar: store.name_ar ?? "", name_en: store.name_en ?? "", logo_path: store.logo_path ?? "" };
 }
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
-/** The whole group, as PUT /admin/settings/store expects it: empty fields become null, empty links are left out. */
-export function storeFormToInput(form: StoreForm): StoreSettings {
-  const social = Object.fromEntries(socialNetworks.flatMap((network) => (form.social[network] ? [[network, form.social[network].trim()]] : [])));
-  return {
-    name_ar: form.name_ar.trim(),
-    name_en: orNull(form.name_en),
-    logo_path: orNull(form.logo_path),
-    whatsapp: orNull(form.whatsapp),
-    phone: orNull(form.phone),
-    address_ar: orNull(form.address_ar),
-    address_en: orNull(form.address_en),
-    email: orNull(form.email),
-    hours_ar: orNull(form.hours_ar),
-    hours_en: orNull(form.hours_en),
-    map_url: orNull(form.map_url),
-    map: form.lat && form.lng ? { lat: Number(form.lat), lng: Number(form.lng) } : null,
-    social,
-  };
+/** This tab's own fields only (saveStoreSettings keeps the others); empty ones become null. */
+export function storeFormToInput(form: StoreForm): Partial<StoreSettings> {
+  return { name_ar: form.name_ar.trim(), name_en: orNull(form.name_en), logo_path: orNull(form.logo_path) };
 }
 
 const noHtml = (max: number) =>

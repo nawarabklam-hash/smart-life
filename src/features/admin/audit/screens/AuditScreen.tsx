@@ -1,9 +1,10 @@
-import { notFound } from "next/navigation";
+import { io } from "next/cache";
 import { Download, History } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { buttonVariants } from "@/components/admin/ui/button";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 import { adminT } from "@/features/admin/i18n";
 import { listStaff } from "@/features/admin/staff/services";
 import { isApiError } from "@/lib/api/errors";
@@ -23,13 +24,11 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export async function AuditScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Audit");
-  const user = await requireAbility("audit.view");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
-
   const query = parseAuditQuery(await searchParams);
+  await io(); // today's date belongs to the request, never to a prerender
   const { day: today } = damascusDays();
-  const [{ logs, total, rangeError, apiQuery }, staff] = await Promise.all([loadLogs(token, auditApiQuery(query, today)), loadStaff(token)]);
+  const { user, data } = await requireAbilityWith("audit.view", (token) => Promise.all([loadLogs(token, auditApiQuery(query, today)), loadStaff(token)]));
+  const [{ logs, total, rangeError, apiQuery }, staff] = await data;
   // The "who" menu: the owner first, then every staff account, the disabled ones too (they keep their rows).
   const actors: AuditActor[] = [{ id: user.id, name: user.name }, ...staff.map(({ id, name }) => ({ id, name }))];
 
@@ -51,8 +50,7 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
         }
       />
 
-      {/* Remount when the URL changes (e.g. "clear"), so the fields show the new values. */}
-      <AuditFilters key={JSON.stringify(query)} query={query} actors={actors} />
+      <AuditFilters query={query} actors={actors} />
 
       {rangeError ? (
         <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm/6 text-danger">
@@ -63,7 +61,10 @@ export async function AuditScreen({ searchParams }: { searchParams: Promise<Sear
       {logs.length === 0 ? (
         <EmptyState icon={History} title={isAuditFiltered(query) ? t("emptyFiltered") : t("empty")} />
       ) : (
-        <AuditFeed key={JSON.stringify(apiQuery)} initial={logs} total={total} query={apiQuery} today={today} yesterday={shiftDay(today, -1)} />
+        // Its rows are its own (it adds more): a new visit starts from the newest ones.
+        <FreshOnVisit>
+          <AuditFeed key={JSON.stringify(apiQuery)} initial={logs} total={total} query={apiQuery} today={today} yesterday={shiftDay(today, -1)} />
+        </FreshOnVisit>
       )}
     </div>
   );

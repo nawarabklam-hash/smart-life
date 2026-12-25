@@ -10,35 +10,31 @@ import type { AdminDistrict, AdminDistrictInput, AdminGovernorate } from "./sche
  * refresh after success; nothing is cached on the client.
  */
 
+const patchGovernorate = (id: number, body: { sort: number } | { delivery_enabled: boolean }) =>
+  clientFetch<ItemResponse<AdminGovernorate>>({ bff: "/api/admin", path: `/governorates/${id}`, method: "PATCH", body });
+
+/** Waits for every request, then fails if one did: the page is read again only when all have ended. */
+async function allSent(requests: Promise<unknown>[]): Promise<void> {
+  const failed = (await Promise.allSettled(requests)).find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
+}
+
 /** PATCH /admin/governorates/{id}: the delivery switch. */
 export function useGovernorateDelivery(id: number) {
   return useMutation({
     mutationFn: (enabled: boolean) =>
-      clientFetch<ItemResponse<AdminGovernorate>>({
-        bff: "/api/admin",
-        path: `/governorates/${id}`,
-        method: "PATCH",
-        body: { delivery_enabled: enabled },
-      }),
+      patchGovernorate(id, { delivery_enabled: enabled }),
   });
 }
 
 /**
  * The governorates' order. The contract has no sort endpoint for them, only `sort` in PATCH, so each
- * governorate whose place changed gets its new position (1-based, like the server's values), one by one.
+ * governorate whose place changed gets its new position (1-based, like the server's values), sent together.
  */
 export function useSortGovernorates() {
   return useMutation({
-    mutationFn: async (changes: { id: number; sort: number }[]) => {
-      for (const change of changes) {
-        await clientFetch<ItemResponse<AdminGovernorate>>({
-          bff: "/api/admin",
-          path: `/governorates/${change.id}`,
-          method: "PATCH",
-          body: { sort: change.sort },
-        });
-      }
-    },
+    scope: { id: "sort-governorates" }, // one after another, so the last order wins
+    mutationFn: (changes: { id: number; sort: number }[]) => allSent(changes.map(({ id, sort }) => patchGovernorate(id, { sort }))),
   });
 }
 
@@ -67,6 +63,7 @@ export function useDeleteDistrict(id: number) {
 /** PUT /admin/districts/sort: one governorate's districts in their new order. */
 export function useSortDistricts() {
   return useMutation({
+    scope: { id: "sort-districts" }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: "/districts/sort", method: "PUT", body: { ids } }),
   });
 }
@@ -81,15 +78,11 @@ export function useDistrictVisibility(id: number) {
 
 /**
  * "Enable all": the delivery switch on for every disabled governorate. The contract has no bulk
- * call, so each one gets its own PATCH (there are 14 at most), one by one.
+ * call, so each one gets its own PATCH (there are 14 at most), sent together.
  */
 export function useEnableAllGovernorates() {
   return useMutation({
-    mutationFn: async (ids: number[]) => {
-      for (const id of ids) {
-        await clientFetch<ItemResponse<AdminGovernorate>>({ bff: "/api/admin", path: `/governorates/${id}`, method: "PATCH", body: { delivery_enabled: true } });
-      }
-    },
+    mutationFn: (ids: number[]) => allSent(ids.map((id) => patchGovernorate(id, { delivery_enabled: true }))),
   });
 }
 

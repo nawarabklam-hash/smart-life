@@ -165,6 +165,7 @@ export function useUploadProductImages() {
 /** PUT /admin/products/{id}/images/sort: the ids in their new order; the first is the cover. */
 export function useSortProductImages(id: number) {
   return useMutation({
+    scope: { id: `sort-product-images-${id}` }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: `/products/${id}/images/sort`, method: "PUT", body: { ids } }),
   });
 }

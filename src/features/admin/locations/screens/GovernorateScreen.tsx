@@ -1,12 +1,13 @@
 import { MapPin } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { CustomDistricts, type CustomDistrictRow } from "../components/CustomDistricts";
 import { DeliveryFeeCard } from "../components/DeliveryFeeCard";
 import { DistrictsManager } from "../components/DistrictsManager";
-import { governorateId, locationsToken } from "../load";
+import { governorateId, loadForLocations } from "../load";
 import { sameAs } from "../match";
 import { getGovernorate, listCustomDistricts, listDistricts } from "../services";
 
@@ -16,14 +17,10 @@ import { getGovernorate, listCustomDistricts, listDistricts } from "../services"
  */
 export async function GovernorateScreen({ params }: { params: Promise<{ id: string }> }) {
   const t = adminT("Locations");
-  const token = await locationsToken();
   const id = await governorateId(params);
-  const [governorate, districts, custom, ignored] = await Promise.all([
-    getGovernorate(token, id),
-    listDistricts(token, id),
-    listCustomDistricts(token, id),
-    listCustomDistricts(token, id, true),
-  ]);
+  const [governorate, districts, custom, ignored] = await loadForLocations((token) =>
+    Promise.all([getGovernorate(token, id), listDistricts(token, id), listCustomDistricts(token, id), listCustomDistricts(token, id, true)]),
+  );
 
   const rows: CustomDistrictRow[] = custom.map((item) => ({ ...item, same: sameAs(item.text, districts) }));
 
@@ -41,10 +38,14 @@ export async function GovernorateScreen({ params }: { params: Promise<{ id: stri
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <div className="grid gap-5">
-          <DeliveryFeeCard governorate={governorate} />
+          <FreshOnVisit>
+            <DeliveryFeeCard governorate={governorate} />
+          </FreshOnVisit>
           <DistrictsManager governorate={governorate} districts={districts} />
         </div>
-        <CustomDistricts items={rows} ignored={ignored} showGovernorate={false} />
+        <FreshOnVisit>
+          <CustomDistricts items={rows} ignored={ignored} showGovernorate={false} />
+        </FreshOnVisit>
       </div>
     </div>
   );

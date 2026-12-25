@@ -6,16 +6,17 @@ import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
 import { BannersList, type BannerRow } from "../components/BannersList";
-import { bannerToken } from "../load";
+import { loadForBanners } from "../load";
 import { bannerTiming, bannersHref, type AdminBanner } from "../schemas";
 import { listBanners, listLinkRefs, targetNames } from "../services";
 
 /** /admin/content/banners (SRS §6.11): the home banners in their order, on / off, sorted by dragging. */
 export async function BannersScreen() {
   const t = adminT("Banners");
-  const token = await bannerToken();
-  const [banners, refs] = await Promise.all([listBanners(token), listLinkRefs(token)]);
-  const names = await targetNames(token, banners, refs);
+  const { banners, names } = await loadForBanners(async (token) => {
+    const [banners, refs] = await Promise.all([listBanners(token), listLinkRefs(token)]);
+    return { banners, names: await targetNames(token, banners, refs) };
+  });
 
   // What each banner links to, in words. A target that no longer exists is flagged: the store then
   // shows the banner without a link (contract, x-implementation-notes).

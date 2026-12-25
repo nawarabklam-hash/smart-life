@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { CircleCheck } from "lucide-react";
+import { useUploading } from "@/features/admin/uploads/hooks";
 import { Button } from "@/components/admin/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -10,12 +11,12 @@ export type SaveStatus = { kind: "saved" | "error" | "info"; text: string } | un
 /**
  * The save bar of a long form (owner's design): sticks to the bottom of the screen and rises into
  * view while there are unsaved changes (or a message to show). "Undo" puts the saved values back;
- * the button shows a spinner while saving. `always`: shown even with nothing changed (a new item).
+ * the button shows a spinner while saving, and waits for a picture that is still uploading. `always`: shown even with nothing changed (a new item).
  */
 export function SaveBar({
   dirty,
   busy,
-  status,
+  status: given,
   onUndo,
   submitLabel,
   idleText,
@@ -36,6 +37,10 @@ export function SaveBar({
   className?: string;
 }) {
   const t = useTranslations("SaveBar");
+  const uploading = useUploading();
+  // Edited again after "saved": the bar says "unsaved".
+  const shown = given?.kind === "saved" && dirty ? undefined : given;
+  const status: SaveStatus = uploading && shown?.kind !== "error" ? { kind: "info", text: t("uploading") } : shown;
   const visible = always || pinned || dirty || Boolean(status) || busy;
 
   return (
@@ -74,7 +79,7 @@ export function SaveBar({
               {t("undo")}
             </Button>
           ) : null}
-          <Button type="submit" loading={busy} disabled={!dirty && !always} className="h-10 rounded-lg px-6">
+          <Button type="submit" loading={busy} disabled={(!dirty && !always) || uploading} className="h-10 rounded-lg px-6">
             {submitLabel}
           </Button>
         </div>

@@ -133,7 +133,7 @@ function RowMenu({ banner }: { banner: BannerRow }) {
           <Ellipsis className="size-5" aria-hidden />
         </PopoverTrigger>
         <PopoverContent align="end" className="w-44 gap-0 p-1.5">
-          <Link href={bannerHref(banner.id)} className={cn(item, "hover:bg-muted focus-visible:bg-muted")}>
+          <Link href={bannerHref(banner.id)} onClick={() => setMenu(false)} className={cn(item, "hover:bg-muted focus-visible:bg-muted")}>
             <Pencil className="size-4 text-sec-solid" aria-hidden />
             {t("menuEdit")}
           </Link>
@@ -157,8 +157,8 @@ function RowMenu({ banner }: { banner: BannerRow }) {
 
 /** A picture of the banner in its own shape, or a placeholder when it fails to load. */
 function BannerThumb({ src, className }: { src: string | undefined; className: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) {
+  const [failed, setFailed] = useState<string>();
+  if (!src || failed === src) {
     return (
       <span className={cn("flex shrink-0 items-center justify-center rounded-md bg-muted", className)}>
         <ImageOff className="size-4 text-muted-foreground" aria-hidden />
@@ -172,9 +172,9 @@ function BannerThumb({ src, className }: { src: string | undefined; className: s
       alt=""
       loading="lazy"
       ref={(img) => {
-        if (img?.complete && img.naturalWidth === 0) setFailed(true);
+        if (img?.complete && img.naturalWidth === 0) setFailed(src);
       }}
-      onError={() => setFailed(true)}
+      onError={() => setFailed(src)}
       className={cn("shrink-0 rounded-md bg-muted object-cover ring-1 ring-line", className)}
     />
   );

@@ -112,7 +112,8 @@ export function GovernoratesList({ governorates }: { governorates: AdminGovernor
   function reorder(ids: number[]) {
     const next = ids.map((id) => items.find((item) => item.id === id)).filter((item) => item !== undefined);
     const changes = next.flatMap((item, index) => (item.sort === index + 1 ? [] : [{ id: item.id, sort: index + 1 }]));
-    setItems(next);
+    // With their new places, so another drag before the refresh counts from here.
+    setItems(next.map((item, index) => ({ ...item, sort: index + 1 })));
     setError(undefined);
     sort.mutate(changes, {
       onSuccess: () => startRefresh(() => router.refresh()),

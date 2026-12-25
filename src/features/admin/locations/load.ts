@@ -1,13 +1,13 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 
-/** Every locations screen needs locations.manage (owner and staff, SRS §6.1), checked on the server first. */
-export async function locationsToken(): Promise<string> {
-  await requireAbility("locations.manage");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
-  return token;
+/**
+ * Every locations screen needs locations.manage (SRS §6.1), checked on the server before anything shows;
+ * `load` (the screen's data) starts together with the check.
+ */
+export async function loadForLocations<T>(load: (token: string) => Promise<T>): Promise<T> {
+  return (await requireAbilityWith("locations.manage", load)).data;
 }
 
 /** A governorate id from the URL: positive integers only, anything else is a 404 without asking the API. */

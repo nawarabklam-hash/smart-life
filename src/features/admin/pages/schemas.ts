@@ -184,18 +184,11 @@ export function storeToContact(store: StoreSettings): ContactForm {
 /** The WhatsApp number the form will save. */
 export const contactWhatsapp = (form: ContactForm) => (form.sameAsPhone ? phoneDigits(form.phone) : form.whatsapp.trim());
 
-/**
- * The whole store group for PUT /admin/settings/store, which replaces every field: the name, logo and
- * map come back as the server has them, the contact fields from the form. Empty fields become null.
- */
-export function contactToStore(form: ContactForm, store: StoreSettings): StoreSettings {
+/** The contact fields only (saveStoreSettings keeps the name, logo and map); empty ones become null. */
+export function contactToStore(form: ContactForm): Partial<StoreSettings> {
   const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
   const social = Object.fromEntries(socialNetworks.flatMap((network) => (form.social[network] ? [[network, form.social[network].trim()]] : [])));
   return {
-    name_ar: store.name_ar,
-    name_en: store.name_en ?? null,
-    logo_path: store.logo_path ?? null,
-    map: store.map ?? null,
     phone: orNull(form.phone),
     whatsapp: orNull(contactWhatsapp(form)),
     email: orNull(form.email),

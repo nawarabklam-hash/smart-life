@@ -45,6 +45,7 @@ export function useDeleteBanner(id: number) {
 /** PUT /admin/banners/sort: every banner id in the new order. */
 export function useSortBanners() {
   return useMutation({
+    scope: { id: "sort-banners" }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: "/banners/sort", method: "PUT", body: { ids } }),
   });
 }

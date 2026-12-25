@@ -6,9 +6,8 @@ import { ImageOff, ImagePlus, LoaderCircle, Trash2, TriangleAlert } from "lucide
 import { Button } from "@/components/admin/ui/button";
 import { FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { ApiError } from "@/lib/api/errors";
-import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
-import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage, type UploadPurpose } from "../hooks";
+import { FileTooLargeError, UPLOAD_TYPES, useUploadImage, type UploadPurpose } from "../hooks";
 
 /**
  * One optional image for a form (brand logo, category image...). Picking a file uploads it at once
@@ -71,10 +70,9 @@ export function ImageField({
   const [problem, setProblem] = useState<string | undefined>();
   const [broken, setBroken] = useState<string | undefined>();
   const [dragging, setDragging] = useState(false);
-  const [compressing, setCompressing] = useState(false);
   /** The shape (width / height) of the picture shown, measured when it loads. */
   const [shape, setShape] = useState<{ src: string; value: number } | undefined>();
-  const busy = upload.isPending || compressing;
+  const busy = upload.isPending;
 
   // The device preview is a blob URL: freed when it is replaced or the form goes away.
   useEffect(() => {
@@ -86,21 +84,18 @@ export function ImageField({
   const src =
     preview && preview.path === value ? preview.url : saved && saved.path === value ? saved.url : undefined;
 
-  async function pick(original: File | undefined) {
+  function pick(original: File | undefined) {
     if (!original) return;
     setProblem(undefined);
     if (!(UPLOAD_TYPES as readonly string[]).includes(original.type)) return setProblem(t("type"));
-    setCompressing(true);
-    const file = await compressImage(original);
-    setCompressing(false);
-    if (file.size > UPLOAD_MAX_BYTES) return setProblem(t("size"));
 
-    upload.mutate(file, {
+    upload.mutate(original, {
       onSuccess: (uploaded) => {
-        setPreview({ path: uploaded.path, url: URL.createObjectURL(file) });
+        setPreview({ path: uploaded.path, url: URL.createObjectURL(uploaded.file) });
         onChange(uploaded.path);
       },
       onError: (failure) => {
+        if (failure instanceof FileTooLargeError) return setProblem(t("size"));
         const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
         setProblem(apiError.fieldErrors.file?.[0] ?? (apiError.message || t("error")));
       },
@@ -119,7 +114,7 @@ export function ImageField({
       const file = [...(event.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
       if (!file) return;
       event.preventDefault();
-      void pickRef.current(file);
+      pickRef.current(file);
     }
     window.addEventListener("paste", paste);
     return () => window.removeEventListener("paste", paste);
@@ -137,7 +132,7 @@ export function ImageField({
       if (!file) return;
       event.preventDefault();
       setDragging(false);
-      void pick(file);
+      pick(file);
     },
   };
 
@@ -163,7 +158,7 @@ export function ImageField({
           const file = [...event.clipboardData.files].find((f) => f.type.startsWith("image/"));
           if (!file) return;
           event.preventDefault();
-          void pick(file);
+          pick(file);
         }}
       >
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -247,7 +242,7 @@ export function ImageField({
           className="sr-only"
           tabIndex={-1}
           onChange={(event) => {
-            void pick(event.target.files?.[0]);
+            pick(event.target.files?.[0]);
             event.target.value = "";
           }}
         />
@@ -266,7 +261,7 @@ export function ImageField({
         const file = [...event.clipboardData.files].find((f) => f.type.startsWith("image/"));
         if (!file) return;
         event.preventDefault();
-        void pick(file);
+        pick(file);
       }}
     >
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -346,7 +341,7 @@ export function ImageField({
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
-          void pick(event.target.files?.[0]);
+          pick(event.target.files?.[0]);
           event.target.value = ""; // the same file can be picked again after an error
         }}
       />
