@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { FormAlert, TextField } from "@/components/ui/Field";
@@ -20,6 +20,8 @@ export function ForgotPasswordForm() {
     sent: false,
   });
   const [pending, startTransition] = useTransition();
+  // Next keeps the page alive after leaving it: coming back shows the form again (a mistyped email).
+  useLayoutEffect(() => () => setState({ sent: false }), []);
 
   const form = useForm<ForgotInput>({
     resolver: zodResolver(forgotSchema),

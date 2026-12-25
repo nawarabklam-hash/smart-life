@@ -13,7 +13,7 @@ import { SectionCard } from "../components/SectionCard";
 import { TraderApplicationForm } from "../components/TraderApplicationForm";
 import { TraderStatusCard } from "../components/TraderStatusCard";
 import { OTHER_DISTRICT } from "../schemas";
-import { getMyTraderProfile, requireStoreUser } from "../session";
+import { getMyTraderProfile, requireStoreUser, requireStoreUserWith } from "../session";
 
 /**
  * "My account" (TD §8.1 account/). Every page checks the session on the server (requireStoreUser)
@@ -113,8 +113,10 @@ export async function TraderScreen({ locale }: { locale: AppLocale }) {
 
 async function Trader({ locale }: { locale: AppLocale }) {
   const t = await getTranslations("Account.trader");
-  const user = await requireStoreUser(locale, links.accountTrader());
-  const [profile, governorates] = await Promise.all([getMyTraderProfile(locale), getAllGovernorates(locale)]);
+  const { user, data } = await requireStoreUserWith(locale, links.accountTrader(), () =>
+    Promise.all([getMyTraderProfile(locale), getAllGovernorates(locale)]),
+  );
+  const [profile, governorates] = await data;
   const options = governorates.map(({ id, name }) => ({ id, name }));
 
   if (!profile) {

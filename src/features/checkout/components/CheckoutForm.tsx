@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useForm, useFormState, useWatch, type FieldPath } from "react-hook-form";
 import { TextField } from "@/components/ui/Field";
 import { toast } from "@/components/ui/Toast";
@@ -56,22 +56,28 @@ function backToCart(error: ApiError): boolean {
  * One page: details, address with the map, payment, notes and coupon, then the summary and
  * "Place order". The summary is the server's quote, asked again when the governorate, the payment
  * method or the coupon changes; "Place order" sends the quote's hash, and the server checks it all
- * again. One idempotency key per opening of the page, so a double tap never makes two orders.
+ * again. One idempotency key per order, so a double tap never makes two orders.
+ *
+ * Next keeps the page alive, hidden, after the customer leaves it. What they typed is kept for when
+ * they come back from the cart, but once an order is placed the next one starts from a new form with
+ * its own key (the server answers a used key with the old order). A saved address added by that
+ * order also gives a new form, so it is the one selected.
  */
-export function CheckoutForm({
-  user,
-  addresses,
-  governorates,
-  paymentInfo,
-  canUseCoupon,
-}: {
+export function CheckoutForm(props: CheckoutProps) {
+  const [placed, setPlaced] = useState(0);
+  return <OrderForm key={`${placed}:${props.addresses.map((address) => address.id).join()}`} {...props} onPlacedAndLeft={() => setPlaced((count) => count + 1)} />;
+}
+
+type CheckoutProps = {
   user: { name: string; phone: string | null };
   addresses: Address[];
   governorates: Governorate[];
   paymentInfo: PaymentInfo;
   /** An approved trader sends no coupon (contract QuoteRequest). */
   canUseCoupon: boolean;
-}) {
+};
+
+function OrderForm({ user, addresses, governorates, paymentInfo, canUseCoupon, onPlacedAndLeft }: CheckoutProps & { onPlacedAndLeft: () => void }) {
   const t = useTranslations("Checkout");
   const te = useTranslations("Checkout.errors");
   const locale = useLocale() as Locale;
@@ -139,9 +145,12 @@ export function CheckoutForm({
     sendError?.code === code ? sendError.message : quoteError?.code === code ? quoteError.message : undefined;
 
   // What the page cannot fix here: back to the cart, to sign-in, or a fresh server render.
+  // Each error is acted on once: the page comes back with its old error after the customer fixed the cart.
+  const handled = useRef<ApiError | null>(null);
   useEffect(() => {
     const error = quoteError ?? sendError;
-    if (!error) return;
+    if (!error || error === handled.current) return;
+    handled.current = error;
     if (error.status === 401) {
       router.replace(links.login(links.checkout()));
     } else if (backToCart(error) && !(error === sendError && error.code === "PRICE_CHANGED")) {
@@ -160,6 +169,19 @@ export function CheckoutForm({
   useEffect(() => {
     if (cartBlocked) router.replace(links.cart());
   }, [cartBlocked, router]);
+
+  // The order is in: its page. An effect, so it also works when the answer came while the page was hidden.
+  const orderNumber = send.data?.number;
+  useEffect(() => {
+    if (orderNumber) router.replace(links.checkoutSuccess(orderNumber));
+  }, [orderNumber, router]);
+
+  // Leaving the page: a placed order ends this form; a refused one leaves no old message behind.
+  const onLeave = useEffectEvent(() => {
+    if (send.isSuccess) onPlacedAndLeft();
+    else if (send.isError) send.reset();
+  });
+  useLayoutEffect(() => () => onLeave(), []);
 
   const couponState = canUseCoupon
     ? {
@@ -258,7 +280,6 @@ export function CheckoutForm({
       receipt: receipt.file,
     });
     send.mutate(body, {
-      onSuccess: (order) => router.replace(links.checkoutSuccess(order.number)),
       onError: (error) => {
         if (!isApiError(error)) return;
         if (error.code === "PRICE_CHANGED" && "quote" in error.details) {

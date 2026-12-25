@@ -54,6 +54,12 @@ export async function getWholesaleToken(): Promise<string | null> {
 export async function startSession(token: string, user: StoreUser): Promise<void> {
   const jar = await cookies();
   jar.set(STORE_COOKIE, token, cookieOptions);
+  await setPriceTier(user);
+}
+
+/** The price path cookie, as the account is now (server actions only). */
+export async function setPriceTier(user: StoreUser): Promise<void> {
+  const jar = await cookies();
   if (user.pricing_tier === "wholesale") jar.set(TIER_COOKIE, "wholesale", cookieOptions);
   else jar.delete(TIER_COOKIE);
 }
@@ -89,6 +95,17 @@ export const getStoreUser = cache(async (locale: AppLocale): Promise<StoreUser |
 });
 
 /**
+ * Do the cookies still say what the account is? `user` is getStoreUser's answer. They differ when a
+ * trader was approved or suspended while signed in, or when the server ended the session.
+ */
+export async function isSessionOutdated(user: StoreUser | null): Promise<boolean> {
+  const jar = await cookies();
+  if (!jar.has(STORE_COOKIE)) return false;
+  if (!user) return true;
+  return (user.pricing_tier === "wholesale") !== (jar.get(TIER_COOKIE)?.value === "wholesale");
+}
+
+/**
  * For the sign-in pages: is someone signed in? A failed check (API down) counts as "no", so the
  * page still shows its form instead of an error screen.
  */
@@ -108,6 +125,23 @@ export async function requireStoreUser(locale: AppLocale, path: string): Promise
   const user = await getStoreUser(locale);
   if (!user) return redirect({ href: links.login(path), locale });
   return user;
+}
+
+/**
+ * requireStoreUser with the page's own data asked for at the same time, not after it: one wait
+ * instead of two. An error in `data` counts only when the page awaits it, so an ended session still
+ * goes to sign-in.
+ */
+export async function requireStoreUserWith<T>(
+  locale: AppLocale,
+  path: string,
+  load: (token: string) => Promise<T>,
+): Promise<{ user: StoreUser; data: Promise<T> }> {
+  const token = await getStoreToken();
+  if (!token) return redirect({ href: links.login(path), locale });
+  const data = load(token);
+  data.catch(() => undefined);
+  return { user: await requireStoreUser(locale, path), data };
 }
 
 export type TraderProfile = components["schemas"]["TraderProfile"];

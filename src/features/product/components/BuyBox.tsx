@@ -31,6 +31,7 @@ export function BuyBox({
   const [added, setAdded] = useState(false);
 
   const onAdd = async () => {
+    if (pending) return; // aria-disabled stops the mouse, not a second Enter
     if (await add(variantId, qty)) {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);

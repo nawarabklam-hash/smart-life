@@ -52,12 +52,12 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
             <section aria-label={t("lines")}>
               <ul className="lg:rounded-2xl lg:bg-surface-card lg:px-5 lg:py-4">
                 {cart.lines.map((line) => (
-                  <CartLineItem key={line.variant_id} line={line} mode={view.mode} setQty={actions.setQty} remove={actions.remove} />
+                  <CartLineItem key={line.variant_id} line={line} mode={view.mode} actions={actions} />
                 ))}
               </ul>
               {cart.has_blocking_lines ? <BlockingNotice cart={cart} onRemove={() => actions.removeUnavailable(cart)} /> : null}
             </section>
-            <Summary cart={cart} mode={view.mode} updating={view.updating} paymentMethods={paymentMethods} />
+            <Summary cart={cart} mode={view.mode} updating={view.updating || actions.saving} paymentMethods={paymentMethods} />
           </div>
         )}
       </div>

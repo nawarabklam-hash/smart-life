@@ -12,7 +12,7 @@ import type { CartLine } from "@/lib/api/types";
 import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import type { CartMode } from "../cart-session";
-import { useLineQty } from "../hooks";
+import { useLineQty, type CartActions } from "../hooks";
 
 /** The line cannot be bought at all: faded, no counter, its price replaced by the reason (owner's cart spec). */
 function isGone(line: CartLine) {
@@ -30,18 +30,20 @@ function isGone(line: CartLine) {
 export function CartLineItem({
   line,
   mode,
-  setQty,
-  remove,
+  actions,
 }: {
   line: CartLine;
   mode: CartMode;
-  setQty: (line: CartLine, qty: number) => Promise<unknown> | void;
-  remove: (line: CartLine) => void;
+  actions: CartActions;
 }) {
   const t = useTranslations("Cart");
   const tp = useTranslations("Product");
   const gone = isGone(line);
-  const { qty, change } = useLineQty(line, mode, setQty);
+  const { qty, change, cancel } = useLineQty(line, mode, actions);
+  const remove = () => {
+    cancel();
+    actions.remove(line);
+  };
   const href = links.product(line.product.slug, line.variant_id);
   // The server sends a hint only to an approved trader below the product's threshold.
   const needed = line.wholesale_hint?.qty_needed ?? 0;
@@ -79,7 +81,7 @@ export function CartLineItem({
           {line.variant_label ? <p className="mt-0.5 truncate text-[11px] text-fg-muted">{line.variant_label}</p> : null}
           <button
             type="button"
-            onClick={() => remove(line)}
+            onClick={remove}
             aria-label={t("removeItem", { name: line.product.name })}
             className={cn(
               "mt-1.5 hidden min-h-8 rounded-sm text-xs font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary lg:inline",
@@ -92,7 +94,7 @@ export function CartLineItem({
 
         <button
           type="button"
-          onClick={() => remove(line)}
+          onClick={remove}
           aria-label={t("removeItem", { name: line.product.name })}
           className={cn(
             "col-start-3 row-start-1 -me-2.5 -mt-2.5 grid size-11 place-items-center self-start justify-self-end rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:hidden",
@@ -125,7 +127,7 @@ export function CartLineItem({
             action={
               <button
                 type="button"
-                onClick={() => void setQty(line, line.qty + needed)}
+                onClick={() => change(line.qty + needed)}
                 aria-label={t("wholesaleAddLabel", { count: needed })}
                 className="-my-1 min-h-8 shrink-0 rounded-full bg-surface px-3 text-xs font-bold text-primary-on-soft hover:bg-brand-soft-hover focus-visible:outline-2 focus-visible:outline-primary"
                 dir="ltr"

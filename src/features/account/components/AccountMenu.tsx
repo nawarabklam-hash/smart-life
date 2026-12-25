@@ -5,8 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { Menu, MenuItem, MenuLinkItem, MenuSeparator } from "@/components/ui/Menu";
+import { useCurrentHref } from "@/hooks/use-current-href";
 import { usePathname } from "@/i18n/navigation";
 import { links } from "@/lib/links";
+import { openFresh } from "@/lib/open-fresh";
 import { cn } from "@/lib/utils";
 import { logout } from "../actions";
 import type { AccountSummary } from "./account-summary";
@@ -33,6 +35,7 @@ function initialOf(name: string): string {
 export function AccountMenu({ user }: { user: AccountSummary | null }) {
   const t = useTranslations("Shell.account");
   const pathname = usePathname();
+  const here = useCurrentHref();
   // From an account page, "Back" keeps pointing where the customer started, not at that page.
   const searchParams = useSearchParams();
   const back = pathname.startsWith("/account") ? (searchParams.get("back") ?? undefined) : pathname;
@@ -50,11 +53,11 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
           </>
         }
       >
-        <MenuLinkItem href={links.login(pathname)}>
+        <MenuLinkItem href={links.login(here)}>
           <LogIn className="size-5 text-fg-muted" aria-hidden />
           {t("login")}
         </MenuLinkItem>
-        <MenuLinkItem href={links.register(pathname)}>
+        <MenuLinkItem href={links.register(here)}>
           <UserPlus className="size-5 text-fg-muted" aria-hidden />
           {t("register")}
         </MenuLinkItem>
@@ -99,7 +102,7 @@ export function AccountMenu({ user }: { user: AccountSummary | null }) {
         {user.trader_status ? t("traderAccount") : t("becomeTrader")}
       </MenuLinkItem>
       <MenuSeparator />
-      <MenuItem disabled={pending} onClick={() => startTransition(() => logout(locale))} className={cn(pending && "opacity-60")}>
+      <MenuItem disabled={pending} onClick={() => startTransition(async () => openFresh(await logout(locale)))} className={cn(pending && "opacity-60")}>
         <LogOut className="size-5 text-fg-muted rtl:-scale-x-100" aria-hidden />
         {t("logout")}
       </MenuItem>
