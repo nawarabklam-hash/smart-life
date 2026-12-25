@@ -1,11 +1,13 @@
+import { io } from "next/cache";
 import Link from "next/link";
 import { ReceiptText, X } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { StatCard } from "@/components/admin/StatCard";
+import { figure } from "@/components/admin/figure";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { cn } from "@/lib/utils";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 import { adminLocale, adminT } from "@/features/admin/i18n";
 import { getAllGovernorates } from "@/features/locations/services";
 import { ListPagination } from "@/components/admin/ListPagination";
@@ -26,16 +28,11 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export async function OrdersScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Orders");
-  await requireAbility("orders.manage");
-  const token = await getAdminToken();
-  if (!token) return null; // requireAbility already redirected; keeps the type narrow.
-
   const query = parseOrdersQuery(await searchParams);
-  const [{ orders, rangeError, usedQuery }, governorates, stats] = await Promise.all([
-    loadOrders(token, query),
-    getAllGovernorates(adminLocale),
-    loadStats(token),
-  ]);
+  const { data } = await requireAbilityWith("orders.manage", (token) =>
+    Promise.all([loadOrders(token, query), getAllGovernorates(adminLocale), loadStats(token)]),
+  );
+  const [{ orders, rangeError, usedQuery }, governorates, stats] = await data;
   const tabCounts = tabCountsFrom(orders.meta.status_counts);
   const filtered = Boolean(query.q) || filterKeys.some((key) => query[key] !== undefined);
   // Remount the form when the URL changes (e.g. "clear all"), so its fields show the new values.
@@ -111,12 +108,13 @@ export async function OrdersScreen({ searchParams }: { searchParams: Promise<Sea
 
 /** The four figures over the list: waiting for confirmation (its tab), today, this month, cancelled this month. */
 async function loadStats(token: string) {
+  await io(); // today's date belongs to the request, never to a prerender
   const { day, monthStart } = damascusDays();
   const [waiting, today, month, cancelled] = await Promise.all([
-    countOrders(token, { status: ["PENDING_CONFIRMATION"] }),
-    countOrders(token, { from: day, to: day }),
-    countOrders(token, { from: monthStart, to: day }),
-    countOrders(token, { status: ["CANCELLED"], from: monthStart, to: day }),
+    figure(countOrders(token, { status: ["PENDING_CONFIRMATION"] })),
+    figure(countOrders(token, { from: day, to: day })),
+    figure(countOrders(token, { from: monthStart, to: day })),
+    figure(countOrders(token, { status: ["CANCELLED"], from: monthStart, to: day })),
   ]);
   return { day, monthStart, waiting, today, month, cancelled };
 }

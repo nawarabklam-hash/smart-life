@@ -60,6 +60,7 @@ export function useCancelInvite(id: number) {
  */
 export function useInviteLink(id: number) {
   return useMutation({
+    gcTime: 0,
     mutationFn: async () => {
       const response = await clientFetch<ItemResponse<{ url: string; expires_at: string }>>({
         bff: "/api/admin",

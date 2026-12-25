@@ -18,9 +18,8 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export async function StaffScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Staff");
-  const { token, owner } = await staffAccess();
-  const [staff, params] = await Promise.all([listStaff(token), searchParams]);
-  const tab = parseStaffTab(params.tab);
+  const { owner, data: staff } = await staffAccess(listStaff);
+  const tab = parseStaffTab((await searchParams).tab);
   const now = new Date();
 
   const counts: Record<StaffState, number> = { pending: 0, active: 0, disabled: 0 };

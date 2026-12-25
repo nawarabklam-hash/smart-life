@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EyeOff, FolderTree, Plus } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
@@ -9,15 +10,15 @@ import { cn } from "@/lib/utils";
 import { CategoryForm } from "../components/CategoryForm";
 import { DeleteCategory } from "../components/DeleteCategory";
 import { categoryAccess, categoryId } from "../load";
-import { findCategory } from "../schemas";
+import { findCategory, parentChoices } from "../schemas";
 import { getCategory, listCategoryTree } from "../services";
 
 /** /admin/categories/{id} (SRS §6.6): edit one category; delete it while it is empty (owner only). */
 export async function CategoryScreen({ params }: { params: Promise<{ id: string }> }) {
   const t = adminT("Categories");
-  const { token, canPrices, canDelete } = await categoryAccess();
   const id = await categoryId(params);
-  const [category, tree] = await Promise.all([getCategory(token, id), listCategoryTree(token)]);
+  const { data, canPrices, canDelete } = await categoryAccess((token) => Promise.all([getCategory(token, id), listCategoryTree(token)]));
+  const [category, tree] = data;
   // The tree knows the children and the parent's name; the single category may not carry them.
   const placed = findCategory(tree, id);
   const children = placed?.category.children ?? category.children ?? [];
@@ -66,7 +67,9 @@ export async function CategoryScreen({ params }: { params: Promise<{ id: string 
           </>
         }
       />
-      <CategoryForm category={withChildren} tree={tree} canPrices={canPrices} />
+      <FreshOnVisit>
+        <CategoryForm category={withChildren} parents={parentChoices(tree, withChildren)} canPrices={canPrices} />
+      </FreshOnVisit>
     </div>
   );
 }

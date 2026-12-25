@@ -15,9 +15,10 @@ import { Checkbox } from "@/components/admin/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { Textarea } from "@/components/admin/ui/textarea";
-import { RichTextEditor } from "@/features/admin/editor/components/RichTextEditor";
+import { LazyRichTextEditor } from "@/features/admin/editor/components/LazyRichTextEditor";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,7 @@ const contactFields = ["phone", "whatsapp", "email", "address_ar", "address_en",
  *
  * Per page: "about" counts words and has its own hint; "warranty" and "terms" start from a ready
  * template (or a blank page) while their Arabic content is empty; "contact" puts the contact
- * information first (the store settings, owner only, saved whole with PUT /admin/settings/store) with
+ * information first (the store settings, owner only) with
  * a live footer preview, and its text is optional. The page itself is saved whole with PUT.
  */
 export function PageForm({
@@ -77,6 +78,9 @@ export function PageForm({
   const [saved, setSaved] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [lang, setLang] = useState<Lang>("ar");
+  // The English editor is made when English is first opened, then kept.
+  const [englishOpened, setEnglishOpened] = useState(false);
+  if (lang === "en" && !englishOpened) setEnglishOpened(true);
   const [seoOpen, setSeoOpen] = useState(false);
   const isContact = pageKey === "contact";
   // A template page with no Arabic content shows the template card until a start is chosen.
@@ -122,7 +126,7 @@ export function PageForm({
     setSaved(false);
     const pageOk = await form.trigger();
     const contactOk = store ? await contactForm.trigger() : true;
-    const current = form.getValues();
+    const current = structuredClone(form.getValues());
     let contentMissing = false;
     if (!isContact && isEmptyHtml(current.content_ar)) {
       form.setError("content_ar", { type: "client", message: "contentRequired" });
@@ -134,19 +138,24 @@ export function PageForm({
       return;
     }
 
+    let contactSaved = false;
     try {
       if (store && contactForm.formState.isDirty) {
-        const result = await saveContact.mutateAsync(contactToStore(contactForm.getValues(), store));
-        contactForm.reset(storeToContact(result));
+        const sent = structuredClone(contactForm.getValues());
+        const result = await saveContact.mutateAsync(contactToStore(sent));
+        adoptSaved(contactForm, storeToContact(result), sent);
+        contactSaved = true;
       }
       if (form.formState.isDirty) {
         const result = await savePage.mutateAsync(formToInput(current, pageKey));
-        form.reset(pageToForm(result));
+        adoptSaved(form, pageToForm(result), current);
       }
       setSaved(true);
       startRefresh(() => router.refresh());
     } catch (failure) {
       const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
+      // The contact information was saved and the page was not: "undo" needs the new saved values.
+      if (contactSaved) startRefresh(() => router.refresh());
       let placed = false;
       for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
         if (!messages[0]) continue;
@@ -204,7 +213,7 @@ export function PageForm({
           control={form.control}
           name={field}
           render={({ field: control }) => (
-            <RichTextEditor
+            <LazyRichTextEditor
               id={id(field)}
               value={control.value}
               onChange={(html) => {
@@ -236,7 +245,7 @@ export function PageForm({
       </div>
       <div className={lang === "en" ? "grid gap-4" : "hidden"}>
         {title("title_en")}
-        {editor("content_en")}
+        {englishOpened ? editor("content_en") : null}
       </div>
     </>
   );

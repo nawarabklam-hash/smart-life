@@ -306,7 +306,7 @@ function OrderForm({ user, addresses, governorates, paymentInfo, canUseCoupon, o
   const sending = send.isPending || send.isSuccess;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start lg:gap-x-8">
+    <form method="post" onSubmit={onSubmit} noValidate className="lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start lg:gap-x-8">
       <div className="flex flex-col gap-4">
         <Section id={PARTS.info} number={1} title={t("info.title")}>
           <div className="flex flex-col gap-4">

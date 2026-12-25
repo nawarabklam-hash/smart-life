@@ -1,16 +1,15 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 
 /**
- * Every brand screen needs catalog.manage (SRS §6.6: owner and staff), checked on the server before
- * anything loads. Delete needs catalog.delete (the owner).
+ * Every brand screen needs catalog.manage (owner and staff, SRS §6.1), checked on the server before anything shows;
+ * `load` (the screen's data) starts together with the check.
+ * Deleting a brand needs catalog.delete (the owner).
  */
-export async function brandAccess(): Promise<{ token: string; canDelete: boolean }> {
-  const user = await requireAbility("catalog.manage");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
-  return { token, canDelete: user.abilities.includes("catalog.delete") };
+export async function brandAccess<T>(load: (token: string) => Promise<T>) {
+  const { user, data } = await requireAbilityWith("catalog.manage", load);
+  return { data: await data, canDelete: user.abilities.includes("catalog.delete") };
 }
 
 /** A brand id from the URL: positive integers only, anything else is a 404 without asking the API. */

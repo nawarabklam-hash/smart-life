@@ -1,7 +1,9 @@
+import { io } from "next/cache";
 import Link from "next/link";
 import { UsersRound, X } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { ListPagination } from "@/components/admin/ListPagination";
+import { figure } from "@/components/admin/figure";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { isApiError } from "@/lib/api/errors";
@@ -24,15 +26,20 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export async function CustomersScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Customers");
-  const { token, canTraders } = await customersAccess();
   const query = parseCustomersQuery(await searchParams);
+  await io(); // today's date belongs to the request, never to a prerender
   const { day, monthStart } = damascusDays();
-  const [{ customers, usedQuery }, total, newThisMonth, pending] = await Promise.all([
-    loadCustomers(token, query),
-    // The list's own total counts only when nothing narrows it; else one small count request.
-    countCustomers(token),
-    countCustomers(token, { from: monthStart, to: day }),
-    canTraders ? countTraders(token, "pending") : null,
+  const { token, data, canTraders } = await customersAccess((token) =>
+    Promise.all([
+      loadCustomers(token, query),
+      // The list's own total counts only when nothing narrows it; else one small count request.
+      figure(countCustomers(token)),
+      figure(countCustomers(token, { from: monthStart, to: day })),
+    ]),
+  );
+  const [[{ customers, usedQuery }, total, newThisMonth], pending] = await Promise.all([
+    data,
+    canTraders ? figure(countTraders(token, "pending")) : undefined,
   ]);
   const filtered = Boolean(usedQuery.q || usedQuery.type || usedQuery.status || usedQuery.from || usedQuery.to);
   const newHref = customersHref({ from: monthStart, to: day });
@@ -48,7 +55,7 @@ export async function CustomersScreen({ searchParams }: { searchParams: Promise<
 
       <CustomersOverview total={total} newThisMonth={newThisMonth} newHref={newHref} pending={pending} />
 
-      <CustomersFilters key={JSON.stringify({ ...usedQuery, page: undefined })} query={usedQuery} />
+      <CustomersFilters key={JSON.stringify({ ...usedQuery, q: undefined, page: undefined })} query={usedQuery} />
 
       {usedQuery.from && usedQuery.to ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">

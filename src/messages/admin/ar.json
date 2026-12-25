@@ -1504,6 +1504,8 @@
       "district": "الحي",
       "districtPick": "اختر الحي",
       "districtsLoading": "جارٍ تحميل الأحياء…",
+      "districtsError": "تعذّر تحميل الأحياء.",
+      "districtsRetry": "أعد المحاولة",
       "districtOther": "حي آخر (اكتبه)",
       "district_other": "اسم الحي",
       "address": "العنوان",
@@ -2745,6 +2747,7 @@
   "SaveBar": {
     "unsaved": "في تعديلات ما انحفظت",
     "allSaved": "كل التعديلات محفوظة",
+    "uploading": "الصورة عم تترفع، ثواني وبتقدر تحفظ",
     "undo": "تراجع"
   },
   "Search": {

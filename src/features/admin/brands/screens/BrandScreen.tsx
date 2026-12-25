@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EyeOff, Tag } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/admin/Badge";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { BrandForm } from "../components/BrandForm";
@@ -16,8 +17,8 @@ import { getBrand } from "../services";
  */
 export async function BrandScreen({ params }: { params: Promise<{ id: string }> }) {
   const t = adminT("Brands");
-  const { token, canDelete } = await brandAccess();
-  const brand = await getBrand(token, await brandId(params));
+  const id = await brandId(params);
+  const { data: brand, canDelete } = await brandAccess((token) => getBrand(token, id));
   const count = brand.products_count ?? 0;
 
   return (
@@ -44,7 +45,9 @@ export async function BrandScreen({ params }: { params: Promise<{ id: string }> 
           </>
         }
       />
-      <BrandForm brand={brand} />
+      <FreshOnVisit>
+        <BrandForm brand={brand} />
+      </FreshOnVisit>
       {canDelete ? <DeleteBrandCard id={brand.id} name={brand.name_ar ?? ""} productsCount={count} /> : null}
     </div>
   );

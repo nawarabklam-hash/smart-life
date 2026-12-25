@@ -47,7 +47,7 @@ export function RegisterForm({ governorates, next }: { governorates: { id: numbe
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       {message ? <FormAlert>{message}</FormAlert> : null}
 
       <fieldset className="flex flex-col gap-2">

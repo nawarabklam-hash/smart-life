@@ -188,8 +188,8 @@ function Row({ category, folded = false, childCount }: { category: AdminCategory
 
 /** The category's picture (36px), or a folder icon when it has none or it fails to load. */
 function CategoryThumb({ src }: { src: string | undefined }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) {
+  const [failed, setFailed] = useState<string>();
+  if (!src || failed === src) {
     return (
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
         <FolderTree className="size-4.5 text-muted-foreground" aria-hidden />
@@ -198,7 +198,19 @@ function CategoryThumb({ src }: { src: string | undefined }) {
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already resized by the server.
-    <img src={src} alt="" width={36} height={36} loading="lazy" onError={() => setFailed(true)} className="size-9 shrink-0 rounded-lg bg-muted object-cover" />
+    <img
+      src={src}
+      alt=""
+      width={36}
+      height={36}
+      loading="lazy"
+      // An image that failed before the page's JS loaded never fires onError: checked when it mounts.
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth === 0) setFailed(src);
+      }}
+      onError={() => setFailed(src)}
+      className="size-9 shrink-0 rounded-lg bg-muted object-cover"
+    />
   );
 }
 
@@ -239,7 +251,7 @@ function CategoryMenu({ category }: { category: AdminCategory }) {
         {busy ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : <Ellipsis className="size-5" aria-hidden />}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-56 gap-0 p-1.5">
-        <Link href={`/admin/categories/${category.id}`} className={item}>
+        <Link href={`/admin/categories/${category.id}`} onClick={() => setOpen(false)} className={item}>
           <Pencil className="size-4 text-soft-foreground" aria-hidden />
           {t("edit")}
         </Link>

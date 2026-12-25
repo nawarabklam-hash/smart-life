@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/admin/ui/radio-group";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { formatDateTime, formatRate, formatRelativeTime } from "@/lib/format";
 import { useRefreshExchangeRate, useSaveExchangeRate } from "../hooks";
@@ -60,9 +61,10 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
       setStatus(undefined);
       void form.handleSubmit(
         async (values) => {
+          const sent = structuredClone(form.getValues());
           try {
             const saved = await save.mutateAsync(exchangeFormToInput(values));
-            form.reset(exchangeToForm(saved));
+            adoptSaved(form, exchangeToForm(saved), sent);
             setStatus({ kind: "saved", text: t("common.saved") });
             startRefresh(() => router.refresh());
             resolve(true);
@@ -357,7 +359,17 @@ export function ExchangeTab({ exchange, now: nowIso }: { exchange: ExchangeRateS
         </DialogContent>
       </Dialog>
 
-      <SaveBar pinned dirty={form.formState.isDirty} busy={busy} status={status} submitLabel={t("common.save")} onUndo={() => form.reset()} />
+      <SaveBar
+        pinned
+        dirty={form.formState.isDirty}
+        busy={busy}
+        status={status}
+        submitLabel={t("common.save")}
+        onUndo={() => {
+          form.reset();
+          setStatus(undefined);
+        }}
+      />
     </form>
   );
 }

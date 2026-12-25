@@ -21,7 +21,8 @@ export function StatCard({
   valueClassName,
 }: {
   label: string;
-  value: number;
+  /** Null: the figure could not be read, shown as "—". */
+  value: number | null;
   href?: string;
   hint?: ReactNode;
   /** An amount already formatted by lib/format (shown as is, no count-up). */
@@ -29,7 +30,7 @@ export function StatCard({
   /** Extra classes for the number (e.g. the amber of "waiting"). */
   valueClassName?: string;
 }) {
-  const shown = useCountUp(value);
+  const shown = useCountUp(value ?? 0);
   const body = (
     <div className="grid gap-1 p-4 pt-5">
       <p className="text-sm text-soft-foreground">{label}</p>
@@ -38,6 +39,8 @@ export function StatCard({
           <span dir="ltr" className="inline-block font-latin">
             {money}
           </span>
+        ) : value === null ? (
+          "—"
         ) : (
           formatCount(shown)
         )}

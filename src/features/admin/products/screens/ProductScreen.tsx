@@ -1,5 +1,6 @@
 import { Package } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { adminT } from "@/features/admin/i18n";
 import { ProductMoreMenu } from "../components/DeleteProduct";
@@ -22,9 +23,11 @@ export async function ProductScreen({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const t = adminT("Products");
-  const { token, canPrices, canDelete } = await productAccess();
-  const id = await productId(params);
-  const [product, refs, optionTypes] = await Promise.all([getProduct(token, id), listCatalogRefs(token), listOptionTypeRefs(token)]);
+  const { data, canPrices, canDelete } = await productAccess(async (token) => {
+    const id = await productId(params);
+    return Promise.all([getProduct(token, id), listCatalogRefs(token), listOptionTypeRefs(token)]);
+  });
+  const [product, refs, optionTypes] = data;
   // Just created, but its first prices were not saved (see ProductEditor): say so once.
   const flags = await searchParams;
   const pricesFailed = flags.prices === "failed";
@@ -57,7 +60,9 @@ export async function ProductScreen({
         </p>
       ) : null}
 
-      <ProductEditor product={product} categories={refs.categories} brands={refs.brands} optionTypes={optionTypes} canPrices={canPrices} />
+      <FreshOnVisit>
+        <ProductEditor product={product} categories={refs.categories} brands={refs.brands} optionTypes={optionTypes} canPrices={canPrices} />
+      </FreshOnVisit>
     </div>
   );
 }

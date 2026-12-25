@@ -1,18 +1,17 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 
 /**
  * Every customer screen needs customers.view (owner and staff, SRS §6.1), checked on the server
- * before anything loads. Blocking, fixing the email and converting are the owner's: the flags only
+ * before anything shows; `load` (the screen's data) starts together with the check. Blocking, fixing the email and converting are the owner's: the flags only
  * decide which buttons show, and the server refuses the request anyway.
  */
-export async function customersAccess() {
-  const user = await requireAbility("customers.view");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
+export async function customersAccess<T>(load: (token: string) => Promise<T>) {
+  const { user, token, data } = await requireAbilityWith("customers.view", load);
   return {
     token,
+    data,
     canBlock: user.abilities.includes("customers.block"),
     canConvert: user.abilities.includes("traders.manage"),
     /** Trader counts, the pending bar and approve / reject in the list (SRS §4.3). */

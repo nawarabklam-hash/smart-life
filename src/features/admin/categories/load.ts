@@ -1,27 +1,19 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility, type AdminUser } from "@/features/admin/auth/session";
-
-/** What a category screen may show, from the signed-in admin's abilities (SRS §6.1). */
-export type CategoryAccess = {
-  token: string;
-  /** Wholesale discount and minimum quantity (prices.manage, the owner). */
-  canPrices: boolean;
-  /** Delete an empty category (catalog.delete, the owner). */
-  canDelete: boolean;
-};
+import { requireAbilityWith } from "@/features/admin/auth/session";
 
 /**
- * Every category screen needs catalog.manage (SRS §6.6: owner and staff), checked on the server
- * before anything loads.
+ * Every category screen needs catalog.manage (owner and staff, SRS §6.1), checked on the server before anything shows;
+ * `load` (the screen's data) starts together with the check. The flags
+ * only decide what shows; the server refuses the rest anyway.
  */
-export async function categoryAccess(): Promise<CategoryAccess> {
-  const user: AdminUser = await requireAbility("catalog.manage");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
+export async function categoryAccess<T>(load: (token: string) => Promise<T>) {
+  const { user, data } = await requireAbilityWith("catalog.manage", load);
   return {
-    token,
+    data: await data,
+    /** Wholesale discount and minimum quantity (prices.manage, the owner). */
     canPrices: user.abilities.includes("prices.manage"),
+    /** Delete an empty category (catalog.delete, the owner). */
     canDelete: user.abilities.includes("catalog.delete"),
   };
 }

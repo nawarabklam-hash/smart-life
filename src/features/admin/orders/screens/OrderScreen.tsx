@@ -7,7 +7,6 @@ import {
   TimelineSection,
 } from "../components/OrderSections";
 import { ReceiptsSection } from "../components/ReceiptsSection";
-import { getAdminUser } from "@/features/admin/auth/session";
 import { loadOrder } from "../load-order";
 
 /**
@@ -16,9 +15,8 @@ import { loadOrder } from "../load-order";
  * The header carries the actions the server allows; the notes section takes new notes.
  */
 export async function OrderScreen({ params }: { params: Promise<{ id: string }> }) {
-  const order = await loadOrder(params);
-  const user = await getAdminUser();
-  const profileHref = user?.abilities.includes("customers.view") ? `/admin/customers/${order.user_id}` : undefined;
+  const { order, user } = await loadOrder(params);
+  const profileHref = user.abilities.includes("customers.view") ? `/admin/customers/${order.user_id}` : undefined;
 
   return (
     <div data-page="themed" className="animate-page-in space-y-5">

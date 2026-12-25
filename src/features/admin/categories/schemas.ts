@@ -111,10 +111,13 @@ export function formToInput(form: CategoryForm, fields: Iterable<CategoryFormFie
   return body as CategoryInput;
 }
 
+/** A category in the "under" list: only what the list shows goes to the browser. */
+export type ParentChoice = { id: number; name_ar: string };
+
 /** Top-level categories a category may move under: never itself, never when it has its own children. */
-export function parentChoices(tree: AdminCategory[], self?: AdminCategory): AdminCategory[] {
+export function parentChoices(tree: AdminCategory[], self?: AdminCategory): ParentChoice[] {
   if (self?.children?.length) return [];
-  return tree.filter((category) => category.id !== self?.id);
+  return tree.flatMap(({ id, name_ar }) => (id === self?.id ? [] : [{ id, name_ar: name_ar ?? "" }]));
 }
 
 /** A category's id within the tree, with its parent (undefined for a top-level one). */

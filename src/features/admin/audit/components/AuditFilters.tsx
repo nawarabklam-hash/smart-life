@@ -25,8 +25,16 @@ export function AuditFilters({ query, actors }: { query: AuditQuery; actors: Aud
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
+  // The search box follows the URL when that changes ("clear", back). The fields stay the same ones
+  // while the list loads, so none loses the focus.
   const [text, setText] = useState(query.q ?? "");
-  const go = (next: Partial<AuditQuery>) => startTransition(() => router.push(auditHref({ ...query, ...next })));
+  const [seen, setSeen] = useState(query.q);
+  if (seen !== query.q) {
+    setSeen(query.q);
+    setText(query.q ?? "");
+  }
+  // What is typed in the search goes along with any other filter.
+  const go = (next: Partial<AuditQuery>) => startTransition(() => router.push(auditHref({ ...query, q: text.trim() || undefined, ...next })));
 
   return (
     <div role="search" aria-label={t("filters")} aria-busy={pending} className={cn("flex flex-wrap items-end gap-2 transition-opacity", pending && "opacity-70")}>
@@ -35,7 +43,7 @@ export function AuditFilters({ query, actors }: { query: AuditQuery; actors: Aud
         className="grid min-w-0 flex-1 basis-56 gap-1 text-xs font-medium text-soft-foreground"
         onSubmit={(event) => {
           event.preventDefault();
-          go({ q: text.trim() || undefined });
+          go({});
         }}
       >
         <label htmlFor="audit-q">{t("filter.q")}</label>
@@ -100,16 +108,16 @@ export function AuditFilters({ query, actors }: { query: AuditQuery; actors: Aud
         <>
           <div className="grid gap-1 text-xs font-medium text-soft-foreground">
             {t("filter.from")}
-            <DateField name="from" defaultValue={query.from} onChange={(from) => go({ from: from || undefined })} />
+            <DateField key={query.from} name="from" defaultValue={query.from} onChange={(from) => go({ from: from || undefined })} />
           </div>
           <div className="grid gap-1 text-xs font-medium text-soft-foreground">
             {t("filter.to")}
-            <DateField name="to" defaultValue={query.to} onChange={(to) => go({ to: to || undefined })} />
+            <DateField key={query.to} name="to" defaultValue={query.to} onChange={(to) => go({ to: to || undefined })} />
           </div>
         </>
       ) : null}
       {isAuditFiltered(query) ? (
-        <Link href="/admin/audit" className="flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:underline">
+        <Link href="/admin/audit" onClick={() => setText("")} className="flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:underline">
           <X className="size-4" aria-hidden />
           {t("clear")}
         </Link>

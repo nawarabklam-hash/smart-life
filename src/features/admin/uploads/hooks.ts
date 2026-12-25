@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { clientFetch } from "@/lib/api/client";
+import { compressImage } from "@/lib/image-compress";
 import type { ItemResponse } from "@/lib/api/types";
 import type { components, operations } from "@/lib/api/schema";
 
@@ -18,14 +19,26 @@ export type UploadPurpose = NonNullable<operations["adminUpload"]["requestBody"]
 export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
+const uploadKey = ["admin", "upload"];
+
+/** The picture is over the limit even after it was made smaller. */
+export class FileTooLargeError extends Error {}
+
+/** True while a picture of a form is on its way: saving now would leave it out (SaveBar waits for it). */
+export const useUploading = () => useIsMutating({ mutationKey: uploadKey }) > 0;
+
+/** Makes the picture smaller, uploads it, and returns its path with the file that was sent. */
 export function useUploadImage(purpose: UploadPurpose) {
   return useMutation({
-    mutationFn: async (file: File) => {
+    mutationKey: uploadKey,
+    mutationFn: async (original: File) => {
+      const file = await compressImage(original);
+      if (file.size > UPLOAD_MAX_BYTES) throw new FileTooLargeError();
       const body = new FormData();
       body.append("file", file);
       body.append("purpose", purpose);
       const response = await clientFetch<ItemResponse<UploadedFile>>({ bff: "/api/admin", path: "/uploads", method: "POST", body });
-      return response.data;
+      return { ...response.data, file };
     },
   });
 }

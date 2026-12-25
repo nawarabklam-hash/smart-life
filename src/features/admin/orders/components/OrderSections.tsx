@@ -14,6 +14,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { InitialAvatar } from "@/components/admin/InitialAvatar";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
@@ -89,16 +90,18 @@ export function OrderHeader({ order }: { order: Order }) {
       {/* refund_due covers refund_notice (accepted receipt) and a receipt still pending at cancel (AUDIT1). */}
       {(order.refund_due ?? order.refund_notice) ? <Alert>{t("refundDue")}</Alert> : null}
 
-      <OrderActions
-        order={{
-          id: order.id,
-          number: order.number,
-          status: order.status,
-          available_actions: order.available_actions,
-          advance_to: order.advance_to,
-          revert_to: order.revert_to,
-        }}
-      />
+      <FreshOnVisit>
+        <OrderActions
+          order={{
+            id: order.id,
+            number: order.number,
+            status: order.status,
+            available_actions: order.available_actions,
+            advance_to: order.advance_to,
+            revert_to: order.revert_to,
+          }}
+        />
+      </FreshOnVisit>
     </div>
   );
 }

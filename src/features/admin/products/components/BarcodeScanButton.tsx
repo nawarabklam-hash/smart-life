@@ -71,7 +71,12 @@ function Scanner({ onDetected, onClose }: { onDetected: (code: string) => void; 
   const [photo, setPhoto] = useState<"idle" | "reading" | "failed">("idle");
 
   // One reader for the camera and the photo; the zxing fallback loads on first use only.
-  const reader = () => (readerRef.current ??= createBarcodeReader());
+  // A failed download is forgotten, so the next try asks for it again.
+  const reader = () =>
+    (readerRef.current ??= createBarcodeReader().catch((failure: unknown) => {
+      readerRef.current = null;
+      throw failure;
+    }));
 
   function finish(code: string) {
     if (doneRef.current) return;
@@ -109,7 +114,15 @@ function Scanner({ onDetected, onClose }: { onDetected: (code: string) => void; 
         return;
       }
       setCamera("on");
-      const read = await getReader();
+      let read: BarcodeReader;
+      try {
+        read = await getReader();
+      } catch {
+        // The reader could not be downloaded: no use in a camera that reads nothing.
+        opened.getTracks().forEach((track) => track.stop());
+        if (!stopped) setCamera("failed");
+        return;
+      }
       const tick = async () => {
         if (stopped || doneRef.current) return;
         const code = video.readyState >= 2 ? await read(video) : null;

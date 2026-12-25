@@ -1,17 +1,16 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 
 /**
  * Every trader screen is the owner's (SRS §6.8, ability traders.manage), checked on the server
- * before anything loads. Returns the token, and whether the admin can open customers and orders.
+ * before anything shows; `load` (the screen's data) starts together with the check. Returns the token, and whether the admin can open customers and orders.
  */
-export async function tradersAccess() {
-  const user = await requireAbility("traders.manage");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
+export async function tradersAccess<T>(load: (token: string) => Promise<T>) {
+  const { user, token, data } = await requireAbilityWith("traders.manage", load);
   return {
     token,
+    data,
     canCustomers: user.abilities.includes("customers.view"),
     canOrders: user.abilities.includes("orders.manage"),
   };

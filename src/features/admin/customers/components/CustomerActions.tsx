@@ -28,6 +28,7 @@ import {
   type ShopForm,
 } from "../schemas";
 
+type GovernorateOption = Pick<AdminGovernorate, "id" | "name_ar">;
 type DialogName = "block" | "unblock" | "email" | "convert";
 type Done = "blocked" | "unblocked" | "email" | "converted";
 
@@ -44,10 +45,10 @@ export function CustomerActions({
   canConvert,
   governorates,
 }: {
-  customer: AdminCustomerDetail;
+  customer: Pick<AdminCustomerDetail, "id" | "name" | "email" | "status" | "type">;
   canBlock: boolean;
   canConvert: boolean;
-  governorates: AdminGovernorate[];
+  governorates: GovernorateOption[];
 }) {
   const t = useTranslations("Customers");
   const router = useRouter();
@@ -249,7 +250,7 @@ function ConvertDialog({
   ...state
 }: ActionDialogState & {
   name: string;
-  governorates: AdminGovernorate[];
+  governorates: GovernorateOption[];
   onSubmit: (form: ShopForm, setFieldError: SetFieldError) => void;
 }) {
   const t = useTranslations("Customers.convert");
@@ -334,6 +335,14 @@ function ConvertDialog({
             ))}
             <NativeSelectOption value={OTHER_DISTRICT}>{t("districtOther")}</NativeSelectOption>
           </NativeSelect>
+          {districts.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t("districtsError")}{" "}
+              <button type="button" className="font-medium underline underline-offset-4" onClick={() => void districts.refetch()}>
+                {t("districtsRetry")}
+              </button>
+            </p>
+          ) : null}
           <FieldError errors={districtError} />
         </Field>
       ) : null}

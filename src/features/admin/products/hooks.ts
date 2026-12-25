@@ -99,8 +99,10 @@ export function useSetProductOptions(id: number) {
   });
 }
 
-/** PUT /admin/products/{id}/variants: only what changed per variant. Prices need prices.manage (else 403). */
-/** PUT /admin/products/{id}/variants for a product known only when saving (a new product, just created). */
+/**
+ * PUT /admin/products/{id}/variants: only what changed per variant. Prices need prices.manage (else
+ * 403). `id` comes with the call: a new product is known only once it is created.
+ */
 export function useSaveVariantsOf() {
   return useMutation({
     mutationFn: ({ id, variants }: { id: number; variants: VariantUpdate[] }) =>
@@ -163,6 +165,7 @@ export function useUploadProductImages() {
 /** PUT /admin/products/{id}/images/sort: the ids in their new order; the first is the cover. */
 export function useSortProductImages(id: number) {
   return useMutation({
+    scope: { id: `sort-product-images-${id}` }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: `/products/${id}/images/sort`, method: "PUT", body: { ids } }),
   });
 }

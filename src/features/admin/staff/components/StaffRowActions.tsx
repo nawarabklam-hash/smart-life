@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -43,6 +43,8 @@ export function StaffRowActions({ id, name, email, state }: { id: number; name: 
   const [editing, setEditing] = useState(false);
   // Shown only when the browser refused to copy; never kept anywhere else.
   const [manualLink, setManualLink] = useState<string | null>(null);
+  // A page that was left stays in memory: the link must not wait there.
+  useLayoutEffect(() => () => setManualLink(null), []);
   const [error, setError] = useState<string>();
   const [resting, setResting] = useState(false);
   const busy = action.isPending || edit.isPending || cancel.isPending || link.isPending || refreshing;
@@ -72,6 +74,7 @@ export function StaffRowActions({ id, name, email, state }: { id: number; name: 
   function copyLink() {
     link.mutate(undefined, {
       onSuccess: async ({ url, expires_at }) => {
+        link.reset(); // the answer holds the link
         startRefresh(() => router.refresh()); // the invite's dates changed
         try {
           await navigator.clipboard.writeText(url);
