@@ -14,6 +14,7 @@ import { Input } from "@/components/admin/ui/input";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { slugFrom } from "@/lib/slug";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
         return;
       }
 
+      const sent = structuredClone(form.getValues());
       save.mutate(formToInput(values, fields), {
         onSuccess: (result) =>
           startRefresh(() => {
@@ -86,7 +88,7 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
               router.push(`/admin/brands/${result.id}`);
               return;
             }
-            form.reset(brandToForm(result));
+            adoptSaved(form, brandToForm(result), sent);
             setSaved(true);
             router.refresh();
           }),

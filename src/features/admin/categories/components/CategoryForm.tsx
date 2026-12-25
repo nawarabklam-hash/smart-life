@@ -1,21 +1,23 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown, CircleCheck, FolderTree, ImageIcon, Languages, LoaderCircle, Search, Store } from "lucide-react";
+import { ChevronDown, FolderTree, ImageIcon, Languages, Search, Store } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, SwitchRow, Suffix, formInputClass } from "@/components/admin/FormParts";
+import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
-import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
 import { Textarea } from "@/components/admin/ui/textarea";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { slugFrom } from "@/lib/slug";
 import { cn } from "@/lib/utils";
@@ -26,11 +28,11 @@ import {
   emptyCategoryForm,
   formToInput,
   isCategoryFormField,
-  parentChoices,
   wholesaleFields,
   type AdminCategory,
   type CategoryForm as FormValues,
   type CategoryFormField,
+  type ParentChoice,
 } from "../schemas";
 
 /**
@@ -43,13 +45,15 @@ import {
  */
 export function CategoryForm({
   category,
-  tree,
-  parentId,
+  parents,
+  fixedParentId,
   canPrices,
 }: {
   category?: AdminCategory;
-  tree: AdminCategory[];
-  parentId?: number;
+  /** The categories it may go under. */
+  parents: ParentChoice[];
+  /** New: the parent already chosen ("add a sub-category"). */
+  fixedParentId?: number;
   canPrices: boolean;
 }) {
   const t = useTranslations("Categories.form");
@@ -63,14 +67,25 @@ export function CategoryForm({
   const [seoOpen, setSeoOpen] = useState(false);
   const [confirmPct, setConfirmPct] = useState<FormValues | null>(null);
 
-  const initial = category ? categoryToForm(category) : emptyCategoryForm(parentId);
+  const initial = category ? categoryToForm(category) : emptyCategoryForm(fixedParentId);
   const form = useForm<FormValues>({ resolver: zodResolver(categoryFormSchema), defaultValues: initial });
   const busy = save.isPending || refreshing;
   const dirty = form.formState.isDirty;
-  const parents = parentChoices(tree, category);
+  useLeaveWarning(dirty && !busy);
   const hasChildren = (category?.children?.length ?? 0) > 0;
   // From "add a sub-category": the parent is already chosen, so it shows as text, not a list.
-  const fixedParent = !category && parentId !== undefined ? tree.find((top) => top.id === parentId) : undefined;
+  const fixedParent = !category && fixedParentId !== undefined ? parents.find((top) => top.id === fixedParentId) : undefined;
+
+  // The category can change on the server from outside the form ("hide it instead" in the delete
+  // dialog): the form takes the new values, except in the fields being edited.
+  const followServer = useEffectEvent((copy: AdminCategory) => {
+    const next = categoryToForm(copy);
+    const last = form.formState.defaultValues as FormValues;
+    if (JSON.stringify(next) !== JSON.stringify(last)) adoptSaved(form, next, last);
+  });
+  useEffect(() => {
+    if (category) followServer(category);
+  }, [category]);
 
   const message = (field: CategoryFormField) => {
     const error = form.formState.errors[field];
@@ -108,6 +123,7 @@ export function CategoryForm({
       return;
     }
 
+    const sent = structuredClone(form.getValues());
     save.mutate(formToInput(values, fields), {
       onSuccess: (result) =>
         startRefresh(() => {
@@ -115,7 +131,7 @@ export function CategoryForm({
             router.push(`/admin/categories/${result.id}`);
             return;
           }
-          form.reset(categoryToForm(result));
+          adoptSaved(form, categoryToForm(result), sent);
           setSaved(true);
           router.refresh();
         }),
@@ -124,6 +140,7 @@ export function CategoryForm({
         let placed = false;
         for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
           if (isCategoryFormField(field) && messages[0]) {
+            if (field.startsWith("seo_")) setSeoOpen(true);
             form.setError(field, { type: "server", message: messages[0] }, { shouldFocus: !placed });
             placed = true;
           }
@@ -137,6 +154,12 @@ export function CategoryForm({
   }
 
   const watched = useWatch({ control: form.control });
+
+  const status: SaveStatus = serverMessage
+    ? { kind: "error", text: serverMessage }
+    : saved && !dirty
+      ? { kind: "saved", text: t("saved") }
+      : undefined;
 
   const text = (field: CategoryFormField, options: { ltr?: boolean; max: number; required?: boolean; limit?: number }) => (
     <Field data-invalid={!!message(field)}>
@@ -337,38 +360,22 @@ export function CategoryForm({
         </div>
       </details>
 
-      {/* The save bar: stays at the bottom of the screen while scrolling (as on the product form). */}
-      <div className="sticky bottom-0 z-10">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-card/95 px-4 py-3 shadow-sm ring-1 ring-foreground/10 backdrop-blur">
-          <p
-            role={serverMessage ? "alert" : "status"}
-            className={cn(
-              "flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm",
-              serverMessage ? "text-destructive" : saved ? "font-medium text-success" : "text-soft-foreground",
-            )}
-          >
-            {serverMessage ? (
-              serverMessage
-            ) : saved ? (
-              <>
-                <CircleCheck className="size-4.5 shrink-0" aria-hidden />
-                {t("saved")}
-              </>
-            ) : category && dirty ? (
-              <>
-                <span className="size-2 shrink-0 rounded-full bg-warning" aria-hidden />
-                {t("unsaved")}
-              </>
-            ) : (
-              t("barHint")
-            )}
-          </p>
-          <Button type="submit" disabled={busy} className="h-10 rounded-lg px-6">
-            {busy ? <LoaderCircle className="size-4.5 animate-spin" aria-hidden /> : null}
-            {busy ? t("saving") : category ? t("save") : t("create")}
-          </Button>
-        </div>
-      </div>
+      <SaveBar
+        always
+        dirty={dirty}
+        busy={busy}
+        status={status}
+        onUndo={
+          category
+            ? () => {
+                form.reset(initial);
+                setServerMessage(undefined);
+              }
+            : undefined
+        }
+        submitLabel={busy ? t("saving") : category ? t("save") : t("create")}
+        idleText={t("barHint")}
+      />
 
       <Dialog open={confirmPct !== null} onOpenChange={(next) => !next && !busy && setConfirmPct(null)}>
         {confirmPct ? (

@@ -18,10 +18,10 @@ export function BrandLogo({
   name: string;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const box = "flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px]";
 
-  if (!logo || failed) {
+  if (!logo || failed === logo.sm) {
     return (
       <span aria-hidden className={cn(box, "bg-tab-count text-[0.9375rem] font-bold text-chip-ink", className)}>
         {[...name.trim()][0]?.toUpperCase() ?? "?"}
@@ -37,9 +37,9 @@ export function BrandLogo({
         loading="lazy"
         // An image that failed before the page's JS loaded never fires onError: checked when it mounts.
         ref={(img) => {
-          if (img?.complete && img.naturalWidth === 0) setFailed(true);
+          if (img?.complete && img.naturalWidth === 0) setFailed(logo.sm);
         }}
-        onError={() => setFailed(true)}
+        onError={() => setFailed(logo.sm)}
         className="size-full object-contain p-1"
       />
     </span>

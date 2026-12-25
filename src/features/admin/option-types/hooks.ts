@@ -35,6 +35,7 @@ export function useDeleteOptionType(id: number) {
 /** PUT /admin/option-types/sort: every type id in the new order. */
 export function useSortOptionTypes() {
   return useMutation({
+    scope: { id: "sort-option-types" }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: "/option-types/sort", method: "PUT", body: { ids } }),
   });
 }
@@ -64,6 +65,7 @@ export function useDeleteOptionValue(typeId: number, valueId: number) {
 /** PUT /admin/option-types/{id}/values/sort: every value id of the type in the new order. */
 export function useSortOptionValues(typeId: number) {
   return useMutation({
+    scope: { id: `sort-option-values-${typeId}` }, // one after another, so the last order wins
     mutationFn: (ids: number[]) =>
       clientFetch<void>({ bff: "/api/admin", path: `/option-types/${typeId}/values/sort`, method: "PUT", body: { ids } }),
   });

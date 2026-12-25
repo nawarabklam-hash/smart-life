@@ -125,7 +125,10 @@ export function AuditFeed({
               more.mutate(nextPage, {
                 onSuccess: (rows) => {
                   // A row that arrived twice (new rows pushed the pages) is shown once.
-                  setLogs((list) => [...list, ...rows.filter((row) => !list.some((seen) => seen.id === row.id))]);
+                  setLogs((list) => {
+                    const seen = new Set(list.map((row) => row.id));
+                    return [...list, ...rows.filter((row) => !seen.has(row.id))];
+                  });
                   setNextPage((page) => page + AUDIT_PAGES_PER_LOAD);
                 },
               })

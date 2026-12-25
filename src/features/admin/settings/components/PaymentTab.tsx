@@ -16,6 +16,7 @@ import { Switch } from "@/components/admin/ui/switch";
 import { Textarea } from "@/components/admin/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/ui/tooltip";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { useSavePayments, useSaveShamcash } from "../hooks";
 import {
   looksLikeTestData,
@@ -69,6 +70,7 @@ export function PaymentTab({ payments, shamcash }: { payments: PaymentSettings; 
       void form.handleSubmit(
         async (next) => {
           const dirty = form.formState.dirtyFields;
+          const sent = structuredClone(form.getValues());
           try {
             if (dirty.account) {
               // The account is saved whole and needs both fields, even while Sham Cash is off.
@@ -81,7 +83,7 @@ export function PaymentTab({ payments, shamcash }: { payments: PaymentSettings; 
               await saveAccount.mutateAsync(shamcashFormToInput(next.account));
             }
             await saveMethods.mutateAsync({ cod: next.cod, shamcash: next.shamcash });
-            form.reset(next);
+            adoptSaved(form, next, sent);
             setStatus({ kind: "saved", text: t("common.saved") });
             startRefresh(() => router.refresh());
             resolve(true);
@@ -230,7 +232,17 @@ export function PaymentTab({ payments, shamcash }: { payments: PaymentSettings; 
         <CustomerPreview account={account} qrSrc={account.qr_path ? qrSrc : undefined} lang={lang} />
       </div>
 
-      <SaveBar pinned dirty={form.formState.isDirty} busy={busy} status={status} submitLabel={t("common.save")} onUndo={() => form.reset()} />
+      <SaveBar
+        pinned
+        dirty={form.formState.isDirty}
+        busy={busy}
+        status={status}
+        submitLabel={t("common.save")}
+        onUndo={() => {
+          form.reset();
+          setStatus(undefined);
+        }}
+      />
     </form>
   );
 }

@@ -12,8 +12,7 @@ import { listCategoryTree } from "../services";
 /** /admin/categories (SRS §6.6): the two-level tree with product counts, sorted by dragging. */
 export async function CategoriesScreen() {
   const t = adminT("Categories");
-  const { token } = await categoryAccess();
-  const tree = await listCategoryTree(token);
+  const { data: tree } = await categoryAccess(listCategoryTree);
   const total = tree.reduce((sum, top) => sum + 1 + (top.children?.length ?? 0), 0);
 
   return (

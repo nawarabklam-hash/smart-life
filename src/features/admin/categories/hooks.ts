@@ -35,6 +35,7 @@ export function useDeleteCategory(id: number) {
 /** PUT /admin/categories/sort: the ids of one level (top level, or one parent's children) in their new order. */
 export function useSortCategories() {
   return useMutation({
+    scope: { id: "sort-categories" }, // one after another, so the last order wins
     mutationFn: (ids: number[]) =>
       clientFetch<void>({ bff: "/api/admin", path: "/categories/sort", method: "PUT", body: { ids } }),
   });

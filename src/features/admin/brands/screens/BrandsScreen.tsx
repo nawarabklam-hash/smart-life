@@ -12,8 +12,7 @@ import { listBrands } from "../services";
 /** /admin/brands (SRS §6.6): the brands with their logos, sorted by dragging. */
 export async function BrandsScreen() {
   const t = adminT("Brands");
-  const { token } = await brandAccess();
-  const brands = await listBrands(token);
+  const { data: brands } = await brandAccess(listBrands);
   const newButton = (
     <Link href="/admin/brands/new" className={cn(buttonVariants(), "h-10 gap-1.5 rounded-lg px-4")}>
       <Plus className="size-4.5" aria-hidden />

@@ -12,6 +12,7 @@ import { GroupHead } from "@/components/admin/GroupHead";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useGovernorateFee } from "../hooks";
@@ -55,6 +56,7 @@ export function DeliveryFeeCard({ governorate }: { governorate: AdminGovernorate
 
   const submit = form.handleSubmit((values) => {
     setStatus(undefined);
+    const sent = structuredClone(form.getValues());
     save.mutate(
       {
         delivery_fee: values.fee === "" ? null : values.fee,
@@ -63,7 +65,7 @@ export function DeliveryFeeCard({ governorate }: { governorate: AdminGovernorate
       },
       {
         onSuccess: (saved) => {
-          form.reset(toForm(saved));
+          adoptSaved(form, toForm(saved), sent);
           setStatus({ kind: "saved", text: t("saved") });
           startRefresh(() => router.refresh());
         },
@@ -135,7 +137,7 @@ export function DeliveryFeeCard({ governorate }: { governorate: AdminGovernorate
         <Button type="submit" className="h-11 rounded-lg px-5" loading={busy} disabled={!form.formState.isDirty && !busy}>
           {t("save")}
         </Button>
-        {status ? (
+        {status && !(status.kind === "saved" && form.formState.isDirty) ? (
           <p role={status.kind === "error" ? "alert" : "status"} className={cn("text-sm font-medium", status.kind === "error" ? "text-danger" : "text-success")}>
             {status.text}
           </p>

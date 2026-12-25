@@ -32,9 +32,8 @@ import { Dialog } from "@/components/admin/ui/dialog";
 import { Input } from "@/components/admin/ui/input";
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { formInputClass } from "@/components/admin/FormParts";
-import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage } from "@/features/admin/uploads/hooks";
+import { FileTooLargeError, UPLOAD_TYPES, useUploadImage } from "@/features/admin/uploads/hooks";
 import { ApiError } from "@/lib/api/errors";
-import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
 /** Link schemes the backend's sanitizer keeps (config/purifier.php: http, https, mailto, tel). */
@@ -298,20 +297,16 @@ function ImageTool({ editor }: { editor: Editor }) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useUploadImage("editor");
   const [problem, setProblem] = useState<string | undefined>();
-  const [compressing, setCompressing] = useState(false);
-  const busy = compressing || upload.isPending;
+  const busy = upload.isPending;
 
-  async function pick(original: File | undefined) {
+  function pick(original: File | undefined) {
     if (!original) return;
     setProblem(undefined);
     if (!(UPLOAD_TYPES as readonly string[]).includes(original.type)) return setProblem(t("imageType"));
-    setCompressing(true);
-    const file = await compressImage(original);
-    setCompressing(false);
-    if (file.size > UPLOAD_MAX_BYTES) return setProblem(t("imageSize"));
-    upload.mutate(file, {
+    upload.mutate(original, {
       onSuccess: (uploaded) => editor.chain().focus().setImage({ src: uploaded.url, alt: "" }).run(),
       onError: (failure) => {
+        if (failure instanceof FileTooLargeError) return setProblem(t("imageSize"));
         const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
         setProblem(apiError.fieldErrors.file?.[0] ?? (apiError.message || t("imageError")));
       },
@@ -329,7 +324,7 @@ function ImageTool({ editor }: { editor: Editor }) {
         tabIndex={-1}
         aria-hidden
         onChange={(event) => {
-          void pick(event.target.files?.[0]);
+          pick(event.target.files?.[0]);
           event.target.value = "";
         }}
       />

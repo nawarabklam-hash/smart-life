@@ -1,6 +1,7 @@
 import { ExternalLink, FileBadge, Phone, ShieldCheck, Store } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { buttonVariants } from "@/components/admin/ui/button";
 import { adminT } from "@/features/admin/i18n";
@@ -19,9 +20,9 @@ const pageIcons: Record<PageKey, LucideIcon> = { about: Store, contact: Phone, w
  */
 export async function PageScreen({ params }: { params: Promise<{ key: string }> }) {
   const t = adminT("Pages");
-  const { token, canContact } = await pagesAccess();
   const key = await pageKey(params);
-  const [page, store] = await Promise.all([getPage(token, key), key === "contact" && canContact ? getStoreContact(token) : null]);
+  const { token, data, canContact } = await pagesAccess((token) => getPage(token, key));
+  const [page, store] = await Promise.all([data, key === "contact" && canContact ? getStoreContact(token) : null]);
   const path = storePagePath(key);
   const url = `${env.NEXT_PUBLIC_SITE_URL}${path}`;
 
@@ -38,7 +39,9 @@ export async function PageScreen({ params }: { params: Promise<{ key: string }> 
           </a>
         }
       />
-      <PageForm page={page} pageKey={key} store={store} />
+      <FreshOnVisit>
+        <PageForm page={page} pageKey={key} store={store} />
+      </FreshOnVisit>
     </div>
   );
 }

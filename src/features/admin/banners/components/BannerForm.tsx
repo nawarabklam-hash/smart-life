@@ -14,6 +14,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ad
 import { Input } from "@/components/admin/ui/input";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
+import { adoptSaved } from "@/lib/adopt-saved";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useSaveBanner } from "../hooks";
@@ -90,6 +91,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
         return;
       }
 
+      const sent = structuredClone(form.getValues());
       save.mutate(formToInput(values, fields), {
         onSuccess: (result) =>
           startRefresh(() => {
@@ -97,7 +99,7 @@ export function BannerForm({ banner, refs, productName }: { banner?: AdminBanner
               router.push(bannerHref(result.id));
               return;
             }
-            form.reset(bannerToForm(result));
+            adoptSaved(form, bannerToForm(result), sent);
             setSaved(true);
             router.refresh();
           }),

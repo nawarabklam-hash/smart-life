@@ -35,6 +35,7 @@ export function useDeleteBrand(id: number) {
 /** PUT /admin/brands/sort: every brand id in the new order. */
 export function useSortBrands() {
   return useMutation({
+    scope: { id: "sort-brands" }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: "/brands/sort", method: "PUT", body: { ids } }),
   });
 }
