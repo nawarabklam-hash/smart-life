@@ -12,8 +12,7 @@ import { listOptionTypes } from "../services";
 /** /admin/option-types (SRS §6.6): the option types with their values, sorted by dragging. */
 export async function OptionTypesScreen() {
   const t = adminT("OptionTypes");
-  const { token } = await optionTypeAccess();
-  const types = await listOptionTypes(token);
+  const { data: types } = await optionTypeAccess(listOptionTypes);
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-3xl space-y-5">

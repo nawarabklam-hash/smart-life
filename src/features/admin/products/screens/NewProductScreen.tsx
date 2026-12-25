@@ -13,8 +13,8 @@ import { listCatalogRefs } from "../services";
  */
 export async function NewProductScreen() {
   const t = adminT("Products");
-  const { token, canPrices } = await productAccess();
-  const { categories, brands } = await listCatalogRefs(token);
+  const { data, canPrices } = await productAccess(listCatalogRefs);
+  const { categories, brands } = data;
 
   return (
     <div data-page="themed" className="animate-page-in mx-auto max-w-6xl space-y-5">

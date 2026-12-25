@@ -104,6 +104,31 @@ export function draftsOf(variants: AdminVariant[]): VariantDraft[] {
     }));
 }
 
+/** What can be typed or switched in a row. */
+const editable = ["retail_price", "compare_at_price", "wholesale_price", "barcode", "stock_qty", "is_available"] as const;
+
+const sameOrder = (a: VariantDraft[], b: VariantDraft[]) => a.length === b.length && a.every((row, index) => row.id === b[index]?.id);
+
+/**
+ * The rows after the server sent a new copy (`next`): what was edited since `from` stays, everything
+ * else follows the server. A dragged order stays while the variants are the same ones.
+ */
+export function rebaseDrafts(from: VariantDraft[], now: VariantDraft[], next: VariantDraft[]): VariantDraft[] {
+  const before = new Map(from.map((row) => [row.id, row]));
+  const mine = new Map(now.map((row) => [row.id, row]));
+  const rows = next.map((row) => {
+    const old = before.get(row.id);
+    const typed = mine.get(row.id);
+    if (!old || !typed) return row;
+    const kept = Object.fromEntries(editable.filter((field) => typed[field] !== old[field]).map((field) => [field, typed[field]]));
+    return { ...row, ...kept };
+  });
+  if (sameOrder(from, now) || now.length !== next.length) return rows;
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const ordered = now.map((row) => byId.get(row.id)).filter((row) => row !== undefined);
+  return ordered.length === rows.length ? ordered : rows;
+}
+
 /** Field errors by row id, as message keys under Products.variants.error. */
 export type DraftErrors = Record<number, Partial<Record<DraftField, string>>>;
 

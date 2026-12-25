@@ -34,13 +34,14 @@ import { ActionDialog } from "@/components/admin/ActionDialog";
 import { formInputClass } from "@/components/admin/FormParts";
 import { UPLOAD_MAX_BYTES, UPLOAD_TYPES, useUploadImage } from "@/features/admin/uploads/hooks";
 import { ApiError } from "@/lib/api/errors";
+import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
 /** Link schemes the backend's sanitizer keeps (config/purifier.php: http, https, mailto, tel). */
 const LINK_PATTERN = /^(https?:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[\d\s-]{4,})$/i;
 
 /**
- * A rich text field (static pages; later product descriptions). Offers only what the backend's HTML
+ * A rich text field (static pages, product descriptions). Forms use it through LazyRichTextEditor. Offers only what the backend's HTML
  * sanitizer keeps: h2 / h3, bold, italic, underline, strike, lists, quote, line, links, images
  * (uploaded with purpose "editor", whose URL goes in the HTML as is) and text alignment. The server
  * cleans the HTML again on save. An empty editor gives "". `dir` follows the content's language.
@@ -94,14 +95,17 @@ export function RichTextEditor({
   });
 
   // A new value from outside (the server's cleaned HTML after saving) replaces the content.
+  // Next keeps a left page hidden and Tiptap destroys its editor meanwhile: on the way back these
+  // effects first see the destroyed one, then run again with the new editor.
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || editor.isDestroyed) return;
     const current = editor.isEmpty ? "" : editor.getHTML();
     if (value !== current) editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value]);
 
   useEffect(() => {
-    editor?.setOptions({ editorProps: { attributes: { ...editor.options.editorProps.attributes, "aria-invalid": invalid ? "true" : "false" } } });
+    if (!editor || editor.isDestroyed) return;
+    editor.setOptions({ editorProps: { attributes: { ...editor.options.editorProps.attributes, "aria-invalid": invalid ? "true" : "false" } } });
   }, [editor, invalid]);
 
   return (
@@ -288,17 +292,22 @@ function LinkTool({ editor, active }: { editor: Editor; active: boolean }) {
   );
 }
 
-/** Upload a picture (purpose "editor") and put it at the cursor. */
+/** Make a picture smaller, upload it (purpose "editor") and put it at the cursor. */
 function ImageTool({ editor }: { editor: Editor }) {
   const t = useTranslations("Editor");
   const input = useRef<HTMLInputElement>(null);
   const upload = useUploadImage("editor");
   const [problem, setProblem] = useState<string | undefined>();
+  const [compressing, setCompressing] = useState(false);
+  const busy = compressing || upload.isPending;
 
-  function pick(file: File | undefined) {
-    if (!file) return;
+  async function pick(original: File | undefined) {
+    if (!original) return;
     setProblem(undefined);
-    if (!(UPLOAD_TYPES as readonly string[]).includes(file.type)) return setProblem(t("imageType"));
+    if (!(UPLOAD_TYPES as readonly string[]).includes(original.type)) return setProblem(t("imageType"));
+    setCompressing(true);
+    const file = await compressImage(original);
+    setCompressing(false);
     if (file.size > UPLOAD_MAX_BYTES) return setProblem(t("imageSize"));
     upload.mutate(file, {
       onSuccess: (uploaded) => editor.chain().focus().setImage({ src: uploaded.url, alt: "" }).run(),
@@ -311,7 +320,7 @@ function ImageTool({ editor }: { editor: Editor }) {
 
   return (
     <>
-      <Tool icon={upload.isPending ? LoaderCircle : ImagePlus} label={upload.isPending ? t("imageUploading") : t("image")} disabled={upload.isPending} onClick={() => input.current?.click()} />
+      <Tool icon={busy ? LoaderCircle : ImagePlus} label={busy ? t("imageUploading") : t("image")} disabled={busy} onClick={() => input.current?.click()} />
       <input
         ref={input}
         type="file"
@@ -320,7 +329,7 @@ function ImageTool({ editor }: { editor: Editor }) {
         tabIndex={-1}
         aria-hidden
         onChange={(event) => {
-          pick(event.target.files?.[0]);
+          void pick(event.target.files?.[0]);
           event.target.value = "";
         }}
       />

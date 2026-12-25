@@ -1,17 +1,15 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { getAdminToken, requireAbility } from "@/features/admin/auth/session";
+import { requireAbilityWith } from "@/features/admin/auth/session";
 
 /**
  * Every product screen needs products.manage (SRS §6.5: owner and staff), checked on the server
- * before anything loads. Wholesale fields need prices.manage, delete needs catalog.delete (the owner).
+ * before anything shows; `load` (the screen's data) starts together with the check. Wholesale fields need prices.manage, delete needs catalog.delete (the owner).
  */
-export async function productAccess(): Promise<{ token: string; canPrices: boolean; canDelete: boolean }> {
-  const user = await requireAbility("products.manage");
-  const token = await getAdminToken();
-  if (!token) notFound(); // requireAbility already redirected to login; this keeps the type narrow.
+export async function productAccess<T>(load: (token: string) => Promise<T>): Promise<{ data: T; canPrices: boolean; canDelete: boolean }> {
+  const { user, data } = await requireAbilityWith("products.manage", load);
   return {
-    token,
+    data: await data,
     canPrices: user.abilities.includes("prices.manage"),
     canDelete: user.abilities.includes("catalog.delete"),
   };

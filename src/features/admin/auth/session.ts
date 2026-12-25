@@ -65,6 +65,19 @@ export async function requireAbility(ability: Ability): Promise<AdminUser> {
 }
 
 /**
+ * requireAbility with the page's own data asked for at the same time, not after it: one wait instead
+ * of two. Nothing is shown before the check passes, and the API checks the token again for each
+ * call. An error in `data` counts only when the page awaits it, so an ended session still goes to login.
+ */
+export async function requireAbilityWith<T>(ability: Ability, load: (token: string) => Promise<T>): Promise<{ user: AdminUser; data: Promise<T> }> {
+  const token = await getAdminToken();
+  if (!token) redirect("/admin/login");
+  const data = load(token);
+  data.catch(() => undefined);
+  return { user: await requireAbility(ability), data };
+}
+
+/**
  * POST /admin/audit-logs/access-denied (REQ14 1). The server writes one row per account and ability
  * every 10 minutes, so no check here. Best effort: a failure never stops the "owner only" page.
  */

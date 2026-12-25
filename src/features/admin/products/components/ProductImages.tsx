@@ -104,11 +104,20 @@ export function ProductImages(props: Props) {
   const [confirm, setConfirm] = useState<number | null>(null);
   const [removeError, setRemoveError] = useState<string>();
 
-  // The server converts pictures in its queue: look again until none is still being prepared.
+  // The server converts pictures in its queue: look again until none is still being prepared, less
+  // and less often (3 to 30 seconds) in case its queue is stopped.
   const processing = savedTiles.some((tile) => tile.processing);
+  const looks = useRef(0);
   useEffect(() => {
-    if (!processing) return;
-    const timer = window.setTimeout(() => startRefresh(() => router.refresh()), 3000);
+    if (!processing) {
+      looks.current = 0;
+      return;
+    }
+    const wait = Math.min(3000 * 1.5 ** looks.current, 30_000);
+    const timer = window.setTimeout(() => {
+      looks.current += 1;
+      startRefresh(() => router.refresh());
+    }, wait);
     return () => window.clearTimeout(timer);
   }, [processing, props.images, router]);
 
@@ -154,6 +163,7 @@ export function ProductImages(props: Props) {
         setOrder((list) => (list.includes(image.id) ? list : [...list, image.id]));
       }
       setUploads((list) => list.filter((u) => u.key !== item.key));
+      looks.current = 0;
       startRefresh(() => router.refresh());
     } catch (failure) {
       const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);

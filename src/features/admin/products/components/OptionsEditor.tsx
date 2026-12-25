@@ -59,8 +59,9 @@ export function OptionsEditor({
   const busy = save.isPending || refreshing;
 
   if (source !== product) {
+    // Any refresh (a picture, a saved price) brings a new copy: start over only when its options changed.
     setSource(product);
-    setPicks(picksOf(product));
+    if (!samePicks(savedPicks, picksOf(source))) setPicks(savedPicks);
   }
 
   const typeById = (id: number) => types.find((type) => type.id === id);
