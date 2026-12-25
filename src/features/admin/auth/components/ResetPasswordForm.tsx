@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,6 +25,18 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
   const [pending, startTransition] = useTransition();
   const form = useForm<ResetInput>({ resolver: zodResolver(resetSchema), defaultValues: { password: "", confirm: "" } });
   const { errors } = form.formState;
+
+  // Next keeps a page you left alive, hidden: typed passwords and old messages must not stay in it.
+  const { reset } = form;
+  useLayoutEffect(
+    () => () => {
+      reset();
+      setDone(false);
+      setServerMessage(undefined);
+      setShowPassword(false);
+    },
+    [reset],
+  );
 
   const newLink = (
     <Link href="/admin/forgot-password" className="text-sm font-medium text-primary hover:underline">

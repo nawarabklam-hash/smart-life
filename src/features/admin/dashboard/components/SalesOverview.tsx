@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { StatCard } from "@/components/admin/StatCard";
 import { adminT } from "@/features/admin/i18n";
@@ -9,11 +10,8 @@ import { PeriodPicker } from "./PeriodPicker";
 
 type Sales = NonNullable<Dashboard["sales"]>;
 
-export type SalesComparison = {
-  /** Orders of the period now delivered, and the same for the period before (null: no previous range). */
-  delivered: number;
-  previousDelivered: number | null;
-};
+/** Orders of the period now delivered, and the same for the period before (null: no previous range). */
+export type DeliveredCounts = { now: number; before: number | null };
 
 /**
  * The top of the owner's home (owner's design, REQ8): the period, then the figures, every amount from
@@ -28,12 +26,13 @@ export function SalesOverview({
   sales,
   current,
   rangeError,
-  comparison,
+  delivered,
 }: {
   sales: Sales;
   current: PeriodQuery;
   rangeError?: string;
-  comparison: SalesComparison;
+  /** Comes from two more calls: the other figures do not wait for it. Null: it could not be read. */
+  delivered: Promise<DeliveredCounts | null>;
 }) {
   const t = adminT("Dashboard");
   const previous = sales.previous;
@@ -82,14 +81,20 @@ export function SalesOverview({
           value={sales.orders_count ?? 0}
           hint={previous ? <Change now={sales.orders_count ?? 0} before={previous.orders_count} /> : undefined}
         />
-        <StatCard
-          label={t("delivered")}
-          value={comparison.delivered}
-          hint={comparison.previousDelivered === null ? undefined : <Change now={comparison.delivered} before={comparison.previousDelivered} />}
-        />
+        <Suspense fallback={<StatCard label={t("delivered")} value={0} money="…" hint={previous ? "…" : undefined} />}>
+          <DeliveredCard label={t("delivered")} counts={delivered} />
+        </Suspense>
       </div>
     </section>
   );
+}
+
+/** The delivered orders, once their counts arrive. "—" when they could not be read: never a made-up number. */
+async function DeliveredCard({ label, counts }: { label: string; counts: Promise<DeliveredCounts | null> }) {
+  const delivered = await counts;
+  if (!delivered) return <StatCard label={label} value={0} money="—" />;
+  const { now, before } = delivered;
+  return <StatCard label={label} value={now} hint={before === null ? undefined : <Change now={now} before={before} />} />;
 }
 
 /** Retail or wholesale under the total: label 13px, amount 20px/600, its pounds under it. */

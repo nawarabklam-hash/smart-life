@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { enterAnimation } from "@/lib/motion";
+import { AuthTexts } from "./AuthTexts";
 
 /**
  * The frame of the panel's pages for someone not signed in yet (forgot password, set a password):
@@ -15,7 +16,7 @@ export function AuthShell({ title, text, children }: { title: string; text: stri
           <h1 className="text-2xl/8 font-semibold text-balance">{title}</h1>
           <p className="mt-2 text-base/7 text-muted-foreground text-pretty">{text}</p>
         </header>
-        {children}
+        <AuthTexts>{children}</AuthTexts>
       </div>
     </main>
   );

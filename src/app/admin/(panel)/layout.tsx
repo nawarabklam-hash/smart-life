@@ -8,6 +8,7 @@ import { SoundToggle } from "@/features/admin/notifications/components/SoundTogg
 import { adminT } from "@/features/admin/i18n";
 import { GlobalSearch } from "@/features/admin/shell/GlobalSearch";
 import { AdminSidebar } from "@/features/admin/shell/AdminSidebar";
+import { PanelTexts } from "@/features/admin/shell/PanelTexts";
 import { SectionScope } from "@/features/admin/shell/SectionScope";
 
 /**
@@ -17,9 +18,11 @@ import { SectionScope } from "@/features/admin/shell/SectionScope";
  */
 export default function PanelLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<PanelLoading />}>
-      <ProtectedPanel>{children}</ProtectedPanel>
-    </Suspense>
+    <PanelTexts>
+      <Suspense fallback={<PanelLoading />}>
+        <ProtectedPanel>{children}</ProtectedPanel>
+      </Suspense>
+    </PanelTexts>
   );
 }
 

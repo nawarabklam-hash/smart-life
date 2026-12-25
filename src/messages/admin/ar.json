@@ -2760,6 +2760,13 @@
     "trader": "تاجر",
     "none": "ما لقينا شي لـ «{q}»."
   },
+  "Calendar": {
+    "previousYear": "السنة السابقة",
+    "nextYear": "السنة التالية",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "chosenDay": "{day}، مختار"
+  },
   "DateField": {
     "pick": "اختر تاريخ",
     "today": "اليوم",
