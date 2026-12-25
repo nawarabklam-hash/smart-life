@@ -80,7 +80,7 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <StatusNote status={status} success={t("saved")} />
       <TextField label={auth("fields.name")} autoComplete="name" error={fieldError(errors.name)} {...form.register("name")} />
       <TextField
@@ -126,7 +126,7 @@ export function EmailForm({ current }: { current: string }) {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <StatusNote status={status} success={t("profile.emailSaved")} />
       <p className="text-sm text-fg-muted">
         {t("profile.currentEmail")}{" "}
@@ -178,7 +178,7 @@ export function PasswordForm() {
   const toggle = { showLabel: auth("fields.showPassword"), hideLabel: auth("fields.hidePassword") };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <StatusNote status={status} success={t("profile.passwordSaved")} />
       <PasswordField
         label={t("profile.currentPassword")}

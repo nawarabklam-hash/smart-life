@@ -36,7 +36,14 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Production only: development needs eval and plain http.
-  headers: async () => (process.env.NODE_ENV === "production" ? [{ source: "/:path*", headers: securityHeaders }] : []),
+  headers: async () =>
+    process.env.NODE_ENV === "production"
+      ? [
+          // Pages and routes only: a page loads about 20 build files, which have no use for these.
+          { source: "/((?!_next/static/).*)", headers: securityHeaders },
+          { source: "/_next/static/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] },
+        ]
+      : [],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
