@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { OptionTypeView, ProductDetail, VariantView } from "@/lib/api/types";
+import type { OptionTypeView, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { valueIn, valueState } from "../variants";
+import { valueIn, valueState, type ViewProduct } from "../variants";
 
 /**
  * The option types of a product, up to two (SRS §2.4, §2.5): "Colour: Black" above each, then
@@ -15,7 +15,7 @@ export function OptionPicker({
   current,
   onPick,
 }: {
-  product: ProductDetail;
+  product: ViewProduct;
   current: VariantView;
   onPick: (type: OptionTypeView, valueId: number) => void;
 }) {
