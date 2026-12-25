@@ -10,6 +10,7 @@ import { RememberBrowse } from "@/components/layout/RememberBrowse";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { CartSession } from "@/features/cart/components/CartSession";
+import { getClientMessages } from "@/i18n/client-messages";
 import { directionOf, routing } from "@/i18n/routing";
 import { Providers } from "@/app/providers";
 import { env } from "@/lib/env";
@@ -38,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StoreLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations("Shell");
+  const [t, messages] = await Promise.all([getTranslations("Shell"), getClientMessages()]);
 
   return (
     <html lang={locale} dir={directionOf(locale)} className={bodyFont.variable} suppressHydrationWarning>
@@ -46,7 +47,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
         <ThemeScript />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <Providers direction={directionOf(locale)}>
             <a
               href="#content"

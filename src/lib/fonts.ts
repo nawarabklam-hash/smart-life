@@ -11,12 +11,15 @@ export const bodyFont = IBM_Plex_Sans_Arabic({
 /**
  * Admin only (owner's choice, notifications): Latin faces of the same IBM Plex family for figures.
  * Prices in Plex Sans, order numbers in Plex Mono. Latin subset and one weight each, so they stay small.
+ * `preload: false`: the browser fetches them when an admin page uses them. Preloaded, the store's visitors
+ * would download them too, because the build puts every font's CSS in one shared file.
  */
 export const latinFont = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["600"],
   variable: "--font-plex-sans",
   display: "swap",
+  preload: false,
 });
 
 export const monoFont = IBM_Plex_Mono({
@@ -24,4 +27,5 @@ export const monoFont = IBM_Plex_Mono({
   weight: ["500"],
   variable: "--font-plex-mono",
   display: "swap",
+  preload: false,
 });

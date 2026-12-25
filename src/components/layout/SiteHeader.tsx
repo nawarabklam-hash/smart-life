@@ -22,11 +22,6 @@ import { ThemeToggle } from "./ThemeToggle";
 const container = "mx-auto w-full max-w-7xl px-4 lg:px-6";
 
 /**
- * Store header (owner's store-shell spec). Phone: logo + language, then the search box, then the
- * category pills. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
- * then the category bar. Data is the cached public settings and category tree.
- */
-/**
  * "My orders" (owner, 2026-12-22), only with a session cookie (reading it is per request, so it
  * streams inside <Suspense>); the button itself shows once the customer has an order.
  */
@@ -35,6 +30,11 @@ async function HeaderOrders({ className, iconClassName }: { className?: string; 
   return <HeaderOrdersButton className={className} iconClassName={iconClassName} />;
 }
 
+/**
+ * Store header (owner's store-shell spec). Phone: logo + language, then the search box, then the
+ * category pills. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
+ * then the category bar. Data is the cached public settings and category tree.
+ */
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
   const [t, settings, categories] = await Promise.all([
     getTranslations("Shell"),

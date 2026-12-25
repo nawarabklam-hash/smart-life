@@ -5,7 +5,6 @@ import { CartTab } from "@/features/cart/components/CartLinks";
 import { useTranslations } from "next-intl";
 import { Suspense, useState, type MouseEvent, type ReactNode } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTyping } from "@/hooks/use-typing";
 import { links } from "@/lib/links";
@@ -18,11 +17,11 @@ import { ThemeChoice } from "./ThemeToggle";
 /**
  * Phone bottom bar (owner's store-shell spec): Home, Categories, Cart, My account, More. WhatsApp
  * (only with a number) is the first row inside "More". Always shown on phones, except while typing
- * (the keyboard is open). Not on desktop. `pages` is rendered on the server and shown inside the
- * "More" sheet; `account` is the per-request account tab, rendered on the server inside <Suspense>.
+ * (the keyboard is open). Not on desktop. `whatsapp` and `pages` are rendered on the server and shown inside
+ * the "More" sheet; `account` is the per-request account tab, rendered on the server inside <Suspense>.
  * `data-shell="phone"`: the product page's buy bar and the cart's bar take its place (globals.css).
  */
-export function BottomNav({ whatsapp, pages, account }: { whatsapp: string | null; pages: ReactNode; account: ReactNode }) {
+export function BottomNav({ whatsapp, pages, account }: { whatsapp: ReactNode; pages: ReactNode; account: ReactNode }) {
   const t = useTranslations("Shell");
   const typing = useTyping();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -62,17 +61,7 @@ export function BottomNav({ whatsapp, pages, account }: { whatsapp: string | nul
             closeLabel={t("close")}
           >
             <div className="space-y-5" onClick={closeOnLink}>
-              {whatsapp ? (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-11 items-center gap-3 rounded-card bg-surface-muted px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary"
-                >
-                  <BrandIcon name="whatsapp" className="size-6" />
-                  {t("whatsappLabel")}
-                </a>
-              ) : null}
+              {whatsapp}
               {pages}
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-fg-muted">{t("language.title")}</h3>
