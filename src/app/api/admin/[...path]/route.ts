@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { clientIpOf } from "@/lib/api/client-ip";
 import { isCrossSiteWrite } from "@/lib/api/same-origin";
 import { env } from "@/lib/env";
 import { ADMIN_COOKIE } from "@/features/admin/auth/session";
@@ -36,6 +37,8 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
     "Accept-Language": adminLocale,
     Authorization: `Bearer ${token}`,
   };
+  const clientIp = clientIpOf(request.headers);
+  if (clientIp) headers["X-Forwarded-For"] = clientIp;
   const contentType = request.headers.get("content-type");
   if (contentType) headers["Content-Type"] = contentType;
 

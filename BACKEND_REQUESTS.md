@@ -13,6 +13,7 @@ Each item: what, why, and where the web app uses it. The web app does not work a
 | 4 | Product pictures on each order in `GET /orders` | Store (my orders) |
 | 5 | A list of all products, with sort and pages (low priority) | Store (home) |
 | 6 | Categories in a brand's facets, and a `category` filter on a brand's products (low priority) | Store (brand page) |
+| 7 | The search limit counts the web server as one visitor | Store (search) |
 
 ## 1. Cart line: the old price in Syrian pounds
 
@@ -112,3 +113,18 @@ so the page is built without that row.
 
 **Where:** the brand page (`/b/{slug}`), built now without the category buttons. When this lands, we
 add the row; nothing else changes.
+
+## 7. Search: the per-address limit and the web server
+
+**What:** a way for the web server's own calls to `GET /search` and `GET /search/facets` not to
+share one visitor's limit (60 a minute). For example a secret header the API recognises, with a
+higher limit. Please write the header in the contract.
+
+**Why:** the search page is drawn on our server and its results are cached for everyone, so the call
+cannot carry a visitor's address. All visitors together then have 60 new searches a minute, and the
+61st sees "try again shortly".
+
+Nothing is needed for the other limits (sign-in, sign-up, passwords, suggestions, barcode): the web
+app now sends the visitor's address in `X-Forwarded-For`, which the API already reads.
+
+**Where:** the search page (`/search?q=`).

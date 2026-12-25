@@ -24,6 +24,9 @@ export const resetSchema = z.object({ password: newPassword, confirm: z.string()
 });
 export type ResetInput = z.infer<typeof resetSchema>;
 
+/** What the reset action accepts: only the contract's fields (ResetPasswordRequest). The email comes from the link. */
+export const resetRequestSchema = z.object({ token: z.string().min(1), email: z.string().min(1), password: z.string().min(8) });
+
 /** "Another district" in the district list: the name is typed instead (RegisterRequest.district_other). */
 export const OTHER_DISTRICT = "other";
 

@@ -4,7 +4,39 @@ import createNextIntlPlugin from "next-intl/plugin";
 // Points next-intl at src/i18n/request.ts (messages per language).
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/**
+ * What the browser may load. Report-Only for now: a breach is written in the browser console and
+ * nothing is blocked, until the map, the pictures and the editor are checked against it.
+ * Pictures come from the API's address or Cloudinary, so any https address. Next's own inline
+ * scripts need 'unsafe-inline' (a nonce would make every page dynamic).
+ */
+const contentPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+].join("; ");
+
+const securityHeaders = [
+  // Enforced: no other site may frame ours (clickjacking), move our links or receive our forms.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+  { key: "Content-Security-Policy-Report-Only", value: contentPolicy },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Other sites get our address only, never the page: a password reset link carries its token.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  // Camera: barcode scan. Location: the checkout map. Ours only.
+  { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // Production only: development needs eval and plain http.
+  headers: async () => (process.env.NODE_ENV === "production" ? [{ source: "/:path*", headers: securityHeaders }] : []),
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

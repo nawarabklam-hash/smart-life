@@ -3,11 +3,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isApiError } from "@/lib/api/errors";
+import { getClientIp } from "@/lib/api/client-ip";
 import { apiFetch } from "@/lib/api/server";
 import { isProduction } from "@/lib/env";
 import type { components } from "@/lib/api/schema";
 import { adminLocale, adminT } from "../i18n";
-import { changePasswordSchema, forgotSchema, loginSchema } from "./schemas";
+import { changePasswordSchema, forgotSchema, loginSchema, resetRequestSchema } from "./schemas";
 import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, getAdminToken } from "./session";
 
 type AdminAuthResponse = components["schemas"]["AdminAuthResponse"];
@@ -33,6 +34,7 @@ export async function adminLogin(input: { email: string; password: string }): Pr
       method: "POST",
       locale: adminLocale,
       body: parsed.data,
+      clientIp: await getClientIp(),
       handleNotFound: true,
     });
     token = response.data.token;
@@ -77,7 +79,7 @@ export async function adminForgotPassword(input: { email: string }): Promise<Pas
   const parsed = forgotSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: adminT("Password")("error.generic") };
   try {
-    await apiFetch({ path: "/admin/auth/forgot-password", method: "POST", locale: adminLocale, body: parsed.data, handleNotFound: true });
+    await apiFetch({ path: "/admin/auth/forgot-password", method: "POST", locale: adminLocale, body: parsed.data, clientIp: await getClientIp(), handleNotFound: true });
     return { ok: true };
   } catch (error) {
     if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
@@ -91,9 +93,10 @@ export async function adminForgotPassword(input: { email: string }): Promise<Pas
  * signs in with the new password.
  */
 export async function adminResetPassword(input: { token: string; email: string; password: string }): Promise<PasswordState> {
-  if (!input.token || !input.email || input.password.length < 8) return { ok: false, message: adminT("Password")("error.generic") };
+  const parsed = resetRequestSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: adminT("Password")("error.generic") };
   try {
-    await apiFetch({ path: "/admin/auth/reset-password", method: "POST", locale: adminLocale, body: input, handleNotFound: true });
+    await apiFetch({ path: "/admin/auth/reset-password", method: "POST", locale: adminLocale, body: parsed.data, clientIp: await getClientIp(), handleNotFound: true });
     return { ok: true };
   } catch (error) {
     if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };

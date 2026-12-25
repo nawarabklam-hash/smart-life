@@ -3,12 +3,13 @@
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { isApiError } from "@/lib/api/errors";
+import { getClientIp } from "@/lib/api/client-ip";
 import { apiFetch } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 import { redirect } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { links, safeNext } from "@/lib/links";
-import { forgotSchema, loginSchema } from "./schemas";
+import { forgotSchema, loginSchema, resetRequestSchema } from "./schemas";
 import { endSession, getStoreToken, startSession } from "./session";
 
 type AuthResponse = components["schemas"]["AuthResponse"];
@@ -49,6 +50,7 @@ export async function login(input: { email: string; password: string }, localeVa
       method: "POST",
       locale,
       body: parsed.data,
+      clientIp: await getClientIp(),
       handleNotFound: true,
     });
     await startSession(response.data.token, response.data.user);
@@ -71,6 +73,7 @@ export async function register(data: FormData, localeValue: string, next: string
       method: "POST",
       locale,
       body: data,
+      clientIp: await getClientIp(),
       handleNotFound: true,
     });
     await startSession(response.data.token, response.data.user);
@@ -112,6 +115,7 @@ export async function forgotPassword(input: { email: string }, localeValue: stri
       method: "POST",
       locale,
       body: parsed.data,
+      clientIp: await getClientIp(),
       handleNotFound: true,
     });
     return { ok: true };
@@ -123,13 +127,15 @@ export async function forgotPassword(input: { email: string }, localeValue: stri
 /** A new password from the emailed link (/auth/reset?token=…&email=…). No sign-in follows. */
 export async function resetPassword(input: { token: string; email: string; password: string }, localeValue: string): Promise<AuthState> {
   const locale = localeOf(localeValue);
-  if (!input.token || !input.email || input.password.length < 8) return failure(null, locale);
+  const parsed = resetRequestSchema.safeParse(input);
+  if (!parsed.success) return failure(null, locale);
   try {
     await apiFetch({
       path: "/auth/reset-password",
       method: "POST",
       locale,
-      body: input,
+      body: parsed.data,
+      clientIp: await getClientIp(),
       handleNotFound: true,
     });
     return { ok: true };

@@ -23,6 +23,9 @@ export const resetSchema = z
   .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "mismatch" });
 export type ResetInput = z.infer<typeof resetSchema>;
 
+/** What the reset action accepts: only the contract's fields (ResetPasswordRequest). The email comes from the link. */
+export const resetRequestSchema = z.object({ token: z.string().min(1), email: z.string().min(1), password: z.string().min(8) });
+
 /**
  * Change one's own password while signed in (PUT /admin/me/password). The contract asks for 8
  * characters; a digit and "not the current one" are the owner's rules, checked here too (BACKEND_REQUESTS).
