@@ -9,11 +9,12 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { FormAlert, PasswordField, TextField } from "@/components/ui/Field";
 import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
+import { openFresh } from "@/lib/open-fresh";
 import { login } from "../actions";
 import { loginSchema, type LoginInput } from "../schemas";
 import { useFieldError } from "./use-field-error";
 
-/** Store sign-in. On success the action redirects to `next` (the page the customer came from). */
+/** Store sign-in. On success a full load opens `next` (the page the customer came from). */
 export function LoginForm({ next }: { next: string }) {
   const t = useTranslations("Auth");
   const locale = useLocale();
@@ -31,7 +32,7 @@ export function LoginForm({ next }: { next: string }) {
     setMessage(undefined);
     startTransition(async () => {
       const result = await login(values, locale, next);
-      if (!result) return; // signed in: the action redirected
+      if (result.goTo) return openFresh(result.goTo);
       // A wrong email or password comes back as a message for the whole form.
       setMessage(result.fieldErrors?.email?.[0] ?? result.fieldErrors?.password?.[0] ?? result.message);
     });

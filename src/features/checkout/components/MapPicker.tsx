@@ -50,7 +50,6 @@ export default function MapPicker({
   const map = useRef<L.Map | null>(null);
   // True while the page moves the map itself, so that move is not taken as the customer's.
   const quiet = useRef(false);
-  const [initial] = useState(() => ({ point, focus }));
   const lastFocus = useRef(pointKey(focus));
   const [locating, setLocating] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -64,10 +63,16 @@ export default function MapPicker({
     quiet.current = false;
   };
 
+  // Where the map opens. Read when it is drawn, not once: Next hides the page and shows it again, and
+  // the map is drawn anew on the point picked meanwhile.
+  const opening = useEffectEvent(() => ({
+    start: point ?? focus ?? SYRIA,
+    zoom: point ? PLACE_ZOOM : focus ? AREA_ZOOM : COUNTRY_ZOOM,
+  }));
+
   useEffect(() => {
     if (!box.current) return;
-    const start = initial.point ?? initial.focus ?? SYRIA;
-    const zoom = initial.point ? PLACE_ZOOM : initial.focus ? AREA_ZOOM : COUNTRY_ZOOM;
+    const { start, zoom } = opening();
     const created = L.map(box.current, { center: [start.lat, start.lng], zoom });
     L.tileLayer(TILES, { maxZoom: 19, attribution: CREDIT }).addTo(created);
     created.attributionControl.setPrefix(false);
@@ -81,7 +86,7 @@ export default function MapPicker({
       created.remove();
       map.current = null;
     };
-  }, [initial]);
+  }, []);
 
   // A new governorate: go to its centre (the page clears the old point itself).
   useEffect(() => {

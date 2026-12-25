@@ -1,9 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useCurrentHref } from "@/hooks/use-current-href";
+import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -23,13 +23,6 @@ export function LanguageSwitch(props: { variant: "short" | "long"; className?: s
 
 function CurrentSwitchLink(props: { variant: "short" | "long"; className?: string }) {
   return <SwitchLink {...props} href={useCurrentHref()} />;
-}
-
-/** This page's address without the language. The ids in it are the same in both languages. */
-function useCurrentHref(): string {
-  const pathname = usePathname();
-  const search = useSearchParams().toString();
-  return search ? `${pathname}?${search}` : pathname;
 }
 
 function SwitchLink({ variant, className, href }: { variant: "short" | "long"; className?: string; href: string }) {

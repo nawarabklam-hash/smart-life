@@ -39,7 +39,8 @@ export function useQuote(input: QuoteRequest | null) {
     // a payment method). Another address clears it at once: its fee would be the wrong one (owner).
     placeholderData: (previous, previousQuery) =>
       input && previousQuery?.queryKey[3]?.governorate_id === input.governorate_id ? previous : undefined,
-    staleTime: 30_000,
+    // Always asked again when the page is opened: the cart may have changed since.
+    staleTime: 0,
     retry: false,
     queryFn: async (): Promise<QuoteResult> => {
       const body = input as QuoteRequest;

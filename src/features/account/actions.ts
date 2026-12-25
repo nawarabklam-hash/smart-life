@@ -2,20 +2,23 @@
 
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { refresh } from "next/cache";
 import { isApiError } from "@/lib/api/errors";
 import { getClientIp } from "@/lib/api/client-ip";
 import { apiFetch } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
-import { redirect } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { links, safeNext } from "@/lib/links";
 import { forgotSchema, loginSchema, resetRequestSchema } from "./schemas";
-import { endSession, getStoreToken, startSession } from "./session";
+import { endSession, getStoreToken, getStoreUser, setPriceTier, startSession } from "./session";
 
 type AuthResponse = components["schemas"]["AuthResponse"];
 
 export type AuthState = {
   ok?: boolean;
+  /** The account changed: the page to open with a full load (lib/open-fresh.ts). */
+  goTo?: string;
   /** The server's translated message, shown as is (CLAUDE.md, Errors). */
   message?: string;
   fieldErrors?: Record<string, string[]>;
@@ -57,7 +60,7 @@ export async function login(input: { email: string; password: string }, localeVa
   } catch (error) {
     return failure(error, locale);
   }
-  return redirect({ href: safeNext(next), locale });
+  return { ok: true, goTo: getPathname({ href: safeNext(next), locale }) };
 }
 
 /**
@@ -80,11 +83,28 @@ export async function register(data: FormData, localeValue: string, next: string
   } catch (error) {
     return failure(error, locale);
   }
-  return redirect({ href: safeNext(next), locale });
+  return { ok: true, goTo: getPathname({ href: safeNext(next), locale }) };
 }
 
-/** Sign out: revoke the token on the server (best effort), clear the cookies, back to the home page. */
-export async function logout(localeValue: string): Promise<void> {
+/**
+ * The cookies, brought back in line with the account (called by SessionSync when they differ): a
+ * trader approved or suspended while signed in gets the right price path, and a session the server
+ * ended (401, 403) loses its cookies. The answer comes from GET /me here, never from the browser.
+ */
+export async function syncSession(localeValue: string): Promise<void> {
+  if (!(await getStoreToken())) return;
+  try {
+    const user = await getStoreUser(localeOf(localeValue));
+    if (user) await setPriceTier(user);
+    else await endSession();
+  } catch {
+    return; // The API is down: the next page tries again.
+  }
+  refresh();
+}
+
+/** Sign out: revoke the token on the server (best effort) and clear the cookies. Returns the page to open: the home page. */
+export async function logout(localeValue: string): Promise<string> {
   const locale = localeOf(localeValue);
   const token = await getStoreToken();
   if (token) {
@@ -101,7 +121,7 @@ export async function logout(localeValue: string): Promise<void> {
     }
   }
   await endSession();
-  redirect({ href: links.home(), locale });
+  return getPathname({ href: links.home(), locale });
 }
 
 /** "Forgot password": the server answers the same whether the email has an account or not. */

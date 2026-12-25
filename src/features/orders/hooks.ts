@@ -51,6 +51,7 @@ export function useOrder(initial: Order) {
     queryFn: () => clientGet<ItemResponse<Order>>({ bff: "/api/proxy", path: orderPath(initial.number), locale }).then((r) => r.data),
     initialData: initial,
     staleTime: 30_000,
+    refetchOnWindowFocus: true,
   });
 }
 

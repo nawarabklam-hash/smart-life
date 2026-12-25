@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "@/components/ui/Toast";
@@ -21,6 +21,8 @@ type CartResponse = { data: Cart };
 const PREVIEW_DEBOUNCE_MS = 400;
 /** A signed-in customer's quantity is saved 400 ms after the last tap, not once per tap. */
 const QTY_DEBOUNCE_MS = 400;
+/** Account cart changes go one after another: each answer is the whole cart, so a late one must not replace a newer. */
+const CART_QUEUE = { id: "cart" };
 
 export function useCartMode(): CartMode {
   return useSyncExternalStore(cartSession.subscribe, cartSession.getSnapshot, cartSession.getServerSnapshot);
@@ -174,6 +176,7 @@ export function useAddToCart() {
   const errorText = useErrorText();
 
   const mutation = useMutation({
+    scope: CART_QUEUE,
     mutationFn: async ({ variantId, qty }: { variantId: number; qty: number }) => {
       let mode = await cartSession.whenKnown();
       if (mode === "user") {
@@ -221,7 +224,13 @@ export function useCartActions(mode: CartMode) {
   const queryClient = useQueryClient();
   const errorText = useErrorText();
 
+  // Lines whose new quantity is on screen but not sent yet.
+  const [unsaved, setUnsaved] = useState<ReadonlySet<number>>(new Set());
+  const sending = useIsMutating({ mutationKey: cartKeys.change }) > 0;
+
   const accountCall = useMutation({
+    mutationKey: cartKeys.change,
+    scope: CART_QUEUE,
     mutationFn: ({ path, method, body }: { path: string; method: "PATCH" | "DELETE"; body?: unknown }) => cartCall(locale, path, method, body),
     onSuccess: (cart) => queryClient.setQueryData(cartKeys.account(locale), cart),
     onError: (error) => {
@@ -247,21 +256,39 @@ export function useCartActions(mode: CartMode) {
         localCart.remove(cart.lines.filter((line) => line.status === "unavailable" || line.status === "removed").map((line) => line.variant_id));
       } else accountCall.mutate({ path: "/cart/unavailable", method: "DELETE" });
     },
-    pending: accountCall.isPending,
+    markUnsaved: (variantId: number, waiting: boolean) =>
+      setUnsaved((lines) => {
+        if (lines.has(variantId) === waiting) return lines;
+        const next = new Set(lines);
+        if (waiting) next.add(variantId);
+        else next.delete(variantId);
+        return next;
+      }),
+    /** A change is not on the server yet: the totals are old, and an order now would miss it. */
+    saving: unsaved.size > 0 || sending,
   };
 }
 
 /**
  * A line's quantity while it is being changed: shown at once, sent 400 ms after the last tap
  * (signed in), or at once to the browser's cart (a guest, re-priced by the preview's own pause).
+ * Leaving the page before that sends it at once: a tap is never lost. `cancel`: the line is going away.
  */
-export function useLineQty(line: CartLine, mode: CartMode, setQty: (line: CartLine, qty: number) => Promise<unknown> | void) {
+export function useLineQty(line: CartLine, mode: CartMode, { setQty, markUnsaved }: Pick<CartActions, "setQty" | "markUnsaved">) {
   const [draft, setDraft] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Only the latest change clears the draft when its answer comes back.
   const sequence = useRef(0);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const waiting = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      waiting.current?.();
+    },
+    [],
+  );
 
   const change = (qty: number) => {
     if (mode === "guest") {
@@ -269,18 +296,33 @@ export function useLineQty(line: CartLine, mode: CartMode, setQty: (line: CartLi
       return;
     }
     setDraft(qty);
+    markUnsaved(line.variant_id, true);
     clearTimeout(timer.current);
     const mine = ++sequence.current;
-    timer.current = setTimeout(() => {
-      void Promise.resolve(qty === line.qty ? undefined : setQty(line, qty))
+    const save = () => {
+      waiting.current = null;
+      void Promise.resolve(setQty(line, qty))
         .catch(() => undefined)
         .finally(() => {
-          if (sequence.current === mine) setDraft(null);
+          if (sequence.current !== mine) return;
+          setDraft(null);
+          markUnsaved(line.variant_id, false);
         });
-    }, QTY_DEBOUNCE_MS);
+    };
+    waiting.current = save;
+    timer.current = setTimeout(save, QTY_DEBOUNCE_MS);
   };
-  return { qty: mode === "user" ? (draft ?? line.qty) : line.qty, change };
+  const cancel = () => {
+    clearTimeout(timer.current);
+    waiting.current = null;
+    sequence.current++;
+    setDraft(null);
+    markUnsaved(line.variant_id, false);
+  };
+  return { qty: mode === "user" ? (draft ?? line.qty) : line.qty, change, cancel };
 }
+
+export type CartActions = ReturnType<typeof useCartActions>;
 
 /**
  * Runs once a page knows the session (CartSessionSync): signed in with a guest cart in the browser

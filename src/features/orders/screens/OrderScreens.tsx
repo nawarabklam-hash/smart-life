@@ -5,7 +5,7 @@ import { ContinueShopping } from "@/components/layout/ContinueShopping";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { getStoreToken, requireStoreUser } from "@/features/account/session";
+import { requireStoreUser, requireStoreUserWith } from "@/features/account/session";
 import { getPublicSettings } from "@/features/settings/services";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -75,11 +75,10 @@ export async function OrderScreen({ locale, params }: { locale: AppLocale; param
 
 async function Order({ locale, params }: { locale: AppLocale; params: NumberParams }) {
   const { number } = await params;
-  await requireStoreUser(locale, links.accountOrder(number));
-  const t = await getTranslations("Orders");
-  // requireStoreUser has just read /me with it: the cookie is there.
-  const token = (await getStoreToken()) as string;
-  const [order, settings] = await Promise.all([getMyOrder(locale, token, number), getPublicSettings(locale)]);
+  const { data } = await requireStoreUserWith(locale, links.accountOrder(number), (token) =>
+    Promise.all([getMyOrder(locale, token, number), getPublicSettings(locale)]),
+  );
+  const [t, [order, settings]] = await Promise.all([getTranslations("Orders"), data]);
   return (
     <>
       <TopBar title={order.number} backLabel={t("back")} fallback={links.accountOrders()} />
@@ -116,10 +115,8 @@ export async function SuccessScreen({ locale, params }: { locale: AppLocale; par
 
 async function Success({ locale, params }: { locale: AppLocale; params: NumberParams }) {
   const { number } = await params;
-  await requireStoreUser(locale, links.checkoutSuccess(number));
-  const t = await getTranslations("Orders.success");
-  const token = (await getStoreToken()) as string;
-  const order = await getMyOrder(locale, token, number);
+  const { data } = await requireStoreUserWith(locale, links.checkoutSuccess(number), (token) => getMyOrder(locale, token, number));
+  const [t, order] = await Promise.all([getTranslations("Orders.success"), data]);
 
   return (
     <div className="flex flex-col items-center text-center">
