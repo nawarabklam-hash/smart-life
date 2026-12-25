@@ -4,9 +4,9 @@ import { CircleCheck, CircleX, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { DiscountBadge, OldPrice, SypPrice } from "@/components/product/Price";
-import type { OptionTypeView, ProductDetail, Syp, VariantView } from "@/lib/api/types";
+import type { OptionTypeView, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { firstImageFor, pickValue, valueName } from "../variants";
+import { firstImageFor, pickValue, valueName, type ViewProduct } from "../variants";
 import { BuyBox } from "./BuyBox";
 import { OptionPicker } from "./OptionPicker";
 import { ProductGallery } from "./ProductGallery";
@@ -28,7 +28,7 @@ export function ProductView({
   retailPrices,
   details,
 }: {
-  product: ProductDetail;
+  product: ViewProduct;
   initialVariantId: number;
   retailPrices: RetailPrices | null;
   details: ReactNode;

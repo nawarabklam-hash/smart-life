@@ -14,7 +14,7 @@ import { ProductView } from "../components/ProductView";
 import { SimilarProducts } from "../components/SimilarProducts";
 import { productJsonLd } from "../metadata";
 import { getProduct, getProductForVisitor } from "../services";
-import { initialVariant } from "../variants";
+import { initialVariant, viewProduct } from "../variants";
 
 /**
  * /{locale}/p/{slug} (TD §8.1, owner's product spec). Per request (the address and the price path),
@@ -44,7 +44,7 @@ export async function ProductScreen({ slug, locale, variant }: { slug: string; l
       <Breadcrumb category={product.category} />
       <div className="mx-auto w-full max-w-7xl lg:px-6">
         <ProductView
-          product={product}
+          product={viewProduct(product)}
           initialVariantId={initialVariant(product, variant).id}
           retailPrices={retailPrices}
           details={
