@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { MapPin, ShieldAlert, Store, UserRound } from "lucide-react";
 import { AccountOrders } from "@/components/admin/AccountOrders";
 import { BackLink } from "@/components/admin/BackLink";
+import { FreshOnVisit } from "@/components/admin/FreshOnVisit";
 import { SectionHeader } from "@/components/admin/SectionHeader";
 import { TraderStatusBadge } from "@/components/admin/TraderStatusBadge";
 import { adminT } from "@/features/admin/i18n";
@@ -52,13 +53,13 @@ export async function CustomerScreen({
   searchParams: Promise<SearchParams>;
 }) {
   const t = adminT("Customers");
-  const { token, canBlock, canConvert, canOrders } = await customersAccess();
   const id = await customerId(params);
   const pageParam = (await searchParams).page;
   const page = Math.max(1, Number.parseInt(Array.isArray(pageParam) ? (pageParam[0] ?? "1") : (pageParam ?? "1"), 10) || 1);
 
+  const { token, data, canBlock, canConvert, canOrders } = await customersAccess((token) => getCustomer(token, id));
   const [customer, orders, governorates] = await Promise.all([
-    getCustomer(token, id),
+    data,
     canOrders ? listCustomerOrders(token, id, page) : null,
     canConvert ? listGovernorates(token) : [],
   ]);
@@ -76,7 +77,17 @@ export async function CustomerScreen({
             <AccountStatusBadge status={customer.status} />
           </>
         }
-        actions={<CustomerActions customer={customer} canBlock={canBlock} canConvert={canConvert} governorates={governorates} />}
+        actions={
+          <FreshOnVisit>
+            {/* Only what the buttons need goes to the browser. */}
+            <CustomerActions
+              customer={{ id: customer.id, name: customer.name, email: customer.email, status: customer.status, type: customer.type }}
+              canBlock={canBlock}
+              canConvert={canConvert}
+              governorates={governorates.map(({ id, name_ar }) => ({ id, name_ar }))}
+            />
+          </FreshOnVisit>
+        }
       />
 
       {customer.status === "blocked" ? (

@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useSearchBox } from "@/hooks/use-search-box";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_CUSTOMER_SORT,
@@ -28,27 +27,16 @@ const selectClass = "w-full sm:w-40 [&_select]:h-10 [&_select]:rounded-lg [&_sel
 export function CustomersFilters({ query }: { query: CustomersQuery }) {
   const t = useTranslations("Customers");
   const router = useRouter();
-  const [text, setText] = useState(query.q ?? "");
-  const q = useDebouncedValue(text.trim(), 400);
-  const first = useRef(true);
-
   const go = (change: Partial<CustomersQuery>) => router.push(customersHref({ ...query, ...change, page: 1 }));
 
-  // The search runs once typing pauses (not on the first render, which already shows the URL's search).
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (q !== (query.q ?? "")) router.push(customersHref({ ...query, q: q || undefined, page: 1 }));
-  }, [q, query, router]);
+  const search = useSearchBox({ value: query.q ?? "", onSearch: (q) => go({ q: q || undefined }), delay: 400 });
 
   return (
     <form
       action="/admin/customers"
       onSubmit={(event) => {
         event.preventDefault();
-        go({ q: text.trim() || undefined });
+        search.submit();
       }}
       className="flex flex-wrap gap-2"
     >
@@ -58,8 +46,8 @@ export function CustomersFilters({ query }: { query: CustomersQuery }) {
         <Input
           type="search"
           name="q"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
+          value={search.text}
+          onChange={(event) => search.setText(event.target.value)}
           placeholder={t("searchPlaceholder")}
           enterKeyHint="search"
           className={cn("h-10 rounded-lg bg-card ps-10")}

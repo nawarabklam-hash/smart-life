@@ -23,8 +23,7 @@ const sypLine = "text-xs text-soft-foreground";
  * prints with a large "ملغى" across the sheet. The buttons above it are screen only.
  */
 export async function OrderPrintScreen({ params }: { params: Promise<{ id: string }> }) {
-  const order = await loadOrder(params);
-  const settings = await getPublicSettings(adminLocale).catch(() => null);
+  const [{ order }, settings] = await Promise.all([loadOrder(params), getPublicSettings(adminLocale).catch(() => null)]);
   const t = adminT("Order.print");
   const tItems = adminT("Order.items");
   const tOrders = adminT("Orders");

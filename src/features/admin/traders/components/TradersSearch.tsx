@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { Input } from "@/components/admin/ui/input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useSearchBox } from "@/hooks/use-search-box";
 import { tradersHref, type TradersQuery } from "../schemas";
 
 /**
@@ -15,27 +14,17 @@ import { tradersHref, type TradersQuery } from "../schemas";
 export function TradersSearch({ query }: { query: TradersQuery }) {
   const t = useTranslations("Traders");
   const router = useRouter();
-  const [text, setText] = useState(query.q ?? "");
-  const q = useDebouncedValue(text.trim(), 300);
-  const first = useRef(true);
-
-  const go = (value: string) => router.push(tradersHref({ status: query.status, q: value || undefined, page: 1 }));
-
-  // Not on the first render, which already shows the URL's search.
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (q !== (query.q ?? "")) router.push(tradersHref({ status: query.status, q: q || undefined, page: 1 }));
-  }, [q, query, router]);
+  const search = useSearchBox({
+    value: query.q ?? "",
+    onSearch: (q) => router.push(tradersHref({ status: query.status, q: q || undefined, page: 1 })),
+  });
 
   return (
     <form
       action="/admin/traders"
       onSubmit={(event) => {
         event.preventDefault();
-        go(text.trim());
+        search.submit();
       }}
     >
       <input type="hidden" name="status" value={query.status} />
@@ -45,8 +34,8 @@ export function TradersSearch({ query }: { query: TradersQuery }) {
         <Input
           type="search"
           name="q"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
+          value={search.text}
+          onChange={(event) => search.setText(event.target.value)}
           placeholder={t("searchPlaceholder")}
           enterKeyHint="search"
           className="h-10 rounded-lg bg-card ps-10"

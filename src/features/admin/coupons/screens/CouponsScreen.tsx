@@ -8,7 +8,7 @@ import { adminT } from "@/features/admin/i18n";
 import { cn } from "@/lib/utils";
 import { CouponsFilters } from "../components/CouponsFilters";
 import { CouponsTable } from "../components/CouponsTable";
-import { couponsToken } from "../load";
+import { loadForCoupons } from "../load";
 import { couponsHref, parseCouponsQuery } from "../schemas";
 import { listCoupons } from "../services";
 
@@ -17,9 +17,8 @@ type SearchParams = Record<string, string | string[] | undefined>;
 /** /admin/coupons (SRS §6.9): the owner's coupons, with search, status filter and pages. */
 export async function CouponsScreen({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = adminT("Coupons");
-  const token = await couponsToken();
   const query = parseCouponsQuery(await searchParams);
-  const coupons = await listCoupons(token, query);
+  const coupons = await loadForCoupons((token) => listCoupons(token, query));
   const filtered = Boolean(query.q) || query.is_active !== undefined;
   // One moment for the whole list, so the server's and the browser's "ended" badges agree.
   const now = new Date().toISOString();
@@ -40,7 +39,7 @@ export async function CouponsScreen({ searchParams }: { searchParams: Promise<Se
         actions={newButton}
       />
 
-      <CouponsFilters key={JSON.stringify({ ...query, page: undefined })} query={query} />
+      <CouponsFilters key={JSON.stringify({ ...query, q: undefined, page: undefined })} query={query} />
 
       {coupons.data.length === 0 ? (
         <EmptyState
