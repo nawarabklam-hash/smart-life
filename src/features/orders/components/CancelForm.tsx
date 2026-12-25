@@ -50,7 +50,7 @@ export default function CancelForm({ number, onDone }: { number: string; onDone:
   const empty = !reason?.trim();
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <div role="group" aria-label={t("reasonsLabel")} className="flex flex-wrap gap-2">
         {REASONS.map((key) => (
           <button

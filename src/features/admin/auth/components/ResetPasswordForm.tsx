@@ -110,7 +110,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form method="post" onSubmit={onSubmit} noValidate>
       <FieldGroup className="gap-6">
         {serverMessage ? (
           <div role="alert" className="grid gap-2 rounded-lg bg-destructive/10 px-4 py-3 text-sm/6 text-destructive">

@@ -64,7 +64,7 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form method="post" onSubmit={onSubmit} noValidate>
       <FieldGroup className="gap-6">
         {serverMessage ? (
           <div role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm/6 text-destructive">

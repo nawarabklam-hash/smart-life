@@ -4,12 +4,13 @@ const block = "rounded-card bg-surface-muted animate-pulse motion-reduce:animate
 
 /**
  * The product page while it loads: grey blocks in its shape (pictures, name, price, options).
- * `data-page="product"` already hides the shell's phone header and bottom bar, so nothing jumps.
+ * `data-page="product"` already hides the shell's phone header and bottom bar, so nothing jumps;
+ * a full screen high, so the footer never shows first and then drops.
  */
 export default async function ProductLoading() {
   const t = await getTranslations("Errors");
   return (
-    <div data-page="product" role="status" className="mx-auto w-full max-w-7xl lg:px-6">
+    <div data-page="product" role="status" className="mx-auto min-h-dvh w-full max-w-7xl lg:px-6">
       <span className="sr-only">{t("loading")}</span>
       <div className="h-14 border-b border-border lg:hidden" aria-hidden />
       <div className="px-4 py-3 lg:px-0 lg:py-4" aria-hidden>

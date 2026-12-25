@@ -112,7 +112,7 @@ export function ChangePasswordForm() {
         </p>
       ) : null}
 
-      <form onSubmit={onSubmit} noValidate className="rounded-xl border border-line bg-card p-4 sm:p-5">
+      <form method="post" onSubmit={onSubmit} noValidate className="rounded-xl border border-line bg-card p-4 sm:p-5">
         <FieldGroup className="gap-5">
           {serverMessage ? (
             <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm/6 text-danger">
