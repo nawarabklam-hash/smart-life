@@ -48,9 +48,10 @@ export function ProductView({
     const image = firstImageFor(product, next);
     if (image !== null) setShowImageId(image);
     // The address names the combination (shareable, SRS §2.7), replacing the entry so Back leaves the page.
+    // `null` state: Next then follows the change, so the language switch keeps the combination too.
     const url = new URL(window.location.href);
     url.searchParams.set("variant", String(next.id));
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(null, "", url);
   };
 
   const images = product.images;
