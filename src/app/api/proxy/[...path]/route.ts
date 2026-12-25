@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { STORE_COOKIE } from "@/features/account/session";
 import { routing } from "@/i18n/routing";
+import { clientIpOf } from "@/lib/api/client-ip";
 import { isCrossSiteWrite } from "@/lib/api/same-origin";
 import { env } from "@/lib/env";
 
@@ -33,6 +34,8 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/proxy/[...p
   };
   const token = request.cookies.get(STORE_COOKIE)?.value;
   if (token) headers.Authorization = `Bearer ${token}`;
+  const clientIp = clientIpOf(request.headers);
+  if (clientIp) headers["X-Forwarded-For"] = clientIp;
   const contentType = request.headers.get("content-type");
   if (contentType) headers["Content-Type"] = contentType;
 

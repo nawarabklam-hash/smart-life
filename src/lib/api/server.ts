@@ -30,6 +30,8 @@ export type ApiRequest = {
   body?: unknown;
   /** Sanctum token of the signed-in user. Never inside "use cache". */
   token?: string;
+  /** The visitor's address (`getClientIp`), for calls the API limits per address. Never inside "use cache". */
+  clientIp?: string;
   /**
    * By default a 404 renders the not-found page. Set true when the service handles 404 itself
    * (e.g. PRODUCT_UNAVAILABLE shows its own page): the ApiError is thrown instead.
@@ -38,7 +40,7 @@ export type ApiRequest = {
 };
 
 export async function apiFetch<T>(request: ApiRequest): Promise<T> {
-  const { path, locale, method = "GET", query, body, token, handleNotFound = false } = request;
+  const { path, locale, method = "GET", query, body, token, clientIp, handleNotFound = false } = request;
 
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -47,6 +49,7 @@ export async function apiFetch<T>(request: ApiRequest): Promise<T> {
   const multipart = body instanceof FormData;
   if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (clientIp) headers["X-Forwarded-For"] = clientIp;
 
   let response: Response;
   try {
