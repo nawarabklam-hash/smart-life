@@ -4,9 +4,9 @@ import { CircleCheck, CircleX, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { DiscountBadge, OldPrice, SypPrice } from "@/components/product/Price";
-import type { OptionTypeView, ProductDetail, Syp, VariantView } from "@/lib/api/types";
+import type { OptionTypeView, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { firstImageFor, pickValue, valueName } from "../variants";
+import { firstImageFor, pickValue, valueName, type ViewProduct } from "../variants";
 import { BuyBox } from "./BuyBox";
 import { OptionPicker } from "./OptionPicker";
 import { ProductGallery } from "./ProductGallery";
@@ -28,7 +28,7 @@ export function ProductView({
   retailPrices,
   details,
 }: {
-  product: ProductDetail;
+  product: ViewProduct;
   initialVariantId: number;
   retailPrices: RetailPrices | null;
   details: ReactNode;
@@ -48,9 +48,10 @@ export function ProductView({
     const image = firstImageFor(product, next);
     if (image !== null) setShowImageId(image);
     // The address names the combination (shareable, SRS §2.7), replacing the entry so Back leaves the page.
+    // `null` state: Next then follows the change, so the language switch keeps the combination too.
     const url = new URL(window.location.href);
     url.searchParams.set("variant", String(next.id));
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(null, "", url);
   };
 
   const images = product.images;

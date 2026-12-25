@@ -2,6 +2,7 @@
 
 import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCurrentHref } from "@/hooks/use-current-href";
 import { Link, usePathname } from "@/i18n/navigation";
 import { links } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -14,8 +15,9 @@ import type { AccountSummary } from "./account-summary";
 export function AccountTab({ user, itemClassName }: { user: AccountSummary | null; itemClassName: string }) {
   const t = useTranslations("Shell.account");
   const pathname = usePathname();
+  const here = useCurrentHref();
   const active = pathname.startsWith("/auth/") || pathname === links.account() || pathname.startsWith(`${links.account()}/`);
-  const href = user ? links.account() : active ? pathname : links.login(pathname);
+  const href = user ? links.account() : active ? pathname : links.login(here);
 
   return (
     <Link href={href} aria-current={active ? "page" : undefined} className={cn(itemClassName, active ? "font-bold text-primary" : "text-fg-muted")}>

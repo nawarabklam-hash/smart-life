@@ -50,6 +50,7 @@ export function AddressSection({
   notice?: string;
 }) {
   const t = useTranslations("Checkout.address");
+  const te = useTranslations("Checkout.errors");
   const fieldError = useCheckoutError();
   const mapHintId = useId();
   // Its own subscription: with the React Compiler, `form.formState` read through props goes stale.
@@ -119,7 +120,7 @@ export function AddressSection({
             <SelectField
               label={t("district")}
               disabled={districts.isPending}
-              error={fieldError(errors.district)}
+              error={fieldError(errors.district) ?? (districts.isError ? te("generic") : undefined)}
               {...form.register("district")}
             >
               <option value="">{districts.isPending ? t("loadingDistricts") : t("choose")}</option>

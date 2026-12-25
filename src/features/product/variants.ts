@@ -6,6 +6,20 @@ import type { OptionTypeView, ProductDetail, VariantView } from "@/lib/api/types
  */
 
 /**
+ * What the interactive top of the page needs. Whatever goes to a client component is sent again as
+ * data next to the HTML, so the long description and the similar products stay on the server.
+ */
+export type ViewProduct = Pick<
+  ProductDetail,
+  "name" | "brand" | "model_number" | "images" | "option_types" | "variants" | "wholesale_min_qty"
+>;
+
+export function viewProduct(product: ProductDetail): ViewProduct {
+  const { name, brand, model_number, images, option_types, variants, wholesale_min_qty } = product;
+  return { name, brand, model_number, images, option_types, variants, wholesale_min_qty };
+}
+
+/**
  * The variant the page opens on: the one in `?variant=` when the product has it (a barcode match
  * opens on that combination, even unavailable, SRS §2.7), else the server's `display_variant_id`.
  */
@@ -29,7 +43,7 @@ function variantWith(variants: VariantView[], valueIds: number[]): VariantView |
 }
 
 /** The current values with `valueId` in place of the one of its type. */
-function swapValue(product: ProductDetail, current: VariantView, type: OptionTypeView, valueId: number): number[] {
+function swapValue(product: ViewProduct, current: VariantView, type: OptionTypeView, valueId: number): number[] {
   return product.option_types.map((each) => (each.id === type.id ? valueId : valueIn(current, each))).filter((id): id is number => id !== undefined);
 }
 
@@ -40,7 +54,7 @@ export type ValueState = {
   disabled: boolean;
 };
 
-export function valueState(product: ProductDetail, current: VariantView, type: OptionTypeView, valueId: number): ValueState {
+export function valueState(product: ViewProduct, current: VariantView, type: OptionTypeView, valueId: number): ValueState {
   const exact = variantWith(product.variants, swapValue(product, current, type, valueId));
   const anyAvailable = product.variants.some((variant) => variant.is_available && variant.value_ids.includes(valueId));
   return { crossed: !exact?.is_available, disabled: !anyAvailable };
@@ -51,7 +65,7 @@ export function valueState(product: ProductDetail, current: VariantView, type: O
  * available, else the first available variant with that value (so a crossed value still leads
  * somewhere sellable), else unchanged.
  */
-export function pickValue(product: ProductDetail, current: VariantView, type: OptionTypeView, valueId: number): VariantView {
+export function pickValue(product: ViewProduct, current: VariantView, type: OptionTypeView, valueId: number): VariantView {
   const exact = variantWith(product.variants, swapValue(product, current, type, valueId));
   if (exact?.is_available) return exact;
   return product.variants.find((variant) => variant.is_available && variant.value_ids.includes(valueId)) ?? current;
@@ -63,12 +77,12 @@ export function pickValue(product: ProductDetail, current: VariantView, type: Op
  * the first picture of one of its values (its colour); null when none of its values has a picture,
  * and the gallery then stays where it is.
  */
-export function firstImageFor(product: ProductDetail, variant: VariantView): number | null {
+export function firstImageFor(product: ViewProduct, variant: VariantView): number | null {
   return product.images.find((image) => image.option_value_id != null && variant.value_ids.includes(image.option_value_id))?.id ?? null;
 }
 
 /** The colour name for picture alt texts ("iPhone 15 Pro, Black"): the value a picture belongs to. */
-export function valueName(product: ProductDetail, valueId: number | null | undefined): string | null {
+export function valueName(product: ViewProduct, valueId: number | null | undefined): string | null {
   if (valueId == null) return null;
   for (const type of product.option_types) {
     const value = type.values.find((each) => each.id === valueId);

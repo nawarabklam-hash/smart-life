@@ -9,7 +9,8 @@ import { CalendarDays, Search, X } from "lucide-react";
 import { Choices, FilterChip as Chip } from "@/components/admin/FilterChip";
 import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
-import { Calendar, dateToDay, dayToDate } from "@/components/admin/Calendar";
+import { dateToDay, dayToDate } from "@/components/admin/calendar-day";
+import { LazyCalendar } from "@/components/admin/LazyCalendar";
 import type { Governorate } from "@/features/locations/services";
 import { formatDate } from "@/lib/format";
 import { filterKeys, ordersHref, paymentMethods, priceTypes, type OrdersQuery } from "../schemas";
@@ -129,7 +130,7 @@ function DateRange({ from, to, onApply }: { from?: string; to?: string; onApply:
   const [range, setRange] = useState<DateRangeValue | undefined>({ from: dayToDate(from), to: dayToDate(to) });
   return (
     <div className="grid gap-2">
-      <Calendar mode="range" selected={range} onSelect={setRange} defaultMonth={range?.from} />
+      <LazyCalendar mode="range" selected={range} onSelect={setRange} defaultMonth={range?.from} />
       <div className="flex gap-2 border-t border-line pt-2">
         <Button
           type="button"

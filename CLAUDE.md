@@ -189,7 +189,7 @@ Owner's decisions for the admin:
 
 - **Arabic only, RTL** (TD §8.3). Routes are `/admin/...` with no language prefix. Texts live in
   `messages/admin/ar.json`, read with `adminT(namespace)` on the server (`features/admin/i18n.ts`) and
-  `useTranslations` in client components (provider in `features/admin/shell/AdminProviders.tsx`).
+  `useTranslations` in client components (`PanelTexts` in the panel, `AuthTexts` on the sign-in pages: only their own).
   Store messages never contain admin texts, and the other way round.
 - **Mobile first.** The owner reviews orders from the phone (SRS §6): every screen works at phone width.
 - **UI: shadcn/ui (Base UI flavour) + TanStack Table for lists** (TD §8.3), admin only.

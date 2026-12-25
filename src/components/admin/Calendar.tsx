@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DayPicker, type DayPickerProps } from "react-day-picker";
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,18 +20,6 @@ const fullDay = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { weekday: "long", da
 /** The years the calendar offers: from 2024 to next year. */
 const FIRST_YEAR = 2024;
 
-/** "2026-12-13" ↔ a local Date at midnight (a day, not an instant). */
-export function dayToDate(day: string | undefined): Date | undefined {
-  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y ?? 0, (m ?? 1) - 1, d ?? 1);
-}
-
-export function dateToDay(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
 const navButton =
   "flex size-9 items-center justify-center rounded-lg text-soft-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40";
 
@@ -40,6 +29,7 @@ const navButton =
  * year directly, in the panel's own look, not the browser's list).
  */
 export function Calendar({ className, classNames, defaultMonth, ...props }: DayPickerProps) {
+  const t = useTranslations("Calendar");
   const lastYear = new Date().getFullYear() + 1;
   const [month, setMonth] = useState<Date>(() => {
     const start = defaultMonth ?? new Date();
@@ -62,7 +52,7 @@ export function Calendar({ className, classNames, defaultMonth, ...props }: DayP
       <div className="mb-2 flex items-center justify-between gap-1">
         {picking ? (
           <>
-            <button type="button" className={navButton} aria-label="السنة السابقة" disabled={year <= FIRST_YEAR} onClick={() => setYear(year - 1)}>
+            <button type="button" className={navButton} aria-label={t("previousYear")} disabled={year <= FIRST_YEAR} onClick={() => setYear(year - 1)}>
               <ChevronRight className="size-4.5" aria-hidden />
             </button>
             <button
@@ -74,13 +64,13 @@ export function Calendar({ className, classNames, defaultMonth, ...props }: DayP
               {year}
               <ChevronDown className="size-4 rotate-180 text-soft-foreground" aria-hidden />
             </button>
-            <button type="button" className={navButton} aria-label="السنة التالية" disabled={year >= lastYear} onClick={() => setYear(year + 1)}>
+            <button type="button" className={navButton} aria-label={t("nextYear")} disabled={year >= lastYear} onClick={() => setYear(year + 1)}>
               <ChevronLeft className="size-4.5" aria-hidden />
             </button>
           </>
         ) : (
           <>
-            <button type="button" className={navButton} aria-label="الشهر السابق" disabled={first} onClick={() => step(-1)}>
+            <button type="button" className={navButton} aria-label={t("previousMonth")} disabled={first} onClick={() => step(-1)}>
               <ChevronRight className="size-4.5" aria-hidden />
             </button>
             <button
@@ -95,7 +85,7 @@ export function Calendar({ className, classNames, defaultMonth, ...props }: DayP
               {monthYear.format(month)}
               <ChevronDown className="size-4 text-soft-foreground" aria-hidden />
             </button>
-            <button type="button" className={navButton} aria-label="الشهر التالي" disabled={last} onClick={() => step(1)}>
+            <button type="button" className={navButton} aria-label={t("nextMonth")} disabled={last} onClick={() => step(1)}>
               <ChevronLeft className="size-4.5" aria-hidden />
             </button>
           </>
@@ -143,7 +133,7 @@ export function Calendar({ className, classNames, defaultMonth, ...props }: DayP
             formatWeekdayName: (date) => weekday.format(date),
           }}
           labels={{
-            labelDayButton: (date, modifiers) => `${fullDay.format(date)}${modifiers.selected ? "، مختار" : ""}`,
+            labelDayButton: (date, modifiers) => (modifiers.selected ? t("chosenDay", { day: fullDay.format(date) }) : fullDay.format(date)),
             labelGrid: (date) => monthYear.format(date),
           }}
           classNames={{

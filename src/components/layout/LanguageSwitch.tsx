@@ -2,35 +2,37 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useCurrentHref } from "@/hooks/use-current-href";
+import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 /**
- * Opens the same page in the other language (/ar/... <-> /en/...), not the home page.
+ * Opens the same page in the other language (/ar/... <-> /en/...), not the home page, with what is in
+ * the address kept: the search text, the filters, the sort, the page and the chosen combination.
  * `short`: "EN" / "ع" (phone header). `long`: "English" / "العربية" (desktop header).
  */
 export function LanguageSwitch(props: { variant: "short" | "long"; className?: string }) {
   // Reading the URL waits inside <Suspense> (Cache Components); meanwhile the link opens the other home.
   return (
-    <Suspense fallback={<SwitchLink {...props} pathname="/" />}>
+    <Suspense fallback={<SwitchLink {...props} href="/" />}>
       <CurrentSwitchLink {...props} />
     </Suspense>
   );
 }
 
 function CurrentSwitchLink(props: { variant: "short" | "long"; className?: string }) {
-  return <SwitchLink {...props} pathname={usePathname()} />;
+  return <SwitchLink {...props} href={useCurrentHref()} />;
 }
 
-function SwitchLink({ variant, className, pathname }: { variant: "short" | "long"; className?: string; pathname: string }) {
+function SwitchLink({ variant, className, href }: { variant: "short" | "long"; className?: string; href: string }) {
   const t = useTranslations("Shell.language");
   const locale = useLocale() as AppLocale;
   const other: AppLocale = locale === "ar" ? "en" : "ar";
 
   return (
     <Link
-      href={pathname}
+      href={href}
       locale={other}
       lang={other}
       hrefLang={other}
@@ -49,7 +51,7 @@ function SwitchLink({ variant, className, pathname }: { variant: "short" | "long
 export function LanguageChoice() {
   const t = useTranslations("Shell.language");
   const locale = useLocale() as AppLocale;
-  const pathname = usePathname();
+  const href = useCurrentHref();
   const options: ReadonlyArray<{ value: AppLocale; label: string }> = [
     { value: "ar", label: "العربية" },
     { value: "en", label: "English" },
@@ -62,7 +64,7 @@ export function LanguageChoice() {
         return (
           <Link
             key={option.value}
-            href={pathname}
+            href={href}
             locale={option.value}
             lang={option.value}
             hrefLang={option.value}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,7 @@ import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
+import { openFresh } from "@/lib/open-fresh";
 import { adminLogin } from "../actions";
 import { loginSchema, type LoginInput } from "../schemas";
 
@@ -27,11 +28,23 @@ export function LoginForm() {
   });
   const { errors } = form.formState;
 
+  // Next keeps a page you left alive, hidden: the typed password must not stay in it.
+  const { resetField } = form;
+  useLayoutEffect(
+    () => () => {
+      resetField("password");
+      setServerMessage(undefined);
+      setShowPassword(false);
+    },
+    [resetField],
+  );
+
   const onSubmit = form.handleSubmit((values) => {
     setServerMessage(undefined);
     startTransition(async () => {
       const result = await adminLogin(values);
-      // On success the action redirects, so we only get here on failure.
+      // A full load: nothing of an account used before in this tab stays in memory.
+      if (result.ok) return openFresh("/admin");
       const fieldErrors = Object.entries(result.fieldErrors ?? {});
       for (const [field, messages] of fieldErrors) {
         if (field === "email" || field === "password") {

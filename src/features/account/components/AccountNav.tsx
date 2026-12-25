@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
+import { openFresh } from "@/lib/open-fresh";
 import { logout } from "../actions";
 import type { AccountSummary } from "./account-summary";
 
@@ -41,7 +42,7 @@ export function AccountNav({ user }: { user: AccountSummary }) {
           </li>
         ))}
         <li className="mt-1 border-t border-border pt-1">
-          <button type="button" disabled={pending} onClick={() => startTransition(() => logout(locale))} className={row}>
+          <button type="button" disabled={pending} onClick={() => startTransition(async () => openFresh(await logout(locale)))} className={row}>
             <LogOut className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden />
             {shell("logout")}
           </button>

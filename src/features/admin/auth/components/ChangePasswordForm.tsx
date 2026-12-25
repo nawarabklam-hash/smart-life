@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Check, CircleCheck, Circle } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/admin/ui/field";
+import { openFresh } from "@/lib/open-fresh";
 import { cn } from "@/lib/utils";
 import { adminChangePassword } from "../actions";
 import { changePasswordSchema, passwordChecks, passwordStrength, type ChangePasswordInput } from "../schemas";
@@ -33,6 +34,19 @@ export function ChangePasswordForm() {
   const [pending, startTransition] = useTransition();
   const form = useForm<ChangePasswordInput>({ resolver: zodResolver(changePasswordSchema), defaultValues: empty });
   const { errors } = form.formState;
+
+  // Next keeps a page you left alive, hidden: typed passwords and old messages must not stay in it.
+  const { reset } = form;
+  useLayoutEffect(
+    () => () => {
+      reset();
+      setDone(null);
+      setServerMessage(undefined);
+      setShown({ current_password: false, password: false, confirm: false });
+    },
+    [reset],
+  );
+
   const [current, password, confirm] = useWatch({ control: form.control, name: ["current_password", "password", "confirm"] });
 
   const onSubmit = form.handleSubmit((values) => {
@@ -40,6 +54,7 @@ export function ChangePasswordForm() {
     setDone(null);
     startTransition(async () => {
       const result = await adminChangePassword(values);
+      if (result.signedOut) return openFresh("/admin/login");
       if (result.ok) {
         form.reset(empty);
         setShown({ current_password: false, password: false, confirm: false });

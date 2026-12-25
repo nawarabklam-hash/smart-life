@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { FormAlert, PasswordField, TextField } from "@/components/ui/Field";
+import { openFresh } from "@/lib/open-fresh";
 import { cn } from "@/lib/utils";
 import { register as registerAccount } from "../actions";
 import { emptyRegister, registerFormData, registerSchema, type RegisterInput } from "../schemas";
@@ -39,7 +40,7 @@ export function RegisterForm({ governorates, next }: { governorates: { id: numbe
     setMessage(undefined);
     startTransition(async () => {
       const result = await registerAccount(registerFormData(values, locale, crImage.file), locale, next);
-      if (!result) return; // signed up: the action redirected
+      if (result.goTo) return openFresh(result.goTo);
       const shown = applyServerErrors(form, result.fieldErrors, formFields, crImage.setError);
       if (!shown) setMessage(result.message);
     });

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { BackLink } from "@/components/ui/BackLink";
 import { buttonStyles } from "@/components/ui/button-styles";
-import { getStoreToken, requireStoreUser } from "@/features/account/session";
+import { requireStoreUserWith } from "@/features/account/session";
 import { getDeliveryGovernorates } from "@/features/locations/services";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -37,15 +37,11 @@ export async function CheckoutScreen({ locale }: { locale: AppLocale }) {
 }
 
 async function Checkout({ locale }: { locale: AppLocale }) {
-  const user = await requireStoreUser(locale, links.checkout());
+  const { user, data } = await requireStoreUserWith(locale, links.checkout(), (token) =>
+    Promise.all([getMyAddresses(locale, token), getPaymentInfo(locale, token), getDeliveryGovernorates(locale)]),
+  );
   if (!user.can_checkout) return <PendingTrader />;
-  // requireStoreUser has just read /me with it: the cookie is there.
-  const token = (await getStoreToken()) as string;
-  const [addresses, paymentInfo, governorates] = await Promise.all([
-    getMyAddresses(locale, token),
-    getPaymentInfo(locale, token),
-    getDeliveryGovernorates(locale),
-  ]);
+  const [addresses, paymentInfo, governorates] = await data;
   return (
     <CheckoutForm
       user={{ name: user.name, phone: user.phone ?? null }}

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition, type ReactNode } from "react";
+import { useLayoutEffect, useState, useTransition, type ReactNode } from "react";
 import { useForm, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { FormAlert, PasswordField, SelectField, TextField } from "@/components/ui/Field";
@@ -21,6 +21,8 @@ type Status = { ok: boolean; message?: string };
 function useSave<T extends FieldValues>(form: UseFormReturn<T>, fields: readonly Path<T>[]) {
   const [status, setStatus] = useState<Status | null>(null);
   const [pending, startTransition] = useTransition();
+  // Next keeps the page alive after leaving it: its message is not for the next visit.
+  useLayoutEffect(() => () => setStatus(null), []);
 
   const save = (run: () => Promise<AuthState>, after?: () => void) => {
     setStatus(null);

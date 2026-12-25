@@ -13,6 +13,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } fro
 import { clientGet } from "@/lib/api/client";
 import type { ItemResponse } from "@/lib/api/types";
 import type { components } from "@/lib/api/schema";
+import { openFresh } from "@/lib/open-fresh";
 import { cn } from "@/lib/utils";
 import { adminLogout } from "../auth/actions";
 import type { AdminUser } from "../auth/session";
@@ -119,6 +120,12 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
   );
 }
 
+/** A full load of the login page: this account's lists, notifications and searches do not stay in the tab. */
+async function signOut() {
+  await adminLogout();
+  await openFresh("/admin/login");
+}
+
 /**
  * Who is signed in, at the bottom of the sidebar: name and role with an arrow. A tap opens a small
  * menu above it with "change password" and "log out" (owner's design: they are rarely used).
@@ -155,7 +162,7 @@ function UserMenu({ user, passwordOpen, onNavigate }: { user: AdminUser; passwor
           <KeyRound className="size-4.5 shrink-0 text-sec-solid" aria-hidden />
           {t("password")}
         </Link>
-        <form action={adminLogout}>
+        <form action={signOut}>
           <button type="submit" className={cn(item, "text-danger")}>
             <LogOut className="size-4.5 shrink-0" aria-hidden />
             {t("logout")}

@@ -20,6 +20,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } f
 import { Skeleton } from "@/components/admin/ui/skeleton";
 import { isApiError } from "@/lib/api/errors";
 import { formatCount, formatPrice, formatRate, formatRelativeTime } from "@/lib/format";
+import { openFresh } from "@/lib/open-fresh";
 import { cn } from "@/lib/utils";
 import { headerIconButton } from "./header-button";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "../hooks";
@@ -70,11 +71,11 @@ export function NotificationBell() {
     }
   }
 
-  // The session ended (token revoked or expired): back to the login page.
+  // The session ended (token revoked or expired): back to the login page, with nothing kept in memory.
   const signedOut = isApiError(error) && error.status === 401;
   useEffect(() => {
-    if (signedOut) router.replace("/admin/login");
-  }, [signedOut, router]);
+    if (signedOut) void openFresh("/admin/login");
+  }, [signedOut]);
 
   const unread = data?.unread ?? 0;
   const newestId = data?.items[0]?.id ?? 0;

@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { isApiError } from "@/lib/api/errors";
 import { getClientIp } from "@/lib/api/client-ip";
 import { apiFetch } from "@/lib/api/server";
@@ -14,6 +13,8 @@ import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, getAdminToken } from "./session";
 type AdminAuthResponse = components["schemas"]["AdminAuthResponse"];
 
 export type LoginState = {
+  /** Signed in: the form then opens the panel with a full load (lib/open-fresh). */
+  ok?: true;
   /** The server's translated message, shown as is (CLAUDE.md, Errors). */
   message?: string;
   fieldErrors?: Record<string, string[]>;
@@ -52,10 +53,10 @@ export async function adminLogin(input: { email: string; password: string }): Pr
     path: "/",
     maxAge: ADMIN_COOKIE_MAX_AGE,
   });
-  redirect("/admin");
+  return { ok: true };
 }
 
-/** Sign out: revoke the token on the server (best effort), clear the cookie, back to login. */
+/** Sign out: revoke the token on the server (best effort) and clear the cookie. The caller opens the login page. */
 export async function adminLogout(): Promise<void> {
   const token = await getAdminToken();
   if (token) {
@@ -66,10 +67,10 @@ export async function adminLogout(): Promise<void> {
     }
   }
   (await cookies()).delete(ADMIN_COOKIE);
-  redirect("/admin/login");
 }
 
-export type PasswordState = { ok: boolean; message?: string; fieldErrors?: Record<string, string[]>; revokedSessions?: number };
+/** `signedOut`: the session ended meanwhile, the form opens the login page. */
+export type PasswordState = { ok: boolean; signedOut?: true; message?: string; fieldErrors?: Record<string, string[]>; revokedSessions?: number };
 
 /**
  * "Forgot password": POST /admin/auth/forgot-password. The server answers the same whether the email
@@ -114,7 +115,7 @@ export async function adminChangePassword(input: { current_password: string; pas
   const parsed = changePasswordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: adminT("Password")("error.generic") };
   const token = await getAdminToken();
-  if (!token) redirect("/admin/login");
+  if (!token) return { ok: false, signedOut: true };
   try {
     const response = await apiFetch<{ data: { revoked_sessions: number } }>({
       path: "/admin/me/password",
@@ -126,7 +127,7 @@ export async function adminChangePassword(input: { current_password: string; pas
     });
     return { ok: true, revokedSessions: response.data.revoked_sessions };
   } catch (error) {
-    if (isApiError(error) && error.status === 401) redirect("/admin/login");
+    if (isApiError(error) && error.status === 401) return { ok: false, signedOut: true };
     if (isApiError(error) && error.code) return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
     return { ok: false, message: adminT("Password")("error.generic") };
   }
