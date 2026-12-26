@@ -1,54 +1,156 @@
-import Form from "next/form";
+"use client";
+
 import { Search } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import Form from "next/form";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useId, useRef, useState, type KeyboardEvent } from "react";
+import { SypPrice } from "@/components/product/Price";
+import { ApiImage } from "@/components/ui/ApiImage";
+import { useSearchSuggestions } from "@/features/search/hooks";
+import { Link, usePathname } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { links } from "@/lib/links";
+import { cn } from "@/lib/utils";
 
-/**
- * The store search box: a GET form to /{locale}/search?q= (TD §8.1). next/form moves there
- * without a full reload. Suggestions come with the search feature.
- * Phone: a pill with the lens at the start. Desktop (owner, 2026-12-17): no lens, a "Search"
- * button inside at the end, the hint on one line.
- */
-export async function SearchBox({ locale, size }: { locale: AppLocale; size: "mobile" | "desktop" }) {
-  const t = await getTranslations("Shell.search");
-  const input =
-    "w-full rounded-full border text-base text-fg placeholder:text-fg-muted placeholder:truncate text-ellipsis [&::-webkit-search-cancel-button]:hidden";
+type Props = { locale: AppLocale; size: "mobile" | "desktop" };
 
-  if (size === "desktop") {
-    return (
-      <Form action={`/${locale}${links.search()}`} role="search" className="relative w-full">
-        <input
-          type="search"
-          name="q"
-          required
-          enterKeyHint="search"
-          aria-label={t("label")}
-          placeholder={t("placeholderLong")}
-          className={`${input} h-10 border-[1.5px] border-field-border bg-surface ps-4 pe-20 focus:border-primary focus:outline-none dark:border`}
-        />
+export function SearchBox(props: Props) {
+  return (
+    <Suspense fallback={<SearchField {...props} />}>
+      <CurrentSearch {...props} />
+    </Suspense>
+  );
+}
+
+/** The header persists across routes. Restore the query on Back, and clear it on a fresh search. */
+function CurrentSearch(props: Props) {
+  const path = usePathname();
+  const params = useSearchParams();
+  const query = path === links.search() ? params.get("q") ?? "" : "";
+  return <SearchField key={`${path}:${query}`} {...props} initialText={query} />;
+}
+
+/** Suggestions enhance the regular GET form. Enter still searches unless an option is selected. */
+function SearchField({ locale, size, initialText = "" }: Props & { initialText?: string }) {
+  const t = useTranslations("Shell.search");
+  const product = useTranslations("Product");
+  const id = useId();
+  const list = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState(initialText);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const items = useSearchSuggestions(locale, text, open);
+  const expanded = open && items.length > 0;
+  const desktop = size === "desktop";
+
+  function close() {
+    setOpen(false);
+    setActive(-1);
+  }
+
+  function finish() {
+    input.current?.blur();
+    close();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      close();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      setOpen(true);
+      if (!expanded) return;
+      event.preventDefault();
+      const last = items.length - 1;
+      const next = event.key === "ArrowDown" ? (active + 1) % items.length : active <= 0 ? last : active - 1;
+      setActive(next);
+      list.current?.children[next]?.scrollIntoView({ block: "nearest" });
+    } else if (event.key === "Enter" && expanded && items[active]) {
+      event.preventDefault();
+      list.current?.querySelectorAll("a")[active]?.click();
+    }
+  }
+
+  return (
+    <Form action={`/${locale}${links.search()}`} role="search" className="relative w-full" onSubmit={finish}>
+      {!desktop && <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-fg-muted" aria-hidden />}
+      <input
+        ref={input}
+        type="search"
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={expanded}
+        aria-controls={expanded ? id : undefined}
+        aria-activedescendant={expanded && items[active] ? `${id}-${active}` : undefined}
+        aria-label={t("label")}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+          setActive(-1);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onBlur={close}
+        onKeyDown={onKeyDown}
+        name="q"
+        required
+        maxLength={100}
+        enterKeyHint="search"
+        placeholder={desktop ? t("placeholderLong") : t("placeholder")}
+        className={cn(
+          "w-full rounded-full border-[1.5px] border-field-border bg-surface text-base text-fg placeholder:text-fg-muted hover:border-control-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border [&::-webkit-search-cancel-button]:hidden",
+          desktop ? "h-10 ps-4 pe-20" : "h-11 ps-12 pe-4",
+        )}
+      />
+      {desktop && (
         <button
           type="submit"
           className="absolute end-1 top-1/2 h-8 -translate-y-1/2 rounded-full bg-primary px-4 text-sm font-bold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {t("submit")}
         </button>
-      </Form>
-    );
-  }
-
-  return (
-    <Form action={`/${locale}${links.search()}`} role="search" className="relative w-full">
-      <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-fg-muted" aria-hidden />
-      <input
-        type="search"
-        name="q"
-        required
-        enterKeyHint="search"
-        aria-label={t("label")}
-        placeholder={t("placeholder")}
-        className={`${input} h-11 border-border bg-surface-muted ps-12 pe-4 focus:border-primary focus:bg-surface focus:outline-2 focus:outline-primary/30`}
-      />
+      )}
+      {expanded && (
+        <div
+          id={id}
+          ref={list}
+          role="listbox"
+          aria-label={t("suggestions")}
+          onMouseDown={(event) => event.preventDefault()}
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-1.5 shadow-lg"
+        >
+          {items.map((item, index) => (
+            <Link
+              key={item.id}
+              id={`${id}-${index}`}
+              href={links.product(item.slug)}
+              prefetch={false}
+              role="option"
+              aria-selected={index === active}
+              tabIndex={-1}
+              onClick={finish}
+              className="flex items-center gap-3 rounded-xl px-2 py-2 text-start hover:bg-surface-muted aria-selected:bg-brand-soft aria-selected:text-primary-on-soft"
+            >
+              <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-muted">
+                {item.image ? <ApiImage image={item.image} alt="" sizes="44px" className="size-full object-contain" /> : <Search aria-hidden className="size-4 text-fg-muted" />}
+              </span>
+              <span className="min-w-0">
+                <bdi className="block truncate text-sm font-semibold">{item.name}</bdi>
+                {item.is_available ? (
+                  <SypPrice value={item.price_syp} short className="text-xs" />
+                ) : (
+                  <span className="text-xs text-danger">{product("unavailable")}</span>
+                )}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
     </Form>
   );
 }
