@@ -12,7 +12,7 @@ import { localePath } from "@/lib/seo";
  * its hreflang alternates (ar, en, and x-default on the Arabic one). Addresses come from
  * NEXT_PUBLIC_SITE_URL through `localePath`, the canonical links' own builder, so a page's canonical
  * and its sitemap address are the same string.
- * - Listed: the home, all categories, each category, brand and product, and the static pages.
+ * - Listed: the home, all products, all categories, each category, brand and product, and the static pages.
  *   Never: search, cart, checkout, account, sign-in, filtered lists, hidden products (the server
  *   leaves them out), the admin.
  * - SITE_INDEXING not "on" (staging, local): an empty sitemap (robots.txt disallows everything).
@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   if (env.SITE_INDEXING !== "on") return [];
 
-  const fixed = [links.home(), links.categories()].flatMap((path) => entries(path));
+  const fixed = [links.home(), links.products(), links.categories()].flatMap((path) => entries(path));
   const data = await getSitemapData().catch((error: unknown) => {
     console.error("sitemap: GET /sitemap failed, listing the fixed pages only.", error instanceof Error ? error.message : error);
     return null;
