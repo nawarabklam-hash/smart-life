@@ -14,10 +14,10 @@ import { cn } from "@/lib/utils";
  * with snap points, so a finger swipes it natively on phones (no slider library); dots and a "1/8"
  * counter follow it. On desktop a column of thumbnails moves it. A tap opens the full-screen viewer.
  * The first picture loads first, the rest lazily (three WebP sizes from the server, ApiImage).
- * Every picture of the product shows, cover first; picking a colour scrolls to its first picture
- * (`showImageId`), the list itself never changes.
+ * ProductView keys the gallery by the ordered image ids. Changing the set starts at the first
+ * matching picture, while changing an unrelated option keeps the current slide.
  */
-export function ProductGallery({ images: all, alts: allAlts, showImageId }: { images: ProductImage[]; alts: string[]; showImageId: number | null }) {
+export function ProductGallery({ images: all, alts: allAlts }: { images: ProductImage[]; alts: string[] }) {
   const t = useTranslations("Product");
   const shell = useTranslations("Shell");
   const trackRef = useRef<HTMLUListElement>(null);
@@ -29,12 +29,6 @@ export function ProductGallery({ images: all, alts: allAlts, showImageId }: { im
   const images = working.map((each) => each.image);
   const alts = working.map((each) => each.alt);
   const index = Math.min(useSlideIndex(trackRef, 0, images.length), Math.max(images.length - 1, 0));
-  const showAt = showImageId === null ? -1 : images.findIndex((image) => image.id === showImageId);
-
-  // A colour was picked: bring its first picture into view (the list itself never changes).
-  useEffect(() => {
-    if (showAt >= 0) showSlide(trackRef, showAt);
-  }, [showAt]);
   const [viewerAt, setViewerAt] = useState<number | null>(null);
 
   if (images.length === 0) {

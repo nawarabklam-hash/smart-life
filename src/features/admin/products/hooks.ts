@@ -137,9 +137,10 @@ export function useQuickOptionType() {
 
 /* ───────────── Images ───────────── */
 
-const imagesBody = (files: File[]) => {
+const imagesBody = (files: File[], valueIds: number[] = []) => {
   const body = new FormData();
   for (const file of files) body.append("images[]", file);
+  for (const id of valueIds) body.append("option_value_ids[]", String(id));
   return body;
 };
 
@@ -150,11 +151,11 @@ const imagesBody = (files: File[]) => {
  */
 export function useUploadProductImages() {
   return useMutation({
-    mutationFn: async ({ id, files, onProgress }: { id: number; files: File[]; onProgress?: (fraction: number) => void }) => {
+    mutationFn: async ({ id, files, valueIds, onProgress }: { id: number; files: File[]; valueIds?: number[]; onProgress?: (fraction: number) => void }) => {
       const response = await clientUpload<{ data: AdminProductImage[] }>({
         bff: "/api/admin",
         path: `/products/${id}/images`,
-        body: imagesBody(files),
+        body: imagesBody(files, valueIds),
         onProgress: onProgress ?? (() => undefined),
       });
       return response.data;
@@ -170,15 +171,15 @@ export function useSortProductImages(id: number) {
   });
 }
 
-/** PATCH /admin/products/{id}/images/{imageId}: link a picture to a colour value, or null for a general picture (SRS §2.6). */
-export function useSetImageColour(id: number) {
+/** PATCH /admin/products/{id}/images/{imageId}: one value per option, [] for a general picture (REQ15). */
+export function useSetImageOptions(id: number) {
   return useMutation({
-    mutationFn: ({ imageId, valueId }: { imageId: number; valueId: number | null }) =>
+    mutationFn: ({ imageId, valueIds }: { imageId: number; valueIds: number[] }) =>
       clientFetch<{ data: AdminProductImage }>({
         bff: "/api/admin",
         path: `/products/${id}/images/${imageId}`,
         method: "PATCH",
-        body: { option_value_id: valueId },
+        body: { option_value_ids: valueIds },
       }),
   });
 }

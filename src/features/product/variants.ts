@@ -71,22 +71,17 @@ export function pickValue(product: ViewProduct, current: VariantView, type: Opti
   return product.variants.find((variant) => variant.is_available && variant.value_ids.includes(valueId)) ?? current;
 }
 
-/**
- * Every picture shows, in the panel's order, the cover first (owner's decision, replacing SRS §2.6's
- * "only the chosen colour's pictures"). When the customer picks a combination the gallery moves to
- * the first picture of one of its values (its colour); null when none of its values has a picture,
- * and the gallery then stays where it is.
- */
-export function firstImageFor(product: ViewProduct, variant: VariantView): number | null {
-  return product.images.find((image) => image.option_value_id != null && variant.value_ids.includes(image.option_value_id))?.id ?? null;
+/** REQ15: all image constraints must match. Stable sorting keeps the panel order within each group. */
+export function imagesFor(images: ViewProduct["images"], valueIds: VariantView["value_ids"]) {
+  return images
+    .filter((image) => image.option_value_ids.every((id) => valueIds.includes(id)))
+    .sort((a, b) => b.option_value_ids.length - a.option_value_ids.length);
 }
 
-/** The colour name for picture alt texts ("iPhone 15 Pro, Black"): the value a picture belongs to. */
-export function valueName(product: ViewProduct, valueId: number | null | undefined): string | null {
-  if (valueId == null) return null;
-  for (const type of product.option_types) {
-    const value = type.values.find((each) => each.id === valueId);
-    if (value) return value.name;
-  }
-  return null;
+/** Name the options depicted by this picture, in the same order as the pickers. */
+export function imageAlt(product: ViewProduct, valueIds: number[]): string {
+  const values = product.option_types.flatMap((type) =>
+    type.values.filter((value) => valueIds.includes(value.id)).map((value) => value.name),
+  );
+  return [product.name, ...values].join(" – ");
 }
