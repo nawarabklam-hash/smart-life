@@ -1,3 +1,4 @@
+import { PhonePage } from "@/components/layout/PhonePage";
 import { Clock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -21,7 +22,7 @@ import { getMyAddresses, getPaymentInfo } from "../services";
 export async function CheckoutScreen({ locale }: { locale: AppLocale }) {
   const t = await getTranslations("Checkout");
   return (
-    <div data-page="checkout" className="pb-32 lg:pb-16">
+    <PhonePage page="checkout" className="pb-32 lg:pb-16">
       <PageTopBar title={t("title")} backLabel={t("back")} fallback={links.cart()} />
       <div className="mx-auto w-full max-w-7xl px-4 pt-4 lg:px-6 lg:pt-0">
         <BackLink href={links.cart()} className="mt-8">
@@ -32,7 +33,7 @@ export async function CheckoutScreen({ locale }: { locale: AppLocale }) {
           <Checkout locale={locale} />
         </Suspense>
       </div>
-    </div>
+    </PhonePage>
   );
 }
 

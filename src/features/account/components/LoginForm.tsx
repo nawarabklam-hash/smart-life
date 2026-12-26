@@ -60,7 +60,7 @@ export function LoginForm({ next }: { next: string }) {
           error={fieldError(errors.password)}
           {...form.register("password")}
         />
-        <Link href={links.forgotPassword()} className="self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={links.forgotPassword(next)} className="self-start text-sm font-semibold text-primary hover:underline">
           {t("login.forgot")}
         </Link>
       </div>

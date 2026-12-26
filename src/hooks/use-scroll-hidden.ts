@@ -19,6 +19,11 @@ export function useScrollHidden(offset = 80): { hidden: boolean; scrolled: boole
       frame = requestAnimationFrame(() => {
         const y = window.scrollY;
         setScrolled(y > 0);
+        if (y <= 0) {
+          setHidden(false);
+          last = 0;
+          return;
+        }
         const delta = y - last;
         if (Math.abs(delta) < 6) return;
         setHidden(delta > 0 && y > offset);

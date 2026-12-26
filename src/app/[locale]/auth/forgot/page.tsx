@@ -9,6 +9,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return authMetadata("forgot", (await rootLocale()) as AppLocale);
 }
 
-export default function ForgotPasswordPage() {
-  return <ForgotPasswordScreen />;
+export default function ForgotPasswordPage({ searchParams }: PageProps<"/[locale]/auth/forgot">) {
+  return <ForgotPasswordScreen searchParams={searchParams} />;
 }

@@ -168,18 +168,11 @@
   }
 }
 
-/*
- * Phones on the product page (owner's product spec), the cart and the checkout (owner's cart spec): the page
- * brings its own top bar and its own bottom bar takes the bottom bar's place, so the shell's phone
- * parts step aside. Pure CSS, so the server's first paint is already right.
- */
+/* Only the active PhonePage replaces the header. Keep navigation in the empty cart and
+   on checkout screens without an action bar. The product skeleton reserves both bars. */
 @media (width < 64rem) {
-  body:has([data-page="product"], [data-page="cart"], [data-page="checkout"]) [data-shell="phone"] {
-    display: none;
-  }
-  /* My orders, an order (owner's orders spec) and the categories (owner's categories spec): their
-     own top bar, the bottom bar stays. */
-  body:has([data-page="orders"], [data-page="categories"]) header[data-shell="phone"] {
+  body:has(main [data-page]) header[data-shell="phone"],
+  body:has(main [data-page="product"], main [data-page] [data-phone-actions]) nav[data-shell="phone"] {
     display: none;
   }
 }

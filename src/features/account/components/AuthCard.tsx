@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { links } from "@/lib/links";
 
 /** The frame of every sign-in page: one narrow card, centred, the same on phone and desktop. */
 export function AuthCard({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
@@ -23,9 +24,15 @@ export function AuthCard({ title, subtitle, children, footer }: { title: string;
  */
 export async function AuthClose({ href }: { href: string }) {
   const t = await getTranslations("Shell");
+  // A guest cannot return to a protected page without being sent straight back to login.
+  const path = href.split(/[?#]/)[0];
+  const target = path === links.checkout() || path.startsWith("/checkout/")
+    ? links.cart()
+    : path === links.account() || path.startsWith("/account/") ? links.home() : href;
   return (
     <Link
-      href={href}
+      href={target}
+      replace
       aria-label={t("close")}
       className="absolute end-3 top-3 grid size-11 place-items-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-primary sm:end-4 sm:top-4"
     >

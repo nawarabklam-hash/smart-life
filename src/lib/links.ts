@@ -17,7 +17,7 @@ export const links = {
   page: (key: string) => `/pages/${key}`,
   login: (next?: string) => withNext("/auth/login", next),
   register: (next?: string) => withNext("/auth/register", next),
-  forgotPassword: () => "/auth/forgot",
+  forgotPassword: (next?: string) => withNext("/auth/forgot", next),
   account: () => "/account",
   /** `back`: the page "Back" returns to (owner: wherever the customer opened it from). */
   accountProfile: (back?: string) => withBack("/account/profile", back),

@@ -92,7 +92,7 @@ export function OrderSummary({
         <SummaryNote state={state} />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] lg:static lg:mt-4 lg:border-0 lg:bg-transparent lg:p-0">
+      <div data-phone-actions className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] lg:static lg:mt-4 lg:border-0 lg:bg-transparent lg:p-0">
         <div className="mx-auto max-w-lg lg:max-w-none">
           {submit.message ? (
             <p role="alert" className="mb-2 text-center text-sm text-danger">
