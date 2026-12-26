@@ -1,3 +1,4 @@
+import { PhonePage } from "@/components/layout/PhonePage";
 import { getTranslations } from "next-intl/server";
 import { SearchBox } from "@/components/layout/SearchBox";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -21,7 +22,7 @@ const DESKTOP_CHILDREN = 6;
 export async function CategoriesScreen({ locale }: { locale: AppLocale }) {
   const [t, categories] = await Promise.all([getTranslations("Categories"), getCategoryTree(locale)]);
   return (
-    <div data-page="categories">
+    <PhonePage page="categories">
       <PhoneTopBar locale={locale} title={t("title")} />
       <div className="mx-auto w-full max-w-7xl lg:px-6 lg:pt-8 lg:pb-16">
         <h1 className="mb-6 text-2xl font-bold max-lg:sr-only">{t("title")}</h1>
@@ -36,7 +37,7 @@ export async function CategoriesScreen({ locale }: { locale: AppLocale }) {
           </>
         )}
       </div>
-    </div>
+    </PhonePage>
   );
 }
 
@@ -103,7 +104,7 @@ export async function CategoriesLoading({ locale }: { locale: AppLocale }) {
   const [t, tc] = await Promise.all([getTranslations("Errors"), getTranslations("Categories")]);
   const block = "animate-pulse rounded-md bg-surface-muted motion-reduce:animate-none";
   return (
-    <div data-page="categories" role="status">
+    <PhonePage page="categories" role="status">
       <span className="sr-only">{t("loading")}</span>
       <PhoneTopBar locale={locale} title={tc("title")} />
       <div className="lg:hidden">
@@ -117,6 +118,6 @@ export async function CategoriesLoading({ locale }: { locale: AppLocale }) {
           ))}
         </div>
       </div>
-    </div>
+    </PhonePage>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useRouter } from "@/i18n/navigation";
+import { useStoreBack } from "@/hooks/use-store-back";
 import { links } from "@/lib/links";
 
 /**
@@ -10,11 +10,7 @@ import { links } from "@/lib/links";
  * previous page, or to `fallback` when the page was opened directly.
  */
 export function PageTopBar({ title, backLabel, fallback = links.home() }: { title: string; backLabel: string; fallback?: string }) {
-  const router = useRouter();
-  const back = () => {
-    if (window.history.length > 1) router.back();
-    else router.push(fallback);
-  };
+  const back = useStoreBack(fallback);
   return (
     <div data-top-bar className="sticky top-0 z-40 border-b border-border bg-surface lg:hidden">
       <div className="flex h-14 items-center gap-1 px-2">

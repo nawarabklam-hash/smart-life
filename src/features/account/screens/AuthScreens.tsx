@@ -88,19 +88,30 @@ async function RegisterBody({ locale, searchParams }: ScreenProps) {
   );
 }
 
-export async function ForgotPasswordScreen() {
+export async function ForgotPasswordScreen({ searchParams }: { searchParams: Search }) {
   const t = await getTranslations("Auth");
   return (
     <AuthCard title={t("forgot.title")} subtitle={t("forgot.subtitle")}>
-      {/* Reached from the sign-in page: the X goes back there. */}
-      <AuthClose href={links.login()} />
+      <Suspense fallback={<AuthFormSkeleton fields={1} />}>
+        <ForgotBody searchParams={searchParams} />
+      </Suspense>
+    </AuthCard>
+  );
+}
+
+async function ForgotBody({ searchParams }: { searchParams: Search }) {
+  const [t, search] = await Promise.all([getTranslations("Auth"), searchParams]);
+  const login = links.login(safeNext(first(search.next)));
+  return (
+    <>
+      <AuthClose href={login} />
       <ForgotPasswordForm />
       <p className="mt-6 text-center text-sm">
-        <Link href={links.login()} className={linkClass}>
+        <Link href={login} replace className={linkClass}>
           {t("forgot.back")}
         </Link>
       </p>
-    </AuthCard>
+    </>
   );
 }
 

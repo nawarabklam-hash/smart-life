@@ -34,6 +34,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The idle badge covers the first or last phone navigation tab.
+  devIndicators: false,
   poweredByHeader: false,
   // Production only: development needs eval and plain http.
   headers: async () =>

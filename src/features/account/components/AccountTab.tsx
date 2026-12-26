@@ -20,7 +20,12 @@ export function AccountTab({ user, itemClassName }: { user: AccountSummary | nul
   const href = user ? links.account() : active ? pathname : links.login(here);
 
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={cn(itemClassName, active ? "font-bold text-primary" : "text-fg-muted")}>
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      onNavigate={!user && active ? (event) => event.preventDefault() : undefined}
+      className={cn(itemClassName, active ? "font-bold text-primary" : "text-fg-muted")}
+    >
       <User className="size-6" aria-hidden />
       {t("title")}
     </Link>
