@@ -58,15 +58,17 @@ export function useProductPages({
 export function useFilterPreview({
   source,
   filters,
+  category,
   enabled,
 }: {
   source: ListingSource;
   filters: Filters;
+  category?: string;
   enabled: boolean;
 }) {
   const locale = useLocale() as "ar" | "en";
   const settled = useDebouncedValue(filters, PREVIEW_DELAY_MS);
-  const query = { ...apiQuery(settled, 1), q: source.q };
+  const query = { ...apiQuery({ ...settled, category }, 1), q: source.q };
   // The facets take the filters only (no per_page); an undefined value is left out of the address.
   const facetsQuery = { ...query, per_page: undefined };
   return useQuery({

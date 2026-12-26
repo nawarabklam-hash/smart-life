@@ -16,6 +16,7 @@
     "featured": "Featured products",
     "brands": "Shop by brand",
     "latest": "New arrivals",
+    "viewAllProducts": "View all products",
     "loading": "Loading the home page"
   },
   "Emails": {
@@ -418,6 +419,8 @@
     "count": "{count, plural, =0 {no products} one {1 product} other {{formatted} products}}",
     "all": "All",
     "subcategories": "Subcategories",
+    "brandCategories": "Brand categories",
+    "allProducts": "All products",
     "filter": "Filter",
     "filters": "Filters",
     "activeCount": "{count, plural, one {1 filter on} other {{count} filters on}}",
@@ -453,6 +456,7 @@
     "noMatch": "No products match these filters",
     "emptyCategory": "No products in this category yet",
     "emptyBrand": "No products from this brand yet",
+    "emptyProducts": "No products yet",
     "backHome": "Back to home",
     "categoryDescription": "Shop {name} at Smart Life.",
     "brandDescription": "Shop {name} products at Smart Life.",
@@ -659,6 +663,7 @@
       "title": "My orders",
       "loading": "Loading your orders",
       "items": "{count, plural, one {# item} other {# items}}",
+      "moreProducts": "{count, plural, one {# more product} other {# more products}}",
       "more": "Show more",
       "empty": "No orders yet",
       "shop": "Shop now",

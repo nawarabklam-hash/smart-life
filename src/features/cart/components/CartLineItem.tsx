@@ -151,9 +151,8 @@ export function CartLineItem({
 
 /**
  * The line's price in short pounds: its total in bold (with the "Wholesale" badge from `price_type`,
- * as on the cards), then "X each" for more than one piece and
- * the struck old price (retail only, when the server sends one). A line that cannot be bought shows
- * why instead, in red.
+ * as on the cards), then the unit price for multiple pieces. A changed price shows the previous
+ * unit price next to the current unit price. Unavailable lines show the reason in red.
  */
 function LinePrice({ line }: { line: CartLine }) {
   const t = useTranslations("Cart");
@@ -162,6 +161,9 @@ function LinePrice({ line }: { line: CartLine }) {
     return <p className="text-sm font-bold text-danger">{line.status === "removed" ? t("removed") : t("unavailable")}</p>;
   }
   const total = line.line_total_syp ?? null;
+  const previous = line.status === "price_changed" ? line.previous_unit_price_syp : null;
+  const showPerUnit = line.qty > 1 && total !== null;
+  const previousPrice = previous == null ? null : <OldPrice value={previous} short className="text-[11px] whitespace-nowrap" />;
   return (
     <div className="space-y-0.5">
       <div className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5">
@@ -169,13 +171,15 @@ function LinePrice({ line }: { line: CartLine }) {
         {line.price_type === "wholesale" ? (
           <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft">{tp("wholesaleBadge")}</span>
         ) : null}
+        {showPerUnit ? null : previousPrice}
       </div>
-      {line.qty > 1 && total ? (
-        <p className="text-[11px] whitespace-nowrap text-fg-muted">
-          {t.rich("perUnit", { price: () => <SypPrice value={line.unit_price_syp} short /> })}
+      {showPerUnit ? (
+        <p className="flex flex-wrap justify-end gap-x-1.5 text-[11px] whitespace-nowrap text-fg-muted">
+          <span>{t.rich("perUnit", { price: () => <SypPrice value={line.unit_price_syp} short /> })}</span>
+          {previousPrice}
         </p>
       ) : null}
-      {line.price_type === "retail" && line.compare_at_price_syp ? (
+      {previous == null && line.price_type === "retail" && line.compare_at_price_syp ? (
         <OldPrice value={line.compare_at_price_syp} short className="block text-[11px] whitespace-nowrap" />
       ) : null}
     </div>

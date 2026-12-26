@@ -4,6 +4,7 @@ import { LoaderCircle, Package } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { SypPrice } from "@/components/product/Price";
+import { ApiImage } from "@/components/ui/ApiImage";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Link, useRouter } from "@/i18n/navigation";
 import { isApiError } from "@/lib/api/errors";
@@ -70,14 +71,14 @@ export function OrdersList() {
 }
 
 /**
- * One order: number and status, then the date and the count, then the payment method and the total.
- * The whole card opens the order. A rejected receipt (the customer has something to do) gets a
- * light red border; a cancelled order's total is grey. Product pictures wait for the backend
- * (BACKEND_REQUESTS.md): until then the payment method takes their place (owner, 2026-12-21).
+ * One order: number and status, date and item count, then product thumbnails and the total.
+ * The whole card opens the order. Payment method fills the preview when there are no thumbnails.
  */
 function OrderCard({ order }: { order: OrderSummary }) {
   const t = useTranslations("Orders.list");
   const locale = useLocale() as "ar" | "en";
+  const thumbnails = order.thumbnails ?? [];
+  const remaining = Math.max(0, (order.line_count ?? 0) - 3);
   return (
     <Link
       href={links.accountOrder(order.number)}
@@ -100,7 +101,23 @@ function OrderCard({ order }: { order: OrderSummary }) {
         <StatusBadge status={order.status} />
       </div>
       <div className="flex items-center justify-between gap-3">
-        <PaymentMethodLabel method={order.payment_method} className="text-[13px] text-fg-muted" />
+        {thumbnails.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {thumbnails.map((image, index) => (
+              <span key={`${image.sm}-${index}`} aria-hidden className="size-9 overflow-hidden rounded-md border border-border bg-surface-muted">
+                <ApiImage image={image} alt="" sizes="36px" className="size-full object-contain" />
+              </span>
+            ))}
+            {remaining > 0 ? (
+              <span className="grid size-9 place-items-center rounded-md bg-surface-muted text-xs font-semibold text-fg-muted">
+                <span aria-hidden dir="ltr">+{remaining}</span>
+                <span className="sr-only">{t("moreProducts", { count: remaining })}</span>
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <PaymentMethodLabel method={order.payment_method} className="text-[13px] text-fg-muted" />
+        )}
         <SypPrice
           value={order.total_syp}
           short

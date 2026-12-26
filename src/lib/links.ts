@@ -4,6 +4,7 @@
  */
 export const links = {
   home: () => "/",
+  products: () => "/products",
   categories: () => "/categories",
   category: (slug: string) => `/c/${encodeURIComponent(slug)}`,
   brand: (slug: string) => `/b/${encodeURIComponent(slug)}`,
