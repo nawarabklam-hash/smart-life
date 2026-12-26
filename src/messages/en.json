@@ -159,6 +159,7 @@
     "close": "Close",
     "search": {
       "label": "Search the store",
+      "suggestions": "Search suggestions",
       "placeholder": "Search for a phone, a charger…",
       "submit": "Search",
       "placeholderLong": "Search for a phone, a charger, headphones…"

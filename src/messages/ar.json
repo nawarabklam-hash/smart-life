@@ -159,6 +159,7 @@
     "close": "إغلاق",
     "search": {
       "label": "ابحث في المتجر",
+      "suggestions": "اقتراحات البحث",
       "placeholder": "ابحث عن موبايل، شاحن…",
       "submit": "بحث",
       "placeholderLong": "ابحث عن موبايل، شاحن، سماعة…"
