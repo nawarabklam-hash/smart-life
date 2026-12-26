@@ -79,8 +79,9 @@ export async function ListingView({
         <div className="flex min-w-0 items-center gap-3">
           {logo}
           <h1 className="text-lg font-bold lg:text-2xl">
-            {title}
-            <span className="ms-2 text-sm font-normal text-fg-muted">{t("count", { count: total, formatted: formatCount(total) })}</span>
+            {/* The space separates Arabic letters. Bidi isolation keeps the number with its label after a mixed-language title. */}
+            {title}{" "}
+            <bdi className="ms-1 text-sm font-normal text-fg-muted">{t("count", { count: total, formatted: formatCount(total) })}</bdi>
           </h1>
         </div>
         {tools ? (
