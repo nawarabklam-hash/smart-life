@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { DiscountBadge, OldPrice, SypPrice } from "@/components/product/Price";
 import type { OptionTypeView, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { firstImageFor, pickValue, valueName, type ViewProduct } from "../variants";
+import { imageAlt, imagesFor, pickValue, type ViewProduct } from "../variants";
 import { BuyBox } from "./BuyBox";
 import { OptionPicker } from "./OptionPicker";
 import { ProductGallery } from "./ProductGallery";
@@ -38,15 +38,10 @@ export function ProductView({
   const minQty = variant.price_type === "wholesale" ? (product.wholesale_min_qty ?? null) : null;
   const [qty, setQty] = useState(minQty ?? 1);
 
-  // The picture to bring into view: none as the page opens (the cover shows), then the picked colour's.
-  const [showImageId, setShowImageId] = useState<number | null>(null);
-
   const pick = (type: OptionTypeView, valueId: number) => {
     const next = pickValue(product, variant, type, valueId);
     if (next.id === variant.id) return;
     setVariant(next);
-    const image = firstImageFor(product, next);
-    if (image !== null) setShowImageId(image);
     // The address names the combination (shareable, SRS §2.7), replacing the entry so Back leaves the page.
     // `null` state: Next then follows the change, so the language switch keeps the combination too.
     const url = new URL(window.location.href);
@@ -54,14 +49,13 @@ export function ProductView({
     window.history.replaceState(null, "", url);
   };
 
-  const images = product.images;
-  // "iPhone 15 Pro، Black": a picture of a value names it; a general picture is the product alone.
-  const alts = images.map((image) => [product.name, valueName(product, image.option_value_id)].filter(Boolean).join("، "));
+  const images = imagesFor(product.images, variant.value_ids);
+  const alts = images.map((image) => imageAlt(product, image.option_value_ids));
 
   return (
     <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-14">
       <div className="px-4 lg:sticky lg:top-35 lg:px-0">
-        <ProductGallery images={images} alts={alts} showImageId={showImageId} />
+        <ProductGallery key={images.map((image) => image.id).join(",")} images={images} alts={alts} />
       </div>
 
       <div className="mt-5 px-4 lg:sticky lg:top-35 lg:mt-0 lg:px-0">

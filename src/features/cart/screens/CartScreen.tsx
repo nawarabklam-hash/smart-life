@@ -1,5 +1,6 @@
 "use client";
 
+import { PhonePage } from "@/components/layout/PhonePage";
 import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ContinueShopping } from "@/components/layout/ContinueShopping";
@@ -30,7 +31,7 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
   const title = count ? t("titleCount", { count }) : t("title");
 
   return (
-    <div data-page="cart" className="pb-32 lg:pb-16">
+    <PhonePage page="cart" className="pb-32 lg:pb-16">
       <PageTopBar title={title} backLabel={t("back")} />
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-6">
         <ContinueShopping label={t("continueShopping")} className="mt-8" />
@@ -61,7 +62,7 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
           </div>
         )}
       </div>
-    </div>
+    </PhonePage>
   );
 }
 
@@ -116,7 +117,7 @@ function Summary({ cart, mode, updating, paymentMethods }: { cart: Cart; mode: C
       </div>
       <p className="mt-1 text-[11px] text-fg-muted">{t("nextStep")}</p>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] lg:static lg:mt-5 lg:border-0 lg:bg-transparent lg:p-0">
+      <div data-phone-actions className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] lg:static lg:mt-5 lg:border-0 lg:bg-transparent lg:p-0">
         <div className="mx-auto max-w-lg lg:max-w-none">
           <CheckoutButton cart={cart} mode={mode} disabled={blocked} />
         </div>

@@ -1,3 +1,4 @@
+import { PhonePage } from "@/components/layout/PhonePage";
 import { getTranslations } from "next-intl/server";
 
 const block = "rounded-card bg-surface-muted animate-pulse motion-reduce:animate-none";
@@ -10,7 +11,7 @@ const block = "rounded-card bg-surface-muted animate-pulse motion-reduce:animate
 export default async function ProductLoading() {
   const t = await getTranslations("Errors");
   return (
-    <div data-page="product" role="status" className="mx-auto min-h-dvh w-full max-w-7xl lg:px-6">
+    <PhonePage page="product" role="status" className="mx-auto min-h-dvh w-full max-w-7xl lg:px-6">
       <span className="sr-only">{t("loading")}</span>
       <div className="h-14 border-b border-border lg:hidden" aria-hidden />
       <div className="px-4 py-3 lg:px-0 lg:py-4" aria-hidden>
@@ -33,6 +34,6 @@ export default async function ProductLoading() {
           <div className={`${block} h-10.5 w-full rounded-full max-lg:hidden`} />
         </div>
       </div>
-    </div>
+    </PhonePage>
   );
 }

@@ -12,19 +12,33 @@ function isTextField(element: Element | null): boolean {
 }
 
 /**
- * True while a text field has focus, which on a phone means the on-screen keyboard is open.
- * The store's bottom bar hides then, so it does not sit on top of the keyboard.
+ * The keyboard can close without blur, and autofocus can run without opening it at all.
+ * Use the visible height as well as focus so neither case strands the bottom bar.
  */
 export function useTyping(): boolean {
   const [typing, setTyping] = useState(false);
 
   useEffect(() => {
-    const update = () => setTyping(isTextField(document.activeElement));
+    const viewport = window.visualViewport;
+    const update = () => {
+      const covered = viewport ? window.innerHeight - viewport.height * viewport.scale : 0;
+      setTyping(isTextField(document.activeElement) && covered > 100);
+    };
     // On focusout the next element is not focused yet: check one frame later.
-    const afterBlur = () => requestAnimationFrame(update);
+    let frame = 0;
+    const afterBlur = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    viewport?.addEventListener("resize", update);
+    window.addEventListener("pageshow", update);
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", afterBlur);
     return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", update);
+      window.removeEventListener("pageshow", update);
       document.removeEventListener("focusin", update);
       document.removeEventListener("focusout", afterBlur);
     };

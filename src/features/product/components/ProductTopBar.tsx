@@ -3,7 +3,8 @@
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LogoHorizontal } from "@/components/ui/LogoHorizontal";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useStoreBack } from "@/hooks/use-store-back";
+import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
 
 const iconButton =
@@ -17,12 +18,7 @@ const iconButton =
  */
 export function ProductTopBar({ fallbackHref, storeName }: { fallbackHref: string; storeName: string }) {
   const t = useTranslations("Product");
-  const router = useRouter();
-
-  const back = () => {
-    if (window.history.length > 1) router.back();
-    else router.push(fallbackHref);
-  };
+  const back = useStoreBack(fallbackHref);
 
   return (
     <div className="sticky top-0 z-40 border-b border-border bg-surface lg:hidden">

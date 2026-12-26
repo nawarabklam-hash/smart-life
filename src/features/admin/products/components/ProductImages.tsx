@@ -1,22 +1,22 @@
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type Announcements, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ImagePlus, Images, LoaderCircle, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ChevronDown, ImagePlus, Images, LoaderCircle, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { useToast } from "@/components/admin/Toast";
 import { Dialog } from "@/components/admin/ui/dialog";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger } from "@/components/admin/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from "@/components/admin/ui/select";
 import { UPLOAD_MAX_BYTES, UPLOAD_TYPES } from "@/features/admin/uploads/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { compressImage } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 import { GroupIcon, groupHeadClass } from "@/components/admin/GroupHead";
-import { useDeleteProductImage, useSetImageColour, useSortProductImages, useUploadProductImages } from "../hooks";
+import { useDeleteProductImage, useSetImageOptions, useSortProductImages, useUploadProductImages } from "../hooks";
 import type { AdminProductImage } from "../schemas";
 
 /** Owner's limit for one product (the server allows 15). */
@@ -27,19 +27,22 @@ export const IMAGES_ADD_ID = "product-images-add";
 /** A picture picked on the new product page: uploaded once the product is created. */
 export type QueuedImage = { key: string; file: File; preview: string };
 
-type Upload = { key: string; file: File; preview: string; progress: number; error?: string };
+type Upload = QueuedImage & { valueIds: number[]; progress: number; error?: string };
+type PictureEdit =
+  | { kind: "saved"; imageId: number; src?: string; valueIds: number[] }
+  | { kind: "upload"; files: QueuedImage[] }
+  | { kind: "retry"; upload: Upload };
 
 /** An option value of the product a picture can belong to (`hex` for a colour). */
-export type ImageColour = { id: number; label: string; hex: string | null };
+export type ImageOptionValue = { id: number; label: string; hex: string | null };
 /** One of the product's option types whose values can carry pictures, with its values in use. */
-export type ImageOptionGroup = { id: number; name: string; values: ImageColour[] };
+export type ImageOptionGroup = { id: number; name: string; values: ImageOptionValue[] };
 
 type Props =
-  | { productId: number; images: AdminProductImage[]; colours: ImageOptionGroup[]; queue?: never; onQueue?: never }
-  | { productId?: undefined; images?: never; colours?: never; queue: QueuedImage[]; onQueue: (next: QueuedImage[]) => void };
+  | { productId: number; images: AdminProductImage[]; groups: ImageOptionGroup[]; queue?: never; onQueue?: never }
+  | { productId?: undefined; images?: never; groups?: never; queue: QueuedImage[]; onQueue: (next: QueuedImage[]) => void };
 
-/** A tile in the grid, whatever its state. `colourId`: a saved picture's colour, null when general. */
-type Tile = { key: string; src?: string; imageId?: number; colourId?: number | null; processing?: boolean; upload?: Upload };
+type Tile = { key: string; src?: string; imageId?: number; valueIds?: number[]; processing?: boolean; upload?: Upload };
 
 let nextKey = 0;
 const newKey = () => `local-${++nextKey}`;
@@ -50,8 +53,7 @@ const newKey = () => `local-${++nextKey}`;
  * progress bar. The first picture is the cover; drag a picture to change the order. On the new
  * product page nothing is sent yet: the pictures wait in `queue` and the form uploads them after
  * "create product".
- * A product with colours (a swatch option type): each saved picture has a small "colour" menu, general
- * by default. The store shows the chosen colour's pictures first, then the general ones (SRS §2.6).
+ * Saved products can link one or more picture options to a batch on upload or to any saved picture.
  */
 export function ProductImages(props: Props) {
   const t = useTranslations("Products.images");
@@ -71,15 +73,14 @@ export function ProductImages(props: Props) {
   const [previews, setPreviews] = useState<Record<number, string>>({});
   const serverImages = props.images ?? [];
   const [order, setOrder] = useState<number[]>(() => serverImages.map((image) => image.id));
-  // A colour just picked, shown at once while it saves (dropped when the server's list arrives).
-  const [colourOf, setColourOf] = useState<Record<number, number | null>>({});
+  const [editing, setEditing] = useState<PictureEdit | null>(null);
+  const [optionError, setOptionError] = useState<string>();
   const [source, setSource] = useState(props.images);
   if (props.images !== source) {
     setSource(props.images);
     setOrder(serverImages.map((image) => image.id));
-    setColourOf({});
   }
-  const colours = props.colours ?? [];
+  const groups = props.groups ?? [];
   const byId = new Map(serverImages.map((image) => [image.id, image]));
   const savedTiles: Tile[] = order
     .map((imageId) => byId.get(imageId))
@@ -87,7 +88,7 @@ export function ProductImages(props: Props) {
     .map((image) => ({
       key: `image-${image.id}`,
       imageId: image.id,
-      colourId: image.id in colourOf ? colourOf[image.id] : (image.option_value_id ?? null),
+      valueIds: image.option_value_ids,
       src: image.image?.md ?? previews[image.id],
       processing: image.processing && !image.image,
     }));
@@ -100,7 +101,7 @@ export function ProductImages(props: Props) {
   const upload = useUploadProductImages();
   const sort = useSortProductImages(productId);
   const remove = useDeleteProductImage(productId);
-  const setColour = useSetImageColour(productId);
+  const saveOptions = useSetImageOptions(productId);
   const [confirm, setConfirm] = useState<number | null>(null);
   const [removeError, setRemoveError] = useState<string>();
 
@@ -123,7 +124,7 @@ export function ProductImages(props: Props) {
 
   /** Checks, shrinks and adds the picked files: queued on the new page, uploaded one by one otherwise. */
   async function add(files: File[]) {
-    if (files.length === 0) return;
+    if (files.length === 0 || editing) return;
     const found: string[] = [];
     let accepted = files.filter((file) => {
       if ((UPLOAD_TYPES as readonly string[]).includes(file.type)) return true;
@@ -147,16 +148,22 @@ export function ProductImages(props: Props) {
       props.onQueue([...props.queue, ...ready.map((file) => ({ key: newKey(), file, preview: URL.createObjectURL(file) }))]);
       return;
     }
-    const added = ready.map((file) => ({ key: newKey(), file, preview: URL.createObjectURL(file), progress: 0 }));
+    const filesToUpload = ready.map((file) => ({ key: newKey(), file, preview: URL.createObjectURL(file) }));
+    if (groups.length) setEditing({ kind: "upload", files: filesToUpload });
+    else await sendBatch(filesToUpload, []);
+  }
+
+  async function sendBatch(files: QueuedImage[], valueIds: number[]) {
+    const added = files.map((item) => ({ ...item, valueIds, progress: 0 }));
     setUploads((list) => [...list, ...added]);
     for (const item of added) await send(item);
   }
 
   async function send(item: Upload) {
     const patch = (change: Partial<Upload>) => setUploads((list) => list.map((u) => (u.key === item.key ? { ...u, ...change } : u)));
-    patch({ progress: 0, error: undefined });
+    patch({ valueIds: item.valueIds, progress: 0, error: undefined });
     try {
-      const [image] = await upload.mutateAsync({ id: productId, files: [item.file], onProgress: (progress) => patch({ progress }) });
+      const [image] = await upload.mutateAsync({ id: productId, files: [item.file], valueIds: item.valueIds, onProgress: (progress) => patch({ progress }) });
       if (image) {
         // Keep showing the local picture while the server is still preparing its sizes.
         setPreviews((all) => ({ ...all, [image.id]: item.preview }));
@@ -203,22 +210,38 @@ export function ProductImages(props: Props) {
     }
   }
 
-  function pickColour(imageId: number, valueId: number | null) {
-    setColourOf((all) => ({ ...all, [imageId]: valueId }));
-    setColour.mutate(
-      { imageId, valueId },
-      {
-        onSuccess: () => startRefresh(() => router.refresh()),
-        onError: (failure) => {
-          setColourOf((all) => {
-            const rest = { ...all };
-            delete rest[imageId];
-            return rest;
-          });
-          toast.show({ kind: "error", text: (failure instanceof ApiError && failure.message) || t("errorColour") });
+  function closeOptions() {
+    if (editing?.kind === "upload") {
+      for (const item of editing.files) URL.revokeObjectURL(item.preview);
+    }
+    setOptionError(undefined);
+    setEditing(null);
+  }
+
+  function applyOptions(valueIds: number[]) {
+    if (!editing) return;
+    if (editing.kind === "upload") {
+      setEditing(null);
+      void sendBatch(editing.files, valueIds);
+    } else if (editing.kind === "retry") {
+      setEditing(null);
+      void send({ ...editing.upload, valueIds });
+    } else {
+      setOptionError(undefined);
+      saveOptions.mutate(
+        { imageId: editing.imageId, valueIds },
+        {
+          onSuccess: () => startRefresh(() => {
+            setEditing(null);
+            router.refresh();
+          }),
+          onError: (failure) => {
+            const error = failure instanceof ApiError ? failure : null;
+            setOptionError(error?.fieldErrors.option_value_ids?.[0] || error?.message || t("errorOptions"));
+          },
         },
-      },
-    );
+      );
+    }
   }
 
   function removeSaved(imageId: number) {
@@ -325,10 +348,22 @@ export function ProductImages(props: Props) {
               cover={index === 0}
               label={t("tileLabel", { position: index + 1 })}
               onRemove={() => discard(tile)}
-              onRetry={tile.upload ? () => void send(tile.upload as Upload) : undefined}
-              colour={
-                colours.length > 0 && tile.imageId !== undefined ? (
-                  <ColourPick groups={colours} value={tile.colourId ?? null} onChange={(valueId) => pickColour(tile.imageId as number, valueId)} />
+              onRetry={() => {
+                if (!tile.upload) return;
+                if (groups.length) setEditing({ kind: "retry", upload: tile.upload });
+                else void send(tile.upload);
+              }}
+              options={
+                groups.length && tile.imageId !== undefined && tile.valueIds ? (
+                  <ImageOptionsButton
+                    groups={groups}
+                    valueIds={tile.valueIds}
+                    onClick={() => {
+                      if (tile.imageId !== undefined && tile.valueIds) {
+                        setEditing({ kind: "saved", imageId: tile.imageId, valueIds: tile.valueIds, src: tile.src });
+                      }
+                    }}
+                  />
                 ) : null
               }
             />
@@ -353,7 +388,7 @@ export function ProductImages(props: Props) {
       )}
 
       <p className="mt-3 text-[0.8125rem] text-soft-foreground">{count > 0 ? t("hint") : t("rules")}</p>
-      {count > 0 && colours.length > 0 ? <p className="mt-1 text-[0.8125rem] text-soft-foreground">{t("colourHint")}</p> : null}
+      {count > 0 && groups.length > 0 ? <p className="mt-1 text-[0.8125rem] text-soft-foreground">{t("optionsHint")}</p> : null}
       {problems.length ? (
         <ul role="alert" className="mt-2 grid gap-1 text-[0.8125rem] text-destructive">
           {problems.map((problem) => (
@@ -361,6 +396,18 @@ export function ProductImages(props: Props) {
           ))}
         </ul>
       ) : null}
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && !saveOptions.isPending && closeOptions()}>
+        {editing && (
+          <ImageOptionsDialog
+            groups={groups}
+            edit={editing}
+            busy={saveOptions.isPending || refreshing}
+            error={optionError}
+            onSave={applyOptions}
+          />
+        )}
+      </Dialog>
 
       <Dialog open={confirm !== null} onOpenChange={(next) => !next && !remove.isPending && setConfirm(null)}>
         {confirm !== null ? (
@@ -460,15 +507,14 @@ function TileView({
   label,
   onRemove,
   onRetry,
-  colour,
+  options,
 }: {
   tile: Tile;
   cover: boolean;
   label: string;
   onRemove: () => void;
   onRetry?: () => void;
-  /** The colour menu, at the bottom of a saved picture of a product with colours. */
-  colour?: ReactNode;
+  options?: ReactNode;
 }) {
   const t = useTranslations("Products.images");
   const upload = tile.upload;
@@ -500,7 +546,7 @@ function TileView({
         <Trash2 className="size-3.5" aria-hidden />
       </button>
 
-      {colour && !tile.processing ? <div className="absolute inset-x-1.5 bottom-1.5">{colour}</div> : null}
+      {options && !tile.processing ? <div className="absolute inset-x-1.5 bottom-1.5">{options}</div> : null}
 
       {tile.processing ? (
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-1 text-xs text-white">
@@ -542,66 +588,100 @@ function TileView({
   );
 }
 
-/**
- * The option value of one picture: "General" or one of the product's values, grouped under their
- * option's name, with the colour's dot beside a colour. Saved as soon as it changes. It stops the
- * drag sensors, so choosing never starts moving the picture.
- */
-function ColourPick({ groups, value, onChange }: { groups: ImageOptionGroup[]; value: number | null; onChange: (valueId: number | null) => void }) {
+function ImageOptionsButton({ groups, valueIds, onClick }: { groups: ImageOptionGroup[]; valueIds: number[]; onClick: () => void }) {
   const t = useTranslations("Products.images");
-  const chosen = groups.flatMap((group) => group.values).find((each) => each.id === value) ?? null;
-
+  const values = groups.flatMap((group) => group.values.filter((value) => valueIds.includes(value.id)));
+  const label = values.length ? values.map((value) => value.label).join(" · ") : t("general");
   return (
-    <Select
-      value={chosen ? String(chosen.id) : GENERAL}
-      onValueChange={(next) => onChange(next === GENERAL || next === null ? null : Number(next))}
+    <button
+      type="button"
+      aria-label={`${t("options")} – ${label}`}
+      title={label}
+      aria-haspopup="dialog"
+      onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+      onClick={onClick}
+      className="flex h-8 w-full items-center gap-1 rounded-full bg-white/95 px-2 text-xs font-medium text-foreground shadow-sm hover:bg-white focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <SelectTrigger
-        size="sm"
-        aria-label={t("colour")}
-        onPointerDown={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.stopPropagation()}
-        className="w-full rounded-full border-transparent bg-white/95 text-xs font-medium text-foreground shadow-sm hover:bg-white"
-      >
-        <span className="flex min-w-0 items-center gap-1.5">
-          <ValueDot hex={chosen?.hex ?? null} general={!chosen} />
-          <span className="truncate">{chosen?.label ?? t("general")}</span>
-        </span>
-      </SelectTrigger>
-      {/* React events cross the portal: stop them here too, or a tap in the list would start a drag. */}
-      <SelectContent
-        alignItemWithTrigger={false}
-        onPointerDown={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.stopPropagation()}
-        className="min-w-44"
-      >
-        <SelectGroup>
-          <SelectItem value={GENERAL}>
-            <ValueDot hex={null} general />
-            {t("general")}
-          </SelectItem>
-        </SelectGroup>
-        {groups.map((group) => (
-          <Fragment key={group.id}>
-            <SelectSeparator />
-            <SelectGroup>
-              <SelectLabel>{group.name}</SelectLabel>
-              {group.values.map((each) => (
-                <SelectItem key={each.id} value={String(each.id)}>
-                  <ValueDot hex={each.hex} />
-                  {each.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </Fragment>
-        ))}
-      </SelectContent>
-    </Select>
+      <ValueDot hex={values.find((value) => value.hex)?.hex ?? null} general={!values.length} />
+      <span className="min-w-0 flex-1 truncate text-start">{label}</span>
+      <ChevronDown className="size-3 shrink-0" aria-hidden />
+    </button>
   );
 }
 
-/** The menu's value for a general picture (a select value cannot be null here). */
-const GENERAL = "general";
+function ImageOptionsDialog({ groups, edit, busy, error, onSave }: {
+  groups: ImageOptionGroup[];
+  edit: PictureEdit;
+  busy: boolean;
+  error?: string;
+  onSave: (valueIds: number[]) => void;
+}) {
+  const t = useTranslations("Products.images");
+  const [ids, setIds] = useState<number[]>(() => edit.kind === "saved" ? edit.valueIds : edit.kind === "retry" ? edit.upload.valueIds : []);
+  const previews = edit.kind === "upload" ? edit.files.map((file) => file.preview) : edit.kind === "retry" ? [edit.upload.preview] : [edit.src];
+  const saved = edit.kind === "saved";
+
+  return (
+    <ActionDialog
+      title={t(saved ? "options" : "uploadOptions")}
+      description={t(saved ? "optionsHint" : "uploadHint")}
+      submitLabel={t(saved ? "saveOptions" : "upload")}
+      busy={busy}
+      error={error}
+      onSubmit={() => onSave(ids)}
+    >
+      <div className="flex flex-wrap gap-2">
+        {previews.map((src) => src && (
+          // eslint-disable-next-line @next/next/no-img-element -- saved thumbnail or a local blob preview.
+          <img key={src} src={src} alt="" className="size-16 rounded-lg bg-muted object-contain" />
+        ))}
+      </div>
+      {groups.map((group) => {
+        const selected = group.values.find((value) => ids.includes(value.id));
+        return (
+          <div className="grid gap-1.5" key={group.id}>
+            <span className="text-sm font-medium">{group.name}</span>
+            <Select
+              disabled={busy}
+              value={selected ? String(selected.id) : "all"}
+              onValueChange={(next) => {
+                const other = ids.filter((id) => !group.values.some((value) => value.id === id));
+                setIds(next === "all" || next === null ? other : [...other, Number(next)]);
+              }}
+            >
+              <SelectTrigger aria-label={group.name} className="w-full data-[size=default]:h-11">
+                <span className="flex min-w-0 items-center gap-2">
+                  <ValueDot hex={selected?.hex ?? null} general={!selected} />
+                  <span className="truncate">{selected?.label ?? t("allValues")}</span>
+                </span>
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                <SelectGroup>
+                  <SelectItem value="all">{t("allValues")}</SelectItem>
+                  {group.values.map((value) => (
+                    <SelectItem key={value.id} value={String(value.id)}>
+                      <ValueDot hex={value.hex} />
+                      {value.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      })}
+      <button
+        type="button"
+        disabled={busy || !ids.length}
+        className="justify-self-start text-sm font-medium text-primary disabled:text-muted-foreground"
+        onClick={() => setIds([])}
+      >
+        {t("resetOptions")}
+      </button>
+    </ActionDialog>
+  );
+}
 
 /** A colour's dot (the API's own colour, the one allowed inline style), a dashed ring for "General", nothing otherwise. */
 function ValueDot({ hex, general = false }: { hex: string | null; general?: boolean }) {

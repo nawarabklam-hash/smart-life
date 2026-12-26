@@ -1,3 +1,4 @@
+import { PhonePage } from "@/components/layout/PhonePage";
 import { CircleCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -36,7 +37,7 @@ function TopBar({ title, backLabel, fallback }: { title: string; backLabel: stri
 export async function OrdersScreen({ locale }: { locale: AppLocale }) {
   const t = await getTranslations("Orders");
   return (
-    <div data-page="orders">
+    <PhonePage page="orders">
       <TopBar title={t("list.title")} backLabel={t("back")} fallback={links.account()} />
       <ContinueShopping label={t("continueShopping")} className="mb-2" />
       <h1 className="mb-6 text-2xl font-bold max-lg:sr-only">{t("list.title")}</h1>
@@ -45,7 +46,7 @@ export async function OrdersScreen({ locale }: { locale: AppLocale }) {
           <OrdersList />
         </SignedIn>
       </Suspense>
-    </div>
+    </PhonePage>
   );
 }
 
@@ -58,7 +59,7 @@ async function SignedIn({ locale, path, children }: { locale: AppLocale; path: s
 export async function OrderScreen({ locale, params }: { locale: AppLocale; params: NumberParams }) {
   const t = await getTranslations("Orders");
   return (
-    <div data-page="orders">
+    <PhonePage page="orders">
       <Suspense
         fallback={
           <>
@@ -69,7 +70,7 @@ export async function OrderScreen({ locale, params }: { locale: AppLocale; param
       >
         <Order locale={locale} params={params} />
       </Suspense>
-    </div>
+    </PhonePage>
   );
 }
 

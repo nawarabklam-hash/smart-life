@@ -633,7 +633,7 @@ export function ProductEditor({
         </section>
 
         {product ? (
-          <ProductImages productId={product.id} images={product.images} colours={imageColours(product, optionTypes)} />
+          <ProductImages productId={product.id} images={product.images} groups={imageGroups(product, optionTypes)} />
         ) : (
           <ProductImages queue={queue} onQueue={setQueue} />
         )}
@@ -911,7 +911,7 @@ function Section({
  * types that change the pictures (`has_images`, REQ14 5: colours by default, a screen size when the
  * owner ticks it; a storage size never). Linking a value of another type is refused by the server.
  */
-function imageColours(product: AdminProductDetail, types: AdminOptionType[]): ImageOptionGroup[] {
+function imageGroups(product: AdminProductDetail, types: AdminOptionType[]): ImageOptionGroup[] {
   return product.option_types.flatMap((used) => {
     const type = types.find((each) => each.id === used.option_type_id);
     if (!type?.has_images) return [];
