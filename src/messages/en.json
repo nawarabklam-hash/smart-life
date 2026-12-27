@@ -480,6 +480,7 @@
     "remove": "Remove",
     "removeItem": "Remove {name}",
     "perUnit": "<price></price> each",
+    "previousPrice": "Previous price",
     "unavailable": "Out of stock",
     "removed": "No longer sold",
     "wholesaleHint": "Add {count, plural, one {1 more piece} other {# more pieces}} for the wholesale price (<price></price> each)",

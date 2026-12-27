@@ -480,6 +480,7 @@
     "remove": "احذف",
     "removeItem": "احذف {name}",
     "perUnit": "<price></price> للقطعة",
+    "previousPrice": "السعر السابق",
     "unavailable": "غير متوفّر",
     "removed": "لم يعد متوفّراً في المتجر",
     "wholesaleHint": "أضف {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} other {# قطعة}} للحصول على سعر الجملة (<price></price> للقطعة)",

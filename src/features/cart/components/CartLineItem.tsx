@@ -163,7 +163,7 @@ function LinePrice({ line }: { line: CartLine }) {
   const total = line.line_total_syp ?? null;
   const previous = line.status === "price_changed" ? line.previous_unit_price_syp : null;
   const showPerUnit = line.qty > 1 && total !== null;
-  const previousPrice = previous == null ? null : <OldPrice value={previous} short className="text-[11px] whitespace-nowrap" />;
+  const previousPrice = previous == null ? null : <OldPrice value={previous} short label={t("previousPrice")} className="text-[11px] whitespace-nowrap" />;
   return (
     <div className="space-y-0.5">
       <div className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5">
