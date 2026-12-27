@@ -54,7 +54,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
     <div className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
       {/* The panel's banners, or our welcome banner when there are none (never both). */}
       <div className={cn(section, "max-lg:px-0")}>
-        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} /> : <WelcomeBanner />}
+        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} /> : <WelcomeBanner locale={locale} />}
       </div>
 
       {featured.length > 0 ? (
