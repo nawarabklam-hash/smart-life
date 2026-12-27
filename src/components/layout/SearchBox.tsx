@@ -1,10 +1,10 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { SypPrice } from "@/components/product/Price";
 import { ApiImage } from "@/components/ui/ApiImage";
 import { useSearchSuggestions } from "@/features/search/hooks";
@@ -31,7 +31,10 @@ function CurrentSearch(props: Props) {
   return <SearchField key={`${path}:${query}`} {...props} initialText={query} />;
 }
 
-/** Suggestions enhance the regular GET form. Enter still searches unless an option is selected. */
+/**
+ * Suggestions enhance the regular GET form. Enter still searches unless an option is selected.
+ * The X empties the box for another word and stays on the page (owner, 2026-12-28).
+ */
 function SearchField({ locale, size, initialText = "" }: Props & { initialText?: string }) {
   const t = useTranslations("Shell.search");
   const product = useTranslations("Product");
@@ -55,6 +58,20 @@ function SearchField({ locale, size, initialText = "" }: Props & { initialText?:
     close();
   }
 
+  function clear() {
+    setText("");
+    close();
+    input.current?.focus();
+  }
+
+  /** An empty box has nothing to search: stay in it, without the browser's own message (in its language, not ours). */
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    // The box itself, not the state: text typed before the page is interactive counts too.
+    if (input.current?.value.trim()) return finish();
+    event.preventDefault();
+    input.current?.focus();
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Escape" && open) {
@@ -75,7 +92,7 @@ function SearchField({ locale, size, initialText = "" }: Props & { initialText?:
   }
 
   return (
-    <Form action={`/${locale}${links.search()}`} role="search" className="relative w-full" onSubmit={finish}>
+    <Form action={`/${locale}${links.search()}`} role="search" className="relative w-full" onSubmit={onSubmit}>
       {!desktop && <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-fg-muted" aria-hidden />}
       <input
         ref={input}
@@ -98,15 +115,29 @@ function SearchField({ locale, size, initialText = "" }: Props & { initialText?:
         onBlur={close}
         onKeyDown={onKeyDown}
         name="q"
-        required
         maxLength={100}
         enterKeyHint="search"
         placeholder={desktop ? t("placeholderLong") : t("placeholder")}
         className={cn(
           "w-full rounded-full border-[1.5px] border-field-border bg-surface text-base text-fg placeholder:text-fg-muted hover:border-control-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border [&::-webkit-search-cancel-button]:hidden",
-          desktop ? "h-10 ps-4 pe-20" : "h-11 ps-12 pe-4",
+          desktop ? "h-10 ps-4 pe-30" : "h-11 ps-12 pe-12",
         )}
       />
+      {text && (
+        <button
+          type="button"
+          // Keep the focus in the box: on phones the keyboard would close and open again.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={clear}
+          aria-label={t("clear")}
+          className={cn(
+            "absolute top-1/2 grid -translate-y-1/2 place-items-center rounded-full text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
+            desktop ? "end-22 size-8" : "end-0 size-11",
+          )}
+        >
+          <X className="size-4.5" aria-hidden />
+        </button>
+      )}
       {desktop && (
         <button
           type="submit"
