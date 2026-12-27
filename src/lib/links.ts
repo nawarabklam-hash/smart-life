@@ -49,6 +49,12 @@ function withNext(path: string, next: string | undefined): string {
   return back === links.home() ? path : `${path}?next=${encodeURIComponent(back)}`;
 }
 
+/** Calls a number from the settings ("+963 11 000 0000" -> tel:+963110000000). */
+export function phoneLink(phone: string | null | undefined): string | null {
+  const number = phone?.replace(/[^\d+]/g, "") ?? "";
+  return /\d/.test(number) ? `tel:${number}` : null;
+}
+
 /** A WhatsApp chat with a number from the settings ("+963 900 000 000" -> https://wa.me/963900000000). */
 export function whatsappLink(phone: string | null | undefined): string | null {
   const digits = phone?.replace(/\D/g, "") ?? "";

@@ -211,7 +211,17 @@
     "loading": "Loading"
   },
   "StaticPage": {
-    "updated": "Last updated: {date}"
+    "updated": "Last updated: {date}",
+    "contact": {
+      "title": "Contact details",
+      "call": "Call us",
+      "whatsapp": "WhatsApp",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "openMap": "Open in Maps",
+      "hours": "Opening hours"
+    }
   },
   "Auth": {
     "meta": {
