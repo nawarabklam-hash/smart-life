@@ -72,13 +72,14 @@ export function OrdersList() {
 
 /**
  * One order: number and status, date and item count, then product thumbnails and the total.
- * The whole card opens the order. Payment method fills the preview when there are no thumbnails.
+ * The whole card opens the order. "+N" counts every product without a thumbnail here, also one that
+ * has no picture. Payment method fills the preview when there are no thumbnails.
  */
 function OrderCard({ order }: { order: OrderSummary }) {
   const t = useTranslations("Orders.list");
   const locale = useLocale() as "ar" | "en";
   const thumbnails = order.thumbnails ?? [];
-  const remaining = Math.max(0, (order.line_count ?? 0) - 3);
+  const remaining = Math.max(0, (order.line_count ?? 0) - thumbnails.length);
   return (
     <Link
       href={links.accountOrder(order.number)}

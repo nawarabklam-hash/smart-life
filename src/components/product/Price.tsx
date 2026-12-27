@@ -21,14 +21,27 @@ export function SypPrice({ value, short = false, className }: { value: Syp | nul
   return <span className={className}>{amount ? t(short ? "sypShort" : "syp", { amount }) : t("priceUnavailable")}</span>;
 }
 
-/** The old price, struck through (retail only: the server sends it only then). Nothing without pounds. */
-export function OldPrice({ value, short = false, className }: { value: Syp | null | undefined; short?: boolean; className?: string }) {
+/**
+ * An old price, struck through. Nothing without pounds. Screen readers hear "price before discount"
+ * unless `label` says otherwise (a changed cart price is not a discount: it may have gone up).
+ */
+export function OldPrice({
+  value,
+  short = false,
+  label,
+  className,
+}: {
+  value: Syp | null | undefined;
+  short?: boolean;
+  label?: string;
+  className?: string;
+}) {
   const t = useTranslations("Product");
   const amount = formatSyp(value);
   if (!amount) return null;
   return (
     <del className={cn("text-fg-muted", className)}>
-      <span className="sr-only">{t("oldPrice")} </span>
+      <span className="sr-only">{label ?? t("oldPrice")} </span>
       {t(short ? "sypShort" : "syp", { amount })}
     </del>
   );
