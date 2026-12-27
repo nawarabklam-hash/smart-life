@@ -211,7 +211,17 @@
     "loading": "جارٍ التحميل"
   },
   "StaticPage": {
-    "updated": "آخر تحديث: {date}"
+    "updated": "آخر تحديث: {date}",
+    "contact": {
+      "title": "معلومات التواصل",
+      "call": "اتصل بنا",
+      "whatsapp": "واتساب",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "address": "العنوان",
+      "openMap": "افتح في الخريطة",
+      "hours": "ساعات العمل"
+    }
   },
   "Auth": {
     "meta": {
