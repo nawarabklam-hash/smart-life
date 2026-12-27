@@ -24,6 +24,8 @@ export type Filters = {
 };
 
 export type ListingState = Filters & {
+  /** Brand category id or slug, when the list is scoped to one category. */
+  category?: string;
   /** null: the page's default (newest for a category, relevance for a search). */
   sort: SortKey | null;
   page: number;
@@ -88,6 +90,7 @@ function wholeNumber(value: string | null): number | null {
 export function listingSearch(state: ListingState, q?: string): string {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
+  if (state.category) params.set("category", state.category);
   for (const id of state.brands) params.append("brand[]", String(id));
   if (state.available) params.set("available", "1");
   for (const [typeId, ids] of Object.entries(state.options)) {
@@ -101,7 +104,7 @@ export function listingSearch(state: ListingState, q?: string): string {
 
 /** Filters changed: back to the first page, the sort kept. */
 export function withFilters(state: ListingState, filters: Filters): ListingState {
-  return { ...filters, sort: state.sort, page: 1 };
+  return { ...state, ...filters, page: 1 };
 }
 
 export function filtersOf(state: ListingState): Filters {
@@ -116,8 +119,9 @@ export function activeFilterCount(filters: Filters): number {
 }
 
 /** The API query for a state (contract: brand[], available, opt, sort, page, per_page). */
-export function apiQuery(state: Filters & Partial<Pick<ListingState, "sort" | "page">>, perPage = PER_PAGE): Query {
+export function apiQuery(state: Filters & Partial<Pick<ListingState, "category" | "sort" | "page">>, perPage = PER_PAGE): Query {
   return {
+    category: state.category,
     "brand[]": state.brands,
     available: state.available,
     opt: state.options,

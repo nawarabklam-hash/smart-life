@@ -47,7 +47,7 @@ export function FilterSheet({
   const [draft, setDraft] = useState<Filters>(applied);
 
   const changed = listingSearch(withFilters(state, draft)) !== listingSearch(withFilters(state, applied));
-  const preview = useFilterPreview({ source, filters: draft, enabled: open && changed });
+  const preview = useFilterPreview({ source, filters: draft, category: state.category, enabled: open && changed });
   const shownFacets = changed && preview.data ? preview.data.facets : facets;
   const count = changed ? preview.data?.total : total;
   const waiting = changed && (preview.isFetching || preview.isPlaceholderData || preview.data === undefined);

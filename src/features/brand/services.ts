@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { ApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
 import type { BrandPage, ItemResponse, Locale } from "@/lib/api/types";
+import { CATEGORY_SORTS, parseListing, toSearchParams } from "@/lib/listing";
 
 /**
  * GET /brands/{slug}: the brand page's name, logo and SEO texts. No token, cached 10 minutes under
@@ -25,4 +26,10 @@ export async function getBrand(slug: string, locale: Locale): Promise<BrandPage 
 
 export function brandPath(slug: string): string {
   return `/brands/${encodeURIComponent(slug)}`;
+}
+
+export function parseBrandListing(searchParams: Record<string, string | string[] | undefined>) {
+  const params = toSearchParams(searchParams);
+  const category = params.get("category")?.trim();
+  return { ...parseListing(params, CATEGORY_SORTS), brands: [], category: category && category.length <= 255 ? category : undefined };
 }

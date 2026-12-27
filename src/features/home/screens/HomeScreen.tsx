@@ -3,8 +3,10 @@ import { Suspense, type ReactNode } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
 import type { ProductCard as Card } from "@/lib/api/types";
 import { getPublicSettings } from "@/features/settings/services";
+import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { env } from "@/lib/env";
+import { links } from "@/lib/links";
 import { homeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BannerCarousel } from "../components/BannerCarousel";
@@ -21,9 +23,8 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
  * Top to bottom: banners, featured products, shop by brand, new arrivals; 32px between sections on
- * phones, 48px on desktop. A section without data from /home is left out with its title. No
- * categories section (they are in the header) and no "View all" (the contract has no all-products
- * list: BACKEND_REQUESTS 5). One h1 for screen readers and search engines.
+ * phones, 48px on desktop. A section without data from /home is left out with its title. The
+ * product sections link to the full catalog. One h1 for screen readers and search engines.
  * The data depends on who is looking (an approved trader sees wholesale prices), so it streams
  * inside <Suspense>, with each section's shape in grey meanwhile.
  */
@@ -57,7 +58,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       </div>
 
       {featured.length > 0 ? (
-        <Section title={t("featured")}>
+        <Section title={t("featured")} allProductsLabel={t("viewAllProducts")}>
           <ProductGrid products={featured} />
         </Section>
       ) : null}
@@ -69,7 +70,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       ) : null}
 
       {home.latest.length > 0 ? (
-        <Section title={t("latest")}>
+        <Section title={t("latest")} allProductsLabel={t("viewAllProducts")}>
           <ProductGrid products={home.latest} />
         </Section>
       ) : null}
@@ -96,10 +97,17 @@ function ProductGrid({ products }: { products: Card[] }) {
 }
 
 /** A titled section: the title at the start, 17px bold (owner's spec). */
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, allProductsLabel, children }: { title: string; allProductsLabel?: string; children: ReactNode }) {
   return (
     <section className={section}>
-      <h2 className="mb-3 text-[1.0625rem] font-bold lg:mb-4">{title}</h2>
+      <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
+        <h2 className="text-[1.0625rem] font-bold">{title}</h2>
+        {allProductsLabel ? (
+          <Link href={links.products()} className="shrink-0 rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            {allProductsLabel}
+          </Link>
+        ) : null}
+      </div>
       {children}
     </section>
   );

@@ -1,18 +1,22 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ApiImage } from "@/components/ui/ApiImage";
+import { getPublicSettings } from "@/features/settings/services";
 import type { AppLocale } from "@/i18n/routing";
 import { formatStoreDate } from "@/lib/format";
+import { ContactDetails } from "../components/ContactDetails";
 import type { PageKey } from "../keys";
 import { getStaticPage } from "../services";
 
 /**
  * A static page: title, last update (when the owner shows it), the about picture, and the HTML
- * written in the admin editor. The backend sanitizes that HTML before it is saved (HtmlSanitizer).
+ * written in the admin editor. The contact page also shows the store's contact details, and may have
+ * no text at all (the panel switches it on as soon as it has a number). The backend sanitizes that HTML before it is saved (HtmlSanitizer).
  */
 export async function StaticPageScreen({ pageKey, locale }: { pageKey: PageKey; locale: AppLocale }) {
   const [page, t] = await Promise.all([getStaticPage(pageKey, locale), getTranslations("StaticPage")]);
   if (!page) notFound();
+  const store = pageKey === "contact" ? (await getPublicSettings(locale)).store : null;
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-8 lg:py-12">
@@ -29,7 +33,8 @@ export async function StaticPageScreen({ pageKey, locale }: { pageKey: PageKey; 
           className="mt-6 aspect-video w-full rounded-card object-cover"
         />
       ) : null}
-      <div className="rich-text mt-6" dangerouslySetInnerHTML={{ __html: page.content_html }} />
+      {store ? <ContactDetails store={store} /> : null}
+      {page.content_html ? <div className="rich-text mt-6" dangerouslySetInnerHTML={{ __html: page.content_html }} /> : null}
     </article>
   );
 }

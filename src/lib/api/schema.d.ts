@@ -157,6 +157,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** كل المنتجات الظاهرة بالفلترة والترتيب */
+        get: operations["listAllProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * الفلاتر المتاحة لكل المنتجات
+         * @description الماركات ونطاق السعر تُحسب قبل تطبيق فلترها نفسه، وقيم الخيارات من التركيبات النشطة (ت 4.10).
+         */
+        get: operations["getAllProductFacets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/products/{slug}": {
         parameters: {
             query?: never;
@@ -2866,6 +2903,13 @@ export interface components {
             seo: components["schemas"]["Seo"];
         };
         Facets: {
+            /** @description في فلاتر الماركة فقط. تحسب المنتجات مع الفلاتر الأخرى دون فلتر التصنيف نفسه، ويشمل عدد الرئيسي منتجات فروعه. */
+            categories?: {
+                id: number;
+                slug: string;
+                name: string;
+                count: number;
+            }[];
             brands: (components["schemas"]["BrandSummary"] & {
                 count?: number;
             })[];
@@ -3137,6 +3181,7 @@ export interface components {
             price_type?: components["schemas"]["PriceType"];
             line_total?: components["schemas"]["Money"] | null;
             line_total_syp?: components["schemas"]["Syp"];
+            previous_unit_price_syp?: components["schemas"]["Syp"];
             /** @description السعر القديم المشطوب حين `status=price_changed` */
             previous_unit_price?: components["schemas"]["Money"] | null;
             compare_at_price?: components["schemas"]["Money"];
@@ -3269,6 +3314,10 @@ export interface components {
             status: components["schemas"]["OrderStatus"];
             payment_method: components["schemas"]["PaymentMethod"];
             item_count: number;
+            /** @description عدد الأسطر بغض النظر عن كمية كل سطر */
+            line_count: number;
+            /** @description صور أول ثلاثة أسطر بالترتيب، دون تعويض الصورة المفقودة من أسطر لاحقة. */
+            thumbnails: components["schemas"]["Image"][];
         };
         /** @description نسخة ثابتة لحظة الإرسال */
         OrderItem: {
@@ -4596,6 +4645,8 @@ export interface components {
         StorePerPage: number;
         AdminPerPage: number;
         SearchQuery: string;
+        /** @description معرّف التصنيف أو slug، ويشمل الرئيسي فروعه. القيمة الرقمية تُفسّر كمعرّف. */
+        CategoryFilter: string;
         /** @description معرّفات الماركات، وأكثر من ماركة تُجمع بـ OR */
         BrandFilter: number[];
         /** @description بالسعر الذي يستحقه الناظر (الجملة للتاجر المقبول) */
@@ -4788,6 +4839,8 @@ export interface operations {
     listBrandProducts: {
         parameters: {
             query?: {
+                /** @description معرّف التصنيف أو slug، ويشمل الرئيسي فروعه. القيمة الرقمية تُفسّر كمعرّف. */
+                category?: components["parameters"]["CategoryFilter"];
                 /** @description بالسعر الذي يستحقه الناظر (الجملة للتاجر المقبول) */
                 price_min?: components["parameters"]["PriceMin"];
                 price_max?: components["parameters"]["PriceMax"];
@@ -4820,6 +4873,8 @@ export interface operations {
     getBrandFacets: {
         parameters: {
             query?: {
+                /** @description معرّف التصنيف أو slug، ويشمل الرئيسي فروعه. القيمة الرقمية تُفسّر كمعرّف. */
+                category?: components["parameters"]["CategoryFilter"];
                 /** @description بالسعر الذي يستحقه الناظر (الجملة للتاجر المقبول) */
                 price_min?: components["parameters"]["PriceMin"];
                 price_max?: components["parameters"]["PriceMax"];
@@ -4843,6 +4898,64 @@ export interface operations {
         responses: {
             200: components["responses"]["Facets"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listAllProducts: {
+        parameters: {
+            query?: {
+                /** @description معرّفات الماركات، وأكثر من ماركة تُجمع بـ OR */
+                "brand[]"?: components["parameters"]["BrandFilter"];
+                /** @description بالسعر الذي يستحقه الناظر (الجملة للتاجر المقبول) */
+                price_min?: components["parameters"]["PriceMin"];
+                price_max?: components["parameters"]["PriceMax"];
+                /** @description `1` للمتوفر فقط */
+                available?: components["parameters"]["AvailableFilter"];
+                /**
+                 * @description قيم الخيارات بالشكل `opt[{typeId}][]={valueId}`، مثل `opt[1][]=5&opt[1][]=6&opt[2][]=9`.
+                 *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
+                 */
+                opt?: components["parameters"]["OptionFilter"];
+                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. */
+                sort?: components["parameters"]["ProductSort"];
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["StorePerPage"];
+            };
+            header?: {
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["ProductCardList"];
+        };
+    };
+    getAllProductFacets: {
+        parameters: {
+            query?: {
+                /** @description معرّفات الماركات، وأكثر من ماركة تُجمع بـ OR */
+                "brand[]"?: components["parameters"]["BrandFilter"];
+                /** @description بالسعر الذي يستحقه الناظر (الجملة للتاجر المقبول) */
+                price_min?: components["parameters"]["PriceMin"];
+                price_max?: components["parameters"]["PriceMax"];
+                /** @description `1` للمتوفر فقط */
+                available?: components["parameters"]["AvailableFilter"];
+                /**
+                 * @description قيم الخيارات بالشكل `opt[{typeId}][]={valueId}`، مثل `opt[1][]=5&opt[1][]=6&opt[2][]=9`.
+                 *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
+                 */
+                opt?: components["parameters"]["OptionFilter"];
+            };
+            header?: {
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Facets"];
         };
     };
     getProduct: {

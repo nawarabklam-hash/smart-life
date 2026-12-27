@@ -4,6 +4,7 @@
  */
 export const links = {
   home: () => "/",
+  products: () => "/products",
   categories: () => "/categories",
   category: (slug: string) => `/c/${encodeURIComponent(slug)}`,
   brand: (slug: string) => `/b/${encodeURIComponent(slug)}`,
@@ -46,6 +47,12 @@ function withBack(path: string, back: string | undefined): string {
 function withNext(path: string, next: string | undefined): string {
   const back = safeNext(next);
   return back === links.home() ? path : `${path}?next=${encodeURIComponent(back)}`;
+}
+
+/** Calls a number from the settings ("+963 11 000 0000" -> tel:+963110000000). */
+export function phoneLink(phone: string | null | undefined): string | null {
+  const number = phone?.replace(/[^\d+]/g, "") ?? "";
+  return /\d/.test(number) ? `tel:${number}` : null;
 }
 
 /** A WhatsApp chat with a number from the settings ("+963 900 000 000" -> https://wa.me/963900000000). */
