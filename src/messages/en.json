@@ -162,6 +162,7 @@
       "label": "Search the store",
       "suggestions": "Search suggestions",
       "placeholder": "Search for a phone, a charger…",
+      "clear": "Clear search",
       "submit": "Search",
       "placeholderLong": "Search for a phone, a charger, headphones…"
     },
@@ -425,6 +426,7 @@
     "added": "Added to cart"
   },
   "Listing": {
+    "back": "Back",
     "breadcrumb": "Breadcrumb",
     "count": "{count, plural, =0 {no products} one {1 product} other {{formatted} products}}",
     "all": "All",
