@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { pageKeys } from "./src/features/pages/keys";
 
 // Points next-intl at src/i18n/request.ts (messages per language).
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -46,6 +47,18 @@ const nextConfig: NextConfig = {
           { source: "/_next/static/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] },
         ]
       : [],
+  /*
+   * Static pages are only the four keys of features/pages/keys.ts. Any other /{locale}/pages/{x} goes
+   * to the catch-all not-found route before streaming starts, so it answers a real 404 (with Cache
+   * Components a notFound() at request time would answer 200 + noindex). Here and not in proxy.ts: its
+   * rewrite is an absolute address, and behind the server's nginx (https outside, http inside) Next took
+   * it for another site and answered 500.
+   */
+  rewrites: async () => ({
+    beforeFiles: [{ source: `/:locale(ar|en)/pages/:key((?!(?:${pageKeys.join("|")})$)[^/]+)`, destination: "/:locale/not-found" }],
+    afterFiles: [],
+    fallback: [],
+  }),
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
