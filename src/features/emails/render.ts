@@ -2,6 +2,7 @@ import "server-only";
 import { createTranslator } from "next-intl";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
+import { developer } from "@/lib/credit";
 import { Html, html, safeUrl } from "./html";
 import { button, color, layout, link, note, paragraph } from "./layout";
 import type { EmailData, EmailEvent, EmailOrder } from "./schemas";
@@ -111,7 +112,7 @@ ${options.full && delivery ? row(t("order.delivery"), delivery, locale) : ""}
 </table>`;
 }
 
-/** The store's phone and WhatsApp, and that replies reach the store (SRS §8.2). */
+/** The store's phone and WhatsApp, that replies reach the store (SRS §8.2), and who built it (owner's decision). */
 function footer(data: EmailData, storeName: string, t: Translator): Html {
   const phone = data.store?.phone;
   const whatsapp = data.store?.whatsapp?.replace(/\D/g, "");
@@ -121,7 +122,8 @@ function footer(data: EmailData, storeName: string, t: Translator): Html {
 ${phone ? html` ${t("footer.phone")}: <a href="tel:${phone.replace(/[^\d+]/g, "")}" dir="ltr" style="color:${color.primary}">${ltr(phone)}</a>` : ""}
 ${whatsapp ? html` · ${t("footer.whatsapp")}: <a href="${safeUrl(`https://wa.me/${whatsapp}`)}" dir="ltr" style="color:${color.primary}">${ltr(`+${whatsapp}`)}</a>` : ""}</p>`
       : "";
-  return html`${contact}<p style="margin:0">${t("footer.auto", { store: storeName })}</p>`;
+  return html`${contact}<p style="margin:0">${t("footer.auto", { store: storeName })}</p>
+<p style="margin:12px 0 0;font-size:12px"><a href="${safeUrl(developer.url)}" target="_blank" style="color:${color.muted};text-decoration:underline">${t("footer.credit", { name: developer.name })}</a></p>`;
 }
 
 /**
