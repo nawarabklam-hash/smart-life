@@ -53,8 +53,8 @@ export function ImageField({
   /** A logo: two 96px previews side by side, on white and on the dark navy (owner's design). */
   backdrops?: boolean;
   /**
-   * A picture with a set shape (a banner): `box` gives the box that shape (e.g. "aspect-[16/5]"),
-   * `width` / `height` the shape itself for the warning, `size` the suggested size ("1920×600").
+   * A picture with a set shape (a banner): `box` gives the box that shape (e.g. "aspect-3/1"),
+   * `width` / `height` the shape itself for the warning, `size` the suggested size ("1920×640").
    */
   ratio?: { width: number; height: number; box: string; size: string };
   /** The "drag or paste" line under the field; off when the form says it once for all its images. */

@@ -527,7 +527,7 @@ function TileView({
     >
       {tile.src ? (
         // eslint-disable-next-line @next/next/no-img-element -- server sizes or a local preview (blob:), no resize needed.
-        <img src={tile.src} alt="" draggable={false} className="size-full object-cover" />
+        <img src={tile.src} alt="" draggable={false} className="size-full object-contain" />
       ) : null}
 
       {cover ? (
