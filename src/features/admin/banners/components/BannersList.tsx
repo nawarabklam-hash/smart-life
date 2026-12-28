@@ -71,8 +71,8 @@ export function BannersList({ banners }: { banners: BannerRow[] }) {
                 aria-label={t("edit", { name: banner.name_ar })}
                 className="flex min-w-0 flex-1 basis-64 items-center gap-3 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <BannerThumb src={banner.images?.desktop_ar?.sm} className="aspect-[16/5] w-28 sm:w-32" />
-                <BannerThumb src={banner.images?.mobile_ar?.sm} className="aspect-[4/5] w-9" />
+                <BannerThumb src={banner.images?.desktop_ar?.sm} className="aspect-3/1 w-28 sm:w-32" />
+                <BannerThumb src={banner.images?.mobile_ar?.sm} className="aspect-video w-16" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{banner.name_ar}</span>
                   <span className={banner.linkMissing ? "block truncate text-sm text-destructive" : "block truncate text-sm text-soft-foreground"}>

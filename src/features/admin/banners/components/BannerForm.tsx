@@ -38,10 +38,10 @@ import { BannerPreview } from "./BannerPreview";
 import { ProductPicker } from "./ProductPicker";
 import { RefPicker, type RefOption } from "./RefPicker";
 
-/** The banner's shapes in the store (owner's sizes): computer 1920×600, phone 800×1000. */
+/** The banner's shapes in the store (BannerCarousel, owner 2026-12-22): computer 3:1, phone 16:9. */
 const shapes = {
-  desktop: { width: 16, height: 5, box: "aspect-[16/5]", size: "1920×600" },
-  mobile: { width: 4, height: 5, box: "aspect-[4/5]", size: "800×1000" },
+  desktop: { width: 3, height: 1, box: "aspect-3/1", size: "1920×640" },
+  mobile: { width: 16, height: 9, box: "aspect-video", size: "1280×720" },
 } as const;
 
 const englishFields = ["image_desktop_en", "image_mobile_en"] as const satisfies readonly BannerFormField[];
