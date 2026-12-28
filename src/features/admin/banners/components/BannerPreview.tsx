@@ -11,8 +11,8 @@ type View = (typeof views)[number];
 
 /**
  * How the banner looks at the top of the store's home (owner's design): two tabs, computer and
- * phone, each showing the picture inside a plain screen frame, cut to the banner's shape like the
- * store cuts it. Shows the pictures in the form now, saved or not.
+ * phone, each showing the picture inside a plain screen frame, in the store's shape (BannerCarousel):
+ * the computer's is cut to 3:1, the phone's shows whole at 16:9. Shows the pictures in the form now, saved or not.
  */
 export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: string }) {
   const t = useTranslations("Banners.form.preview");
@@ -56,7 +56,7 @@ export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: 
           </div>
           <div className="space-y-2 p-2.5">
             <div className="h-3 rounded bg-card" aria-hidden />
-            <Picture src={src} box="aspect-[16/5]" />
+            <Picture src={src} className="aspect-3/1" />
             <div className="grid grid-cols-4 gap-2" aria-hidden>
               {[0, 1, 2, 3].map((i) => (
                 <span key={i} className="h-10 rounded bg-card" />
@@ -71,7 +71,7 @@ export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: 
               <span className="h-1 w-10 rounded-full bg-line" />
             </div>
             <div className="space-y-2 p-2">
-              <Picture src={src} box="aspect-[4/5]" />
+              <Picture src={src} className="aspect-video" whole />
               <div className="grid grid-cols-2 gap-2" aria-hidden>
                 <span className="h-12 rounded bg-card" />
                 <span className="h-12 rounded bg-card" />
@@ -84,13 +84,13 @@ export function BannerPreview({ desktop, mobile }: { desktop?: string; mobile?: 
   );
 }
 
-function Picture({ src, box }: { src?: string; box: string }) {
+function Picture({ src, className, whole = false }: { src?: string; className: string; whole?: boolean }) {
   const t = useTranslations("Banners.form.preview");
   return (
-    <div className={cn("flex w-full items-center justify-center overflow-hidden rounded-md bg-muted", box)}>
+    <div className={cn("flex w-full items-center justify-center overflow-hidden rounded-md bg-muted", className)}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="size-full object-cover" />
+        <img src={src} alt="" className={cn("size-full", whole ? "object-contain" : "object-cover")} />
       ) : (
         <span className="flex flex-col items-center gap-1 px-2 text-center text-xs text-soft-foreground">
           <ImageIcon className="size-5 text-muted-foreground" aria-hidden />
