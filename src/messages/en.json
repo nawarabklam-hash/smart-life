@@ -26,7 +26,8 @@
       "contact": "To reach {store}:",
       "phone": "Phone",
       "whatsapp": "WhatsApp",
-      "auto": "This is an automatic message from {store}. Your reply reaches the store."
+      "auto": "This is an automatic message from {store}. Your reply reaches the store.",
+      "credit": "Developed by {name}"
     },
     "order": {
       "number": "Order number",
@@ -181,7 +182,8 @@
     "footer": {
       "pages": "Store links",
       "social": "Follow us",
-      "copyright": "© {year} {store}"
+      "copyright": "© {year} {store}",
+      "credit": "Developed by {name}"
     },
     "account": {
       "title": "My account",
