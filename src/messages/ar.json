@@ -26,7 +26,8 @@
       "contact": "للتواصل مع {store}:",
       "phone": "هاتف",
       "whatsapp": "واتساب",
-      "auto": "هذه رسالة آلية من {store}. ردّك عليها يصل إلى المتجر."
+      "auto": "هذه رسالة آلية من {store}. ردّك عليها يصل إلى المتجر.",
+      "credit": "تطوير {name}"
     },
     "order": {
       "number": "رقم الطلب",
@@ -181,7 +182,8 @@
     "footer": {
       "pages": "روابط المتجر",
       "social": "تابعنا",
-      "copyright": "© {year} {store}"
+      "copyright": "© {year} {store}",
+      "credit": "تطوير {name}"
     },
     "account": {
       "title": "حسابي",
