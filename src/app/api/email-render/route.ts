@@ -4,6 +4,12 @@ import { emailRequestSchema } from "@/features/emails/schemas";
 import { env } from "@/lib/env";
 
 /**
+ * Every email is in Arabic (owner's decision, 2026-12-28), whatever language the API sends for the
+ * recipient: an account opened on /en gets Arabic too.
+ */
+const emailLocale = "ar";
+
+/**
  * POST /api/email-render (contract `x-email-render`, T27): the API asks for an email's subject and
  * HTML. Not for browsers: no session, no CORS. The signature is checked first, on the raw body:
  * X-Signature = hex(HMAC-SHA256(body, MAIL_RENDER_SECRET)). A wrong one is 401; any non-2xx makes
@@ -29,6 +35,6 @@ export async function POST(request: Request) {
   const parsed = emailRequestSchema.safeParse(body);
   if (!parsed.success) return Response.json({ message: "Unknown event or data." }, { status: 422 });
 
-  const { event, locale, data } = parsed.data;
-  return Response.json(renderEmail(event, locale, data, env.NEXT_PUBLIC_SITE_URL));
+  const { event, data } = parsed.data;
+  return Response.json(renderEmail(event, emailLocale, data, env.NEXT_PUBLIC_SITE_URL));
 }

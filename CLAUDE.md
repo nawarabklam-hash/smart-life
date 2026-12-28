@@ -274,6 +274,8 @@ Unknown code: show `message` if present, else a generic message from `messages/*
 - **Retail vs wholesale:** the server decides from the token. The UI shows what it receives
   (`price_type`, `compare_at_price` only for retail). Never decide prices from a role on the client.
 - **Variants, images, availability:** follow SRS §2.5 and §2.6 (pure helpers in `features/product`).
+- **Emails: Arabic only** (owner's decision, 2026-12-28), whatever language the account uses.
+  `/api/email-render` decides it and ignores the `locale` the API sends.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
