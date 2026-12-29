@@ -9,15 +9,16 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  * What the browser may load. Report-Only for now: a breach is written in the browser console and
  * nothing is blocked, until the map, the pictures and the editor are checked against it.
  * Pictures come from the API's address or Cloudinary, so any https address. Next's own inline
- * scripts need 'unsafe-inline' (a nonce would make every page dynamic).
+ * scripts need 'unsafe-inline' (a nonce would make every page dynamic). Google's addresses are
+ * the visitor count (lib/analytics.ts).
  */
 const contentPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
   "worker-src 'self' blob:",
 ].join("; ");
 
