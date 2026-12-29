@@ -3,7 +3,7 @@
  * which pages. The store's owner reads it in Google's own app; nothing of it is in our admin panel.
  * The ID is public (every visitor's browser gets it). Only this address counts: never staging or local.
  */
-export const analytics = { id: "G-XWJMFBKHEH", host: "smartlife.sy" } as const;
+export const analytics = { id: "G-N5S46BKRJS", host: "smartlife.sy" } as const;
 
 export function countsVisitors(siteUrl: string): boolean {
   return new URL(siteUrl).hostname === analytics.host;
