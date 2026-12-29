@@ -9,10 +9,12 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { RememberBrowse } from "@/components/layout/RememberBrowse";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeScript } from "@/components/layout/ThemeScript";
+import { VisitorCount } from "@/components/layout/VisitorCount";
 import { CartSession } from "@/features/cart/components/CartSession";
 import { getClientMessages } from "@/i18n/client-messages";
 import { directionOf, routing } from "@/i18n/routing";
 import { Providers } from "@/app/providers";
+import { countsVisitors } from "@/lib/analytics";
 import { env } from "@/lib/env";
 import { bodyFont } from "@/lib/fonts";
 import "@/styles/globals.css";
@@ -64,6 +66,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
             <SiteFooter locale={locale} />
             <MobileNav locale={locale} />
             <RememberBrowse />
+            {countsVisitors(env.NEXT_PUBLIC_SITE_URL) ? <VisitorCount /> : null}
             {/* Per request (the session cookie): which cart this browser uses, and the merge after sign-in. */}
             <Suspense fallback={null}>
               <CartSession />
