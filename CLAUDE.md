@@ -276,6 +276,9 @@ Unknown code: show `message` if present, else a generic message from `messages/*
 - **Variants, images, availability:** follow SRS §2.5 and §2.6 (pure helpers in `features/product`).
 - **Emails: Arabic only** (owner's decision, 2026-12-28), whatever language the account uses.
   `/api/email-render` decides it and ignores the `locale` the API sends.
+- **Visitor count: Google Analytics 4** (owner's decision, 2026-12-29), store only, never `/admin`, and only on
+  `smartlife.sy` (`lib/analytics.ts`). Page addresses are cleaned before they are sent (no order numbers, tokens or
+  search words). "Enhanced measurement" stays off in the Google panel: it would count twice and send full addresses.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
