@@ -17,6 +17,10 @@
     "brands": "تسوّق حسب الماركة",
     "latest": "وصل حديثاً",
     "viewAllProducts": "عرض كل المنتجات",
+    "offers": "العروض",
+    "viewAllOffers": "عرض كل العروض",
+    "viewAll": "عرض الكل",
+    "viewAllOf": "عرض الكل: {name}",
     "loading": "جارٍ تحميل الصفحة الرئيسية"
   },
   "Emails": {
@@ -468,6 +472,10 @@
     "subcategories": "الأقسام الفرعية",
     "brandCategories": "أقسام الماركة",
     "allProducts": "كل المنتجات",
+    "offers": "العروض",
+    "offersDescription": "كل العروض الحالية في Smart Life على الموبايلات والإكسسوارات والإلكترونيات، بالليرة السورية ومع التوصيل.",
+    "emptyOffers": "لا توجد عروض حالياً",
+    "emptyOffersAction": "تصفّح كل المنتجات",
     "filter": "فلترة",
     "filters": "الفلاتر",
     "activeCount": "{count, plural, one {فلتر واحد مفعّل} two {فلتران مفعّلان} few {{count} فلاتر مفعّلة} other {{count} فلترًا مفعّلًا}}",

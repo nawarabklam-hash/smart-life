@@ -74,7 +74,7 @@ const newDraft: VariantDraft = {
 
 /**
  * A product's page, and the new product page (SRS §6.5), owner's design: the info (one language at a time) and the prices on the
- * main side; publish readiness, "featured", wholesale and search settings on the side. One save bar
+ * main side; publish readiness, "featured", "offers", wholesale and search settings on the side. One save bar
  * sends everything that changed: the product's fields (PATCH) and its variants (PUT), then the page is
  * read again from the server. Options and visibility save on their own, as they did.
  */
@@ -411,6 +411,9 @@ export function ProductEditor({
    * locks the wholesale price because the trader then pays the retail price.
    */
   const excluded = useWatch({ control: form.control, name: "wholesale_excluded" });
+  const isOffer = useWatch({ control: form.control, name: "is_offer" });
+  // An offer with no struck price looks like any other product: said, never refused (owner, 2026-12-30).
+  const offerWithoutDiscount = isOffer && drafts.every((draft) => draft.compare_at_price.trim() === "");
   const wholesale = (
     <div className="grid gap-3 rounded-xl bg-row-hover p-4 ring-1 ring-foreground/5">
       <p className="text-[0.9375rem] font-semibold">{tEdit("wholesaleBox")}</p>
@@ -704,7 +707,7 @@ export function ProductEditor({
         </section>
       </div>
 
-      {/* Side: readiness, featured, wholesale, search. */}
+      {/* Side: readiness, featured, offers, wholesale, search. */}
       <aside className="grid min-w-0 gap-4">
         {product ? <Readiness product={product} onJump={jump} /> : <Readiness preview={previewMissing} onJump={jump} />}
 
@@ -714,6 +717,19 @@ export function ProductEditor({
             name="is_featured"
             render={({ field }) => <CheckRow label={t("is_featured")} hint={t("featuredHint")} checked={field.value} onChange={field.onChange} />}
           />
+        </div>
+
+        <div className="grid gap-2 rounded-xl bg-card">
+          <Controller
+            control={form.control}
+            name="is_offer"
+            render={({ field }) => <CheckRow label={t("is_offer")} hint={t("offerHint")} checked={field.value} onChange={field.onChange} />}
+          />
+          {offerWithoutDiscount ? (
+            <p role="status" className="mx-3 mb-3 rounded-lg bg-warning-soft px-3 py-2 text-sm/6 font-medium text-warning">
+              {t("offerNoDiscount")}
+            </p>
+          ) : null}
         </div>
 
         <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">

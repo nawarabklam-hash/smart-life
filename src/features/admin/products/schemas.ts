@@ -3,7 +3,8 @@ import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type AdminProductListItem = Schemas["AdminProductListItem"];
-export type AdminProductDetail = Schemas["AdminProductDetail"];
+/** `is_offer` is TEMPORARY here: BACKEND_REQUESTS.md, item 3, until openapi.yaml has it. */
+export type AdminProductDetail = Schemas["AdminProductDetail"] & { is_offer?: boolean };
 export type ProductInput = Schemas["AdminProductInput"];
 export type MissingRequirement = Schemas["MissingRequirement"];
 export type AdminProductImage = Schemas["AdminProductImage"];
@@ -98,6 +99,7 @@ export const productFormSchema = z.object({
   description_ar: z.string().max(65000, "tooLong"),
   description_en: z.string().max(65000, "tooLong"),
   is_featured: z.boolean(),
+  is_offer: z.boolean(),
   wholesale_excluded: z.boolean(),
   wholesale_min_qty: z.union([z.literal(""), z.string().trim().regex(/^[1-9]\d{0,5}$/, "minQty")]),
   seo_title_ar: z.string().trim().max(255, "tooLong"),
@@ -124,6 +126,7 @@ export const emptyProductForm: ProductForm = {
   description_ar: "",
   description_en: "",
   is_featured: false,
+  is_offer: false,
   wholesale_excluded: false,
   wholesale_min_qty: "",
   seo_title_ar: "",
@@ -145,6 +148,7 @@ export function productToForm(product: AdminProductDetail): ProductForm {
     description_ar: product.description_ar ?? "",
     description_en: product.description_en ?? "",
     is_featured: product.is_featured ?? false,
+    is_offer: product.is_offer ?? false,
     wholesale_excluded: product.wholesale_excluded ?? false,
     wholesale_min_qty: product.wholesale_min_qty ? String(product.wholesale_min_qty) : "",
     seo_title_ar: product.seo_title_ar ?? "",
@@ -176,6 +180,7 @@ export function formToInput(form: ProductForm, fields: Iterable<ProductFormField
     description_ar: orNull(form.description_ar),
     description_en: orNull(form.description_en),
     is_featured: form.is_featured,
+    is_offer: form.is_offer,
     wholesale_excluded: form.wholesale_excluded,
     wholesale_min_qty: form.wholesale_min_qty === "" ? null : Number(form.wholesale_min_qty),
     seo_title_ar: orNull(form.seo_title_ar),

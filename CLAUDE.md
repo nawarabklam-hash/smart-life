@@ -173,7 +173,8 @@ smart-life-web/                        # the Next.js app (store + admin)
     └── proxy.ts                   # locale redirect (Next 16 name for middleware.ts)
 ```
 
-Store routes follow TD §8.1. Do not invent new routes.
+Store routes follow TD §8.1. Do not invent new routes. Added by the owner: `/offers` (2026-12-30), every
+product marked "offer" in the panel. An offer always stays in its own category too.
 
 ## Admin panel (`/admin`)
 

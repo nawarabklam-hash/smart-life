@@ -5,6 +5,8 @@
 export const links = {
   home: () => "/",
   products: () => "/products",
+  /** Every product marked as an offer in the panel (owner, 2026-12-30). */
+  offers: () => "/offers",
   categories: () => "/categories",
   category: (slug: string) => `/c/${encodeURIComponent(slug)}`,
   brand: (slug: string) => `/b/${encodeURIComponent(slug)}`,
