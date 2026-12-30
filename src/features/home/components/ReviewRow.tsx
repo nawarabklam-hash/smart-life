@@ -42,8 +42,8 @@ export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
               </p>
             ) : null}
             {review.name ? (
-              <p dir="auto" className="mt-auto truncate text-start text-sm font-semibold">
-                {review.name}
+              <p className="mt-auto truncate text-sm font-semibold">
+                <bdi>{review.name}</bdi>
               </p>
             ) : null}
             <button
@@ -72,8 +72,8 @@ export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
                 </p>
               ) : null}
               {shown.name ? (
-                <p dir="auto" className="text-start font-semibold">
-                  {shown.name}
+                <p className="font-semibold">
+                  <bdi>{shown.name}</bdi>
                 </p>
               ) : null}
             </div>
