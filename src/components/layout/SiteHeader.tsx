@@ -69,7 +69,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
             <LogoHorizontal className="h-7 lg:h-8" title={settings.store.name} />
           </Link>
           <div className="max-w-160 min-w-55 flex-auto max-lg:hidden">
-            <SearchBox locale={locale} size="desktop" />
+            <SearchBox locale={locale} size="desktop" whatsapp={whatsapp} />
           </div>
           <div className="flex-1 lg:hidden" />
           <Suspense fallback={null}>
@@ -105,7 +105,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
         </div>
       </div>
       <div className="border-b border-transparent bg-surface px-4 pb-1 transition-colors group-data-[hidden=true]:border-border lg:hidden">
-        <SearchBox locale={locale} size="mobile" />
+        <SearchBox locale={locale} size="mobile" whatsapp={whatsapp} />
       </div>
       {hasCategories ? (
         <div className="border-b border-border bg-surface transition-opacity duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
