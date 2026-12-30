@@ -17,6 +17,8 @@ const schema = z.object({
   REVALIDATE_SECRET: z.string().min(16).optional(),
   // Shared with the API: it signs each email it asks us to render (contract x-email-render, T27).
   MAIL_RENDER_SECRET: z.string().min(32).optional(),
+  // Shared with the API: tells it a call comes from this server, not from one visitor (BACKEND_REQUESTS.md, item 1).
+  STOREFRONT_KEY: z.string().min(32).optional(),
 });
 
 const parsed = schema.safeParse({
@@ -26,6 +28,7 @@ const parsed = schema.safeParse({
   COOKIE_SECRET: process.env.COOKIE_SECRET || undefined,
   REVALIDATE_SECRET: process.env.REVALIDATE_SECRET || undefined,
   MAIL_RENDER_SECRET: process.env.MAIL_RENDER_SECRET || undefined,
+  STOREFRONT_KEY: process.env.STOREFRONT_KEY || undefined,
 });
 
 if (!parsed.success) {
