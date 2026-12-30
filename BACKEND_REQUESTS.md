@@ -231,3 +231,44 @@ store's staff see the request in the panel and contact the customer. Everything 
   `customer_name`. For users with `orders.manage`.
 - Dashboard: `pending.product_requests`, the number of `new` requests, for the sidebar's badge.
 - Audit log: `product_request.updated` and `product_request.deleted`.
+
+## 6. An optional video link on a product
+
+The owner can add a link to a video about a product (YouTube, for example), and the product page shows
+a "Watch the video" button that opens it. Everything here is an addition.
+
+- `video_url`: string, nullable, up to 255, an `https` URL (the same rule as a banner's free link: any
+  site, not only YouTube). Optional: empty is `null`, and it is never a condition for publishing.
+- In `AdminProductInput` and `AdminProductDetail`: `products.manage`, create and edit, in the audit log
+  like `model_number`, copied by "duplicate" like the other fields.
+- In `ProductDetail` (`GET /products/{slug}`): `video_url`, nullable. One link for both languages. Not
+  needed in `ProductCard`.
+- Revalidation: `product:{id}` when it changes, like the other fields of the product.
+
+## 7. Best sellers: a section on the home page, and a page with all of them
+
+Chosen by the server from the real orders, never by hand. Everything here is an addition.
+
+**What counts:** the quantity sold per product in the last 90 days, by the order's date, in orders that
+are `CONFIRMED` or later (`CustomerService::CONFIRMED_STATUSES`, as in the dashboard's `top_products`;
+cancelled orders never count). Retail and wholesale orders count alike. Highest quantity first, then
+the newest `id`.
+
+### Public: `best_sellers` in `GET /home`
+
+- `ProductCard[]`, at most 12: visible, publishable and available products.
+- **Empty array while fewer than 4 products qualify**: a new store does not show a section of one or two.
+- Prices follow the token, like `featured`. Never send the quantity sold: it is private.
+
+### Public: `best_sellers=1` on `GET /products` and `GET /products/facets`
+
+- Only products sold in those 90 days. It combines with the other filters and the pages, like
+  `available=1`.
+- The order is the best sellers' order when no `sort` is sent; `newest`, `price_asc` and `price_desc`
+  work as usual.
+
+### Freshness
+
+- No revalidation when an order changes: the home page is read again every 10 minutes. The ranking may
+  be cached on the server for up to an hour, if the query needs it.
+- Products shown in `best_sellers` count as home products (`homeProductIds`).
