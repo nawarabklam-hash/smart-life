@@ -254,9 +254,8 @@
       "address": "Address",
       "openMap": "Open in Maps",
       "hours": "Opening hours",
-      "channels": "Follow our channels",
-      "whatsappChannel": "WhatsApp channel",
-      "telegramChannel": "Telegram channel"
+      "channels": "Follow our channel",
+      "whatsappChannel": "WhatsApp channel"
     }
   },
   "Auth": {

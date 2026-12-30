@@ -254,9 +254,8 @@
       "address": "العنوان",
       "openMap": "افتح في الخريطة",
       "hours": "ساعات العمل",
-      "channels": "تابع قنواتنا",
-      "whatsappChannel": "قناة واتساب",
-      "telegramChannel": "قناة تيليغرام"
+      "channels": "تابع قناتنا",
+      "whatsappChannel": "قناة واتساب"
     }
   },
   "Auth": {
