@@ -10,6 +10,7 @@ import { RememberBrowse } from "@/components/layout/RememberBrowse";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { VisitorCount } from "@/components/layout/VisitorCount";
+import { WhatsappButton } from "@/components/layout/WhatsappButton";
 import { CartSession } from "@/features/cart/components/CartSession";
 import { getClientMessages } from "@/i18n/client-messages";
 import { directionOf, routing } from "@/i18n/routing";
@@ -64,6 +65,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
               </main>
             </ViewTransition>
             <SiteFooter locale={locale} />
+            <WhatsappButton locale={locale} />
             <MobileNav locale={locale} />
             <RememberBrowse />
             {countsVisitors(env.NEXT_PUBLIC_SITE_URL) ? <VisitorCount /> : null}
