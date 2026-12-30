@@ -19,6 +19,7 @@
     "viewAllProducts": "عرض كل المنتجات",
     "offers": "العروض",
     "viewAllOffers": "عرض كل العروض",
+    "bestSellers": "الأكثر مبيعاً",
     "viewAll": "عرض الكل",
     "viewAllOf": "عرض الكل: {name}",
     "reviews": "آراء عملائنا",
@@ -500,7 +501,10 @@
     "offers": "العروض",
     "offersDescription": "كل العروض الحالية في Smart Life على الموبايلات والإكسسوارات والإلكترونيات، بالليرة السورية ومع التوصيل.",
     "emptyOffers": "لا توجد عروض حالياً",
-    "emptyOffersAction": "تصفّح كل المنتجات",
+    "bestSellers": "الأكثر مبيعاً",
+    "bestSellersDescription": "المنتجات الأكثر مبيعاً في Smart Life من الموبايلات والإكسسوارات والإلكترونيات، بالليرة السورية ومع التوصيل.",
+    "emptyBestSellers": "لا توجد منتجات هنا بعد",
+    "browseAll": "تصفّح كل المنتجات",
     "filter": "فلترة",
     "filters": "الفلاتر",
     "activeCount": "{count, plural, one {فلتر واحد مفعّل} two {فلتران مفعّلان} few {{count} فلاتر مفعّلة} other {{count} فلترًا مفعّلًا}}",
@@ -525,6 +529,7 @@
     "sortCurrent": "الترتيب: {sort}",
     "sorts": {
       "relevance": "الأكثر صلة",
+      "best_selling": "الأكثر مبيعاً",
       "newest": "الأحدث",
       "price_asc": "السعر من الأقل",
       "price_desc": "السعر من الأعلى"

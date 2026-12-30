@@ -18,6 +18,7 @@
     "latest": "New arrivals",
     "offers": "Offers",
     "viewAllOffers": "View all offers",
+    "bestSellers": "Best sellers",
     "viewAll": "View all",
     "viewAllOf": "View all: {name}",
     "reviews": "What our customers say",
@@ -500,7 +501,10 @@
     "offers": "Offers",
     "offersDescription": "Every current Smart Life offer on phones, accessories and electronics, priced in Syrian pounds, with delivery.",
     "emptyOffers": "No offers right now",
-    "emptyOffersAction": "Browse all products",
+    "bestSellers": "Best sellers",
+    "bestSellersDescription": "The phones, accessories and electronics Smart Life customers buy most, priced in Syrian pounds, with delivery.",
+    "emptyBestSellers": "Nothing here yet",
+    "browseAll": "Browse all products",
     "filter": "Filter",
     "filters": "Filters",
     "activeCount": "{count, plural, one {1 filter on} other {{count} filters on}}",
@@ -525,6 +529,7 @@
     "sortCurrent": "Sort: {sort}",
     "sorts": {
       "relevance": "Most relevant",
+      "best_selling": "Best selling",
       "newest": "Newest",
       "price_asc": "Price: low to high",
       "price_desc": "Price: high to low"

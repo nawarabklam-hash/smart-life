@@ -7,6 +7,8 @@ export const links = {
   products: () => "/products",
   /** Every product marked as an offer in the panel (owner, 2026-12-30). */
   offers: () => "/offers",
+  /** The products sold most in the last 90 days (owner, 2026-12-30). */
+  bestSellers: () => "/best-sellers",
   categories: () => "/categories",
   category: (slug: string) => `/c/${encodeURIComponent(slug)}`,
   brand: (slug: string) => `/b/${encodeURIComponent(slug)}`,
@@ -63,4 +65,17 @@ export function phoneLink(phone: string | null | undefined): string | null {
 export function whatsappLink(phone: string | null | undefined): string | null {
   const digits = phone?.replace(/\D/g, "") ?? "";
   return digits ? `https://wa.me/${digits}` : null;
+}
+
+/**
+ * A full address as a store path without its language ("https://smartlife.sy/ar/offers" -> "/offers"),
+ * or null when it is another site, or the panel.
+ */
+export function storePath(url: string, siteUrl: string): string | null {
+  if (!URL.canParse(url)) return null;
+  const { hostname, port, pathname, search } = new URL(url);
+  const site = new URL(siteUrl);
+  if (hostname.replace(/^www\./, "") !== site.hostname.replace(/^www\./, "") || port !== site.port) return null;
+  const path = pathname.replace(/^\/(ar|en)(?=\/|$)/, "") || links.home();
+  return /^\/(admin|api)(\/|$)/.test(path) || path.startsWith("//") ? null : `${path}${search}`;
 }

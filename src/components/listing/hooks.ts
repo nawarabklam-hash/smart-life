@@ -16,8 +16,9 @@ import { apiQuery, type Filters, type ListingState } from "@/lib/listing";
 type ProductList = ListResponse<ProductCard>;
 
 /** Where a list comes from: the API paths, and the search text for the search page. */
-/** `noBrands`: a brand's own page, where a brand filter makes no sense (its facets' brands are dropped). `offers`: only the offers. */
-export type ListingSource = { products: string; facets: string; q?: string; noBrands?: boolean; offers?: boolean };
+/** `noBrands`: a brand's own page, where a brand filter makes no sense (its facets' brands are dropped). `only`: a selection of the catalog, by the API's own flag. */
+export type ListingSource = { products: string; facets: string; q?: string; noBrands?: boolean; only?: ListingSelection };
+export type ListingSelection = "offers" | "best_sellers";
 
 /** The filter panel waits this long after the last change before asking (the search API allows 60 a minute). */
 const PREVIEW_DELAY_MS = 400;
@@ -37,7 +38,7 @@ export function useProductPages({
   initial: ProductList;
 }) {
   const locale = useLocale() as "ar" | "en";
-  const query = { ...apiQuery({ ...state, page: 1 }), q: source.q, offers: source.offers };
+  const query = { ...apiQuery({ ...state, page: 1 }), q: source.q, ...(source.only && { [source.only]: true }) };
   return useInfiniteQuery({
     queryKey: ["listing", "pages", locale, source.products, query, initial.meta.page],
     queryFn: ({ pageParam }) => clientGet<ProductList>({ bff: "/api/proxy", path: source.products, query: { ...query, page: pageParam }, locale }),
@@ -68,7 +69,7 @@ export function useFilterPreview({
 }) {
   const locale = useLocale() as "ar" | "en";
   const settled = useDebouncedValue(filters, PREVIEW_DELAY_MS);
-  const query = { ...apiQuery({ ...settled, category }, 1), q: source.q, offers: source.offers };
+  const query = { ...apiQuery({ ...settled, category }, 1), q: source.q, ...(source.only && { [source.only]: true }) };
   // The facets take the filters only (no per_page); an undefined value is left out of the address.
   const facetsQuery = { ...query, per_page: undefined };
   return useQuery({

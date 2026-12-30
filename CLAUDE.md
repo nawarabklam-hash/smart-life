@@ -175,6 +175,7 @@ smart-life-web/                        # the Next.js app (store + admin)
 
 Store routes follow TD §8.1. Do not invent new routes. Added by the owner: `/offers` (2026-12-30), every
 product marked "offer" in the panel. An offer always stays in its own category too.
+`/best-sellers` (2026-12-30): sold most in the last 90 days, ranked by the server from confirmed orders, never by hand.
 `/account/product-request` (2026-12-30): a signed-in customer asks for a missing product, `product-requests` in the API
 and `/admin/product-requests` (`orders.manage`). Its entry is `ProductRequestCard`: end of the home, empty search.
 

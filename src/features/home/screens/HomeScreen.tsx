@@ -26,7 +26,7 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
- * Top to bottom (owner, 2026-12-30): banners, offers, featured products, a section per main category,
+ * Top to bottom (owner, 2026-12-30): banners, offers, best sellers, featured products, a section per main category,
  * shop by brand, new arrivals, customer reviews, "ask for a product"; 32px between sections on
  * phones, 48px on desktop. A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
@@ -56,6 +56,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
   const [t, home] = await Promise.all([getTranslations("Home"), getHomeForVisitor(locale)]);
   const featured = home.featured.slice(0, FEATURED_MAX);
   const offers = home.offers ?? [];
+  const bestSellers = home.best_sellers ?? [];
   const categorySections = (home.category_sections ?? []).filter((item) => item.products.length > 0);
   const reviews = home.testimonials ?? [];
   const allProducts = { href: links.products(), text: t("viewAllProducts") };
@@ -64,12 +65,18 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
     <div className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
       {/* The panel's banners, or our welcome banner when there are none (never both). */}
       <div className={cn(section, "max-lg:px-0")}>
-        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} /> : <WelcomeBanner locale={locale} />}
+        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} siteUrl={env.NEXT_PUBLIC_SITE_URL} /> : <WelcomeBanner locale={locale} />}
       </div>
 
       {offers.length > 0 ? (
         <Section title={t("offers")} more={{ href: links.offers(), text: t("viewAllOffers") }}>
           <ProductGrid products={offers} />
+        </Section>
+      ) : null}
+
+      {bestSellers.length > 0 ? (
+        <Section title={t("bestSellers")} more={{ href: links.bestSellers(), text: t("viewAll"), label: t("viewAllOf", { name: t("bestSellers") }) }}>
+          <ProductGrid products={bestSellers} />
         </Section>
       ) : null}
 

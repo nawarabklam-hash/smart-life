@@ -10,17 +10,18 @@ import type { CategorySummary, Home, ItemResponse, Locale, ProductCard } from "@
 export type Testimonial = { id: number; name: string | null; text: string | null; image: components["schemas"]["Image"] | null };
 
 /**
- * TEMPORARY: the fields of BACKEND_REQUESTS.md, items 3 and 4, until openapi.yaml has them (then: `Home`).
+ * TEMPORARY: the fields of BACKEND_REQUESTS.md, items 3, 4 and 7, until openapi.yaml has them (then: `Home`).
  * Optional, so an API without them simply shows no such section.
  */
 export type HomeData = Home & {
   offers?: ProductCard[];
+  best_sellers?: ProductCard[];
   category_sections?: { category: CategorySummary; products: ProductCard[] }[];
   testimonials?: Testimonial[];
 };
 
 /**
- * GET /home, retail (SRS §2.7): banners, main categories, brands, offers, featured, a few products per
+ * GET /home, retail (SRS §2.7): banners, main categories, brands, offers, best sellers, featured, a few products per
  * main category and the 12 newest. No
  * token, cached 10 minutes under `home` (the backend sends it when any of these change, a banner's
  * schedule included), `exchange-rate` (pound prices) and each product shown (`product:{id}`).
@@ -29,8 +30,8 @@ async function cachedHome(locale: Locale): Promise<HomeData> {
   "use cache";
   cacheLife({ revalidate: 600 });
   const response = await apiGet<ItemResponse<HomeData>>({ path: "/home", locale });
-  const { offers = [], featured, category_sections = [], latest } = response.data;
-  const products = [...offers, ...featured, ...category_sections.flatMap((section) => section.products), ...latest];
+  const { offers = [], best_sellers = [], featured, category_sections = [], latest } = response.data;
+  const products = [...offers, ...best_sellers, ...featured, ...category_sections.flatMap((section) => section.products), ...latest];
   cacheTag("home", "exchange-rate", ...new Set(products.map((product) => `product:${product.id}`)));
   return response.data;
 }
