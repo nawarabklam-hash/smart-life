@@ -50,6 +50,8 @@ export async function apiFetch<T>(request: ApiRequest): Promise<T> {
   if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
   if (clientIp) headers["X-Forwarded-For"] = clientIp;
+  // All visitors' cached pages come from this one address: the key gives them their own per-minute limit.
+  if (env.STOREFRONT_KEY) headers["X-Storefront-Key"] = env.STOREFRONT_KEY;
 
   let response: Response;
   try {
