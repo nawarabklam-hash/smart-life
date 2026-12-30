@@ -161,6 +161,10 @@
     "whatsappFloatLabel": "تواصل معنا مباشرة على واتساب",
     "more": "المزيد",
     "close": "إغلاق",
+    "announcement": {
+      "label": "إعلانات المتجر",
+      "close": "إغلاق شريط الإعلانات"
+    },
     "search": {
       "label": "ابحث في المتجر",
       "suggestions": "اقتراحات البحث",

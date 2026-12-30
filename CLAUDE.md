@@ -281,6 +281,9 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   search words). "Enhanced measurement" stays off in the Google panel: it would count twice and send full addresses.
 - **WhatsApp is a contact link, never a way to order.** The floating button (owner, 2026-12-30) shows on every store
   page except the product page, the cart and the checkout.
+- **Announcement bar** (owner, 2026-12-30): `components/announcement`, above the header on every store page, managed at
+  `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML. Its types are
+  temporary in `lib/announcement.ts` until the contract has `AnnouncementSettings` and `PublicAnnouncement`.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
@@ -313,7 +316,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 
 - **Tokens only:** colors, radius and font live in `@theme` in `src/styles/globals.css`.
   No hex values, no arbitrary colors (`bg-[#...]`), no inline styles in components.
-  The one exception: a colour that comes from API data (an option's `color_hex`).
+  The one exception: values that come from API data (an option's `color_hex`, the announcement bar's colours and spacing).
 - **Semantic names:** `primary`, `surface`, `fg`, `fg-muted`, `border`, `danger`, `success`...
 - **Buttons:** `buttonStyles()` from `components/ui/button-styles.ts`, so all buttons match.
 - **No UI kit on top** (no shadcn, MUI, Ant in the store). Missing component: build it in `components/ui`.

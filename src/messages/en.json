@@ -161,6 +161,10 @@
     "whatsappFloatLabel": "Chat with us on WhatsApp now",
     "more": "More",
     "close": "Close",
+    "announcement": {
+      "label": "Store announcements",
+      "close": "Close the announcement bar"
+    },
     "search": {
       "label": "Search the store",
       "suggestions": "Search suggestions",

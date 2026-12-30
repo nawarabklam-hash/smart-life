@@ -1,0 +1,25 @@
+/*
+ * The announcement bar's movement (components/announcement/AnnouncementView.tsx), shared by the store
+ * and the panel's preview. The component sets how far one copy goes and how long it takes.
+ */
+@keyframes ticker {
+  to { transform: translate3d(var(--ticker-shift), 0, 0); }
+}
+.ticker-track {
+  animation: ticker var(--ticker-time) linear infinite;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .ticker-pause:hover .ticker-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+/* Closed by this visitor (ClosedAnnouncementScript): hidden before the first paint. */
+[data-announcement-closed] [data-announcement] {
+  display: none;
+}

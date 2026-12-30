@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./ticker.css";
 
 /*
  * Design tokens (CLAUDE.md, Design). Components use these names only:

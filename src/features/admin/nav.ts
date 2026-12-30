@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileText, FolderTree, History, Images, LayoutDashboard, MapPin, Package, ReceiptText, Settings, Store, SwatchBook, Tags, TicketPercent, UserCog, UsersRound } from "lucide-react";
+import { FileText, FolderTree, History, Images, LayoutDashboard, MapPin, Megaphone, Package, ReceiptText, Settings, Store, SwatchBook, Tags, TicketPercent, UserCog, UsersRound } from "lucide-react";
 import type { Ability } from "./auth/session";
 import type messages from "@/messages/admin/ar.json";
 
@@ -49,6 +49,7 @@ export const navItems: NavItem[] = [
   { key: "optionTypes", href: "/admin/option-types", icon: SwatchBook, ability: "catalog.manage", group: "catalog", section: "catalog" },
   { key: "coupons", href: "/admin/coupons", icon: TicketPercent, ability: "coupons.manage", group: "marketing", section: "marketing" },
   { key: "content", href: "/admin/content/banners", icon: Images, ability: "content.manage", group: "marketing", section: "marketing" },
+  { key: "announcement", href: "/admin/content/announcement", icon: Megaphone, ability: "settings.manage", group: "marketing", section: "marketing" },
   { key: "pages", href: "/admin/content/pages", icon: FileText, ability: "content.manage", group: "marketing", section: "marketing" },
   { key: "locations", href: "/admin/locations", icon: MapPin, ability: "locations.manage", group: "store", section: "system" },
   { key: "staff", href: "/admin/staff", icon: UserCog, ability: "staff.manage", group: "admin", section: "system" },
