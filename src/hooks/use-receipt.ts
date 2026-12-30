@@ -11,7 +11,7 @@ export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
  * A Sham Cash receipt picked in the browser, kept in memory only (owner's checkout spec: nothing about
  * the payment is stored on the device). Type checked, made smaller for the upload, then checked
  * against the contract's 5 MB. `preview` is an object URL, released when it changes or the page closes.
- * Used by the checkout and by "upload a new receipt" on an order.
+ * Used by the checkout, by "upload a new receipt" on an order, and for the photo of a product request.
  */
 export function useReceipt() {
   const [file, setFile] = useState<File | null>(null);

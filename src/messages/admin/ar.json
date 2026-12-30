@@ -53,6 +53,7 @@
     "brands": "الماركات",
     "coupons": "الكوبونات",
     "optionTypes": "الخيارات",
+    "productRequests": "طلبات المنتجات",
     "customers": "الزبائن",
     "traders": "التجار",
     "content": "البانرات",
@@ -435,6 +436,7 @@
       "trader_reapplied": "تاجر أعاد تقديم طلبه",
       "exchange_rate_stale": "سعر الصرف لم يتحدّث منذ يوم",
       "exchange_rate_rejected": "سعر صرف جديد لم يُعتمد",
+      "product_request_created": "زبون طلب منتج مش موجود",
       "email_failed": "فشل إرسال بريد"
     },
     "detail": {
@@ -2250,6 +2252,7 @@
       "option_type": "نوع خيار",
       "option_value": "قيمة خيار",
       "coupon": "كوبون",
+      "product_request": "طلب منتج",
       "banner": "بانر",
       "testimonial": "رأي زبون",
       "page": "صفحة",
@@ -2298,6 +2301,8 @@
       "option_value_updated": "عدّل قيمة الخيار",
       "option_value_deleted": "حذف قيمة الخيار",
       "option_value_sorted": "رتّب قيم الخيار",
+      "product_request_updated": "غيّر حالة طلب منتج",
+      "product_request_deleted": "حذف طلب منتج",
       "banner_created": "أضاف البانر",
       "banner_updated": "عدّل البانر",
       "banner_deleted": "حذف البانر",
@@ -2438,6 +2443,43 @@
     "anyKind": "كل العمليات",
     "device": "الجهاز",
     "export": "تصدير CSV"
+  },
+  "ProductRequests": {
+    "title": "طلبات المنتجات",
+    "intro": "منتجات طلبها الزبائن وما لقوها بالمتجر.",
+    "count": "{count, plural, =0 {لا طلبات} one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}",
+    "tabsLabel": "حالة الطلب",
+    "status": {
+      "new": "جديد",
+      "available": "وفّرناه",
+      "declined": "ما منقدر نوفره"
+    },
+    "searchLabel": "بحث في طلبات المنتجات",
+    "searchPlaceholder": "اسم الزبون أو الهاتف أو المنتج",
+    "empty": {
+      "new": "لا طلبات جديدة.",
+      "available": "لا طلبات وفّرتوها بعد.",
+      "declined": "لا طلبات مرفوضة."
+    },
+    "emptyText": "لما يطلب زبون منتج مش موجود، بيطلع هون.",
+    "emptyFiltered": "لا طلبات تطابق البحث.",
+    "emptyFilteredText": "جرّب اسم تاني أو رقم هاتف.",
+    "imageAlt": "صورة المنتج اللي طلبه {name}",
+    "imageExpired": "انتهت صلاحية رابط الصورة.",
+    "refresh": "تحديث",
+    "whatsapp": "واتساب",
+    "call": "اتصال",
+    "markAvailable": "وفّرناه",
+    "markDeclined": "ما منقدر",
+    "markNew": "رجّعه جديد",
+    "error": "تعذّر الحفظ. حاول مرة ثانية.",
+    "delete": {
+      "button": "حذف طلب {name}",
+      "title": "حذف الطلب؟",
+      "text": "ينحذف الطلب وصورته نهائيًا.",
+      "confirm": "حذف",
+      "error": "تعذّر الحذف. حاول مرة ثانية."
+    }
   },
   "Reviews": {
     "title": "آراء العملاء",
@@ -2949,6 +2991,7 @@
       "brands": "الماركات",
       "coupons": "الكوبونات",
       "optionTypes": "الخيارات",
+      "productRequests": "طلبات المنتجات",
       "customers": "الزبائن",
       "traders": "التجار",
       "content": "البانرات",

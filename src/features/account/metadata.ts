@@ -16,7 +16,7 @@ export async function authMetadata(page: AuthPage, locale: AppLocale): Promise<M
 }
 
 /** "My account" pages are private: never indexed, nothing to follow. */
-export async function accountMetadata(page: "home" | "profile" | "trader", locale: AppLocale): Promise<Metadata> {
+export async function accountMetadata(page: "home" | "profile" | "trader" | "productRequest", locale: AppLocale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "Account.meta" });
   return { title: t(page), robots: { index: false, follow: false } };
 }

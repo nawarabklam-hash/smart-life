@@ -363,6 +363,7 @@
     "meta": {
       "home": "My account",
       "profile": "My details",
+      "productRequest": "Ask for a product",
       "trader": "Trader account"
     },
     "nav": {
@@ -393,6 +394,23 @@
       "passwordSubmit": "Change password",
       "passwordSaved": "Your password was changed. Your other devices were signed out; you stay signed in here.",
       "saving": "Saving…"
+    },
+    "productRequest": {
+      "title": "Ask for a product",
+      "intro": "Send us a photo or the name of the product. We will try to get it for you and contact you.",
+      "photo": "Photo of the product",
+      "description": "Product name or description",
+      "placeholder": "For example: Anker 45 W fast car charger",
+      "phoneHint": "We will contact you on this number.",
+      "contactOn": "We will contact you on <phone></phone>",
+      "empty": "Add a photo or write the product's name.",
+      "throttled": "You have reached today's limit. Please try again tomorrow.",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "sentTitle": "We got your request",
+      "sentText": "We will look for the product and contact you.",
+      "browse": "Browse products",
+      "another": "Ask for another product"
     },
     "trader": {
       "title": "Trader account",
@@ -676,6 +694,24 @@
       "itemsGone": "Some items are no longer available. Check your cart."
     },
     "backToCart": "Back to cart"
+  },
+  "ProductRequestCard": {
+    "title": "Didn't find the product? Ask us for it",
+    "text": "Send its photo or name, and we will try to get it for you.",
+    "action": "Ask for a product"
+  },
+  "ProductPhoto": {
+    "title": "Photo of the product",
+    "upload": "Add a photo of the product",
+    "hint": "JPG, PNG or WebP, up to 5 MB.",
+    "change": "Change",
+    "remove": "Remove",
+    "preview": "Photo of the product",
+    "open": "View the photo full size",
+    "close": "Close",
+    "wrongType": "The photo must be JPG, PNG or WebP.",
+    "tooBig": "The photo is larger than 5 MB.",
+    "unavailable": "The photo cannot be shown."
   },
   "Receipt": {
     "title": "Receipt photo",

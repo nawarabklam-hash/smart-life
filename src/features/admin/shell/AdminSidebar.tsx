@@ -19,7 +19,8 @@ import { adminLogout } from "../auth/actions";
 import type { AdminUser } from "../auth/session";
 import { navGroups, visibleNav, type NavCount, type NavItem } from "../nav";
 
-type Pending = components["schemas"]["Dashboard"]["pending"];
+/** `product_requests` is TEMPORARY here: BACKEND_REQUESTS.md, item 5, until openapi.yaml has it. */
+type Pending = components["schemas"]["Dashboard"]["pending"] & { product_requests?: number };
 
 /**
  * The admin sidebar (owner's design): navy, the logo straight on the navy (mark and letters side by
@@ -198,7 +199,7 @@ function CountBadge({ count }: { count: number }) {
 /**
  * The sidebar's counts, from the dashboard's "needs action" figures (GET /admin/dashboard, which
  * needs orders.manage): orders waiting for the team, products awaiting a price, traders awaiting
- * approval. Read again every minute and when the tab comes back. Zero shows no badge.
+ * approval, products customers asked for. Read again every minute and when the tab comes back. Zero shows no badge.
  */
 function useNavCounts(enabled: boolean): Partial<Record<NavCount, number>> | undefined {
   const query = useQuery({
@@ -217,5 +218,6 @@ function useNavCounts(enabled: boolean): Partial<Record<NavCount, number>> | und
     orders: (pending.receipts_to_review ?? 0) + (pending.cod_to_confirm ?? 0),
     products: pending.products_pending_pricing ?? 0,
     traders: pending.traders_pending ?? 0,
+    productRequests: pending.product_requests ?? 0,
   };
 }

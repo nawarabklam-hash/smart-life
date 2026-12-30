@@ -26,6 +26,8 @@ export const links = {
   accountProfile: (back?: string) => withBack("/account/profile", back),
   accountTrader: (back?: string) => withBack("/account/trader", back),
   accountOrders: () => "/account/orders",
+  /** `q`: what the customer searched for, to start the form with. */
+  accountProductRequest: (q?: string) => `/account/product-request${q ? `?q=${encodeURIComponent(q)}` : ""}`,
   accountOrder: (number: string) => `/account/orders/${encodeURIComponent(number)}`,
 } as const;
 

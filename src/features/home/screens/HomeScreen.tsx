@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductRequestCard } from "@/components/product/ProductRequestCard";
 import type { ProductCard as Card } from "@/lib/api/types";
 import { getPublicSettings } from "@/features/settings/services";
 import { Link } from "@/i18n/navigation";
@@ -26,7 +27,7 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
  * Top to bottom (owner, 2026-12-30): banners, offers, featured products, a section per main category,
- * shop by brand, new arrivals, customer reviews; 32px between sections on
+ * shop by brand, new arrivals, customer reviews, "ask for a product"; 32px between sections on
  * phones, 48px on desktop. A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
  * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
@@ -105,6 +106,10 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
           <ReviewRow reviews={reviews} />
         </Section>
       ) : null}
+
+      <div className={section}>
+        <ProductRequestCard />
+      </div>
     </div>
   );
 }
