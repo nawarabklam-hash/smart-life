@@ -187,48 +187,47 @@ Send `home` on create, update, delete and sort.
 
 ## 5. Product requests: a customer asks for a product we do not have
 
-A customer who does not find a product sends its picture or its name, and the store's staff see the
-request in the panel and contact the customer. Everything here is an addition.
+A signed-in customer (or trader) who does not find a product sends its picture or its name, and the
+store's staff see the request in the panel and contact the customer. Everything here is an addition.
 
-### Public: `POST /product-requests`
+### Store: `POST /product-requests` (store token required)
 
-`multipart/form-data`. No sign-in needed; with a store token, the request is linked to the account.
+`multipart/form-data`.
 
 | Field | Rules |
 |---|---|
 | `image` | file, optional. JPEG, PNG or WebP, up to 5 MB, the same checks as the payment receipt |
 | `description` | string, optional, up to 500. Plain text |
-| `name` | string, required, up to 100 |
-| `phone` | string, required, the same rules as the phone in an order |
+| `phone` | the same rule as `POST /me/trader-application`: required only when the account has none, and then saved on the account |
 
 - It needs a picture or a description. With neither: 422 on `description`.
-- Answer: 201, `{ "data": { "id": 12 } }`.
-- Limits, because it is open to everyone: 10 per hour per IP (many customers share one address on
-  mobile networks) and 5 per day per phone number, then 429 `TOO_MANY_REQUESTS`.
-- The picture comes from a stranger: please store it as a **private** file (`PrivateFileService`, like
-  the receipts), re-encoded so no location data stays in it, and never under a public URL.
+- Answer: 201, `{ "data": { "id": 12 } }`. No token: 401. A blocked account is refused as elsewhere.
+- Limit: 5 per day per account, then 429 `TOO_MANY_REQUESTS`.
+- The picture is **private**, like the receipts (`PrivateFileService`): re-encoded so no location data
+  stays in it, and never under a public URL.
 
 ### Admin (`orders.manage`)
 
 | Endpoint | Answer |
 |---|---|
-| `GET /admin/product-requests` | `{ data, meta }`, newest first, with `status`, `q` (name, phone, description), `page`, `per_page` |
-| `PATCH /admin/product-requests/{id}` | `{ status?, note? }`, `AdminProductRequest` |
+| `GET /admin/product-requests` | `{ data: AdminProductRequest[], meta }`, newest first |
+| `PATCH /admin/product-requests/{id}` | body `{ status }`, `AdminProductRequest` |
 | `DELETE /admin/product-requests/{id}` | 204, and its picture is deleted |
+
+- List parameters: `status`, `q` (customer name, phone, description), `page`, `per_page`.
+- `meta` has `status_counts` (`{ new, available, declined }`, for the same `q`), like the traders' list.
 
 `AdminProductRequest`:
 
 | Field | Meaning |
 |---|---|
 | `id`, `created_at` | |
-| `name`, `phone`, `description` | as sent; `description` is nullable |
+| `description` | nullable |
 | `image_url` | signed URL for 5 minutes, like the trader's `cr_image_url`; `null` without a picture |
-| `customer` | `{ id, name }` when it was sent from an account, else `null` |
-| `status` | `new` (default), `available` (we got it), `declined` (we cannot get it) |
-| `note` | string, nullable, up to 500. For the staff only |
+| `customer` | `{ id, name, phone }`, the account's current name and phone |
+| `status` | `new` (default), `available` (we got it), `declined` (we cannot get it). Any change is allowed |
 
-- Notification: new type `product_request.created`, subject type `product_request`, `data`: `name`.
-  For users with `orders.manage`.
-- Dashboard: the number of `new` requests in the pending counts, as `product_requests`, for the
-  sidebar's badge.
+- Notification: new type `product_request.created`, `subject_type` `product_request`, `data`:
+  `customer_name`. For users with `orders.manage`.
+- Dashboard: `pending.product_requests`, the number of `new` requests, for the sidebar's badge.
 - Audit log: `product_request.updated` and `product_request.deleted`.
