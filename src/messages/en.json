@@ -20,6 +20,13 @@
     "viewAllOffers": "View all offers",
     "viewAll": "View all",
     "viewAllOf": "View all: {name}",
+    "reviews": "What our customers say",
+    "previousReviews": "Previous reviews",
+    "nextReviews": "Next reviews",
+    "openReview": "Open the full review",
+    "openReviewOf": "Open {name}'s full review",
+    "reviewImage": "A customer's review",
+    "reviewImageOf": "{name}'s review",
     "viewAllProducts": "View all products",
     "loading": "Loading the home page"
   },

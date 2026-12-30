@@ -15,6 +15,7 @@ export type EntityKey =
   | "optionType"
   | "coupon"
   | "banner"
+  | "review"
   | "page"
   | "governorate";
 
@@ -32,6 +33,7 @@ export const entities: Record<EntityKey, { section: Section; list: string; showI
   optionType: { section: "catalog", list: "/admin/option-types", showId: true, api: "/option-types" },
   coupon: { section: "marketing", list: "/admin/coupons", showId: true, api: "/coupons" },
   banner: { section: "marketing", list: "/admin/content/banners", showId: true, api: "/banners" },
+  review: { section: "marketing", list: "/admin/content/reviews", showId: true },
   page: { section: "marketing", list: "/admin/content/pages", showId: false },
   governorate: { section: "system", list: "/admin/locations", showId: true },
 };

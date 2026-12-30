@@ -21,6 +21,13 @@
     "viewAllOffers": "عرض كل العروض",
     "viewAll": "عرض الكل",
     "viewAllOf": "عرض الكل: {name}",
+    "reviews": "آراء عملائنا",
+    "previousReviews": "الآراء السابقة",
+    "nextReviews": "الآراء التالية",
+    "openReview": "عرض الرأي كاملاً",
+    "openReviewOf": "عرض رأي {name} كاملاً",
+    "reviewImage": "صورة رأي زبون",
+    "reviewImageOf": "صورة رأي {name}",
     "loading": "جارٍ تحميل الصفحة الرئيسية"
   },
   "Emails": {

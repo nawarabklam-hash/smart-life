@@ -11,6 +11,7 @@ import { homeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BannerCarousel } from "../components/BannerCarousel";
 import { BrandRow } from "../components/BrandRow";
+import { ReviewRow } from "../components/ReviewRow";
 import { WelcomeBanner } from "../components/WelcomeBanner";
 import { getHomeForVisitor } from "../services";
 
@@ -25,7 +26,7 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
  * Top to bottom (owner, 2026-12-30): banners, offers, featured products, a section per main category,
- * shop by brand, new arrivals; 32px between sections on
+ * shop by brand, new arrivals, customer reviews; 32px between sections on
  * phones, 48px on desktop. A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
  * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
@@ -55,6 +56,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
   const featured = home.featured.slice(0, FEATURED_MAX);
   const offers = home.offers ?? [];
   const categorySections = (home.category_sections ?? []).filter((item) => item.products.length > 0);
+  const reviews = home.testimonials ?? [];
   const allProducts = { href: links.products(), text: t("viewAllProducts") };
 
   return (
@@ -95,6 +97,12 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       {home.latest.length > 0 ? (
         <Section title={t("latest")} more={allProducts}>
           <ProductGrid products={home.latest} />
+        </Section>
+      ) : null}
+
+      {reviews.length > 0 ? (
+        <Section title={t("reviews")}>
+          <ReviewRow reviews={reviews} />
         </Section>
       ) : null}
     </div>

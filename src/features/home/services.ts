@@ -3,15 +3,20 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getWholesaleToken } from "@/features/account/session";
 import { ApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
+import type { components } from "@/lib/api/schema";
 import type { CategorySummary, Home, ItemResponse, Locale, ProductCard } from "@/lib/api/types";
 
+/** A customer review the owner added in the panel: a picture, a text, or both. TEMPORARY, like HomeData. */
+export type Testimonial = { id: number; name: string | null; text: string | null; image: components["schemas"]["Image"] | null };
+
 /**
- * TEMPORARY: the two fields of BACKEND_REQUESTS.md, item 3, until openapi.yaml has them (then: `Home`).
+ * TEMPORARY: the fields of BACKEND_REQUESTS.md, items 3 and 4, until openapi.yaml has them (then: `Home`).
  * Optional, so an API without them simply shows no such section.
  */
 export type HomeData = Home & {
   offers?: ProductCard[];
   category_sections?: { category: CategorySummary; products: ProductCard[] }[];
+  testimonials?: Testimonial[];
 };
 
 /**

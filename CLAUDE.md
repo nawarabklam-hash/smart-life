@@ -282,6 +282,8 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   search words). "Enhanced measurement" stays off in the Google panel: it would count twice and send full addresses.
 - **WhatsApp is a contact link, never a way to order.** The floating button (owner, 2026-12-30) shows on every store
   page except the product page, the cart and the checkout.
+- **Customer reviews** (owner, 2026-12-30): the home page's last section, added by hand at `/admin/content/reviews`
+  (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
