@@ -231,3 +231,16 @@ store's staff see the request in the panel and contact the customer. Everything 
   `customer_name`. For users with `orders.manage`.
 - Dashboard: `pending.product_requests`, the number of `new` requests, for the sidebar's badge.
 - Audit log: `product_request.updated` and `product_request.deleted`.
+
+## 6. An optional video link on a product
+
+The owner can add a link to a video about a product (YouTube, for example), and the product page shows
+a "Watch the video" button that opens it. Everything here is an addition.
+
+- `video_url`: string, nullable, up to 255, an `https` URL (the same rule as a banner's free link: any
+  site, not only YouTube). Optional: empty is `null`, and it is never a condition for publishing.
+- In `AdminProductInput` and `AdminProductDetail`: `products.manage`, create and edit, in the audit log
+  like `model_number`, copied by "duplicate" like the other fields.
+- In `ProductDetail` (`GET /products/{slug}`): `video_url`, nullable. One link for both languages. Not
+  needed in `ProductCard`.
+- Revalidation: `product:{id}` when it changes, like the other fields of the product.
