@@ -7,9 +7,9 @@
 /** The box formats the SRS lists: EAN-13, EAN-8, UPC-A, UPC-E and Code 128. */
 const NATIVE_FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"];
 
-/** Same as the server's BarcodeNormalizer for what people type or paste: spaces and dashes go. */
+/** What people type or paste, as the server stores it: spaces and dashes go, Arabic digits become 0-9. */
 export function normalizeBarcode(raw: string) {
-  return raw.replace(/[\s-]/g, "");
+  return raw.replace(/[\s-]/g, "").replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
 }
 
 /** The contract's barcode: 8 to 14 digits. */
@@ -39,7 +39,7 @@ function firstBarcode(values: string[]) {
   return null;
 }
 
-export async function createBarcodeReader(): Promise<BarcodeReader> {
+async function createBarcodeReader(): Promise<BarcodeReader> {
   const Native = (globalThis as { BarcodeDetector?: NativeDetectorClass }).BarcodeDetector;
   if (Native) {
     const supported = await Native.getSupportedFormats().catch((): string[] => []);
@@ -77,6 +77,16 @@ export async function createBarcodeReader(): Promise<BarcodeReader> {
       return null;
     }
   };
+}
+
+let reader: Promise<BarcodeReader> | null = null;
+
+/** One reader for the camera and the photos. A failed download is forgotten, so the next try asks again. */
+export function getBarcodeReader(): Promise<BarcodeReader> {
+  return (reader ??= createBarcodeReader().catch((failure: unknown) => {
+    reader = null;
+    throw failure;
+  }));
 }
 
 export type CameraProblem = "insecure" | "denied" | "noCamera" | "failed";

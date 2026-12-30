@@ -5,7 +5,8 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import type { CategoryNode } from "@/lib/api/types";
-import { links } from "@/lib/links";
+import { getPublicSettings } from "@/features/settings/services";
+import { links, whatsappLink } from "@/lib/links";
 import { PhoneCategories, PhoneCategoriesSkeleton } from "../components/PhoneCategories";
 import { getCategoryTree } from "../services";
 
@@ -42,13 +43,14 @@ export async function CategoriesScreen({ locale }: { locale: AppLocale }) {
 }
 
 async function PhoneTopBar({ locale, title }: { locale: AppLocale; title: string }) {
+  const settings = await getPublicSettings(locale);
   return (
     <div className="sticky top-0 z-40 bg-surface lg:hidden">
       <p className="flex h-14 items-center px-4 text-base font-bold" aria-hidden>
         {title}
       </p>
       <div className="h-13 px-4">
-        <SearchBox locale={locale} size="mobile" />
+        <SearchBox locale={locale} size="mobile" whatsapp={whatsappLink(settings.store.whatsapp)} />
       </div>
     </div>
   );

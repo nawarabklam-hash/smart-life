@@ -18,14 +18,15 @@ async function currentYear(): Promise<number> {
  * Small store footer (owner's store-shell spec): "All categories" then the page links, social icons,
  * the copyright and who built the store (owner's decision, 2026-12-28). No exchange rate: the store
  * shows pounds only (owner's decision, 2026-12-19). Store details (address, hours, map) live on the contact page.
- * Every part disappears when its data is empty. On phones it keeps room for the bottom bar.
+ * Every part disappears when its data is empty. It keeps room at the bottom for the floating WhatsApp
+ * button, and on phones for the bottom bar too.
  */
 export async function SiteFooter({ locale }: { locale: AppLocale }) {
   const [t, settings, year] = await Promise.all([getTranslations("Shell"), getPublicSettings(locale), currentYear()]);
   const social = Object.entries(settings.store.social ?? {}).filter(([, url]) => Boolean(url));
 
   return (
-    <footer className="mt-12 border-t border-border bg-surface pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+    <footer className="mt-12 border-t border-border bg-surface pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:pb-20">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-4 lg:flex-row lg:items-center lg:gap-6 lg:px-6">
         <FooterPages
           pages={settings.pages}
@@ -45,7 +46,7 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
                     aria-label={network.charAt(0).toUpperCase() + network.slice(1)}
                     className="grid size-11 place-items-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
                   >
-                    <BrandIcon name={network} />
+                    <BrandIcon name={network} coloured className="size-6" />
                   </a>
                 </li>
               ))}

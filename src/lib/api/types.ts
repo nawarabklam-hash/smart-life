@@ -23,6 +23,7 @@ export type Syp = Schemas["Syp"];
 export type PriceType = Schemas["PriceType"];
 export type PaymentMethod = Schemas["PaymentMethod"];
 export type ProductCard = Schemas["ProductCard"];
+export type BarcodeMatch = Schemas["BarcodeMatch"];
 export type ProductDetail = Schemas["ProductDetail"];
 export type ProductImage = Schemas["ProductImage"];
 export type OptionTypeView = Schemas["OptionTypeView"];
