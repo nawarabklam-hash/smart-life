@@ -279,6 +279,8 @@ Unknown code: show `message` if present, else a generic message from `messages/*
 - **Visitor count: Google Analytics 4** (owner's decision, 2026-12-29), store only, never `/admin`, and only on
   `smartlife.sy` (`lib/analytics.ts`). Page addresses are cleaned before they are sent (no order numbers, tokens or
   search words). "Enhanced measurement" stays off in the Google panel: it would count twice and send full addresses.
+- **WhatsApp is a contact link, never a way to order.** The floating button (owner, 2026-12-30) shows on every store
+  page except the product page, the cart and the checkout.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.

@@ -71,6 +71,19 @@
   /* The border of an order card that needs the customer (a rejected receipt; owner's orders spec). */
   --color-danger-border: #f5c2c2;
 
+  /* The networks' own logo colours (owner, 2026-12-30): icons only, never text. Same in both modes, except TikTok's black. */
+  --color-social-glyph: #ffffff;
+  --color-social-facebook: #0866ff;
+  --color-social-telegram: #26a5e4;
+  --color-social-youtube: #ff0000;
+  --color-social-instagram-1: #feda75;
+  --color-social-instagram-2: #d62976;
+  --color-social-instagram-3: #4f5bd5;
+  --color-social-tiktok: #000000;
+  --color-social-tiktok-cyan: #25f4ee;
+  --color-social-tiktok-red: #fe2c55;
+  --color-social-whatsapp: #25d366;
+
   --radius-card: 0.75rem;
   /* Product pictures (owner's product spec). */
   --radius-media: 0.875rem;
@@ -83,6 +96,21 @@
   /* Under the sticky desktop header once the page scrolls (the dark one is darker, owner's spec). */
   --shadow-header: 0 2px 12px rgb(0 0 0 / 0.06);
   --shadow-header-dark: 0 2px 12px rgb(0 0 0 / 0.4);
+  /* The floating WhatsApp button and its words. */
+  --shadow-float: 0 4px 14px rgb(0 0 0 / 0.18);
+
+  /* The floating WhatsApp button: grows, shrinks, then rests a moment (transform only, so it costs nothing to draw). */
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  @keyframes breathe {
+    0%, 70%, 100% { transform: scale(1); }
+    35% { transform: scale(1.14); }
+  }
+  /* Its words: shown when the store opens, then back to hidden. */
+  --animate-opening-words: opening-words 6s ease-out;
+  @keyframes opening-words {
+    0%, 92% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+  }
 }
 
 /* Dark mode: the class is set on <html> before the first paint (components/layout/ThemeScript.tsx). */
@@ -121,6 +149,7 @@
   --color-success-soft: #16301e;
   --color-on-success-soft: #81c995;
   --color-danger-border: #5a2a2a;
+  --color-social-tiktok: #ffffff;
 }
 
 /* The body font comes from next/font (lib/fonts.ts) as --font-body. */
@@ -174,6 +203,27 @@
   body:has(main [data-page]) header[data-shell="phone"],
   body:has(main [data-page="product"], main [data-page] [data-phone-actions]) nav[data-shell="phone"] {
     display: none;
+  }
+}
+
+/*
+ * The floating WhatsApp button steps aside on the product page (owner, 2026-12-17: no WhatsApp there),
+ * in the cart and the checkout, and on phones while the customer types. Never `display: none`: its
+ * opening words would play again on the way back. Its own name keeps it above the page during the crossfade.
+ */
+[data-whatsapp-button] {
+  view-transition-name: whatsapp-button;
+}
+body:has(main :is([data-page="product"], [data-page="cart"], [data-page="checkout"])) [data-whatsapp-button] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (width < 64rem) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"]), textarea):focus) [data-whatsapp-button] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
