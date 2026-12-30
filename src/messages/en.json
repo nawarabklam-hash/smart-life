@@ -253,7 +253,9 @@
       "email": "Email",
       "address": "Address",
       "openMap": "Open in Maps",
-      "hours": "Opening hours"
+      "hours": "Opening hours",
+      "channels": "Follow our channel",
+      "whatsappChannel": "WhatsApp channel"
     }
   },
   "Auth": {
