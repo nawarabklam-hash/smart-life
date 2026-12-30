@@ -628,6 +628,7 @@ export function ProductEditor({
               {text("model_number", { auto: true, max: 80 })}
               <div className={en ? "hidden" : "grid"}>{text("warranty_ar", { max: 120 })}</div>
               <div className={en ? "grid" : "hidden"}>{text("warranty_en", { ltr: true, max: 120 })}</div>
+              <div className="sm:col-span-2">{text("video_url", { auto: true, max: 255, hint: t("videoHint") })}</div>
             </div>
 
             <div className={en ? "hidden" : "grid"}>{richText("description_ar", "rtl")}</div>

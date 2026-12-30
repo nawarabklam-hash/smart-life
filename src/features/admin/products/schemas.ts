@@ -3,8 +3,8 @@ import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type AdminProductListItem = Schemas["AdminProductListItem"];
-/** `is_offer` is TEMPORARY here: BACKEND_REQUESTS.md, item 3, until openapi.yaml has it. */
-export type AdminProductDetail = Schemas["AdminProductDetail"] & { is_offer?: boolean };
+/** `is_offer` and `video_url` are TEMPORARY here: BACKEND_REQUESTS.md, items 3 and 6, until openapi.yaml has them. */
+export type AdminProductDetail = Schemas["AdminProductDetail"] & { is_offer?: boolean; video_url?: string | null };
 export type ProductInput = Schemas["AdminProductInput"];
 export type MissingRequirement = Schemas["MissingRequirement"];
 export type AdminProductImage = Schemas["AdminProductImage"];
@@ -82,6 +82,12 @@ export function categoryChoices(tree: AdminCategory[]): CategoryChoice[] {
 
 /* ───────────── The product form (basics, description, wholesale, SEO) ───────────── */
 
+/** A video link as it is saved: "youtu.be/x" and "http://..." become https, as people paste them. */
+const videoUrl = (value: string) => {
+  const url = value.trim();
+  return url === "" ? "" : `https://${url.replace(/^https?:\/\//i, "")}`;
+};
+
 /*
  * Limits are the backend's ProductRequest rules; messages are keys under Products.form.error.
  * The server checks everything again and its 422 shows under the field.
@@ -94,6 +100,12 @@ export const productFormSchema = z.object({
   // alpha_dash:ascii on the server. Empty on create: the server makes one from the English name.
   slug: z.union([z.literal(""), z.string().trim().max(220, "tooLong").regex(/^[A-Za-z0-9_-]+$/, "slugChars")]),
   model_number: z.string().trim().max(80, "tooLong"),
+  // Optional (owner, 2026-12-30): a video about the product, on YouTube or any other site.
+  video_url: z
+    .string()
+    .trim()
+    .refine((value) => videoUrl(value).length <= 255, "tooLong")
+    .refine((value) => value === "" || /^https:\/\/[^\s/$.?#]+\.[^\s]+$/i.test(videoUrl(value)), "videoUrl"),
   warranty_ar: z.string().trim().max(120, "tooLong"),
   warranty_en: z.string().trim().max(120, "tooLong"),
   description_ar: z.string().max(65000, "tooLong"),
@@ -121,6 +133,7 @@ export const emptyProductForm: ProductForm = {
   name_en: "",
   slug: "",
   model_number: "",
+  video_url: "",
   warranty_ar: "",
   warranty_en: "",
   description_ar: "",
@@ -143,6 +156,7 @@ export function productToForm(product: AdminProductDetail): ProductForm {
     name_en: product.name_en ?? "",
     slug: product.slug ?? "",
     model_number: product.model_number ?? "",
+    video_url: product.video_url ?? "",
     warranty_ar: product.warranty_ar ?? "",
     warranty_en: product.warranty_en ?? "",
     description_ar: product.description_ar ?? "",
@@ -175,6 +189,7 @@ export function formToInput(form: ProductForm, fields: Iterable<ProductFormField
     name_en: orNull(form.name_en),
     slug: form.slug.trim(),
     model_number: orNull(form.model_number),
+    video_url: orNull(videoUrl(form.video_url)),
     warranty_ar: orNull(form.warranty_ar),
     warranty_en: orNull(form.warranty_en),
     description_ar: orNull(form.description_ar),

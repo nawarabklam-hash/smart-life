@@ -24,7 +24,8 @@ export type PriceType = Schemas["PriceType"];
 export type PaymentMethod = Schemas["PaymentMethod"];
 export type ProductCard = Schemas["ProductCard"];
 export type BarcodeMatch = Schemas["BarcodeMatch"];
-export type ProductDetail = Schemas["ProductDetail"];
+/** `video_url` is TEMPORARY here: BACKEND_REQUESTS.md, item 6, until openapi.yaml has it. */
+export type ProductDetail = Schemas["ProductDetail"] & { video_url?: string | null };
 export type ProductImage = Schemas["ProductImage"];
 export type OptionTypeView = Schemas["OptionTypeView"];
 export type VariantView = Schemas["VariantView"];
