@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImageUp, LoaderCircle, ScanBarcode } from "lucide-react";
 import { Button } from "@/components/admin/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/admin/ui/dialog";
 import { cn } from "@/lib/utils";
-import { createBarcodeReader, imageToCanvas, openCamera, type BarcodeReader, type CameraProblem } from "@/lib/barcode";
-
-/** Time between two reads of the camera picture. */
-const FRAME_GAP_MS = 200;
+import { useBarcodeCamera, useBarcodePhoto } from "@/hooks/use-barcode-scanner";
+import type { CameraProblem } from "@/lib/barcode";
 
 /**
  * The camera button next to a barcode field or the product search (SRS §6.5). It opens a dialog that
@@ -64,19 +62,8 @@ export function BarcodeScanButton({
 
 function Scanner({ onDetected, onClose }: { onDetected: (code: string) => void; onClose: () => void }) {
   const t = useTranslations("Products.scan");
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const readerRef = useRef<Promise<BarcodeReader> | null>(null);
   const doneRef = useRef(false);
-  const [camera, setCamera] = useState<"starting" | "on" | CameraProblem>("starting");
-  const [photo, setPhoto] = useState<"idle" | "reading" | "failed">("idle");
-
-  // One reader for the camera and the photo; the zxing fallback loads on first use only.
-  // A failed download is forgotten, so the next try asks for it again.
-  const reader = () =>
-    (readerRef.current ??= createBarcodeReader().catch((failure: unknown) => {
-      readerRef.current = null;
-      throw failure;
-    }));
+  const [problemFound, setProblemFound] = useState<CameraProblem | null>(null);
 
   function finish(code: string) {
     if (doneRef.current) return;
@@ -85,73 +72,9 @@ function Scanner({ onDetected, onClose }: { onDetected: (code: string) => void; 
     onDetected(code);
   }
 
-  const getReader = useEffectEvent(reader);
-  const found = useEffectEvent(finish);
-
-  useEffect(() => {
-    let stopped = false;
-    let stream: MediaStream | undefined;
-    let timer: number | undefined;
-
-    async function start() {
-      const opened = await openCamera();
-      if (stopped) {
-        if (typeof opened !== "string") opened.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      if (typeof opened === "string") {
-        setCamera(opened);
-        return;
-      }
-      stream = opened;
-      const video = videoRef.current;
-      if (!video) return;
-      video.srcObject = opened;
-      try {
-        await video.play();
-      } catch {
-        if (!stopped) setCamera("failed");
-        return;
-      }
-      setCamera("on");
-      let read: BarcodeReader;
-      try {
-        read = await getReader();
-      } catch {
-        // The reader could not be downloaded: no use in a camera that reads nothing.
-        opened.getTracks().forEach((track) => track.stop());
-        if (!stopped) setCamera("failed");
-        return;
-      }
-      const tick = async () => {
-        if (stopped || doneRef.current) return;
-        const code = video.readyState >= 2 ? await read(video) : null;
-        if (stopped) return;
-        if (code) found(code);
-        else timer = window.setTimeout(tick, FRAME_GAP_MS);
-      };
-      void tick();
-    }
-
-    void start();
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      stream?.getTracks().forEach((track) => track.stop());
-    };
-  }, []);
-
-  async function readPhoto(file: File | undefined) {
-    if (!file) return;
-    setPhoto("reading");
-    try {
-      const code = await (await reader())(await imageToCanvas(file));
-      if (code) finish(code);
-      else setPhoto("failed");
-    } catch {
-      setPhoto("failed");
-    }
-  }
+  const { videoRef, ready } = useBarcodeCamera({ onDetected: finish, onProblem: setProblemFound });
+  const { photo, readPhoto } = useBarcodePhoto(finish);
+  const camera = problemFound ?? (ready ? "on" : "starting");
 
   const cameraOn = camera === "starting" || camera === "on";
   const message = photo !== "idle" ? (photo === "reading" ? "reading" : "photoFailed") : camera === "on" ? "aiming" : camera;
