@@ -137,3 +137,98 @@ Only products with `is_offer`. It combines with the other filters, the sort and 
 - Products shown in `offers` and `category_sections` count as home products (`homeProductIds`), and
   `home` is also sent when a product moves to another category or a category changes its place,
   parent or visibility.
+
+## 4. Customer reviews (testimonials) on the home page
+
+The owner adds reviews by hand in the panel (a picture, usually a screenshot of a chat, or a text, or
+both), and the store shows them at the end of the home page. Visitors cannot write reviews. We call
+them `testimonials`, so they are not confused with product reviews. Everything here is an addition.
+The endpoints work like the banners'.
+
+### Admin (`content.manage`)
+
+| Endpoint | Answer |
+|---|---|
+| `GET /admin/testimonials` | `{ data: AdminTestimonial[] }`, all of them, in the saved order |
+| `POST /admin/testimonials` | 201, `AdminTestimonial`. A new one goes first |
+| `PUT /admin/testimonials/sort` | `SortRequest`, 204 |
+| `PATCH /admin/testimonials/{id}` | any subset of the fields, `AdminTestimonial` |
+| `DELETE /admin/testimonials/{id}` | 204, and its picture is deleted |
+
+`AdminTestimonialInput`:
+
+| Field | Rules |
+|---|---|
+| `name` | string, nullable, up to 60. The customer's name as the owner wants it shown |
+| `text` | string, nullable, up to 600. Plain text, line breaks kept, never HTML |
+| `image_path` | string, nullable, from `/admin/uploads` with the new `purpose=testimonial` |
+| `is_active` | boolean, default `true` |
+
+- A review needs a text or a picture. With neither (after a PATCH is applied too): 422 on `text`.
+- One version for both languages: a review stays as the customer wrote it.
+- `AdminTestimonial` = the input's fields, plus `id`, `sort` and `image: Image | null`.
+- Pictures can be tall (phone screenshots): please resize by width only, never crop, and fill
+  `width` and `height`.
+- Audit log: `testimonial.created`, `updated`, `deleted`, `sorted`, type `content`.
+
+### Public: `testimonials` in `GET /home`
+
+The active ones in the saved order, at most 20. Empty array when there are none.
+
+```json
+[{ "id": 4, "name": "أحمد", "text": "وصلني الطلب بيوم واحد، شكراً", "image": null }]
+```
+
+`name`, `text` and `image` (`Image`) are nullable; at least one of `text` and `image` is set.
+
+### Revalidation
+
+Send `home` on create, update, delete and sort.
+
+## 5. Product requests: a customer asks for a product we do not have
+
+A customer who does not find a product sends its picture or its name, and the store's staff see the
+request in the panel and contact the customer. Everything here is an addition.
+
+### Public: `POST /product-requests`
+
+`multipart/form-data`. No sign-in needed; with a store token, the request is linked to the account.
+
+| Field | Rules |
+|---|---|
+| `image` | file, optional. JPEG, PNG or WebP, up to 5 MB, the same checks as the payment receipt |
+| `description` | string, optional, up to 500. Plain text |
+| `name` | string, required, up to 100 |
+| `phone` | string, required, the same rules as the phone in an order |
+
+- It needs a picture or a description. With neither: 422 on `description`.
+- Answer: 201, `{ "data": { "id": 12 } }`.
+- Limits, because it is open to everyone: 10 per hour per IP (many customers share one address on
+  mobile networks) and 5 per day per phone number, then 429 `TOO_MANY_REQUESTS`.
+- The picture comes from a stranger: please store it as a **private** file (`PrivateFileService`, like
+  the receipts), re-encoded so no location data stays in it, and never under a public URL.
+
+### Admin (`orders.manage`)
+
+| Endpoint | Answer |
+|---|---|
+| `GET /admin/product-requests` | `{ data, meta }`, newest first, with `status`, `q` (name, phone, description), `page`, `per_page` |
+| `PATCH /admin/product-requests/{id}` | `{ status?, note? }`, `AdminProductRequest` |
+| `DELETE /admin/product-requests/{id}` | 204, and its picture is deleted |
+
+`AdminProductRequest`:
+
+| Field | Meaning |
+|---|---|
+| `id`, `created_at` | |
+| `name`, `phone`, `description` | as sent; `description` is nullable |
+| `image_url` | signed URL for 5 minutes, like the trader's `cr_image_url`; `null` without a picture |
+| `customer` | `{ id, name }` when it was sent from an account, else `null` |
+| `status` | `new` (default), `available` (we got it), `declined` (we cannot get it) |
+| `note` | string, nullable, up to 500. For the staff only |
+
+- Notification: new type `product_request.created`, subject type `product_request`, `data`: `name`.
+  For users with `orders.manage`.
+- Dashboard: the number of `new` requests in the pending counts, as `product_requests`, for the
+  sidebar's badge.
+- Audit log: `product_request.updated` and `product_request.deleted`.
