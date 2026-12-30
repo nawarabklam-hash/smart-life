@@ -93,3 +93,47 @@ Otherwise:
 - Audit log: `settings.announcement_updated`, like the other settings groups.
 - Please update `docs/openapi.yaml`, with `AnnouncementSettings` as the admin schema's name and
   `PublicAnnouncement` as the public one's.
+
+## 3. Offers, and a section per category on the home page
+
+The owner wants an "Offers" section in the store, chosen by hand per product, and the home page
+divided into sections: banners, offers, featured, one section per main category, brands, latest.
+Everything here is an addition: no existing field changes. We build our side against these names.
+
+### Admin: `is_offer` on a product
+
+- Boolean, default `false`, in `AdminProduct`, `AdminProductDetail` and `AdminProductInput`. The
+  same rules as `is_featured`: `products.manage`, create and edit, audit log, copied by "duplicate"
+  only if `is_featured` is.
+- An offer stays in its own category, brand, search and every other list. The mark only adds it to
+  the offers.
+- It is independent of `compare_at_price`: no 422 when there is no price before discount (the panel
+  warns about it).
+
+### Public: `GET /home`, two new fields
+
+- `offers`: `ProductCard[]`, at most 12. Visible, publishable and available products with
+  `is_offer`, newest `id` first. Empty array when there are none.
+- `category_sections`: one entry per category in `categories`, in the same order:
+
+```json
+[{ "category": { "id": 3, "slug": "watches", "name": "ساعات ذكية", "image": null }, "products": [] }]
+```
+
+  - `category` is a `CategorySummary`, `products` is `ProductCard[]`, at most 6: visible,
+    publishable and available, from the category and its visible children, newest `published_at` first.
+  - A category with no such product is left out.
+  - Please load the products of all categories in one or two queries, not one per category.
+- Prices follow the token, like `featured`: an approved trader gets wholesale prices.
+
+### Public: `offers=1` on `GET /products` and `GET /products/facets`
+
+Only products with `is_offer`. It combines with the other filters, the sort and the pages, like
+`available=1`. We need it for the page with all the offers.
+
+### Revalidation
+
+- Send `home` when `is_offer` changes.
+- Products shown in `offers` and `category_sections` count as home products (`homeProductIds`), and
+  `home` is also sent when a product moves to another category or a category changes its place,
+  parent or visibility.

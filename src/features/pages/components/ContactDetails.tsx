@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { buttonStyles } from "@/components/ui/button-styles";
 import type { PublicSettings } from "@/features/settings/services";
+import { whatsappChannelUrl } from "@/lib/channels";
 import { phoneLink, whatsappLink } from "@/lib/links";
 
 const textLink = "rounded-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -11,14 +12,18 @@ const textLink = "rounded-sm font-semibold text-primary hover:underline focus-vi
 /**
  * The contact page's card (SRS §7.2, screen 16): the store's own details from the panel's "Contact
  * us" page. Call and WhatsApp buttons first, then phone, email, address with its map link and
- * opening hours. An empty detail is left out, and the whole card when nothing is filled in.
+ * opening hours, then the store's channels to follow (owner, 2026-12-30): WhatsApp's, and Telegram's
+ * when the panel has its link. An empty detail is left out.
  */
 export async function ContactDetails({ store }: { store: PublicSettings["store"] }) {
   const t = await getTranslations("StaticPage.contact");
   const call = phoneLink(store.phone);
   const whatsapp = whatsappLink(store.whatsapp);
   const hasRows = Boolean(call || store.email || store.address || store.map_url || store.hours);
-  if (!hasRows && !whatsapp) return null;
+  const channels = [
+    { network: "whatsapp", url: whatsappChannelUrl, label: t("whatsappChannel") },
+    { network: "telegram", url: store.social?.telegram, label: t("telegramChannel") },
+  ].filter((channel) => Boolean(channel.url));
 
   return (
     <section aria-label={t("title")} className="mt-6 rounded-card border border-border bg-surface p-4 lg:p-6">
@@ -70,6 +75,21 @@ export async function ContactDetails({ store }: { store: PublicSettings["store"]
             </Row>
           ) : null}
         </dl>
+      ) : null}
+      {channels.length > 0 ? (
+        <div className="not-first:mt-4 not-first:border-t not-first:border-border not-first:pt-4">
+          <h2 className="text-sm text-fg-muted">{t("channels")}</h2>
+          <ul className="mt-3 flex flex-wrap gap-3">
+            {channels.map(({ network, url, label }) => (
+              <li key={network} className="flex flex-1 sm:flex-none">
+                <a href={url} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: "secondary", className: "w-full whitespace-nowrap" })}>
+                  <BrandIcon name={network} coloured />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </section>
   );
