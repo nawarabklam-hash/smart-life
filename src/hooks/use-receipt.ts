@@ -6,6 +6,8 @@ import { compressImage } from "@/lib/image-compress";
 /** The receipt photo: JPG, PNG or WebP, up to 5 MB (contract PlaceOrderRequest.receipt, uploadReceipt). */
 export const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
+/** POST /product-requests refuses a picture with a side over 7000px. */
+const MAX_HEIGHT = 7000;
 
 /**
  * A Sham Cash receipt picked in the browser, kept in memory only (owner's checkout spec: nothing about
@@ -29,7 +31,7 @@ export function useReceipt() {
       setProblem("type");
       return;
     }
-    const smaller = await compressImage(picked);
+    const smaller = await compressImage(picked, { maxHeight: MAX_HEIGHT });
     if (smaller.size > RECEIPT_MAX_BYTES) {
       setProblem("size");
       return;

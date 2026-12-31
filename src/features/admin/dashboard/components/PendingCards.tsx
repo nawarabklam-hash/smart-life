@@ -6,8 +6,7 @@ import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../services";
 
-/** `product_requests` gets its row with its screen (REQ20). */
-type PendingKey = Exclude<keyof Dashboard["pending"], "product_requests">;
+type PendingKey = keyof Dashboard["pending"];
 
 /**
  * The "what needs action" items, most urgent first: where each row opens (the list filtered to
@@ -23,6 +22,7 @@ const items: { key: PendingKey; href: string; tone: Tone }[] = [
   { key: "preparing", href: "/admin/orders?status[]=PREPARING", tone: "info" },
   { key: "out_for_delivery", href: "/admin/orders?status[]=OUT_FOR_DELIVERY", tone: "info" },
   { key: "receipts_rejected", href: "/admin/orders?status[]=RECEIPT_REJECTED", tone: "danger" },
+  { key: "product_requests", href: "/admin/product-requests", tone: "sales" },
 ];
 
 /**
