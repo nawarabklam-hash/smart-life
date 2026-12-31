@@ -92,7 +92,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
                 type="button"
                 onClick={() => setViewerAt(i)}
                 aria-label={`${alts[i]}. ${t("openViewer")}`}
-                className="size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                className="block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
               >
                 <ApiImage
                   image={image}
