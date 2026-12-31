@@ -1,14 +1,9 @@
 import { z } from "zod";
 import type { components } from "@/lib/api/schema";
 
-/** TEMPORARY: BACKEND_REQUESTS.md, item 4, until openapi.yaml has them (then the generated types). */
-export type ReviewInput = {
-  name?: string | null;
-  text?: string | null;
-  image_path?: string | null;
-  is_active?: boolean;
-};
-export type AdminReview = Required<ReviewInput> & { id: number; sort: number; image: components["schemas"]["Image"] | null };
+/** Partial: an edit sends only the changed fields. */
+export type ReviewInput = Partial<components["schemas"]["AdminTestimonialInput"]>;
+export type AdminReview = components["schemas"]["AdminTestimonial"];
 
 /*
  * The review form (owner, 2026-12-30): a picture, a text, or both. Messages are keys under

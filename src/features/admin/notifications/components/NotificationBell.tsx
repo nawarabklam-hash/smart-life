@@ -8,6 +8,7 @@ import {
   CircleX,
   Coins,
   MailWarning,
+  PackageSearch,
   ReceiptText,
   ShoppingBag,
   UserRoundPlus,
@@ -35,6 +36,7 @@ const icons: Record<NotificationType, LucideIcon> = {
   "exchange_rate.stale": Coins,
   "exchange_rate.rejected": Coins,
   "email.failed": MailWarning,
+  "product_request.created": PackageSearch,
 };
 
 /** next-intl keys cannot contain dots: "order.created" -> "order_created". */

@@ -435,6 +435,7 @@
       "trader_reapplied": "تاجر أعاد تقديم طلبه",
       "exchange_rate_stale": "سعر الصرف لم يتحدّث منذ يوم",
       "exchange_rate_rejected": "سعر صرف جديد لم يُعتمد",
+      "product_request_created": "زبون طلب منتج مش موجود",
       "email_failed": "فشل إرسال بريد"
     },
     "detail": {

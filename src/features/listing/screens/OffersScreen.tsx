@@ -12,7 +12,7 @@ import { facetsQuery, getFacetsForVisitor, getProductsForVisitor } from "../serv
 const source = { products: "/products", facets: "/products/facets", offers: true };
 const cache = { tags: ["home"], seconds: 60 };
 
-/** All the offers (owner, 2026-12-30): the all-products page with `offers=1` (BACKEND_REQUESTS.md, item 3). */
+/** All the offers (owner, 2026-12-30): the all-products page with `offers=1` (REQ20). */
 export async function OffersScreen({ locale, state }: { locale: AppLocale; state: ListingState }) {
   const query = { ...apiQuery(state), offers: true };
   const [list, facets, t, shell] = await Promise.all([
