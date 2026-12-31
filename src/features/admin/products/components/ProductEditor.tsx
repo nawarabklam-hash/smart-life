@@ -733,6 +733,14 @@ export function ProductEditor({
           ) : null}
         </div>
 
+        <div className="rounded-xl bg-card">
+          <Controller
+            control={form.control}
+            name="coming_soon"
+            render={({ field }) => <CheckRow label={t("coming_soon")} hint={t("comingSoonHint")} checked={field.value} onChange={field.onChange} />}
+          />
+        </div>
+
         <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
           <Section
             title={tEdit("seoSlug")}

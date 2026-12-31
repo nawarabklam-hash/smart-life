@@ -2,9 +2,11 @@ import { z } from "zod";
 import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
-export type AdminProductListItem = Schemas["AdminProductListItem"];
-export type AdminProductDetail = Schemas["AdminProductDetail"];
-export type ProductInput = Schemas["AdminProductInput"];
+/** TEMPORARY: `coming_soon` is BACKEND_REQUESTS.md, item 3, until openapi.yaml has it. */
+type ComingSoon = { coming_soon?: boolean };
+export type AdminProductListItem = Schemas["AdminProductListItem"] & ComingSoon;
+export type AdminProductDetail = Schemas["AdminProductDetail"] & ComingSoon;
+export type ProductInput = Schemas["AdminProductInput"] & ComingSoon;
 export type MissingRequirement = Schemas["MissingRequirement"];
 export type AdminProductImage = Schemas["AdminProductImage"];
 export type AdminCategory = Schemas["AdminCategory"];
@@ -111,6 +113,7 @@ export const productFormSchema = z.object({
   description_en: z.string().max(65000, "tooLong"),
   is_featured: z.boolean(),
   is_offer: z.boolean(),
+  coming_soon: z.boolean(),
   wholesale_excluded: z.boolean(),
   wholesale_min_qty: z.union([z.literal(""), z.string().trim().regex(/^[1-9]\d{0,5}$/, "minQty")]),
   seo_title_ar: z.string().trim().max(255, "tooLong"),
@@ -139,6 +142,7 @@ export const emptyProductForm: ProductForm = {
   description_en: "",
   is_featured: false,
   is_offer: false,
+  coming_soon: false,
   wholesale_excluded: false,
   wholesale_min_qty: "",
   seo_title_ar: "",
@@ -162,6 +166,7 @@ export function productToForm(product: AdminProductDetail): ProductForm {
     description_en: product.description_en ?? "",
     is_featured: product.is_featured ?? false,
     is_offer: product.is_offer ?? false,
+    coming_soon: product.coming_soon ?? false,
     wholesale_excluded: product.wholesale_excluded ?? false,
     wholesale_min_qty: product.wholesale_min_qty ? String(product.wholesale_min_qty) : "",
     seo_title_ar: product.seo_title_ar ?? "",
@@ -195,6 +200,7 @@ export function formToInput(form: ProductForm, fields: Iterable<ProductFormField
     description_en: orNull(form.description_en),
     is_featured: form.is_featured,
     is_offer: form.is_offer,
+    coming_soon: form.coming_soon,
     wholesale_excluded: form.wholesale_excluded,
     wholesale_min_qty: form.wholesale_min_qty === "" ? null : Number(form.wholesale_min_qty),
     seo_title_ar: orNull(form.seo_title_ar),

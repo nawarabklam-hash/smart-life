@@ -290,6 +290,8 @@ Unknown code: show `message` if present, else a generic message from `messages/*
 - **Customer reviews** (owner, 2026-12-30; look of 2026-12-31): the home page's last section, under the store's promises: a brand blue
   tile with the logo mark cropped large, then two customers quoted in their own words (`ReviewsStrip`). A click opens all the reviews over the
   whole screen. Added by hand at `/admin/content/reviews` (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
+  A review may carry the city and the product bought (a link, never a price).
+- **A product that ran out** (owner, 2026-12-31): "غير متوفّر حالياً", and with `coming_soon` from the panel "غير متوفّر حالياً، سيتوفّر قريباً". Never "soon" alone.
 - **Store look** (owner, 2026-12-31, from the client's pictures): every page is white cards (`components/ui/card-styles.ts`) on a
   light blue page; blue text straight on that page is `primary-on-soft`, never `primary`. The categories are
   one row in the header of every page, icon with the name under it and nothing behind, picked in the panel from our own 123 (`components/product/category-icons.ts`, never

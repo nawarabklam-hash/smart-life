@@ -477,6 +477,8 @@
     "discount": "{pct}% off",
     "available": "In stock",
     "unavailable": "Out of stock",
+    "backSoon": "Back soon",
+    "unavailableBackSoon": "Out of stock, back soon",
     "options": "Product options",
     "valueUnavailable": "{name}, out of stock",
     "payment": "Payment:",

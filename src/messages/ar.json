@@ -477,6 +477,8 @@
     "discount": "خصم {pct}%",
     "available": "متوفّر",
     "unavailable": "غير متوفّر حالياً",
+    "backSoon": "سيتوفّر قريباً",
+    "unavailableBackSoon": "غير متوفّر حالياً، سيتوفّر قريباً",
     "options": "خيارات المنتج",
     "valueUnavailable": "{name}، غير متوفّر",
     "payment": "الدفع:",

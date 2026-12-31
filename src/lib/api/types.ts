@@ -22,9 +22,14 @@ export type Image = Schemas["Image"];
 export type Syp = Schemas["Syp"];
 export type PriceType = Schemas["PriceType"];
 export type PaymentMethod = Schemas["PaymentMethod"];
-export type ProductCard = Schemas["ProductCard"];
+/**
+ * TEMPORARY: `coming_soon` is BACKEND_REQUESTS.md, item 3, until openapi.yaml has it. True only while the
+ * whole product has run out and the owner marked it as on its way.
+ */
+type ComingSoon = { coming_soon?: boolean };
+export type ProductCard = Schemas["ProductCard"] & ComingSoon;
 export type BarcodeMatch = Schemas["BarcodeMatch"];
-export type ProductDetail = Schemas["ProductDetail"];
+export type ProductDetail = Omit<Schemas["ProductDetail"], "similar"> & ComingSoon & { similar: ProductCard[] };
 export type ProductImage = Schemas["ProductImage"];
 export type OptionTypeView = Schemas["OptionTypeView"];
 export type VariantView = Schemas["VariantView"];
