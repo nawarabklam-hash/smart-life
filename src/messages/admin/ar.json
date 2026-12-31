@@ -2625,6 +2625,7 @@
       "featured_sort": "ترتيب المميّزة",
       "logo_path": "الشعار",
       "image_path": "الصورة",
+      "icon": "الأيقونة",
       "parent_id": "التصنيف الأب",
       "category_id": "التصنيف",
       "brand_id": "الماركة",
