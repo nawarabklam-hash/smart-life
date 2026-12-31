@@ -13,8 +13,7 @@ import type { components, operations } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type UploadedFile = Schemas["UploadedFile"];
-/** "testimonial" is TEMPORARY here: BACKEND_REQUESTS.md, item 4, until openapi.yaml has it. */
-export type UploadPurpose = NonNullable<operations["adminUpload"]["requestBody"]>["content"]["multipart/form-data"]["purpose"] | "testimonial";
+export type UploadPurpose = NonNullable<operations["adminUpload"]["requestBody"]>["content"]["multipart/form-data"]["purpose"];
 
 /** The backend's AllowedImage and ImageProcessor::MAX_KILOBYTES: JPEG, PNG or WebP, up to 5 MB. */
 export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;

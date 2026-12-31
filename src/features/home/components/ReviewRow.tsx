@@ -7,7 +7,7 @@ import { ApiImage } from "@/components/ui/ApiImage";
 import { FullscreenDialog } from "@/components/ui/FullscreenDialog";
 import { ScrollRow } from "@/components/ui/ScrollRow";
 import { cn } from "@/lib/utils";
-import type { Testimonial } from "../services";
+import type { Testimonial } from "@/lib/api/types";
 
 /**
  * "What our customers say" (owner, 2026-12-30): one card per review the panel added, on a row swiped

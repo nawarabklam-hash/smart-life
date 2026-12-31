@@ -345,6 +345,7 @@
       "receipts_rejected": "وصولات مرفوضة",
       "products_pending_pricing": "منتجات بلا سعر",
       "traders_pending": "طلبات تجار جديدة",
+      "product_requests": "طلبات منتجات جديدة",
       "confirmed": "طلبات مؤكدة لسا ما بلّش تجهيزها",
       "preparing": "طلبات قيد التجهيز"
     },
@@ -372,6 +373,7 @@
       "receipts_rejected": "بانتظار الزبون يرفع وصل جديد",
       "products_pending_pricing": "ما رح تظهر للزبائن قبل التسعير",
       "traders_pending": "بانتظار موافقتك على حساب الجملة",
+      "product_requests": "زبائن طلبوا منتجات مو موجودة بالمتجر",
       "confirmed": "قبلتها، الخطوة الجاية التجهيز",
       "preparing": "عم تتجهّز، الخطوة الجاية الشحن"
     },
@@ -383,6 +385,7 @@
       "receipts_rejected": "وصولات مرفوضة",
       "products_pending_pricing": "منتجات بلا سعر",
       "traders_pending": "طلبات التجار",
+      "product_requests": "طلبات المنتجات",
       "confirmed": "طلبات مؤكدة",
       "preparing": "قيد التجهيز"
     },
@@ -411,6 +414,7 @@
       "receipts_rejected": "عرض",
       "products_pending_pricing": "سعِّر",
       "traders_pending": "راجِع",
+      "product_requests": "راجِع",
       "confirmed": "جهِّز",
       "preparing": "اشحن"
     },

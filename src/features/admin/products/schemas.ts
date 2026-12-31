@@ -3,8 +3,7 @@ import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 export type AdminProductListItem = Schemas["AdminProductListItem"];
-/** `is_offer` and `video_url` are TEMPORARY here: BACKEND_REQUESTS.md, items 3 and 6, until openapi.yaml has them. */
-export type AdminProductDetail = Schemas["AdminProductDetail"] & { is_offer?: boolean; video_url?: string | null };
+export type AdminProductDetail = Schemas["AdminProductDetail"];
 export type ProductInput = Schemas["AdminProductInput"];
 export type MissingRequirement = Schemas["MissingRequirement"];
 export type AdminProductImage = Schemas["AdminProductImage"];

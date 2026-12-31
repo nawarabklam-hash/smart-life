@@ -19,8 +19,7 @@ import { adminLogout } from "../auth/actions";
 import type { AdminUser } from "../auth/session";
 import { navGroups, visibleNav, type NavCount, type NavItem } from "../nav";
 
-/** `product_requests` is TEMPORARY here: BACKEND_REQUESTS.md, item 5, until openapi.yaml has it. */
-type Pending = components["schemas"]["Dashboard"]["pending"] & { product_requests?: number };
+type Pending = components["schemas"]["Dashboard"]["pending"];
 
 /**
  * The admin sidebar (owner's design): navy, the logo straight on the navy (mark and letters side by

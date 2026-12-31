@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * محتوى الصفحة الرئيسية
-         * @description البانرات، والتصنيفات الرئيسية، والماركات، والمميزة، وآخر 12 منتجاً (م 2.7). القسم الفارغ يُرجع مصفوفة فارغة.
+         * @description البانرات، والتصنيفات الرئيسية، والماركات، والمميزة، وآخر 12 منتجاً (م 2.7)، والعروض وقسم لكل تصنيف (REQ20). القسم الفارغ يُرجع مصفوفة فارغة.
          */
         get: operations["getHome"];
         put?: never;
@@ -226,6 +226,8 @@ export interface paths {
         /**
          * نتائج البحث بالاسم العربي والإنجليزي ورقم الموديل
          * @description الترتيب الافتراضي داخل النتائج المتوفر أولاً ثم درجة التطابق ثم الأحدث، ما لم يُرسل `sort` (ت 4.9).
+         *     الحد (REQ20) - 60 طلباً بالدقيقة لكل IP، ولخادم المتجر بمفتاحه (ترويسة X-Storefront-Key) 600 بالدقيقة مجتمعة.
+         *     /search و/search/facets كلٌّ له عدّاده.
          */
         get: operations["search"];
         put?: never;
@@ -671,6 +673,27 @@ export interface paths {
          *     الزبون يبقى يطلب بالمفرق أثناء الانتظار (م 4.3). هاتف يستعمله حساب آخر يُرجع 422 على `phone` (REQ9).
          */
         post: operations["submitTraderApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * طلب منتج غير موجود في المتجر (REQ20)
+         * @description صورة أو وصف على الأقل، وإلا 422 على `description`. الصورة خاصة كالوصولات، ويُعاد ترميزها فلا تبقى فيها بيانات الموقع.
+         *     5 طلبات ناجحة كل 24 ساعة لكل حساب، ثم 429 `TOO_MANY_REQUESTS` مع `details.retry_after`.
+         */
+        post: operations["createProductRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1937,6 +1960,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/product-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** طلبات الزبائن لمنتجات غير موجودة، الأحدث أولاً (REQ20) */
+        get: operations["adminListProductRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/product-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** حذف طلب منتج مع صورته */
+        delete: operations["adminDeleteProductRequest"];
+        options?: never;
+        head?: never;
+        /** تغيير حالة طلب منتج (أي تغيير مسموح) */
+        patch: operations["adminUpdateProductRequest"];
+        trace?: never;
+    };
     "/admin/traders": {
         parameters: {
             query?: never;
@@ -2360,6 +2420,61 @@ export interface paths {
         patch: operations["adminUpdateBanner"];
         trace?: never;
     };
+    "/admin/testimonials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** آراء الزبائن، كلها بالترتيب المحفوظ (REQ20) */
+        get: operations["adminListTestimonials"];
+        put?: never;
+        /** إضافة رأي (يصير الأول) */
+        post: operations["adminCreateTestimonial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/testimonials/sort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** ترتيب آراء الزبائن */
+        put: operations["adminSortTestimonials"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/testimonials/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** حذف رأي مع صورته */
+        delete: operations["adminDeleteTestimonial"];
+        options?: never;
+        head?: never;
+        /** تعديل رأي أو إيقافه */
+        patch: operations["adminUpdateTestimonial"];
+        trace?: never;
+    };
     "/admin/pages": {
         parameters: {
             query?: never;
@@ -2429,6 +2544,31 @@ export interface paths {
          * @description إيقاف الاثنتين 422 على cod. تفعيل shamcash قبل حفظ رقم الحساب واسمه 422 VALIDATION_FAILED مع details.shamcash = "not_configured" (نص لا مصفوفة، T24).
          */
         put: operations["adminUpdatePaymentSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * شريط الإعلانات أعلى المتجر (REQ20)
+         * @description قبل أول حفظ تُرجع القيم الافتراضية مع is_active=false.
+         */
+        get: operations["adminGetAnnouncementSettings"];
+        /**
+         * حفظ شريط الإعلانات
+         * @description يستبدل المجموعة كلها، والحقل غير المُرسل يأخذ قيمته الافتراضية. مفاتيح 422 للرسائل تسمّي مكانها -
+         *     `messages.0.text_ar` و`messages.2.link`.
+         */
+        put: operations["adminUpdateAnnouncementSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2814,6 +2954,31 @@ export interface components {
             brands: components["schemas"]["BrandSummary"][];
             featured: components["schemas"]["ProductCard"][];
             latest: components["schemas"]["ProductCard"][];
+            /** @description منتجات العروض الظاهرة والمتوفرة (is_offer)، الأحدث إضافة أولاً (REQ20). كلها في /products?offers=1 */
+            offers: components["schemas"]["ProductCard"][];
+            /**
+             * @description قسم لكل تصنيف في categories وبترتيبها (REQ20). المنتجات من التصنيف وفروعه الظاهرة، المتوفر منها فقط،
+             *     الأحدث نشراً أولاً. التصنيف بلا منتج كهذا لا يظهر.
+             */
+            category_sections: {
+                category: components["schemas"]["CategorySummary"];
+                products: components["schemas"]["ProductCard"][];
+            }[];
+            /**
+             * @description الأكثر مبيعاً في آخر 90 يوماً من المنتجات الظاهرة والمتوفرة (REQ20). فارغة ما دام المؤهل أقل من 4 منتجات.
+             *     لا وسم عند تغيّر الطلبات، والترتيب محفوظ على الخادم حتى ساعة. القائمة كلها في /products?best_sellers=1
+             */
+            best_sellers: components["schemas"]["ProductCard"][];
+            /** @description آراء الزبائن الفعّالة بالترتيب المحفوظ (REQ20). في كل رأي نص أو صورة على الأقل. */
+            testimonials: components["schemas"]["Testimonial"][];
+        };
+        Testimonial: {
+            id: number;
+            name: string | null;
+            /** @description نص عادي قد يكون فيه أسطر */
+            text: string | null;
+            /** @description بلا قص، وفيها width وheight (قد تكون طويلة) */
+            image: components["schemas"]["Image"] | null;
         };
         /**
          * @description بطاقة المنتج بسعر الخيار الأول (م 2.5). `compare_at_price` و`discount_pct` لا يُرسلان للتاجر المقبول،
@@ -2884,6 +3049,11 @@ export interface components {
             slug: string;
             name: string;
             model_number?: string | null;
+            /**
+             * Format: uri
+             * @description رابط زر "شاهد الفيديو"، واحد للغتين (REQ20)
+             */
+            video_url?: string | null;
             brand?: components["schemas"]["BrandSummary"] | null;
             category: components["schemas"]["CategorySummary"] & {
                 parent?: components["schemas"]["CategorySummary"] | null;
@@ -2949,6 +3119,11 @@ export interface components {
             seo: components["schemas"]["Seo"];
         };
         PublicSettings: {
+            /**
+             * @description null حين يكون الشريط متوقفاً أو خارج تاريخيه أو بلا رسالة بلغة الطلب (REQ20). يتحدّث مع الوسم settings، وكذلك
+             *     خلال دقيقة من البداية والنهاية.
+             */
+            announcement: components["schemas"]["PublicAnnouncement"] | null;
             /** @description صفحات الفوتر - الظاهرة ذات المحتوى فقط، بالترتيب (REQ13). تتحدّث مع الوسم settings. */
             pages: {
                 /** @enum {string} */
@@ -3448,6 +3623,8 @@ export interface components {
                 /** @description بالطريق، بانتظار تعليمه مُسلَّماً (AUDIT1) */
                 out_for_delivery: number;
                 products_pending_pricing: number;
+                /** @description طلبات منتجات جديدة (new) لم يُردّ عليها (REQ20) */
+                product_requests: number;
                 traders_pending?: number | null;
             };
             sales?: {
@@ -3514,9 +3691,9 @@ export interface components {
              *     الواجهة تفتح شاشة سعر الصرف.
              * @enum {string}
              */
-            type: "order.created" | "order.receipt_uploaded" | "order.cancelled_by_customer" | "trader.applied" | "trader.reapplied" | "exchange_rate.stale" | "exchange_rate.rejected" | "email.failed";
+            type: "order.created" | "order.receipt_uploaded" | "order.cancelled_by_customer" | "trader.applied" | "trader.reapplied" | "exchange_rate.stale" | "exchange_rate.rejected" | "email.failed" | "product_request.created";
             /** @enum {string} */
-            subject_type: "order" | "trader" | "exchange_rate" | "email_log";
+            subject_type: "order" | "trader" | "exchange_rate" | "email_log" | "product_request";
             subject_id: number;
             /**
              * @description معلومات مختصرة للعرض تحت التنبيه، محفوظة لحظة إنشائه. المفاتيح حسب type:
@@ -3524,6 +3701,7 @@ export interface components {
              *       order.cancelled_by_customer معه refund_due أيضاً (AUDIT1).
              *     - trader.applied وtrader.reapplied - shop_name وcustomer_name (قد يكون null).
              *     - exchange_rate.stale - rate (قد يكون null). exchange_rate.rejected - rate وprevious_rate وreason (out_of_bounds أو jump، REQ13).
+             *     - product_request.created - customer_name (REQ20).
              *     - email.failed - type (حدث البريد مثل order.placed) وto_email وerror (مختصر).
              *     لا مفاتيح غيرها اليوم؛ مفتاح يُضاف لاحقاً يُذكر هنا أولاً.
              */
@@ -3533,7 +3711,7 @@ export interface components {
                  * @example SL-10001
                  */
                 number?: string;
-                /** @description order.* (اسم المستلم في الطلب) وtrader.* (اسم صاحب الحساب) */
+                /** @description order.* (اسم المستلم في الطلب) وtrader.* وproduct_request.created (اسم صاحب الحساب) */
                 customer_name?: string | null;
                 /** @description order.* - إجمالي الطلب بالدولار */
                 total?: components["schemas"]["Money"];
@@ -3646,6 +3824,8 @@ export interface components {
             display_wholesale_price?: components["schemas"]["Money"] | null;
             is_visible: boolean;
             is_available: boolean;
+            /** @description في قسم العروض (REQ20) */
+            is_offer?: boolean;
             /** @description مجموع stock_qty للتركيبات النشطة المتابعة، وnull إن لم تُتابع أي تركيبة (REQ11). للوحة فقط. */
             stock_qty?: number | null;
             is_publishable: boolean;
@@ -3671,12 +3851,22 @@ export interface components {
             /** @description يُقترح من الاسم الإنجليزي إن تُرك فارغاً */
             slug?: string;
             model_number?: string | null;
+            /**
+             * Format: uri
+             * @description رابط فيديو عن المنتج، أي موقع بـ https (REQ20). الفارغ null، وليس شرطاً للنشر
+             */
+            video_url?: string | null;
             description_ar?: string | null;
             description_en?: string | null;
             warranty_ar?: string | null;
             warranty_en?: string | null;
             is_featured?: boolean;
             featured_sort?: number;
+            /**
+             * @description يضيف المنتج لقسم العروض (REQ20)، ويبقى في كل القوائم الأخرى. مستقل عن compare_at_price
+             * @default false
+             */
+            is_offer: boolean;
             wholesale_excluded?: boolean;
             wholesale_min_qty?: number | null;
             seo_title_ar?: string | null;
@@ -3912,6 +4102,29 @@ export interface components {
             /** Format: date-time */
             blocked_at?: string | null;
         };
+        /**
+         * @description new جديد، available وفّرناه، declined لا نستطيع توفيره
+         * @enum {string}
+         */
+        ProductRequestStatus: "new" | "available" | "declined";
+        AdminProductRequest: {
+            id: number;
+            description: string | null;
+            /**
+             * Format: uri
+             * @description رابط موقّع لـ 5 دقائق، وnull بلا صورة
+             */
+            image_url: string | null;
+            /** @description بيانات الحساب الآن */
+            customer: {
+                id: number;
+                name: string;
+                phone: string | null;
+            };
+            status: components["schemas"]["ProductRequestStatus"];
+            /** Format: date-time */
+            created_at: string;
+        };
         AdminTraderListItem: {
             /** @description معرّف المستخدم */
             id: number;
@@ -4117,6 +4330,22 @@ export interface components {
                 mobile_en?: components["schemas"]["Image"] | null;
             };
         };
+        /** @description رأي زبون (REQ20)، نسخة واحدة للغتين كما كتبه. يلزمه نص أو صورة، وبلا الاثنين (بعد تطبيق PATCH أيضاً) 422 على text. */
+        AdminTestimonialInput: {
+            name?: string | null;
+            /** @description نص بلا HTML، والأسطر محفوظة */
+            text?: string | null;
+            /** @description من /admin/uploads بـ purpose=testimonial */
+            image_path?: string | null;
+            /** @default true */
+            is_active: boolean;
+        };
+        AdminTestimonial: components["schemas"]["AdminTestimonialInput"] & {
+            id: number;
+            sort: number;
+            /** @description فيها width وheight */
+            image: components["schemas"]["Image"] | null;
+        };
         /** @description content_ar إلزامي إلا في contact (محتواها بيانات التواصل في إعدادات المتجر). */
         AdminPageInput: {
             title_ar: string;
@@ -4179,6 +4408,89 @@ export interface components {
         PaymentSettings: {
             cod: boolean;
             shamcash: boolean;
+        };
+        /** @description شريط الإعلانات (REQ20). النصوص بلا HTML (وسم HTML يُرجع 422). */
+        AnnouncementSettings: {
+            /** @default false */
+            is_active: boolean;
+            /** @description تُعرض بترتيب المصفوفة. الافتراضي رسالة واحدة عن توصيل 5 منتجات. */
+            messages?: {
+                text_ar: string;
+                /** @description بلا إنجليزي لا تظهر الرسالة في المتجر الإنجليزي */
+                text_en?: string | null;
+                /**
+                 * @description مسار داخل المتجر يبدأ بـ / واحدة، أو عنوان http أو https. بلا مسافات ولا أسطر ولا \
+                 * @example /c/mobiles
+                 */
+                link?: string | null;
+            }[];
+            /** @default true */
+            badge_visible: boolean;
+            /**
+             * @description إلزامي مع badge_visible=true
+             * @default عروض حصرية
+             */
+            badge_ar: string | null;
+            /** @default Exclusive offers */
+            badge_en: string | null;
+            /** @default #0167A0 */
+            background_color: string;
+            /** @default #FFFFFF */
+            text_color: string;
+            /**
+             * @description بكسل بالثانية
+             * @default 24
+             */
+            speed: number;
+            /**
+             * @description بكسل بين الرسائل
+             * @default 70
+             */
+            gap: number;
+            /**
+             * @description كما يُرى في المتجر العربي، والإنجليزي معكوس
+             * @default to_right
+             * @enum {string}
+             */
+            direction: "to_right" | "to_left";
+            /** @default true */
+            pause_on_hover: boolean;
+            /** @default true */
+            closable: boolean;
+            /**
+             * Format: date-time
+             * @description كالبانرات - ISO مع المنطقة، وبلا منطقة بتوقيت دمشق
+             */
+            starts_at?: string | null;
+            /**
+             * Format: date-time
+             * @description ليس بعد starts_at ← 422 على ends_at
+             */
+            ends_at?: string | null;
+        };
+        /** @description شريط الإعلانات بلغة الطلب (REQ20). */
+        PublicAnnouncement: {
+            /**
+             * @description نفسه في اللغتين، ويتغيّر فقط حين تتغيّر الرسائل (نص أو رابط أو ترتيب أو إضافة أو حذف). من أغلق الشريط لا يراه حتى يتغيّر.
+             * @example 5f2c9a81d3e0
+             */
+            version: string;
+            messages: {
+                text: string;
+                link: string | null;
+            }[];
+            /** @description null حين تكون مخفية أو بلا نص بهذه اللغة */
+            badge: string | null;
+            /** @example #0167A0 */
+            background_color: string;
+            /** @example #FFFFFF */
+            text_color: string;
+            speed: number;
+            gap: number;
+            /** @enum {string} */
+            direction: "to_right" | "to_left";
+            pause_on_hover: boolean;
+            closable: boolean;
         };
         ShamcashSettings: {
             account_number: string;
@@ -4570,6 +4882,17 @@ export interface components {
             };
         };
         /** @description OK */
+        AdminTestimonial: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["AdminTestimonial"];
+                };
+            };
+        };
+        /** @description OK */
         AdminPage: {
             headers: {
                 [name: string]: unknown;
@@ -4599,6 +4922,17 @@ export interface components {
             content: {
                 "application/json": {
                     data: components["schemas"]["PaymentSettings"];
+                };
+            };
+        };
+        /** @description OK */
+        AnnouncementSettings: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["AnnouncementSettings"];
                 };
             };
         };
@@ -4645,6 +4979,12 @@ export interface components {
         StorePerPage: number;
         AdminPerPage: number;
         SearchQuery: string;
+        /**
+         * @description يعرّف خادم المتجر نفسه (REQ20) - القيمة سرّ مشترك يُحفظ في STOREFRONT_KEY على خادم الـ API وخادم المتجر، ولا
+         *     يصل للمتصفح أبداً. المفتاح الصحيح يعطي /search و/search/facets حداً مستقلاً (600 بالدقيقة لكل مسار) لا يُحسب على
+         *     IP. المفتاح الخاطئ أو الغائب ليس خطأ - يبقى حد الزائر العادي. باقي المسارات تتجاهل الترويسة.
+         */
+        StorefrontKey: string;
         /** @description معرّف التصنيف أو slug، ويشمل الرئيسي فروعه. القيمة الرقمية تُفسّر كمعرّف. */
         CategoryFilter: string;
         /** @description معرّفات الماركات، وأكثر من ماركة تُجمع بـ OR */
@@ -4654,6 +4994,13 @@ export interface components {
         PriceMax: number;
         /** @description `1` للمتوفر فقط */
         AvailableFilter: boolean;
+        /** @description `1` لمنتجات العروض (is_offer) فقط (REQ20). في /products وفلاتره فقط، ويجتمع مع باقي الفلاتر والترتيب */
+        OffersFilter: boolean;
+        /**
+         * @description `1` للمنتجات المباعة في آخر 90 يوماً فقط (REQ20) - من الطلبات المؤكدة فما بعدها، بتاريخ الإرسال. في /products
+         *     وفلاتره فقط. بلا `sort` الترتيب بالأكثر مبيعاً، والمتوفر أولاً كباقي القوائم. الكمية المباعة لا تُرسل.
+         */
+        BestSellersFilter: boolean;
         /**
          * @description قيم الخيارات بالشكل `opt[{typeId}][]={valueId}`، مثل `opt[1][]=5&opt[1][]=6&opt[2][]=9`.
          *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
@@ -4661,7 +5008,7 @@ export interface components {
         OptionFilter: {
             [key: string]: number[];
         };
-        /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. */
+        /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. مع best_sellers=1 وبلا sort يكون الترتيب بالأكثر مبيعاً (REQ20). */
         ProductSort: "newest" | "price_asc" | "price_desc";
     };
     requestBodies: never;
@@ -4760,7 +5107,7 @@ export interface operations {
                  *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
                  */
                 opt?: components["parameters"]["OptionFilter"];
-                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. */
+                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. مع best_sellers=1 وبلا sort يكون الترتيب بالأكثر مبيعاً (REQ20). */
                 sort?: components["parameters"]["ProductSort"];
                 page?: components["parameters"]["Page"];
                 per_page?: components["parameters"]["StorePerPage"];
@@ -4851,7 +5198,7 @@ export interface operations {
                  *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
                  */
                 opt?: components["parameters"]["OptionFilter"];
-                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. */
+                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. مع best_sellers=1 وبلا sort يكون الترتيب بالأكثر مبيعاً (REQ20). */
                 sort?: components["parameters"]["ProductSort"];
                 page?: components["parameters"]["Page"];
                 per_page?: components["parameters"]["StorePerPage"];
@@ -4910,12 +5257,19 @@ export interface operations {
                 price_max?: components["parameters"]["PriceMax"];
                 /** @description `1` للمتوفر فقط */
                 available?: components["parameters"]["AvailableFilter"];
+                /** @description `1` لمنتجات العروض (is_offer) فقط (REQ20). في /products وفلاتره فقط، ويجتمع مع باقي الفلاتر والترتيب */
+                offers?: components["parameters"]["OffersFilter"];
+                /**
+                 * @description `1` للمنتجات المباعة في آخر 90 يوماً فقط (REQ20) - من الطلبات المؤكدة فما بعدها، بتاريخ الإرسال. في /products
+                 *     وفلاتره فقط. بلا `sort` الترتيب بالأكثر مبيعاً، والمتوفر أولاً كباقي القوائم. الكمية المباعة لا تُرسل.
+                 */
+                best_sellers?: components["parameters"]["BestSellersFilter"];
                 /**
                  * @description قيم الخيارات بالشكل `opt[{typeId}][]={valueId}`، مثل `opt[1][]=5&opt[1][]=6&opt[2][]=9`.
                  *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
                  */
                 opt?: components["parameters"]["OptionFilter"];
-                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. */
+                /** @description `newest` = تاريخ أول نشر `published_at` تنازلياً (قرار T18R)، لا تاريخ الإنشاء. مع best_sellers=1 وبلا sort يكون الترتيب بالأكثر مبيعاً (REQ20). */
                 sort?: components["parameters"]["ProductSort"];
                 page?: components["parameters"]["Page"];
                 per_page?: components["parameters"]["StorePerPage"];
@@ -4941,6 +5295,13 @@ export interface operations {
                 price_max?: components["parameters"]["PriceMax"];
                 /** @description `1` للمتوفر فقط */
                 available?: components["parameters"]["AvailableFilter"];
+                /** @description `1` لمنتجات العروض (is_offer) فقط (REQ20). في /products وفلاتره فقط، ويجتمع مع باقي الفلاتر والترتيب */
+                offers?: components["parameters"]["OffersFilter"];
+                /**
+                 * @description `1` للمنتجات المباعة في آخر 90 يوماً فقط (REQ20) - من الطلبات المؤكدة فما بعدها، بتاريخ الإرسال. في /products
+                 *     وفلاتره فقط. بلا `sort` الترتيب بالأكثر مبيعاً، والمتوفر أولاً كباقي القوائم. الكمية المباعة لا تُرسل.
+                 */
+                best_sellers?: components["parameters"]["BestSellersFilter"];
                 /**
                  * @description قيم الخيارات بالشكل `opt[{typeId}][]={valueId}`، مثل `opt[1][]=5&opt[1][]=6&opt[2][]=9`.
                  *     قيمتان من النوع نفسه تُجمعان بـ OR، ومن نوعين بـ AND (ت 4.10).
@@ -5015,6 +5376,12 @@ export interface operations {
             };
             header?: {
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /**
+                 * @description يعرّف خادم المتجر نفسه (REQ20) - القيمة سرّ مشترك يُحفظ في STOREFRONT_KEY على خادم الـ API وخادم المتجر، ولا
+                 *     يصل للمتصفح أبداً. المفتاح الصحيح يعطي /search و/search/facets حداً مستقلاً (600 بالدقيقة لكل مسار) لا يُحسب على
+                 *     IP. المفتاح الخاطئ أو الغائب ليس خطأ - يبقى حد الزائر العادي. باقي المسارات تتجاهل الترويسة.
+                 */
+                "X-Storefront-Key"?: components["parameters"]["StorefrontKey"];
             };
             path?: never;
             cookie?: never;
@@ -5045,6 +5412,12 @@ export interface operations {
             };
             header?: {
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /**
+                 * @description يعرّف خادم المتجر نفسه (REQ20) - القيمة سرّ مشترك يُحفظ في STOREFRONT_KEY على خادم الـ API وخادم المتجر، ولا
+                 *     يصل للمتصفح أبداً. المفتاح الصحيح يعطي /search و/search/facets حداً مستقلاً (600 بالدقيقة لكل مسار) لا يُحسب على
+                 *     IP. المفتاح الخاطئ أو الغائب ليس خطأ - يبقى حد الزائر العادي. باقي المسارات تتجاهل الترويسة.
+                 */
+                "X-Storefront-Key"?: components["parameters"]["StorefrontKey"];
             };
             path?: never;
             cookie?: never;
@@ -5052,6 +5425,8 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Facets"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["Throttled"];
         };
     };
     searchSuggest: {
@@ -5299,7 +5674,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                type: "receipt" | "trader-doc";
+                type: "receipt" | "trader-doc" | "product-request";
                 id: number;
             };
             cookie?: never;
@@ -5704,6 +6079,48 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
+        };
+    };
+    createProductRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPG أو PNG أو WebP حتى 5 ميغابايت و25 ميغابكسل، وأطول ضلع 7000 بكسل
+                     */
+                    image?: string;
+                    /** @description نص بلا HTML */
+                    description?: string;
+                    /** @description إلزامي إن لم يكن للحساب رقم، ويُحفظ على الحساب. رقم يستعمله حساب آخر 422 (كطلب التاجر) */
+                    phone?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description تم */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["Throttled"];
         };
     };
     previewCart: {
@@ -7728,6 +8145,102 @@ export interface operations {
             422: components["responses"]["ValidationFailed"];
         };
     };
+    adminListProductRequests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ProductRequestStatus"];
+                /** @description اسم الزبون أو هاتفه أو الوصف */
+                q?: string;
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["AdminPerPage"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminProductRequest"][];
+                        meta: components["schemas"]["PaginationMeta"] & {
+                            /** @description العدد بكل حالة لنفس البحث q، بلا status */
+                            status_counts: {
+                                new: number;
+                                available: number;
+                                declined: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    adminDeleteProductRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description تم */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminUpdateProductRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    status: components["schemas"]["ProductRequestStatus"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminProductRequest"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
     adminListTraders: {
         parameters: {
             query: {
@@ -8380,7 +8893,7 @@ export interface operations {
                     /** Format: binary */
                     file: string;
                     /** @enum {string} */
-                    purpose: "editor" | "category" | "brand" | "banner" | "page" | "store_logo" | "shamcash_qr";
+                    purpose: "editor" | "category" | "brand" | "banner" | "page" | "store_logo" | "shamcash_qr" | "testimonial";
                 };
             };
         };
@@ -8513,6 +9026,119 @@ export interface operations {
             422: components["responses"]["ValidationFailed"];
         };
     };
+    adminListTestimonials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminTestimonial"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    adminCreateTestimonial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTestimonialInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["AdminTestimonial"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    adminSortTestimonials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SortRequest"];
+            };
+        };
+        responses: {
+            /** @description تم */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    adminDeleteTestimonial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description تم */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminUpdateTestimonial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTestimonialInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["AdminTestimonial"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
     adminListPages: {
         parameters: {
             query?: never;
@@ -8635,6 +9261,39 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["PaymentSettings"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    adminGetAnnouncementSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AnnouncementSettings"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    adminUpdateAnnouncementSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementSettings"];
+            };
+        };
+        responses: {
+            200: components["responses"]["AnnouncementSettings"];
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationFailed"];
