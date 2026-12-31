@@ -1,7 +1,5 @@
 # Requests to the backend developer
 
-Items 1 to 7 of the last list were delivered as REQ20 (2026-12-30).
-
 ## 1. An icon for a category
 
 The home page shows the main categories as tiles with an icon. The owner picks the icon in the panel
