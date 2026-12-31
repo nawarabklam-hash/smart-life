@@ -13,7 +13,7 @@ import { StorePromises } from "./StorePromises";
 const FACES = 3;
 
 /**
- * "What our customers say" (owner, 2026-12-31, from the client's pictures): one strip on the home page,
+ * "What our customers say" (owner, 2026-12-31, from the client's pictures): the home page's last strip,
  * under the store's promises. It opens the reviews over the whole screen: the title, the cards, then
  * the promises again. No rating, stars or number of reviews: the store has none to show.
  */

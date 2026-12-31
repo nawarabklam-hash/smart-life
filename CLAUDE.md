@@ -287,7 +287,7 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   page except the product page, the cart and the checkout.
 - **Announcement bar** (owner, 2026-12-30): `components/announcement`, above the header on every store page, managed at
   `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML.
-- **Customer reviews** (owner, 2026-12-30): a strip on the home page under the store's promises, which opens the
+- **Customer reviews** (owner, 2026-12-30): the home page's last strip, under the store's promises, which opens the
   reviews over the whole screen (2026-12-31). Added by hand at `/admin/content/reviews` (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
 - **Home page look** (owner, 2026-12-31, from the client's pictures): white cards on a light blue page, category tiles with
   icons (`components/product/category-icons.ts`, never rename a key), the offers strip, the store's promises. Never an

@@ -31,9 +31,9 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
- * Top to bottom (owner, 2026-12-30): banners, category tiles, offers, best sellers, the store's promises,
- * the customer reviews' strip, featured products, a section per main category, shop by brand, new arrivals,
- * "ask for a product"; 32px between sections on phones, 48px on desktop. White cards on a light blue
+ * Top to bottom (owner, 2026-12-30): banners, category tiles, offers, best sellers,
+ * featured products, a section per main category, shop by brand, new arrivals, "ask for a product",
+ * then the store's promises and the customer reviews' strip, always last; 32px between sections on phones, 48px on desktop. White cards on a light blue
  * page (owner, 2026-12-31; the PhonePage mark hides the header's category pills on phones). A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
  * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
@@ -93,16 +93,6 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         </Section>
       ) : null}
 
-      <div className={section}>
-        <StorePromises />
-      </div>
-
-      {reviews.length > 0 ? (
-        <div className={section}>
-          <ReviewsStrip reviews={reviews} />
-        </div>
-      ) : null}
-
       {featured.length > 0 ? (
         <Section title={t("featured")} more={allProducts}>
           <ProductGrid products={featured} />
@@ -133,6 +123,12 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
 
       <div className={section}>
         <ProductRequestCard />
+      </div>
+
+      {/* Always the page's last two strips (owner, 2026-12-31). */}
+      <div className={cn(section, "flex flex-col gap-3 lg:gap-5")}>
+        <StorePromises />
+        {reviews.length > 0 ? <ReviewsStrip reviews={reviews} /> : null}
       </div>
     </div>
   );
