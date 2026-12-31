@@ -3,16 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getWholesaleToken } from "@/features/account/session";
 import { ApiError } from "@/lib/api/errors";
 import { apiGet } from "@/lib/api/server";
-import type { CategorySummary, Home, ItemResponse, Locale, ProductCard } from "@/lib/api/types";
-
-/**
- * TEMPORARY: the two fields of BACKEND_REQUESTS.md, item 3, until openapi.yaml has them (then: `Home`).
- * Optional, so an API without them simply shows no such section.
- */
-export type HomeData = Home & {
-  offers?: ProductCard[];
-  category_sections?: { category: CategorySummary; products: ProductCard[] }[];
-};
+import type { Home, ItemResponse, Locale } from "@/lib/api/types";
 
 /**
  * GET /home, retail (SRS §2.7): banners, main categories, brands, offers, featured, a few products per
@@ -20,10 +11,10 @@ export type HomeData = Home & {
  * token, cached 10 minutes under `home` (the backend sends it when any of these change, a banner's
  * schedule included), `exchange-rate` (pound prices) and each product shown (`product:{id}`).
  */
-async function cachedHome(locale: Locale): Promise<HomeData> {
+async function cachedHome(locale: Locale): Promise<Home> {
   "use cache";
   cacheLife({ revalidate: 600 });
-  const response = await apiGet<ItemResponse<HomeData>>({ path: "/home", locale });
+  const response = await apiGet<ItemResponse<Home>>({ path: "/home", locale });
   const { offers = [], featured, category_sections = [], latest } = response.data;
   const products = [...offers, ...featured, ...category_sections.flatMap((section) => section.products), ...latest];
   cacheTag("home", "exchange-rate", ...new Set(products.map((product) => `product:${product.id}`)));
@@ -35,11 +26,11 @@ async function cachedHome(locale: Locale): Promise<HomeData> {
  * request with their token, never cached; everyone else the cached retail copy. Reads cookies, so
  * it runs inside <Suspense>. A trader token the server no longer accepts falls back to retail.
  */
-export async function getHomeForVisitor(locale: Locale): Promise<HomeData> {
+export async function getHomeForVisitor(locale: Locale): Promise<Home> {
   const token = await getWholesaleToken();
   if (token) {
     try {
-      return (await apiGet<ItemResponse<HomeData>>({ path: "/home", locale, token })).data;
+      return (await apiGet<ItemResponse<Home>>({ path: "/home", locale, token })).data;
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 401)) throw error;
     }
