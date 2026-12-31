@@ -335,7 +335,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 | `COOKIE_SECRET` | signs our cookies (when auth is built) |
 | `REVALIDATE_SECRET` | shared with the backend for `/api/revalidate` |
 | `MAIL_RENDER_SECRET` | shared with the backend (its `MAIL_RENDER_SECRET`): signs the emails it asks `/api/email-render` to render (T27) |
-| `STOREFRONT_KEY` | shared with the backend: our server's calls get their own search limit. Empty until the backend supports it |
+| `STOREFRONT_KEY` | shared with the backend (its `STOREFRONT_KEY`, REQ20): our server's searches get their own limit, 600 a minute. Empty: the visitors' 60 |
 
 - Read variables only through `src/lib/env.ts` (validated with zod). No `process.env` elsewhere.
 - Only public values get the `NEXT_PUBLIC_` prefix: those end up inside the browser JS.
