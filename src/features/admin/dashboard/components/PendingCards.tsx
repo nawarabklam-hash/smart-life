@@ -6,7 +6,8 @@ import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../services";
 
-type PendingKey = keyof Dashboard["pending"];
+/** `product_requests` gets its row with its screen (REQ20). */
+type PendingKey = Exclude<keyof Dashboard["pending"], "product_requests">;
 
 /**
  * The "what needs action" items, most urgent first: where each row opens (the list filtered to
