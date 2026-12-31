@@ -2,8 +2,10 @@ import { z } from "zod";
 import type { components } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
-export type AdminCategory = Schemas["AdminCategory"];
-export type CategoryInput = Schemas["AdminCategoryInput"];
+/** TEMPORARY: `icon` is BACKEND_REQUESTS.md, item 1, until openapi.yaml has it. */
+type WithIcon = { icon?: string | null };
+export type AdminCategory = Omit<Schemas["AdminCategory"], "children"> & WithIcon & { children?: AdminCategory[] };
+export type CategoryInput = Omit<Schemas["AdminCategoryInput"], "image_path"> & WithIcon;
 
 /*
  * The category form (SRS §6.6). Limits are the backend's CategoryRequest rules; messages are keys under
@@ -17,8 +19,8 @@ export const categoryFormSchema = z.object({
   // alpha_dash:ascii on the server: Latin letters, digits, dash and underscore. Empty: the server makes one.
   slug: z.union([z.literal(""), z.string().trim().max(140, "tooLong").regex(/^[A-Za-z0-9_-]+$/, "slugChars")]),
   parent_id: z.string(),
-  // A path from POST /admin/uploads (purpose "category"), or "" for none.
-  image_path: z.string(),
+  // A key of categoryIcons, or "" for none. No picture on a category (owner, 2026-12-31).
+  icon: z.string(),
   is_visible: z.boolean(),
   wholesale_discount_pct: z.union([
     z.literal(""),
@@ -49,7 +51,7 @@ export function emptyCategoryForm(parentId?: number): CategoryForm {
     name_en: "",
     slug: "",
     parent_id: parentId ? String(parentId) : "",
-    image_path: "",
+    icon: "",
     is_visible: true,
     wholesale_discount_pct: "",
     wholesale_min_qty: "",
@@ -66,7 +68,7 @@ export function categoryToForm(category: AdminCategory): CategoryForm {
     name_en: category.name_en ?? "",
     slug: category.slug ?? "",
     parent_id: category.parent_id ? String(category.parent_id) : "",
-    image_path: category.image_path ?? "",
+    icon: category.icon ?? "",
     is_visible: category.is_visible ?? true,
     wholesale_discount_pct: category.wholesale_discount_pct ?? "",
     wholesale_min_qty: category.wholesale_min_qty ? String(category.wholesale_min_qty) : "",
@@ -94,7 +96,7 @@ export function formToInput(form: CategoryForm, fields: Iterable<CategoryFormFie
     name_en: orNull(form.name_en),
     slug: form.slug.trim(),
     parent_id: form.parent_id ? Number(form.parent_id) : null,
-    image_path: orNull(form.image_path),
+    icon: orNull(form.icon),
     is_visible: form.is_visible,
     wholesale_discount_pct: orNull(form.wholesale_discount_pct),
     wholesale_min_qty: form.wholesale_min_qty ? Number(form.wholesale_min_qty) : null,
