@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, type RefObject } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import type { AppLocale } from "@/i18n/routing";
+import { prepareScanSignal } from "@/lib/scan-signal";
 import { cn } from "@/lib/utils";
 
 /** The camera, the lookup and the number field load when the window opens (TD, barcode search). */
@@ -40,6 +41,7 @@ export function BarcodeSearch({
         type="button"
         onClick={() => {
           byName.current = false;
+          prepareScanSignal();
           setOpen(true);
         }}
         aria-label={t("button")}

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { cn } from "@/lib/utils";
 import { useBarcodeCamera, useBarcodePhoto } from "@/hooks/use-barcode-scanner";
 import type { CameraProblem } from "@/lib/barcode";
+import { prepareScanSignal, signalScan } from "@/lib/scan-signal";
 
 /**
  * The camera button next to a barcode field or the product search (SRS §6.5). It opens a dialog that
@@ -35,7 +36,10 @@ export function BarcodeScanButton({
         className={cn("size-10 shrink-0 rounded-lg", className)}
         aria-label={label}
         title={label}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          prepareScanSignal();
+          setOpen(true);
+        }}
       >
         <ScanBarcode className="size-5" aria-hidden />
       </Button>
@@ -68,7 +72,7 @@ function Scanner({ onDetected, onClose }: { onDetected: (code: string) => void; 
   function finish(code: string) {
     if (doneRef.current) return;
     doneRef.current = true;
-    navigator.vibrate?.(80);
+    signalScan();
     onDetected(code);
   }
 
