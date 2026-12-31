@@ -13,6 +13,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { isApiError } from "@/lib/api/errors";
 import { isBarcode, normalizeBarcode, type CameraProblem } from "@/lib/barcode";
 import { links } from "@/lib/links";
+import { prepareScanSignal, signalScan } from "@/lib/scan-signal";
 import { cn } from "@/lib/utils";
 import { useBarcodeLookup } from "../hooks";
 
@@ -66,7 +67,7 @@ export default function BarcodePanel({
   }
 
   function detected(code: string) {
-    navigator.vibrate?.(80);
+    signalScan();
     look(code);
   }
 
@@ -165,7 +166,14 @@ export default function BarcodePanel({
   return (
     <div className="flex flex-col gap-3">
       {photoProblem ?? (view.problem ? <Problem text={view.problem} /> : null)}
-      <button type="button" onClick={() => setView({ name: "camera" })} className={buttonStyles()}>
+      <button
+        type="button"
+        onClick={() => {
+          prepareScanSignal();
+          setView({ name: "camera" });
+        }}
+        className={buttonStyles()}
+      >
         <Camera className="size-5" aria-hidden />
         {t("openCamera")}
       </button>
