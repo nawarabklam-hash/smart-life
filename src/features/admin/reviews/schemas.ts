@@ -3,11 +3,9 @@ import type { components } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 
-/** TEMPORARY: `city`, `product_id` and `product` are BACKEND_REQUESTS.md, item 2, until openapi.yaml has them. */
-type FromCustomer = { city?: string | null; product_id?: number | null };
 /** Partial: an edit sends only the changed fields. */
-export type ReviewInput = Partial<Schemas["AdminTestimonialInput"]> & FromCustomer;
-export type AdminReview = Schemas["AdminTestimonial"] & FromCustomer & { product?: { id: number; name: string } | null };
+export type ReviewInput = Partial<Schemas["AdminTestimonialInput"]>;
+export type AdminReview = Schemas["AdminTestimonial"];
 
 /*
  * The review form (owner, 2026-12-30): a picture, a text, or both. Messages are keys under

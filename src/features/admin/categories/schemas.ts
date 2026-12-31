@@ -2,10 +2,9 @@ import { z } from "zod";
 import type { components } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
-/** TEMPORARY: `icon` is BACKEND_REQUESTS.md, item 1, until openapi.yaml has it. */
-type WithIcon = { icon?: string | null };
-export type AdminCategory = Omit<Schemas["AdminCategory"], "children"> & WithIcon & { children?: AdminCategory[] };
-export type CategoryInput = Omit<Schemas["AdminCategoryInput"], "image_path"> & WithIcon;
+export type AdminCategory = Schemas["AdminCategory"];
+/** No picture: a category has an icon instead (owner, 2026-12-31). */
+export type CategoryInput = Omit<Schemas["AdminCategoryInput"], "image_path">;
 
 /*
  * The category form (SRS §6.6). Limits are the backend's CategoryRequest rules; messages are keys under

@@ -2,11 +2,9 @@ import { z } from "zod";
 import type { components, paths } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
-/** TEMPORARY: `coming_soon` is BACKEND_REQUESTS.md, item 3, until openapi.yaml has it. */
-type ComingSoon = { coming_soon?: boolean };
-export type AdminProductListItem = Schemas["AdminProductListItem"] & ComingSoon;
-export type AdminProductDetail = Schemas["AdminProductDetail"] & ComingSoon;
-export type ProductInput = Schemas["AdminProductInput"] & ComingSoon;
+export type AdminProductListItem = Schemas["AdminProductListItem"];
+export type AdminProductDetail = Schemas["AdminProductDetail"];
+export type ProductInput = Schemas["AdminProductInput"];
 export type MissingRequirement = Schemas["MissingRequirement"];
 export type AdminProductImage = Schemas["AdminProductImage"];
 export type AdminCategory = Schemas["AdminCategory"];

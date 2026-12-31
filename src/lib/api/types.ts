@@ -22,14 +22,9 @@ export type Image = Schemas["Image"];
 export type Syp = Schemas["Syp"];
 export type PriceType = Schemas["PriceType"];
 export type PaymentMethod = Schemas["PaymentMethod"];
-/**
- * TEMPORARY: `coming_soon` is BACKEND_REQUESTS.md, item 3, until openapi.yaml has it. True only while the
- * whole product has run out and the owner marked it as on its way.
- */
-type ComingSoon = { coming_soon?: boolean };
-export type ProductCard = Schemas["ProductCard"] & ComingSoon;
+export type ProductCard = Schemas["ProductCard"];
 export type BarcodeMatch = Schemas["BarcodeMatch"];
-export type ProductDetail = Omit<Schemas["ProductDetail"], "similar"> & ComingSoon & { similar: ProductCard[] };
+export type ProductDetail = Schemas["ProductDetail"];
 export type ProductImage = Schemas["ProductImage"];
 export type OptionTypeView = Schemas["OptionTypeView"];
 export type VariantView = Schemas["VariantView"];
@@ -39,14 +34,8 @@ export type CategoryPage = Schemas["CategoryPage"];
 export type BrandSummary = Schemas["BrandSummary"];
 export type BrandPage = Schemas["BrandPage"];
 export type Home = Schemas["Home"];
-/**
- * A customer review the owner added in the panel: a picture, a text, or both.
- * TEMPORARY: `city` and `product` are BACKEND_REQUESTS.md, item 2, until openapi.yaml has them.
- */
-export type Testimonial = Schemas["Testimonial"] & {
-  city?: string | null;
-  product?: { slug: string; name: string; image: Image | null } | null;
-};
+/** A customer review the owner added in the panel: a picture, a text, or both; the city and the product if given. */
+export type Testimonial = Schemas["Testimonial"];
 export type SitemapEntry = Schemas["SitemapEntry"];
 /** GET /sitemap's `data`: the public products, categories, brands and pages (slug + updated_at). */
 export type SitemapData = operations["getSitemap"]["responses"][200]["content"]["application/json"]["data"];

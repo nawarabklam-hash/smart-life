@@ -4,9 +4,6 @@ import type { CategorySummary } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { categoryIcon } from "./category-icons";
 
-/** TEMPORARY: `icon` is BACKEND_REQUESTS.md, item 1, until openapi.yaml has it. */
-export type CategoryWithIcon = CategorySummary & { icon?: string | null };
-
 const sizes = { sm: "size-7", lg: "size-7 lg:size-8" } as const;
 
 /**
@@ -14,7 +11,7 @@ const sizes = { sm: "size-7", lg: "size-7 lg:size-8" } as const;
  * the categories page: the icon picked in the panel, else a plain box. Never the category's picture.
  * Server Components only: the map of icons stays on the server, the visitor gets the drawings in use.
  */
-export function CategoryMark({ category, size, className }: { category: CategoryWithIcon; size: keyof typeof sizes; className?: string }) {
+export function CategoryMark({ category, size, className }: { category: CategorySummary; size: keyof typeof sizes; className?: string }) {
   return createElement(categoryIcon(category.icon) ?? Package, {
     className: cn("shrink-0 text-primary-on-soft", sizes[size], className),
     strokeWidth: 1.5,
