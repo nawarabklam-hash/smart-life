@@ -1,6 +1,7 @@
-import { Flame, Star, type LucideIcon } from "lucide-react";
+import { Flame, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
+import { PhonePage } from "@/components/layout/PhonePage";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductRequestCard } from "@/components/product/ProductRequestCard";
 import type { ProductCard as Card } from "@/lib/api/types";
@@ -15,7 +16,7 @@ import { BannerCarousel } from "../components/BannerCarousel";
 import { BrandRow } from "../components/BrandRow";
 import { CategoryTiles } from "../components/CategoryTiles";
 import { OffersStrip } from "../components/OffersStrip";
-import { ReviewRow } from "../components/ReviewRow";
+import { ReviewsStrip } from "../components/ReviewsStrip";
 import { StorePromises } from "../components/StorePromises";
 import { WelcomeBanner } from "../components/WelcomeBanner";
 import { getHomeForVisitor } from "../services";
@@ -31,9 +32,9 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
  * Top to bottom (owner, 2026-12-30): banners, category tiles, offers, best sellers, the store's promises,
- * featured products, a section per main category, shop by brand, new arrivals, customer reviews,
+ * the customer reviews' strip, featured products, a section per main category, shop by brand, new arrivals,
  * "ask for a product"; 32px between sections on phones, 48px on desktop. White cards on a light blue
- * page (owner, 2026-12-31; `data-page` hides the header's category pills on phones). A section without data from /home is left out with its title. The
+ * page (owner, 2026-12-31; the PhonePage mark hides the header's category pills on phones). A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
  * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
  * The data depends on who is looking (an approved trader sees wholesale prices), so it streams
@@ -44,7 +45,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
   const social = Object.values(settings.store.social ?? {}).filter((url): url is string => Boolean(url));
 
   return (
-    <div data-page="home" className="bg-linear-to-b from-brand-soft via-page via-40% to-page dark:from-page">
+    <PhonePage page="home" className="bg-linear-to-b from-brand-soft via-page via-40% to-page dark:from-page">
       <h1 className="sr-only">{t("heading")}</h1>
       <Suspense fallback={<HomeSkeleton label={t("loading")} />}>
         <HomeSections locale={locale} />
@@ -53,7 +54,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: homeJsonLd({ locale, siteUrl: env.NEXT_PUBLIC_SITE_URL, name: settings.store.name, social }) }}
       />
-    </div>
+    </PhonePage>
   );
 }
 
@@ -96,6 +97,12 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         <StorePromises />
       </div>
 
+      {reviews.length > 0 ? (
+        <div className={section}>
+          <ReviewsStrip reviews={reviews} />
+        </div>
+      ) : null}
+
       {featured.length > 0 ? (
         <Section title={t("featured")} more={allProducts}>
           <ProductGrid products={featured} />
@@ -122,19 +129,6 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         <Section title={t("latest")} more={allProducts}>
           <ProductGrid products={home.latest} />
         </Section>
-      ) : null}
-
-      {reviews.length > 0 ? (
-        <section className={section}>
-          <div className="mb-5 text-center lg:mb-7">
-            <h2 className="flex items-center justify-center gap-2 text-2xl/9 font-bold lg:text-3xl/11">
-              <Star className="size-7 fill-primary text-primary" aria-hidden />
-              {t("reviews")}
-            </h2>
-            <p className="mt-1 text-sm/6 lg:text-base/7">{t("reviewsLine")}</p>
-          </div>
-          <ReviewRow reviews={reviews} />
-        </section>
       ) : null}
 
       <div className={section}>

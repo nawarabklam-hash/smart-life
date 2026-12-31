@@ -8,11 +8,12 @@ import { FullscreenDialog } from "@/components/ui/FullscreenDialog";
 import { ScrollRow } from "@/components/ui/ScrollRow";
 import { cn } from "@/lib/utils";
 import type { Testimonial } from "@/lib/api/types";
+import { ReviewerInitial } from "./ReviewerInitial";
 
 /**
- * "What our customers say" (owner, 2026-12-31): one card per review the panel added, on a row swiped
- * sideways, three a row on desktop. The whole picture (never cropped: usually a chat screenshot) with
- * the text and the name beside it, or either alone. A tap opens it full screen, where a screenshot is readable.
+ * The review cards inside the opened reviews (owner, 2026-12-31): the customer's name, the words, then
+ * the picture (usually a chat screenshot), or any of them alone. A row swiped sideways, three a row on
+ * desktop. The card shows the top of the picture at its full width; a tap opens the whole review full screen, where a screenshot is readable.
  * The text stays as the customer wrote it, in either language of the store.
  */
 export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
@@ -29,30 +30,29 @@ export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
         {reviews.map((review) => (
           <li
             key={review.id}
-            className="relative flex min-h-52 w-[85%] max-w-88 shrink-0 snap-start gap-3 rounded-gallery border border-border bg-surface p-3 shadow-card transition-colors hover:border-primary lg:w-[calc((100%-2.5rem)/3)] lg:max-w-none lg:gap-4 lg:p-4 dark:bg-surface-card dark:shadow-none"
+            className="relative flex w-[85%] max-w-88 shrink-0 snap-start flex-col gap-3 rounded-gallery border border-border bg-surface p-4 shadow-card transition-colors hover:border-primary lg:w-[calc((100%-2.5rem)/3)] lg:max-w-none lg:p-5 dark:bg-surface-card dark:shadow-none"
           >
+            {review.name ? (
+              <p className="flex items-center gap-3 text-base font-bold lg:text-lg">
+                <ReviewerInitial name={review.name} className="size-12 text-lg lg:size-14 lg:text-xl" />
+                <bdi className="min-w-0 truncate">{review.name}</bdi>
+              </p>
+            ) : null}
+            {review.text ? (
+              <div className="flex items-start gap-2.5">
+                <Quote className="size-6 shrink-0 fill-primary text-primary rtl:-scale-x-100" aria-hidden />
+                <p dir="auto" className="line-clamp-5 min-w-0 flex-1 text-sm/6 break-words whitespace-pre-line lg:text-base/7">
+                  {review.text}
+                </p>
+              </div>
+            ) : null}
             {review.image ? (
               <ApiImage
                 image={review.image}
                 alt={alt(review)}
-                sizes="(min-width: 1024px) 160px, 128px"
-                className={cn("h-52 rounded-media bg-brand-soft object-contain", review.text || review.name ? "w-32 shrink-0 lg:w-40" : "w-full")}
+                sizes="(min-width: 1024px) 360px, 85vw"
+                className={cn("mt-auto w-full rounded-media bg-brand-soft object-cover object-top", review.text ? "h-40 lg:h-44" : "h-60")}
               />
-            ) : null}
-            {review.text || review.name ? (
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <Quote className="size-6 shrink-0 fill-primary text-primary rtl:-scale-x-100" aria-hidden />
-                {review.text ? (
-                  <p dir="auto" className="line-clamp-5 text-sm/6 break-words whitespace-pre-line">
-                    {review.text}
-                  </p>
-                ) : null}
-                {review.name ? (
-                  <p className="mt-auto truncate text-sm font-bold">
-                    <bdi>{review.name}</bdi>
-                  </p>
-                ) : null}
-              </div>
             ) : null}
             <button
               type="button"

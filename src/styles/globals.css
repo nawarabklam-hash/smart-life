@@ -74,6 +74,9 @@
   /* The border of an order card that needs the customer (a rejected receipt; owner's orders spec). */
   --color-danger-border: #f5c2c2;
 
+  /* The star beside "What our customers say" (owner, 2026-12-31): an icon only, never a rating. */
+  --color-star: #f5a623;
+
   /* The networks' own logo colours (owner, 2026-12-30): icons only, never text. Same in both modes, except TikTok's black. */
   --color-social-glyph: #ffffff;
   --color-social-facebook: #0866ff;
@@ -203,10 +206,10 @@
   }
 }
 
-/* Only the active PhonePage replaces the header. Keep navigation in the empty cart and
+/* Only the active PhonePage replaces the header (never the home, which keeps it). Keep navigation in the empty cart and
    on checkout screens without an action bar. The product skeleton reserves both bars. */
 @media (width < 64rem) {
-  body:has(main [data-page]) header[data-shell="phone"],
+  body:has(main [data-page]:not([data-page="home"])) header[data-shell="phone"],
   body:has(main [data-page="product"], main [data-page] [data-phone-actions]) nav[data-shell="phone"] {
     display: none;
   }
