@@ -1,7 +1,9 @@
 import { PhonePage } from "@/components/layout/PhonePage";
 import { getTranslations } from "next-intl/server";
 import { SearchBox } from "@/components/layout/SearchBox";
+import { CategoryDisc } from "@/components/product/CategoryDisc";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { card, pageBlock } from "@/components/ui/card-styles";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import type { CategoryNode } from "@/lib/api/types";
@@ -61,8 +63,9 @@ async function DesktopGrid({ categories }: { categories: CategoryNode[] }) {
   return (
     <ul className="grid grid-cols-4 gap-4 max-lg:hidden">
       {categories.map((category) => (
-        <li key={category.id} className="rounded-media border border-border bg-surface p-5">
-          <Link href={links.category(category.slug)} className="text-base font-bold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <li key={category.id} className={`${card} p-5`}>
+          <Link href={links.category(category.slug)} className="flex items-center gap-3 rounded-sm text-base font-bold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <CategoryDisc category={category} size="sm" />
             {category.name}
           </Link>
           {category.children.length > 0 ? (
@@ -104,7 +107,7 @@ async function Empty() {
 /** The page while it loads (route loading.tsx): the phone browser and the desktop cards in grey. */
 export async function CategoriesLoading({ locale }: { locale: AppLocale }) {
   const [t, tc] = await Promise.all([getTranslations("Errors"), getTranslations("Categories")]);
-  const block = "animate-pulse rounded-md bg-surface-muted motion-reduce:animate-none";
+  const block = `${pageBlock} rounded-md`;
   return (
     <PhonePage page="categories" role="status">
       <span className="sr-only">{t("loading")}</span>
@@ -116,7 +119,7 @@ export async function CategoriesLoading({ locale }: { locale: AppLocale }) {
         <div className={`${block} mb-6 h-8 w-32`} />
         <div className="grid grid-cols-4 gap-4">
           {Array.from({ length: 8 }, (_, index) => (
-            <div key={index} className={`${block} h-48 rounded-media`} />
+            <div key={index} className={`${block} h-48 rounded-gallery`} />
           ))}
         </div>
       </div>

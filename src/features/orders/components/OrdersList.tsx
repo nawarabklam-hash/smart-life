@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { SypPrice } from "@/components/product/Price";
 import { ApiImage } from "@/components/ui/ApiImage";
+import { card, pageBlock } from "@/components/ui/card-styles";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Link, useRouter } from "@/i18n/navigation";
 import { isApiError } from "@/lib/api/errors";
@@ -84,8 +85,9 @@ function OrderCard({ order }: { order: OrderSummary }) {
     <Link
       href={links.accountOrder(order.number)}
       className={cn(
-        "flex flex-col gap-3 rounded-media border bg-surface p-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-        order.status === "RECEIPT_REJECTED" ? "border-danger-border" : "border-border",
+        card,
+        "flex flex-col gap-3 p-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        order.status === "RECEIPT_REJECTED" && "border-danger-border",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -132,7 +134,7 @@ function OrderCard({ order }: { order: OrderSummary }) {
 function NoOrders() {
   const t = useTranslations("Orders.list");
   return (
-    <div className="flex flex-col items-center py-14 text-center">
+    <div className={cn(card, "flex flex-col items-center px-4 py-14 text-center")}>
       <span className="grid size-20 place-items-center rounded-full bg-brand-soft text-primary-on-soft">
         <Package className="size-9" aria-hidden />
       </span>
@@ -149,7 +151,7 @@ export function OrdersSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="grid gap-3 lg:grid-cols-2 lg:gap-4">
       {[0, 1, 2, 3].map((index) => (
-        <div key={index} className="h-30 animate-pulse rounded-media bg-surface-muted motion-reduce:animate-none" />
+        <div key={index} className={cn(pageBlock, "h-30 rounded-gallery")} />
       ))}
     </div>
   );

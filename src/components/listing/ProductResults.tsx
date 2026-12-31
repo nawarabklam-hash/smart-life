@@ -60,7 +60,7 @@ export function ProductResults({
       {firstPage > 1 ? (
         <Link
           href={listingHref(basePath, { ...state, page: firstPage - 1 }, source.q)}
-          className="mb-4 inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:text-primary-hover hover:underline"
+          className="mb-4 inline-flex min-h-10 items-center text-sm font-semibold text-primary-on-soft hover:underline"
         >
           {t("previousPage")}
         </Link>
@@ -85,7 +85,7 @@ export function ProductResults({
             prefetch={false}
             onClick={showMore}
             aria-busy={pages.isFetchingNextPage}
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary px-8 text-sm font-semibold text-primary transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-busy:pointer-events-none aria-busy:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-surface px-8 text-sm font-semibold text-primary transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-busy:pointer-events-none aria-busy:opacity-60"
           >
             {pages.isFetchingNextPage ? t("loadingMore") : t("showMore")}
           </Link>

@@ -2,11 +2,12 @@ import { BadgeCheck, Ban, Clock, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
 import { formatStoreDate } from "@/lib/format";
+import { card } from "@/components/ui/card-styles";
 import { cn } from "@/lib/utils";
 import type { TraderProfile } from "../session";
 
 const tones = {
-  pending: { Icon: Clock, box: "border-border bg-surface-muted", icon: "text-fg-muted" },
+  pending: { Icon: Clock, box: "border-border bg-surface shadow-card dark:bg-surface-muted dark:shadow-none", icon: "text-fg-muted" },
   approved: { Icon: BadgeCheck, box: "border-success/40 bg-success/10", icon: "text-success" },
   rejected: { Icon: XCircle, box: "border-danger/40 bg-danger/10", icon: "text-danger" },
   suspended: { Icon: Ban, box: "border-danger/40 bg-danger/10", icon: "text-danger" },
@@ -37,7 +38,7 @@ export async function TraderStatusCard({ profile, locale }: { profile: TraderPro
         </div>
       </div>
 
-      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
+      <dl className={cn(card, "grid gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-[auto_1fr] sm:p-6")}>
         <dt className="text-fg-muted">{t("shopName")}</dt>
         <dd className="font-semibold text-fg">{profile.shop_name}</dd>
         <dt className="text-fg-muted">{t("place")}</dt>

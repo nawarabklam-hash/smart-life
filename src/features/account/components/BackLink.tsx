@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { links, safeNext } from "@/lib/links";
 
 export const backLinkClass =
-  "inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary";
+  "inline-flex min-h-11 items-center gap-1 self-start rounded-full pe-3 text-sm font-semibold text-primary-on-soft hover:underline focus-visible:outline-2 focus-visible:outline-primary";
 
 /**
  * "Back" on an account section (owner): to the page the customer opened it from, kept in the URL

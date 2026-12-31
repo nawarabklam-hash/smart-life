@@ -1,7 +1,8 @@
 import { PhonePage } from "@/components/layout/PhonePage";
 import { getTranslations } from "next-intl/server";
+import { pageBlock } from "@/components/ui/card-styles";
 
-const block = "rounded-card bg-surface-muted animate-pulse motion-reduce:animate-none";
+const block = `${pageBlock} rounded-card`;
 
 /**
  * The product page while it loads: grey blocks in its shape (pictures, name, price, options).
@@ -13,7 +14,7 @@ export default async function ProductLoading() {
   return (
     <PhonePage page="product" role="status" className="mx-auto min-h-dvh w-full max-w-7xl lg:px-6">
       <span className="sr-only">{t("loading")}</span>
-      <div className="h-14 border-b border-border lg:hidden" aria-hidden />
+      <div className="h-14 border-b border-border bg-surface lg:hidden" aria-hidden />
       <div className="px-4 py-3 lg:px-0 lg:py-4" aria-hidden>
         <div className={`${block} h-4 w-40`} />
       </div>

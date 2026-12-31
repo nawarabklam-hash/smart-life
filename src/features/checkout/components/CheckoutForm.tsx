@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useForm, useFormState, useWatch, type FieldPath } from "react-hook-form";
+import { card } from "@/components/ui/card-styles";
 import { TextField } from "@/components/ui/Field";
 import { toast } from "@/components/ui/Toast";
 import { useReceipt } from "@/hooks/use-receipt";
@@ -14,6 +15,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import type { Address, Governorate, PaymentInfo, PaymentMethod, Quote, QuoteRequest } from "@/lib/api/types";
 import { links } from "@/lib/links";
+import { cn } from "@/lib/utils";
 import { useQuote, usePlaceOrder, type QuoteResult } from "../hooks";
 import { checkoutKeys } from "../keys";
 import { checkoutSchema, insideSyria, NEW_ADDRESS, orderFormData, type CheckoutValues, type MapPoint } from "../schemas";
@@ -355,7 +357,7 @@ function OrderForm({ user, addresses, governorates, paymentInfo, canUseCoupon, o
           />
         </Section>
 
-        <section id={PARTS.extras} className="scroll-mt-20 rounded-2xl border border-border bg-surface px-4 py-2 lg:scroll-mt-38 lg:px-5">
+        <section id={PARTS.extras} className={cn(card, "scroll-mt-20 px-4 py-2 lg:scroll-mt-38 lg:px-5")}>
           <ExtrasSection form={form} coupon={couponState} number={4} title={canUseCoupon ? t("extras.title") : t("extras.titleNoCoupon")} />
         </section>
       </div>

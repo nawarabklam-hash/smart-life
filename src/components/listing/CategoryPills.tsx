@@ -17,7 +17,7 @@ export function CategoryPills({ label, pills }: { label: string; pills: Pill[] }
                 "inline-flex h-8.5 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 pill.active
                   ? "bg-brand-soft font-bold text-primary-on-soft ring-[1.5px] ring-primary ring-inset"
-                  : "border border-control-border text-fg hover:bg-surface-muted",
+                  : "border border-control-border bg-surface text-fg hover:bg-surface-muted",
               )}
             >
               {pill.label}

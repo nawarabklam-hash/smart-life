@@ -62,7 +62,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
             <AnnouncementBar locale={locale} />
             <SiteHeader locale={locale} />
             <ViewTransition>
-              <main id="content" className="flex-1">
+              <main id="content" className="flex-1 bg-linear-to-b from-brand-soft via-page via-40% to-page pb-12 dark:from-page">
                 {children}
               </main>
             </ViewTransition>

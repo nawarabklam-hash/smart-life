@@ -15,7 +15,7 @@
   --color-brand-soft: #e5f7ff;
   /* brand-soft under the mouse (desktop header tools, owner 2026-12-17). */
   --color-brand-soft-hover: #d3f0fe;
-  /* The home page behind its white cards (owner, 2026-12-31). */
+  /* Every store page behind its white cards; it starts at brand-soft (owner, 2026-12-31). */
   --color-page: #f1f9fe;
 
   /* Actions: buttons, links, active states (brand blue darkened for contrast). */
@@ -25,9 +25,9 @@
   /* A link or active text on brand-soft (primary alone is too light there). */
   --color-primary-on-soft: #006996;
 
-  /* Text. fg-muted only on `surface`: on surface-muted or brand-soft it falls under AA. */
+  /* Text. fg-muted is dark enough for the light blue page too (5:1 on brand-soft). */
   --color-fg: #231f20;
-  --color-fg-muted: #737272;
+  --color-fg-muted: #656464;
   --color-fg-subtle: #959494;
 
   /* Surfaces and lines */
@@ -102,7 +102,7 @@
   /* Under the sticky desktop header once the page scrolls (the dark one is darker, owner's spec). */
   --shadow-header: 0 2px 12px rgb(0 0 0 / 0.06);
   --shadow-header-dark: 0 2px 12px rgb(0 0 0 / 0.4);
-  /* A white card on the light blue home page. */
+  /* A white card on the light blue page. */
   --shadow-card: 0 2px 10px rgb(0 70 110 / 0.07);
   /* The floating WhatsApp button and its words. */
   --shadow-float: 0 4px 14px rgb(0 0 0 / 0.18);

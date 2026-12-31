@@ -20,7 +20,7 @@ export function Breadcrumbs({ label, items }: { label: string; items: ReadonlyAr
             ) : null}
             <li>
               {item.href ? (
-                <Link href={item.href} className="font-medium text-primary hover:text-primary-hover hover:underline">
+                <Link href={item.href} className="font-medium text-primary-on-soft hover:underline">
                   {item.label}
                 </Link>
               ) : (

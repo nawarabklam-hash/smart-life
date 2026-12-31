@@ -13,7 +13,7 @@ export function BackLink({ href, children, className }: { href: string; children
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm text-[0.8125rem] font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-lg:hidden",
+        "inline-flex items-center gap-1.5 rounded-sm text-[0.8125rem] font-medium text-primary-on-soft hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-lg:hidden",
         className,
       )}
     >

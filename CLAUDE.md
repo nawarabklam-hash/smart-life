@@ -289,7 +289,8 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML.
 - **Customer reviews** (owner, 2026-12-30): the home page's last strip, under the store's promises, which opens the
   reviews over the whole screen (2026-12-31). Added by hand at `/admin/content/reviews` (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
-- **Home page look** (owner, 2026-12-31, from the client's pictures): white cards on a light blue page, category tiles with
+- **Store look** (owner, 2026-12-31, from the client's pictures): every page is white cards (`components/ui/card-styles.ts`) on a
+  light blue page; blue text straight on that page is `primary-on-soft`, never `primary`. The home: category tiles with
   icons (`components/product/category-icons.ts`, never rename a key), the offers strip, the store's promises. Never an
   invented rating, number of reviews, star or generated face. Product cards everywhere: picture, name, price, full button.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
@@ -311,7 +312,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 | `brand-gray` | `#9C9B9B` | decoration, logo parts. Not body text (2.8:1 on white) |
 | `brand-soft` | `#E5F7FF` | light blue backgrounds behind dark text |
 | `primary` / `primary-hover` | `#007EB5` / `#006996` | buttons, links, active states (brand blue darkened to pass 4.5:1) |
-| `fg` / `fg-muted` / `fg-subtle` | `#231F20` / `#737272` / `#959494` | text; `fg-subtle` only for non-essential hints |
+| `fg` / `fg-muted` / `fg-subtle` | `#231F20` / `#656464` / `#959494` | text; `fg-subtle` only for non-essential hints |
 
 - **Contrast:** text must reach WCAG AA (4.5:1, or 3:1 for large bold text). That is why the brand
   colors are not used for text as is.

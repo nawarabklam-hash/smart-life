@@ -15,7 +15,7 @@ export function BackButton({ label, fallback = links.home() }: { label: string; 
     <button
       type="button"
       onClick={back}
-      className="-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm pe-3 text-sm font-medium text-primary hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+      className="-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm pe-3 text-sm font-medium text-primary-on-soft hover:underline focus-visible:outline-2 focus-visible:outline-primary"
     >
       <ArrowRight className="size-4 ltr:hidden" aria-hidden />
       <ArrowLeft className="size-4 rtl:hidden" aria-hidden />

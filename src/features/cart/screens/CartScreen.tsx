@@ -7,6 +7,7 @@ import { ContinueShopping } from "@/components/layout/ContinueShopping";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { SypPrice } from "@/components/product/Price";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { card, pageBlock } from "@/components/ui/card-styles";
 import { Notice } from "@/components/ui/Notice";
 import { Link } from "@/i18n/navigation";
 import type { Cart, PaymentMethod } from "@/lib/api/types";
@@ -33,7 +34,7 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
   return (
     <PhonePage page="cart" className="pb-32 lg:pb-16">
       <PageTopBar title={title} backLabel={t("back")} />
-      <div className="mx-auto w-full max-w-7xl px-4 lg:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-4 lg:px-6 lg:pt-0">
         <ContinueShopping label={t("continueShopping")} className="mt-8" />
         <h1 className="mb-2 text-2xl font-bold max-lg:sr-only lg:mt-2">{title}</h1>
 
@@ -49,9 +50,9 @@ export function CartScreen({ paymentMethods }: { paymentMethods: PaymentMethod[]
         ) : !cart ? (
           <CartSkeleton />
         ) : (
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
             <section aria-label={t("lines")}>
-              <ul className="lg:rounded-2xl lg:bg-surface-card lg:px-5 lg:py-4">
+              <ul className={cn(card, "px-3 lg:px-5 lg:py-4 dark:bg-surface-card")}>
                 {cart.lines.map((line) => (
                   <CartLineItem key={line.variant_id} line={line} mode={view.mode} actions={actions} />
                 ))}
@@ -108,7 +109,7 @@ function Summary({ cart, mode, updating, paymentMethods }: { cart: Cart; mode: C
   return (
     <aside
       aria-label={t("summary")}
-      className="mt-6 lg:sticky lg:top-35 lg:mt-0 lg:rounded-2xl lg:bg-surface-card lg:p-5"
+      className={cn(card, "mt-4 p-4 lg:sticky lg:top-35 lg:mt-0 lg:p-5 dark:bg-surface-card")}
     >
       <h2 className="mb-3 text-base font-bold max-lg:sr-only">{t("summary")}</h2>
       <div className={cn("flex items-baseline justify-between gap-3 transition-opacity", updating && "opacity-60")} aria-busy={updating}>
@@ -148,7 +149,7 @@ function CheckoutButton({ cart, mode, disabled }: { cart: Cart; mode: CartMode; 
 function EmptyCart() {
   const t = useTranslations("Cart");
   return (
-    <div className="flex flex-col items-center py-16 text-center">
+    <div className={cn(card, "mt-4 flex flex-col items-center px-4 py-16 text-center lg:mt-0 dark:bg-surface-card")}>
       <span className="grid size-24 place-items-center rounded-full bg-brand-soft text-primary-on-soft">
         <ShoppingCart className="size-11" aria-hidden />
       </span>
@@ -165,8 +166,8 @@ function EmptyCart() {
 function CartSkeleton() {
   const t = useTranslations("Cart");
   return (
-    <div role="status" aria-label={t("loading")} className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
-      <ul className="lg:rounded-2xl lg:bg-surface-card lg:px-5 lg:py-4">
+    <div role="status" aria-label={t("loading")} className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
+      <ul className={cn(card, "px-3 lg:px-5 lg:py-4 dark:bg-surface-card")}>
         {[0, 1, 2].map((index) => (
           <li key={index} className="flex gap-3 border-b border-border py-4 last:border-b-0 lg:first:pt-0 lg:last:pb-0">
             <div className="size-17 shrink-0 animate-pulse rounded-card bg-surface-muted lg:bg-border motion-reduce:animate-none lg:size-20" />
@@ -178,7 +179,7 @@ function CartSkeleton() {
           </li>
         ))}
       </ul>
-      <div className="mt-6 h-40 animate-pulse rounded-2xl bg-surface-card motion-reduce:animate-none max-lg:hidden lg:mt-0" />
+      <div className={cn(pageBlock, "h-40 rounded-gallery max-lg:hidden")} />
     </div>
   );
 }

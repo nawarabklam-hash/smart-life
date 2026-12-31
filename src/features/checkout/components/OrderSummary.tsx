@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { SypPrice } from "@/components/product/Price";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { card } from "@/components/ui/card-styles";
 import { Notice } from "@/components/ui/Notice";
 import type { Quote, Syp } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ export function OrderSummary({
 
   return (
     <aside aria-labelledby="checkout-summary-title" className="mt-4 lg:sticky lg:top-35 lg:mt-0">
-      <div className="rounded-2xl bg-surface-card p-4 lg:p-5">
+      <div className={cn(card, "p-4 lg:p-5 dark:bg-surface-card")}>
         <h2 id="checkout-summary-title" className="mb-3 text-base font-bold">
           {t("title")}
         </h2>

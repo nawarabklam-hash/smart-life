@@ -89,9 +89,9 @@ export function ProductCard({
               ) : null}
             </div>
           ) : null}
-          {withPrice && !quickAdd ? (
-            <span className={buttonStyles({ variant: "secondary", className: cn(cardButton, "mt-1 border-transparent bg-brand-soft text-primary-on-soft group-hover:bg-brand-soft-hover") })}>
-              {t(product.is_available ? "viewOptions" : "viewProduct")}
+          {!quickAdd ? (
+            <span className={buttonStyles({ variant: "secondary", className: cn(cardButton, withPrice ? "mt-1" : "mt-auto", "border-transparent bg-brand-soft text-primary-on-soft group-hover:bg-brand-soft-hover") })}>
+              {t(withPrice && product.is_available ? "viewOptions" : "viewProduct")}
             </span>
           ) : null}
         </div>

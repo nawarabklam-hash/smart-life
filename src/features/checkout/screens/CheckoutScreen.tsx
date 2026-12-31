@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { BackLink } from "@/components/ui/BackLink";
+import { card, pageBlock } from "@/components/ui/card-styles";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { requireStoreUserWith } from "@/features/account/session";
 import { getDeliveryGovernorates } from "@/features/locations/services";
@@ -58,7 +59,7 @@ async function Checkout({ locale }: { locale: AppLocale }) {
 async function PendingTrader() {
   const t = await getTranslations("Checkout.pending");
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center py-12 text-center">
+    <div className={`${card} mx-auto flex max-w-lg flex-col items-center px-4 py-12 text-center`}>
       <span className="grid size-20 place-items-center rounded-full bg-brand-soft text-primary-on-soft">
         <Clock className="size-9" aria-hidden />
       </span>
@@ -82,10 +83,10 @@ function CheckoutSkeleton({ label }: { label: string }) {
     <div role="status" aria-label={label} className="lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-x-8">
       <div className="flex flex-col gap-4">
         {[0, 1, 2].map((index) => (
-          <div key={index} className="h-44 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />
+          <div key={index} className={`h-44 ${pageBlock} rounded-gallery`} />
         ))}
       </div>
-      <div className="mt-4 h-64 animate-pulse rounded-2xl bg-surface-card motion-reduce:animate-none max-lg:hidden lg:mt-0" />
+      <div className={`h-64 ${pageBlock} rounded-gallery max-lg:hidden`} />
     </div>
   );
 }

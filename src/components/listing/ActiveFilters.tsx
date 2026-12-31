@@ -44,7 +44,7 @@ export function ActiveFilters({ basePath, q, state, facets }: { basePath: string
             href={listingHref(basePath, withFilters(state, chip.without), q)}
             scroll={false}
             aria-label={t("removeFilter", { name: chip.label })}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-brand-soft ps-3 pe-2 text-xs font-semibold text-primary-on-soft hover:bg-brand-soft-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-field-border bg-surface ps-3 pe-2 text-xs font-semibold text-primary-on-soft hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span>{chip.label}</span>
             <X className="size-3.5" aria-hidden />
@@ -55,7 +55,7 @@ export function ActiveFilters({ basePath, q, state, facets }: { basePath: string
         <Link
           href={listingHref(basePath, withFilters(state, NO_FILTERS), q)}
           scroll={false}
-          className="inline-flex min-h-8 items-center px-2 text-xs font-semibold text-primary hover:text-primary-hover hover:underline"
+          className="inline-flex min-h-8 items-center px-2 text-xs font-semibold text-primary-on-soft hover:underline"
         >
           {t("clearAll")}
         </Link>

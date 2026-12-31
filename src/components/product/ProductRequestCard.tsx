@@ -1,5 +1,6 @@
 import { PackageSearch } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { card } from "@/components/ui/card-styles";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
@@ -12,7 +13,7 @@ import { links } from "@/lib/links";
 export function ProductRequestCard({ q }: { q?: string }) {
   const t = useTranslations("ProductRequestCard");
   return (
-    <div className="flex w-full flex-col items-center gap-3 rounded-card border border-border bg-surface p-5 text-center sm:flex-row sm:gap-4 sm:text-start lg:p-6 dark:bg-surface-card">
+    <div className={`${card} flex w-full flex-col items-center gap-3 p-5 text-center sm:flex-row sm:gap-4 sm:text-start lg:p-6 dark:bg-surface-card`}>
       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-soft text-primary-on-soft">
         <PackageSearch className="size-6" aria-hidden />
       </span>

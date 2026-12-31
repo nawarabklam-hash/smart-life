@@ -2,6 +2,7 @@ import { Flame, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { PhonePage } from "@/components/layout/PhonePage";
+import { pageBlock } from "@/components/ui/card-styles";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductRequestCard } from "@/components/product/ProductRequestCard";
 import type { ProductCard as Card } from "@/lib/api/types";
@@ -27,12 +28,12 @@ const FEATURED_MAX = 10;
 const CATEGORY_MAX = 6;
 
 const section = "mx-auto w-full max-w-7xl px-4 lg:px-6";
-const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animate-none";
+const block = `${pageBlock} rounded-media`;
 
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
- * Top to bottom (owner, 2026-12-30): banners, category tiles, offers, best sellers,
- * featured products, a section per main category, shop by brand, new arrivals, "ask for a product",
+ * Top to bottom (owner, 2026-12-30): banners, category tiles, the offers strip, new arrivals, best sellers,
+ * featured products, a section per main category, shop by brand, "ask for a product",
  * then the store's promises and the customer reviews' strip, always last; 32px between sections on phones, 48px on desktop. White cards on a light blue
  * page (owner, 2026-12-31; the PhonePage mark hides the header's category pills on phones). A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
@@ -45,7 +46,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
   const social = Object.values(settings.store.social ?? {}).filter((url): url is string => Boolean(url));
 
   return (
-    <PhonePage page="home" className="bg-linear-to-b from-brand-soft via-page via-40% to-page dark:from-page">
+    <PhonePage page="home">
       <h1 className="sr-only">{t("heading")}</h1>
       <Suspense fallback={<HomeSkeleton label={t("loading")} />}>
         <HomeSections locale={locale} />
@@ -61,14 +62,14 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
 async function HomeSections({ locale }: { locale: AppLocale }) {
   const [t, home] = await Promise.all([getTranslations("Home"), getHomeForVisitor(locale)]);
   const featured = home.featured.slice(0, FEATURED_MAX);
-  const offers = home.offers ?? [];
+  const hasOffers = (home.offers ?? []).length > 0;
   const bestSellers = home.best_sellers ?? [];
   const categorySections = (home.category_sections ?? []).filter((item) => item.products.length > 0);
   const reviews = home.testimonials ?? [];
   const allProducts = { href: links.products(), text: t("viewAllProducts") };
 
   return (
-    <div className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
+    <div className="flex flex-col gap-8 pt-4 lg:gap-12 lg:pt-6 lg:pb-4">
       {/* The panel's banners, or our welcome banner when there are none (never both). */}
       <div className={cn(section, "max-lg:px-0")}>
         {home.banners.length > 0 ? <BannerCarousel banners={home.banners} siteUrl={env.NEXT_PUBLIC_SITE_URL} /> : <WelcomeBanner locale={locale} />}
@@ -80,11 +81,17 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         </div>
       ) : null}
 
-      {offers.length > 0 ? (
-        <section className={section}>
+      {/* The strip alone (owner, 2026-12-31): the offers themselves are on its page. */}
+      {hasOffers ? (
+        <div className={section}>
           <OffersStrip />
-          <ProductGrid products={offers} />
-        </section>
+        </div>
+      ) : null}
+
+      {home.latest.length > 0 ? (
+        <Section title={t("latest")} more={allProducts}>
+          <ProductGrid products={home.latest} />
+        </Section>
       ) : null}
 
       {bestSellers.length > 0 ? (
@@ -115,18 +122,12 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         </Section>
       ) : null}
 
-      {home.latest.length > 0 ? (
-        <Section title={t("latest")} more={allProducts}>
-          <ProductGrid products={home.latest} />
-        </Section>
-      ) : null}
-
       <div className={section}>
         <ProductRequestCard />
       </div>
 
       {/* Always the page's last two strips (owner, 2026-12-31). */}
-      <div className={cn(section, "flex flex-col gap-3 lg:gap-5")}>
+      <div className={cn(section, "flex flex-col gap-8 lg:gap-14")}>
         <StorePromises />
         {reviews.length > 0 ? <ReviewsStrip reviews={reviews} /> : null}
       </div>
@@ -188,7 +189,7 @@ function Section({
 /** The sections' shapes in grey: a banner, a row of tiles, a row of cards, a grid of cards. */
 function HomeSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
+    <div role="status" aria-label={label} className="flex flex-col gap-8 pt-4 lg:gap-12 lg:pt-6 lg:pb-4">
       <div className={section} aria-hidden>
         <div className={`${block} aspect-video rounded-gallery lg:aspect-3/1 lg:rounded-banner`} />
       </div>
