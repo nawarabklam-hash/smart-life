@@ -108,7 +108,9 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
         <SearchBox locale={locale} size="mobile" whatsapp={whatsapp} />
       </div>
       {hasCategories ? (
-        <div className="border-b border-border bg-surface transition-opacity duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
+        // Fades from the white header into the page's blue (owner, 2026-12-31), so there is no hard edge at the
+        // top of the page. On phones the line under it comes back once the page scrolls under the header.
+        <div className="border-b border-transparent bg-linear-to-b bg-origin-border from-surface to-brand-soft group-data-[scrolled=true]:border-border dark:border-border dark:to-page transition-opacity duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
           <div className="mx-auto w-full max-w-7xl lg:px-6">
             <CategoryChips categories={categories} />
           </div>
