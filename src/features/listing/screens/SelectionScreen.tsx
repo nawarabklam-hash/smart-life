@@ -20,7 +20,7 @@ const pages = {
 
 /**
  * A selection of the catalog as a full list (owner, 2026-12-30): all the offers, or all the best
- * sellers. The all-products page with `offers=1` or `best_sellers=1` (BACKEND_REQUESTS.md, items 3, 7).
+ * sellers. The all-products page with `offers=1` or `best_sellers=1` (REQ20).
  */
 export async function SelectionScreen({ only, locale, state }: { only: ListingSelection; locale: AppLocale; state: ListingState }) {
   const page = pages[only];

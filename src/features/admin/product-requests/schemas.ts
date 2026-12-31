@@ -1,19 +1,13 @@
 import { z } from "zod";
-import type { ListResponse } from "@/lib/api/types";
+import type { components, paths } from "@/lib/api/schema";
 
-/** TEMPORARY: BACKEND_REQUESTS.md, item 5, until openapi.yaml has them (then the generated types). */
-export const requestStatuses = ["new", "available", "declined"] as const;
-export type RequestStatus = (typeof requestStatuses)[number];
-export type AdminProductRequest = {
-  id: number;
-  created_at: string;
-  description: string | null;
-  /** A signed link that lives 5 minutes (the picture is private), or null without a picture. */
-  image_url: string | null;
-  customer: { id: number; name: string; phone: string | null };
-  status: RequestStatus;
-};
-export type ProductRequestsPage = ListResponse<AdminProductRequest> & { meta: { status_counts: Record<RequestStatus, number> } };
+export type RequestStatus = components["schemas"]["ProductRequestStatus"];
+/** The tabs, in this order. */
+export const requestStatuses = ["new", "available", "declined"] as const satisfies RequestStatus[];
+/** `image_url` is a signed link that lives 5 minutes (the picture is private), or null without a picture. */
+export type AdminProductRequest = components["schemas"]["AdminProductRequest"];
+/** GET /admin/product-requests: one page and, in meta, the number of each status. */
+export type ProductRequestsPage = paths["/admin/product-requests"]["get"]["responses"][200]["content"]["application/json"];
 
 export const REQUESTS_PER_PAGE = 20;
 
