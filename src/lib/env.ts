@@ -17,7 +17,7 @@ const schema = z.object({
   REVALIDATE_SECRET: z.string().min(16).optional(),
   // Shared with the API: it signs each email it asks us to render (contract x-email-render, T27).
   MAIL_RENDER_SECRET: z.string().min(32).optional(),
-  // Shared with the API: tells it a call comes from this server, not from one visitor (REQ20).
+  // Shared with the API: tells it a search comes from this server, not from one visitor (REQ20).
   STOREFRONT_KEY: z.string().min(32).optional(),
 });
 
