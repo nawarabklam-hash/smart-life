@@ -173,7 +173,11 @@ smart-life-web/                        # the Next.js app (store + admin)
     └── proxy.ts                   # locale redirect (Next 16 name for middleware.ts)
 ```
 
-Store routes follow TD §8.1. Do not invent new routes.
+Store routes follow TD §8.1. Do not invent new routes. Added by the owner: `/offers` (2026-12-30), every
+product marked "offer" in the panel. An offer always stays in its own category too.
+`/best-sellers` (2026-12-30): sold most in the last 90 days, ranked by the server from confirmed orders, never by hand.
+`/account/product-request` (2026-12-30): a signed-in customer asks for a missing product, `product-requests` in the API
+and `/admin/product-requests` (`orders.manage`). Its entry is `ProductRequestCard`: end of the home, empty search.
 
 ## Admin panel (`/admin`)
 
@@ -281,6 +285,18 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   search words). "Enhanced measurement" stays off in the Google panel: it would count twice and send full addresses.
 - **WhatsApp is a contact link, never a way to order.** The floating button (owner, 2026-12-30) shows on every store
   page except the product page, the cart and the checkout.
+- **Announcement bar** (owner, 2026-12-30): `components/announcement`, above the header on every store page, managed at
+  `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML.
+- **Customer reviews** (owner, 2026-12-30; look of 2026-12-31): the home page's last section, under the store's promises: a brand blue
+  tile with the logo mark cropped large, then two customers quoted in their own words (`ReviewsStrip`). A click opens all the reviews over the
+  whole screen. Added by hand at `/admin/content/reviews` (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
+- **Store look** (owner, 2026-12-31, from the client's pictures): every page is white cards (`components/ui/card-styles.ts`) on a
+  light blue page; blue text straight on that page is `primary-on-soft`, never `primary`. The categories are
+  one row in the header of every page, icon with the name under it and nothing behind (`components/product/category-icons.ts`, never rename a key), never
+  repeated on the home. The home: the offers strip, light blue with
+  our own 3D tag and gift (`public/offers`), the gift taller than the strip, so nothing around it may have `overflow-hidden`; the store's promises, one row on a
+  solid dark blue band with leaning lines. Text on the brand blue is `on-brand`, never white. Never an
+  invented rating, number of reviews, star or generated face. Product cards everywhere: picture, name, price, full button.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
@@ -300,7 +316,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 | `brand-gray` | `#9C9B9B` | decoration, logo parts. Not body text (2.8:1 on white) |
 | `brand-soft` | `#E5F7FF` | light blue backgrounds behind dark text |
 | `primary` / `primary-hover` | `#007EB5` / `#006996` | buttons, links, active states (brand blue darkened to pass 4.5:1) |
-| `fg` / `fg-muted` / `fg-subtle` | `#231F20` / `#737272` / `#959494` | text; `fg-subtle` only for non-essential hints |
+| `fg` / `fg-muted` / `fg-subtle` | `#231F20` / `#656464` / `#959494` | text; `fg-subtle` only for non-essential hints |
 
 - **Contrast:** text must reach WCAG AA (4.5:1, or 3:1 for large bold text). That is why the brand
   colors are not used for text as is.
@@ -313,7 +329,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 
 - **Tokens only:** colors, radius and font live in `@theme` in `src/styles/globals.css`.
   No hex values, no arbitrary colors (`bg-[#...]`), no inline styles in components.
-  The one exception: a colour that comes from API data (an option's `color_hex`).
+  The one exception: values that come from API data (an option's `color_hex`, the announcement bar's colours and spacing).
 - **Semantic names:** `primary`, `surface`, `fg`, `fg-muted`, `border`, `danger`, `success`...
 - **Buttons:** `buttonStyles()` from `components/ui/button-styles.ts`, so all buttons match.
 - **No UI kit on top** (no shadcn, MUI, Ant in the store). Missing component: build it in `components/ui`.
@@ -327,7 +343,7 @@ Brand identity: `SL-Brand` sheet. Brand colors are the logo's own: blue `#009FE3
 | `COOKIE_SECRET` | signs our cookies (when auth is built) |
 | `REVALIDATE_SECRET` | shared with the backend for `/api/revalidate` |
 | `MAIL_RENDER_SECRET` | shared with the backend (its `MAIL_RENDER_SECRET`): signs the emails it asks `/api/email-render` to render (T27) |
-| `STOREFRONT_KEY` | shared with the backend: our server's calls get their own search limit. Empty until the backend supports it |
+| `STOREFRONT_KEY` | shared with the backend (its `STOREFRONT_KEY`, REQ20): our server's searches get their own limit, 600 a minute. Empty: the visitors' 60 |
 
 - Read variables only through `src/lib/env.ts` (validated with zod). No `process.env` elsewhere.
 - Only public values get the `NEXT_PUBLIC_` prefix: those end up inside the browser JS.

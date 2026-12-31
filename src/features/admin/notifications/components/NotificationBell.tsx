@@ -8,6 +8,7 @@ import {
   CircleX,
   Coins,
   MailWarning,
+  PackageSearch,
   ReceiptText,
   ShoppingBag,
   UserRoundPlus,
@@ -35,6 +36,7 @@ const icons: Record<NotificationType, LucideIcon> = {
   "exchange_rate.stale": Coins,
   "exchange_rate.rejected": Coins,
   "email.failed": MailWarning,
+  "product_request.created": PackageSearch,
 };
 
 /** next-intl keys cannot contain dots: "order.created" -> "order_created". */
@@ -44,7 +46,7 @@ const typeKey = (type: NotificationType) => type.replace(".", "_") as TypeKey;
 /**
  * The bell at the top of the panel (SRS §6.3): unread count, the list, "mark all as read".
  * Clicking a notification marks it read and opens its order or its trader (subject_id is the
- * user's id, as in /admin/traders/{id}), or the exchange rate in the settings. Failed-email
+ * user's id, as in /admin/traders/{id}), the products customers asked for, or the exchange rate in the settings. Failed-email
  * notifications only get marked read until the audit log screen exists (AUDIT1).
  */
 export function NotificationBell() {
@@ -64,7 +66,9 @@ export function NotificationBell() {
           ? `/admin/traders/${item.subject_id}`
           : item.subject_type === "exchange_rate"
             ? "/admin/settings?tab=exchange"
-            : undefined;
+            : item.subject_type === "product_request"
+              ? "/admin/product-requests"
+              : undefined;
     if (href) {
       setOpen(false);
       router.push(href);

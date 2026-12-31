@@ -1,6 +1,7 @@
+import { pageBlock } from "@/components/ui/card-styles";
 import { productGrid } from "./toolbar-styles";
 
-const block = "rounded-md bg-surface-muted animate-pulse motion-reduce:animate-none";
+const block = `${pageBlock} rounded-md`;
 
 /** Grey cards in the product card's shape while a list loads (owner's spec: six of them). */
 export function ProductGridSkeleton({ count = 6 }: { count?: number }) {

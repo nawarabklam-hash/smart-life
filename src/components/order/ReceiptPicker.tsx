@@ -10,10 +10,21 @@ import { RECEIPT_TYPES, type Receipt } from "@/hooks/use-receipt";
  * The receipt upload area (owner's checkout spec), shared by the checkout and by "upload a new
  * receipt" on an order: a dashed area; once a photo is picked, its thumbnail (56px) with "Change"
  * and "Remove". A press on the thumbnail shows the photo full screen. `message` replaces the hint
- * (a server error); a wrong type or size picked here is said by the picker itself.
+ * (a server error); a wrong type or size picked here is said by the picker itself. `texts`: its words,
+ * for a receipt or for the photo of a product a customer asks for.
  */
-export function ReceiptPicker({ id, receipt, message }: { id: string; receipt: Receipt; message?: string }) {
-  const t = useTranslations("Receipt");
+export function ReceiptPicker({
+  id,
+  receipt,
+  message,
+  texts = "Receipt",
+}: {
+  id: string;
+  receipt: Receipt;
+  message?: string;
+  texts?: "Receipt" | "ProductPhoto";
+}) {
+  const t = useTranslations(texts);
   const input = useRef<HTMLInputElement>(null);
   const [viewing, setViewing] = useState(false);
   const messageId = `${id}-message`;

@@ -27,6 +27,7 @@ import { SortControl } from "./SortControl";
  *   with "Filter" and the sort, the filters that are on, two cards a row, "Show more".
  * - Desktop: the sort on the title's line, a sticky row of filter pills under the sub-categories
  *   (each opens a small panel), then the filters that are on, then the grid across the full width.
+ * The two sticky bars are the page's own light blue, a little see-through.
  * A list with no product and no filter shows `empty` without any filter tools.
  */
 export async function ListingView({
@@ -92,14 +93,14 @@ export async function ListingView({
       </div>
       {above}
       {tools ? (
-        <div data-listing-toolbar className="sticky z-30 -mx-4 mt-2 grid grid-cols-2 gap-2 bg-surface px-4 py-2 lg:hidden">
+        <div data-listing-toolbar className="sticky z-30 -mx-4 mt-2 grid grid-cols-2 gap-2 bg-brand-soft/85 backdrop-blur-md dark:bg-page/90 px-4 py-2 lg:hidden">
           <FilterSheet source={source} basePath={basePath} state={state} facets={facets} total={total} />
           <SortControl variant="sheet" options={sortOptions} />
         </div>
       ) : null}
 
       {tools ? (
-        <div data-listing-filterbar className="sticky z-30 -mx-6 bg-surface px-6 py-2 max-lg:hidden">
+        <div data-listing-filterbar className="sticky z-30 -mx-6 bg-brand-soft/85 backdrop-blur-md dark:bg-page/90 px-6 py-2 max-lg:hidden">
           <FilterBar basePath={basePath} q={source.q} state={state} facets={facets} />
         </div>
       ) : null}

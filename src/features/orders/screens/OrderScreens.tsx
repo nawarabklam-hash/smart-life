@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ContinueShopping } from "@/components/layout/ContinueShopping";
 import { PageTopBar } from "@/components/layout/PageTopBar";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { card, pageBlock } from "@/components/ui/card-styles";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { requireStoreUser, requireStoreUserWith } from "@/features/account/session";
 import { getPublicSettings } from "@/features/settings/services";
@@ -93,10 +94,10 @@ async function Order({ locale, params }: { locale: AppLocale; params: NumberPara
 function OrderSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-4">
-      <div className="h-14 w-48 animate-pulse rounded-card bg-surface-muted motion-reduce:animate-none" />
+      <div className={`h-14 w-48 ${pageBlock} rounded-card`} />
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-x-8">
-        <div className="h-64 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />
-        <div className="h-48 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />
+        <div className={`h-64 ${pageBlock} rounded-gallery`} />
+        <div className={`h-48 ${pageBlock} rounded-gallery`} />
       </div>
     </div>
   );
@@ -107,7 +108,7 @@ export async function SuccessScreen({ locale, params }: { locale: AppLocale; par
   const t = await getTranslations("Orders.success");
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-8 lg:py-12">
-      <Suspense fallback={<div role="status" aria-label={t("loading")} className="h-96 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />}>
+      <Suspense fallback={<div role="status" aria-label={t("loading")} className={`h-96 ${pageBlock} rounded-gallery`} />}>
         <Success locale={locale} params={params} />
       </Suspense>
     </div>
@@ -136,7 +137,7 @@ async function Success({ locale, params }: { locale: AppLocale; params: NumberPa
       </div>
       <p className="mt-4 text-sm/6 text-fg-muted">{order.payment_method === "shamcash" ? t("shamcash") : t("cod")}</p>
 
-      <div className="mt-8 w-full rounded-2xl border border-border bg-surface p-5 text-start">
+      <div className={`${card} mt-8 w-full p-5 text-start`}>
         <OrderTimeline order={order} />
       </div>
 

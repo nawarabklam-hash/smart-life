@@ -23,7 +23,7 @@ export async function Breadcrumb({ category }: { category: ProductDetail["catego
               </li>
             ) : null}
             <li>
-              <Link href={links.category(each.slug)} className="font-medium text-primary hover:text-primary-hover hover:underline">
+              <Link href={links.category(each.slug)} className="font-medium text-primary-on-soft hover:underline">
                 {each.name}
               </Link>
             </li>

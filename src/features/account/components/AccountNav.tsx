@@ -3,6 +3,7 @@
 import { ChevronLeft, LogOut, Package, Store, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
+import { card } from "@/components/ui/card-styles";
 import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
 import { openFresh } from "@/lib/open-fresh";
@@ -10,7 +11,7 @@ import { logout } from "../actions";
 import type { AccountSummary } from "./account-summary";
 
 const row =
-  "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-start text-base font-semibold text-fg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60";
+  "flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-start text-base font-semibold text-fg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60";
 
 /**
  * The account's sections as a list, on /account: the phone's way in (its bottom-bar tab), where
@@ -30,12 +31,14 @@ export function AccountNav({ user }: { user: AccountSummary }) {
   ];
 
   return (
-    <nav aria-label={t("label")} className="rounded-2xl border border-border bg-surface p-2">
+    <nav aria-label={t("label")} className={`${card} p-2`}>
       <ul className="flex flex-col gap-1">
         {items.map(({ href, label, Icon }) => (
           <li key={href}>
             <Link href={href} className={row}>
-              <Icon className="size-5 shrink-0" aria-hidden />
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-primary-on-soft">
+                <Icon className="size-5" aria-hidden />
+              </span>
               <span className="flex-1">{label}</span>
               <ChevronLeft className="size-5 text-fg-muted ltr:-scale-x-100" aria-hidden />
             </Link>
@@ -43,7 +46,9 @@ export function AccountNav({ user }: { user: AccountSummary }) {
         ))}
         <li className="mt-1 border-t border-border pt-1">
           <button type="button" disabled={pending} onClick={() => startTransition(async () => openFresh(await logout(locale)))} className={row}>
-            <LogOut className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden />
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-fg-muted">
+              <LogOut className="size-5 rtl:-scale-x-100" aria-hidden />
+            </span>
             {shell("logout")}
           </button>
         </li>

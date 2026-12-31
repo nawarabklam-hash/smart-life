@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { card } from "@/components/ui/card-styles";
 import { cn } from "@/lib/utils";
 
 /** Taller than this, the description is cut with a fade and a "Read more" button (owner's product spec). */
@@ -34,8 +35,9 @@ export function ProductDescription({ html }: { html: string }) {
   const cut = long && !open;
 
   return (
-    <section aria-labelledby={`${id}-title`} className="mx-auto mt-10 w-full max-w-7xl px-4 lg:mt-14 lg:px-6">
-      <h2 id={`${id}-title`} className="text-lg font-bold lg:text-xl">
+    <section aria-labelledby={`${id}-title`} className="mx-auto mt-4 w-full max-w-7xl px-4 lg:mt-8 lg:px-6">
+      <div className={cn(card, "p-4 lg:p-7")}>
+      <h2 id={`${id}-title`} className="text-lg font-bold lg:text-2xl">
         {t("description")}
       </h2>
       <div className={cn("relative mt-4", cut && "max-h-100 overflow-hidden")}>
@@ -53,6 +55,7 @@ export function ProductDescription({ html }: { html: string }) {
           {open ? t("readLess") : t("readMore")}
         </button>
       ) : null}
+      </div>
     </section>
   );
 }

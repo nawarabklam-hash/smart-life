@@ -13,14 +13,14 @@ export async function SimilarProducts({ products }: { products: Card[] }) {
   const t = await getTranslations("Product");
 
   return (
-    <section aria-labelledby="similar-title" className="mx-auto mt-10 w-full max-w-7xl lg:mt-14 lg:px-6">
-      <h2 id="similar-title" className="px-4 text-lg font-bold lg:px-0 lg:text-xl">
+    <section aria-labelledby="similar-title" className="mx-auto mt-8 w-full max-w-7xl lg:mt-12 lg:px-6">
+      <h2 id="similar-title" className="px-4 text-lg font-bold lg:px-0 lg:text-2xl">
         {t("similar")}
       </h2>
       <ul className="mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] lg:grid lg:snap-none lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         {products.map((product) => (
-          <li key={product.id} className="w-[42%] shrink-0 snap-start lg:w-auto">
-            <ProductCard product={product} sizes="(min-width: 1024px) 300px, 42vw" withPrice={false} />
+          <li key={product.id} className="flex w-[42%] shrink-0 snap-start lg:w-auto">
+            <ProductCard product={product} sizes="(min-width: 1024px) 300px, 42vw" withPrice={false} className="w-full" />
           </li>
         ))}
       </ul>

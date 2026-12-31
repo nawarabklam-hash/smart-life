@@ -2,6 +2,7 @@ import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { BrandIcon } from "@/components/ui/BrandIcon";
+import { card } from "@/components/ui/card-styles";
 import { buttonStyles } from "@/components/ui/button-styles";
 import type { PublicSettings } from "@/features/settings/services";
 import { whatsappChannelUrl } from "@/lib/channels";
@@ -21,7 +22,7 @@ export async function ContactDetails({ store }: { store: PublicSettings["store"]
   const hasRows = Boolean(call || store.email || store.address || store.map_url || store.hours);
 
   return (
-    <section aria-label={t("title")} className="mt-6 rounded-card border border-border bg-surface p-4 lg:p-6">
+    <section aria-label={t("title")} className={`${card} mt-6 p-4 lg:p-6`}>
       {call || whatsapp ? (
         <div className="flex flex-wrap gap-3">
           {call ? (

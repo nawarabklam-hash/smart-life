@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ApiImage } from "@/components/ui/ApiImage";
+import { card } from "@/components/ui/card-styles";
 import { getPublicSettings } from "@/features/settings/services";
 import type { AppLocale } from "@/i18n/routing";
 import { formatStoreDate } from "@/lib/format";
@@ -30,11 +31,11 @@ export async function StaticPageScreen({ pageKey, locale }: { pageKey: PageKey; 
           alt=""
           sizes="(min-width: 768px) 768px, 100vw"
           priority
-          className="mt-6 aspect-video w-full rounded-card object-cover"
+          className="mt-6 aspect-video w-full rounded-gallery object-cover shadow-card dark:shadow-none"
         />
       ) : null}
       {store ? <ContactDetails store={store} /> : null}
-      {page.content_html ? <div className="rich-text mt-6" dangerouslySetInnerHTML={{ __html: page.content_html }} /> : null}
+      {page.content_html ? <div className={`${card} rich-text mt-6 p-5 lg:p-8 [&>:first-child]:mt-0`} dangerouslySetInnerHTML={{ __html: page.content_html }} /> : null}
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { pageBlock } from "@/components/ui/card-styles";
 
-const block = "rounded-card bg-surface-muted animate-pulse motion-reduce:animate-none";
+const block = `${pageBlock} rounded-card`;
 
 /**
  * Store loading state (owner's store-shell spec): grey blocks in the shape of content, pulsing

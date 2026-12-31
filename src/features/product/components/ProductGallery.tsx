@@ -34,7 +34,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
   if (images.length === 0) {
     return (
       <div
-        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface-muted lg:mx-0 lg:w-[min(560px,calc(100dvh-15rem))] lg:max-w-none"
+        className="mx-auto grid aspect-square w-full max-w-[calc(100dvh-10rem)] place-items-center rounded-gallery bg-surface shadow-card lg:mx-0 dark:bg-surface-muted dark:shadow-none lg:w-[min(560px,calc(100dvh-15rem))] lg:max-w-none"
         role="img"
         aria-label={t("noImage")}
       >
@@ -57,7 +57,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
                 aria-label={t("showImage", { index: i + 1 })}
                 aria-current={i === index ? "true" : undefined}
                 className={cn(
-                  "block size-16 overflow-hidden rounded-thumb border bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  "block size-16 overflow-hidden rounded-thumb border bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                   // 2px when chosen (border + inner ring), 1px otherwise, so nothing moves.
                   i === index ? "border-primary ring-1 ring-primary ring-inset" : "border-border hover:border-control-border",
                 )}
@@ -84,7 +84,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
         <ul
           ref={trackRef}
           aria-label={t("gallery")}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-gallery bg-surface-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-gallery bg-surface shadow-card [scrollbar-width:none] dark:bg-surface-muted dark:shadow-none [&::-webkit-scrollbar]:hidden"
         >
           {images.map((image, i) => (
             <li key={image.id} data-index={i} className="aspect-square w-full shrink-0 snap-start snap-always">
@@ -92,7 +92,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
                 type="button"
                 onClick={() => setViewerAt(i)}
                 aria-label={`${alts[i]}. ${t("openViewer")}`}
-                className="size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                className="block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
               >
                 <ApiImage
                   image={image}
@@ -125,7 +125,7 @@ export function ProductGallery({ images: all, alts: allAlts }: { images: Product
               key={image.id}
               className={cn(
                 "h-1.5 rounded-full transition-[width] duration-200 motion-reduce:transition-none",
-                i === index ? "w-4 bg-primary" : "w-1.5 bg-border",
+                i === index ? "w-4 bg-primary" : "w-1.5 bg-swatch-border",
               )}
             />
           ))}

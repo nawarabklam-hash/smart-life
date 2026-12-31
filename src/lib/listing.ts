@@ -12,7 +12,9 @@ export const PER_PAGE = 24;
 
 export const CATEGORY_SORTS = ["newest", "price_asc", "price_desc"] as const;
 export const SEARCH_SORTS = ["relevance", "newest", "price_asc", "price_desc"] as const;
-export type SortKey = (typeof SEARCH_SORTS)[number];
+/** "best_selling" is that page's default: no `sort` is sent, and the server keeps its own ranking. */
+export const BEST_SELLER_SORTS = ["best_selling", "newest", "price_asc", "price_desc"] as const;
+export type SortKey = (typeof SEARCH_SORTS)[number] | (typeof BEST_SELLER_SORTS)[number];
 
 export type Filters = {
   /** Brand ids, combined with OR by the server. */

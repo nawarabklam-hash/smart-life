@@ -32,7 +32,7 @@ async function HeaderOrders({ className, iconClassName }: { className?: string; 
 
 /**
  * Store header (owner's store-shell spec). Phone: logo + language, then the search box, then the
- * category pills. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
+ * categories, each an icon with its name. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
  * then the category bar. Data is the cached public settings and category tree.
  */
 export async function SiteHeader({ locale }: { locale: AppLocale }) {

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { card } from "@/components/ui/card-styles";
 import { Link } from "@/i18n/navigation";
 import { links } from "@/lib/links";
 
@@ -8,7 +9,7 @@ import { links } from "@/lib/links";
 export function AuthCard({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-8 lg:py-12">
-      <div className="relative rounded-2xl border border-border bg-surface p-5 sm:p-8">
+      <div className={`${card} relative p-5 sm:p-8`}>
         <h1 className="pe-10 text-2xl font-bold text-fg">{title}</h1>
         {subtitle ? <p className="mt-1 text-fg-muted">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>

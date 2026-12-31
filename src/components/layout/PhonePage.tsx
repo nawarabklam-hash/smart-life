@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 /**
- * Pages with a custom phone header. React Activity keeps old pages in the DOM but disconnects
+ * Marks the page on screen, for the shell's CSS (globals.css): a page with a custom phone header
+ * replaces the store's. React Activity keeps old pages in the DOM but disconnects
  * their layout effects. Remove the marker while hidden so only the current page can replace the
  * store bars. The server renders it too, before hydration.
  */

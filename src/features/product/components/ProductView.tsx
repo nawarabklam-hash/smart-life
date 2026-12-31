@@ -3,6 +3,7 @@
 import { CircleCheck, CircleX, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { card } from "@/components/ui/card-styles";
 import { DiscountBadge, OldPrice, SypPrice } from "@/components/product/Price";
 import type { OptionTypeView, Syp, VariantView } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ import { ProductGallery } from "./ProductGallery";
  * availability, options, quantity and "Add to cart", then `details` (payment, warranty: rendered on
  * the server). Picking an option swaps price, discount, availability and pictures at once and puts
  * the combination in the address (`?variant=`) without reloading. Phones: one column. Desktop: the
- * pictures at the start (up to 560px, as wide as they are drawn, so a short screen leaves no gap), the info column filling the rest, 56px after them;
+ * pictures at the start (up to 560px, as wide as they are drawn, so a short screen leaves no gap), the info card filling the rest, 32px after them;
  * both stay under the header (72px row + 52px category row + 16px) while the page scrolls.
  */
 /** Each combination's public retail price in pounds, by variant id: sent only when an approved trader is looking. */
@@ -53,12 +54,12 @@ export function ProductView({
   const alts = images.map((image) => imageAlt(product, image.option_value_ids));
 
   return (
-    <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-14">
-      <div className="px-4 lg:sticky lg:top-35 lg:px-0">
+    <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-8">
+      <div className="px-4 lg:sticky lg:top-42 lg:px-0">
         <ProductGallery key={images.map((image) => image.id).join(",")} images={images} alts={alts} />
       </div>
 
-      <div className="mt-5 px-4 lg:sticky lg:top-35 lg:mt-0 lg:px-0">
+      <div className={cn(card, "mx-4 mt-4 p-4 lg:sticky lg:top-42 lg:mx-0 lg:mt-0 lg:p-7")}>
         {product.brand ? <p className="text-[11px] font-medium text-fg-muted lg:text-sm">{product.brand.name}</p> : null}
         <h1 className="mt-0.5 text-base/6 font-bold lg:text-2xl/9">{product.name}</h1>
         {product.model_number ? <p className="mt-0.5 text-[11px] text-fg-muted lg:text-sm">{t("model", { model: product.model_number })}</p> : null}

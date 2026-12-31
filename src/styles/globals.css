@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./ticker.css";
 
 /*
  * Design tokens (CLAUDE.md, Design). Components use these names only:
@@ -9,11 +10,16 @@
 @theme {
   /* Brand: fills, accents, icons. Never used as text. Same in both modes (the logo does not change). */
   --color-brand: #009fe3;
+  /* Text and dark buttons on the brand blue, and what is written on them. The same in both modes. */
+  --color-on-brand: #231f20;
+  --color-on-brand-inverse: #ffffff;
   --color-brand-gray: #9c9b9b;
   /* Light blue background behind dark text. */
   --color-brand-soft: #e5f7ff;
   /* brand-soft under the mouse (desktop header tools, owner 2026-12-17). */
   --color-brand-soft-hover: #d3f0fe;
+  /* Every store page behind its white cards; it starts at brand-soft (owner, 2026-12-31). */
+  --color-page: #f1f9fe;
 
   /* Actions: buttons, links, active states (brand blue darkened for contrast). */
   --color-primary: #007eb5;
@@ -22,9 +28,9 @@
   /* A link or active text on brand-soft (primary alone is too light there). */
   --color-primary-on-soft: #006996;
 
-  /* Text. fg-muted only on `surface`: on surface-muted or brand-soft it falls under AA. */
+  /* Text. fg-muted is dark enough for the light blue page too (5:1 on brand-soft). */
   --color-fg: #231f20;
-  --color-fg-muted: #737272;
+  --color-fg-muted: #656464;
   --color-fg-subtle: #959494;
 
   /* Surfaces and lines */
@@ -71,6 +77,9 @@
   /* The border of an order card that needs the customer (a rejected receipt; owner's orders spec). */
   --color-danger-border: #f5c2c2;
 
+  /* The star beside "What our customers say" (owner, 2026-12-31): an icon only, never a rating. */
+  --color-star: #f5a623;
+
   /* The networks' own logo colours (owner, 2026-12-30): icons only, never text. Same in both modes, except TikTok's black. */
   --color-social-glyph: #ffffff;
   --color-social-facebook: #0866ff;
@@ -96,6 +105,8 @@
   /* Under the sticky desktop header once the page scrolls (the dark one is darker, owner's spec). */
   --shadow-header: 0 2px 12px rgb(0 0 0 / 0.06);
   --shadow-header-dark: 0 2px 12px rgb(0 0 0 / 0.4);
+  /* A white card on the light blue page. */
+  --shadow-card: 0 2px 10px rgb(0 70 110 / 0.07);
   /* The floating WhatsApp button and its words. */
   --shadow-float: 0 4px 14px rgb(0 0 0 / 0.18);
 
@@ -120,6 +131,7 @@
   color-scheme: dark;
   --color-brand-soft: #0b2a38;
   --color-brand-soft-hover: #103a4d;
+  --color-page: #141619;
   --color-primary: #009fe3;
   --color-primary-hover: #33b2e9;
   --color-on-primary: #141619;
@@ -229,22 +241,22 @@ body:has(main :is([data-page="product"], [data-page="cart"], [data-page="checkou
 
 /*
  * Phones on a product list (owner's category spec): the "Filter / Sort" bar sticks right under the
- * header, which is 158px tall (logo, search, category pills) and slides up to its 49px search row
+ * header, which is 180px tall (logo, search, category icons) and slides up to its 49px search row
  * while the page scrolls down (HeaderFrame's data-hidden). The bar follows it.
  */
 @media (width < 64rem) {
   [data-listing-toolbar] {
-    top: 9.875rem;
+    top: 11.25rem;
     transition: top 200ms ease-out;
   }
   body:has(header[data-hidden="true"]) [data-listing-toolbar] {
     top: 3.0625rem;
   }
 }
-/* Desktop: the filter row sticks under the 124px header, or its 72px top row once the category row hides. */
+/* Desktop: the filter row sticks under the 152px header, or its 72px top row once the category row hides. */
 @media (width >= 64rem) {
   [data-listing-filterbar] {
-    top: 7.75rem;
+    top: 9.5rem;
     transition: top 200ms ease-out;
   }
   body:has(header[data-hidden="true"]) [data-listing-filterbar] {
