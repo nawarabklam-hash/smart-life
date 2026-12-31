@@ -127,7 +127,7 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       </div>
 
       {/* Always the page's last two strips (owner, 2026-12-31). */}
-      <div className={cn(section, "flex flex-col gap-8 lg:gap-14")}>
+      <div className={cn(section, "flex flex-col gap-3 lg:gap-5")}>
         <StorePromises />
         {reviews.length > 0 ? <ReviewsStrip reviews={reviews} /> : null}
       </div>

@@ -1,75 +1,56 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { ChevronLeft, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { ApiImage } from "@/components/ui/ApiImage";
-import { buttonStyles } from "@/components/ui/button-styles";
 import { FullscreenDialog } from "@/components/ui/FullscreenDialog";
 import type { Testimonial } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
+import { ReviewerInitial } from "./ReviewerInitial";
 import { ReviewRow } from "./ReviewRow";
 import { StorePromises } from "./StorePromises";
 
-/** Reviews quoted on the home page itself. */
-const QUOTES = 2;
+/** Customers shown as circles on the strip. */
+const FACES = 3;
 
 /**
- * "What our customers say" (owner, 2026-12-31): the home page's last section, under the store's promises.
- * It quotes two customers in their own words, as chat messages (that is how the reviews reach the store);
- * written ones first, else the top of the picture. A click anywhere opens all the reviews over the whole
- * screen: the title, the cards, then the promises again. No rating or number of reviews: the store has none to show.
+ * "What our customers say" (owner, 2026-12-31, from the client's pictures): the home page's last strip,
+ * under the store's promises. It opens the reviews over the whole screen: the title, the cards, then
+ * the promises again. No rating, stars or number of reviews: the store has none to show.
  */
 export function ReviewsStrip({ reviews }: { reviews: Testimonial[] }) {
   const t = useTranslations("Home");
   const shell = useTranslations("Shell");
   const [open, setOpen] = useState(false);
-  const quotes = [...reviews.filter((review) => review.text), ...reviews.filter((review) => !review.text && review.image)].slice(0, QUOTES);
 
   return (
     <>
-      <section aria-labelledby="reviews-title" className="group relative grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-10">
-        <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-start lg:justify-center lg:gap-6">
-          <div className="min-w-0">
-            <h2 id="reviews-title" className="text-xl/8 font-bold lg:text-4xl/13">
-              {t("reviews")}
-            </h2>
-            <p className="text-sm/6 lg:text-lg/8">{t("reviewsShort")}</p>
-          </div>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setOpen(true)}
-            className={buttonStyles({ variant: "secondary", className: "shrink-0 group-hover:border-primary after:absolute after:inset-0 after:cursor-pointer" })}
-          >
-            {t("readReviews")}
-          </button>
+      <section
+        aria-labelledby="reviews-title"
+        className="relative flex items-center gap-3 rounded-gallery border border-border bg-surface p-4 shadow-card transition-colors hover:border-primary lg:gap-6 lg:rounded-banner lg:px-8 lg:py-6 dark:bg-surface-card dark:shadow-none"
+      >
+        <Star className="size-8 shrink-0 fill-star text-star lg:size-11" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <h2 id="reviews-title" className="text-base/6 font-bold lg:text-2xl/8">
+            {t("reviews")}
+          </h2>
+          <p className="text-xs/5 text-fg-muted lg:text-base/7">{t("reviewsShort")}</p>
         </div>
-        <ul className={cn("grid items-start gap-4 lg:gap-6", quotes.length > 1 && "sm:grid-cols-2")}>
-          {quotes.map((review) => (
-            <li key={review.id} className="min-w-0">
-              <div className="overflow-hidden rounded-banner rounded-ss-none bg-surface shadow-card dark:bg-surface-card dark:shadow-none">
-                {review.text ? (
-                  <p dir="auto" className="m-4 line-clamp-3 text-base/7 break-words lg:m-6 lg:line-clamp-4 lg:text-lg/8">
-                    {review.text.trim()}
-                  </p>
-                ) : review.image ? (
-                  <ApiImage
-                    image={review.image}
-                    alt={review.name ? t("reviewImageOf", { name: review.name }) : t("reviewImage")}
-                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                    className="h-36 w-full object-cover object-top lg:h-44"
-                  />
-                ) : null}
-              </div>
-              {review.name ? (
-                <p className="mt-2 text-sm/6 font-bold lg:mt-3 lg:text-base/7">
-                  <bdi>{review.name}</bdi>
-                </p>
-              ) : null}
+        <ul className="flex shrink-0 -space-x-2.5" aria-hidden>
+          {reviews.slice(0, FACES).map((review) => (
+            <li key={review.id}>
+              <ReviewerInitial name={review.name} className="size-9 ring-2 ring-surface lg:size-13 lg:text-xl dark:ring-surface-card" />
             </li>
           ))}
         </ul>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-full text-sm font-bold text-primary-on-soft after:absolute after:inset-0 after:cursor-pointer after:rounded-gallery focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary lg:after:rounded-banner"
+        >
+          <span className="max-sm:sr-only">{t("readReviews")}</span>
+          <ChevronLeft className="size-5 ltr:rotate-180" aria-hidden />
+        </button>
       </section>
 
       <FullscreenDialog open={open} onOpenChange={setOpen} title={t("reviews")} closeLabel={shell("close")}>
