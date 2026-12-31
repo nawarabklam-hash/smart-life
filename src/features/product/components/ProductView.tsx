@@ -55,11 +55,11 @@ export function ProductView({
 
   return (
     <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-8">
-      <div className="px-4 lg:sticky lg:top-35 lg:px-0">
+      <div className="px-4 lg:sticky lg:top-42 lg:px-0">
         <ProductGallery key={images.map((image) => image.id).join(",")} images={images} alts={alts} />
       </div>
 
-      <div className={cn(card, "mx-4 mt-4 p-4 lg:sticky lg:top-35 lg:mx-0 lg:mt-0 lg:p-7")}>
+      <div className={cn(card, "mx-4 mt-4 p-4 lg:sticky lg:top-42 lg:mx-0 lg:mt-0 lg:p-7")}>
         {product.brand ? <p className="text-[11px] font-medium text-fg-muted lg:text-sm">{product.brand.name}</p> : null}
         <h1 className="mt-0.5 text-base/6 font-bold lg:text-2xl/9">{product.name}</h1>
         {product.model_number ? <p className="mt-0.5 text-[11px] text-fg-muted lg:text-sm">{t("model", { model: product.model_number })}</p> : null}

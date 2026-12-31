@@ -109,7 +109,7 @@ function Summary({ cart, mode, updating, paymentMethods }: { cart: Cart; mode: C
   return (
     <aside
       aria-label={t("summary")}
-      className={cn(card, "mt-4 p-4 lg:sticky lg:top-35 lg:mt-0 lg:p-5 dark:bg-surface-card")}
+      className={cn(card, "mt-4 p-4 lg:sticky lg:top-42 lg:mt-0 lg:p-5 dark:bg-surface-card")}
     >
       <h2 className="mb-3 text-base font-bold max-lg:sr-only">{t("summary")}</h2>
       <div className={cn("flex items-baseline justify-between gap-3 transition-opacity", updating && "opacity-60")} aria-busy={updating}>

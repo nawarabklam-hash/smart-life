@@ -12,11 +12,13 @@ import { DiscountBadge, OldPrice, SypPrice } from "./Price";
 const cardButton = "w-full gap-1.5 px-2 text-[13px]";
 
 /**
- * A product in a list (owner's category spec; white card with its button, 2026-12-31): the whole card
- * links to the product. Square picture on white, the brand (when the server sends one), the name on two lines at
- * most, then the price of its first variant (SRS §2.5) in short pounds ("183,580 ل.س").
+ * A product in a list (owner's category spec; new look, 2026-12-31): the whole card links to the
+ * product. One white card; inside it the square picture sits in its own soft grey frame, edge to edge. In light
+ * mode the picture is multiplied onto the frame, so a photo's white background disappears into it. Under it the brand
+ * (when the server sends one), the name on two lines at most, then the price of its first variant (SRS §2.5) in short
+ * pounds ("183,580 ل.س").
  * - Retail: the struck old price and the "-X%" badge, only when the server sends them.
- * - Approved trader (`price_type` wholesale): a small "Wholesale" badge, never a discount.
+ * - Approved trader (`price_type` wholesale): a small "Wholesale" badge on the picture, never a discount.
  * - Out of stock: the card faded, a white "Out of stock" strip across the picture.
  * `withPrice={false}` (similar products, owner's decision): no price and no discount badge, so a
  * cached product page never shows another product's old price; the price is on that product's page.
@@ -45,59 +47,68 @@ export function ProductCard({
   const quickAdd = withPrice && product.is_available ? product.quick_add_variant_id : null;
 
   return (
-    <div className={cn("relative flex flex-col overflow-hidden rounded-gallery border border-border bg-surface shadow-card dark:bg-surface-card dark:shadow-none", className)}>
+    <div
+      className={cn(
+        "relative flex flex-col rounded-gallery border border-transparent bg-surface p-1.5 shadow-card lg:p-2 dark:border-border dark:bg-surface-card dark:shadow-none",
+        className,
+      )}
+    >
       <Link
         href={links.product(product.slug)}
         className={cn(
-          "group flex flex-1 flex-col rounded-gallery focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
+          "group flex flex-1 flex-col rounded-thumb focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
           !product.is_available && "opacity-55",
         )}
       >
-        <div className="relative aspect-square overflow-hidden">
+        <div className="relative isolate aspect-square overflow-hidden rounded-thumb bg-surface-muted dark:bg-surface">
           {product.image ? (
             <ApiImage
               image={product.image}
               alt={product.name}
               sizes={sizes}
               priority={priority}
-              className="size-full object-contain transition-transform duration-300 group-hover:scale-103 motion-reduce:transition-none"
+              className="size-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-103 motion-reduce:transition-none dark:mix-blend-normal"
             />
           ) : (
-            <div className="grid size-full place-items-center bg-surface-muted">
+            <div className="grid size-full place-items-center">
               <Logo withText={false} title="" className="h-auto w-[30%] opacity-25" />
             </div>
           )}
           {discount ? <DiscountBadge pct={discount} className="absolute start-2 top-2" /> : null}
+          {withPrice && wholesale ? (
+            <span className="absolute start-2 top-2 rounded-md bg-primary-on-soft px-1.5 py-0.5 text-[11px] font-bold text-on-primary">
+              {t("wholesaleBadge")}
+            </span>
+          ) : null}
           {product.is_available ? null : (
             <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-surface py-1.5 text-center text-xs font-bold text-danger">
               {t("unavailable")}
             </p>
           )}
         </div>
-        <div className="flex flex-1 flex-col gap-1.5 p-2.5 lg:p-3">
-          {product.brand ? <p className="truncate text-[11px] text-fg-muted">{product.brand.name}</p> : null}
-          <h3 className="line-clamp-2 text-[13px]/5 font-medium">{product.name}</h3>
+        <div className="flex flex-1 flex-col px-1.5 pt-2.5 pb-1.5">
+          {product.brand ? <p className="truncate text-[11px]/4 text-fg-muted">{product.brand.name}</p> : null}
+          <h3 className="mt-0.5 line-clamp-2 text-[13px]/5 font-semibold lg:text-sm/5.5">{product.name}</h3>
           {withPrice ? (
-            <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
-              <SypPrice value={product.price_syp} short className="text-[15px] font-bold" />
-              {wholesale ? (
-                <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-primary-on-soft">
-                  {t("wholesaleBadge")}
-                </span>
-              ) : product.compare_at_price_syp ? (
-                <OldPrice value={product.compare_at_price_syp} short className="text-xs" />
-              ) : null}
+            <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-2.5">
+              <SypPrice value={product.price_syp} short className="text-base/6 font-bold lg:text-lg/7" />
+              {!wholesale && product.compare_at_price_syp ? <OldPrice value={product.compare_at_price_syp} short className="text-xs" /> : null}
             </div>
           ) : null}
           {!quickAdd ? (
-            <span className={buttonStyles({ variant: "secondary", className: cn(cardButton, withPrice ? "mt-1" : "mt-auto", "border-transparent bg-brand-soft text-primary-on-soft group-hover:bg-brand-soft-hover") })}>
+            <span
+              className={buttonStyles({
+                variant: "secondary",
+                className: cn(cardButton, withPrice ? "mt-2" : "mt-auto", "border-transparent bg-brand-soft text-primary-on-soft group-hover:bg-brand-soft-hover"),
+              })}
+            >
               {t(withPrice && product.is_available ? "viewOptions" : "viewProduct")}
             </span>
           ) : null}
         </div>
       </Link>
       {quickAdd ? (
-        <div className="px-2.5 pb-2.5 lg:px-3 lg:pb-3">
+        <div className="px-1.5 pt-0.5 pb-1.5">
           <QuickAdd variantId={quickAdd} productName={product.name} className={cardButton} />
         </div>
       ) : null}

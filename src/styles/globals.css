@@ -10,6 +10,9 @@
 @theme {
   /* Brand: fills, accents, icons. Never used as text. Same in both modes (the logo does not change). */
   --color-brand: #009fe3;
+  /* Text and dark buttons on the brand blue, and what is written on them. The same in both modes. */
+  --color-on-brand: #231f20;
+  --color-on-brand-inverse: #ffffff;
   --color-brand-gray: #9c9b9b;
   /* Light blue background behind dark text. */
   --color-brand-soft: #e5f7ff;
@@ -206,10 +209,10 @@
   }
 }
 
-/* Only the active PhonePage replaces the header (never the home, which keeps it). Keep navigation in the empty cart and
+/* Only the active PhonePage replaces the header. Keep navigation in the empty cart and
    on checkout screens without an action bar. The product skeleton reserves both bars. */
 @media (width < 64rem) {
-  body:has(main [data-page]:not([data-page="home"])) header[data-shell="phone"],
+  body:has(main [data-page]) header[data-shell="phone"],
   body:has(main [data-page="product"], main [data-page] [data-phone-actions]) nav[data-shell="phone"] {
     display: none;
   }
@@ -238,22 +241,22 @@ body:has(main :is([data-page="product"], [data-page="cart"], [data-page="checkou
 
 /*
  * Phones on a product list (owner's category spec): the "Filter / Sort" bar sticks right under the
- * header, which is 158px tall (logo, search, category pills) and slides up to its 49px search row
+ * header, which is 180px tall (logo, search, category icons) and slides up to its 49px search row
  * while the page scrolls down (HeaderFrame's data-hidden). The bar follows it.
  */
 @media (width < 64rem) {
   [data-listing-toolbar] {
-    top: 9.875rem;
+    top: 11.25rem;
     transition: top 200ms ease-out;
   }
   body:has(header[data-hidden="true"]) [data-listing-toolbar] {
     top: 3.0625rem;
   }
 }
-/* Desktop: the filter row sticks under the 124px header, or its 72px top row once the category row hides. */
+/* Desktop: the filter row sticks under the 152px header, or its 72px top row once the category row hides. */
 @media (width >= 64rem) {
   [data-listing-filterbar] {
-    top: 7.75rem;
+    top: 9.5rem;
     transition: top 200ms ease-out;
   }
   body:has(header[data-hidden="true"]) [data-listing-filterbar] {

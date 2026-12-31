@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { RowArrow } from "./RowArrow";
 
 /**
  * A list on one row that scrolls sideways with snap points: swiped on phones, and moved a page at a
@@ -61,33 +61,10 @@ export function ScrollRow({
       >
         {children}
       </ul>
-      <div className={cn("pointer-events-none absolute -inset-x-5 flex -translate-y-1/2 justify-between max-lg:hidden", arrowsClassName)}>
-        <Arrow label={previousLabel} hidden={edges.start} onClick={() => page(false)}>
-          <ChevronRight className="size-5 ltr:hidden" aria-hidden />
-          <ChevronLeft className="size-5 rtl:hidden" aria-hidden />
-        </Arrow>
-        <Arrow label={nextLabel} hidden={edges.end} onClick={() => page(true)}>
-          <ChevronLeft className="size-5 ltr:hidden" aria-hidden />
-          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
-        </Arrow>
+      <div className={cn("pointer-events-none absolute -inset-x-5.5 flex -translate-y-1/2 justify-between max-lg:hidden", arrowsClassName)}>
+        <RowArrow to="previous" label={previousLabel} hidden={edges.start} onClick={() => page(false)} />
+        <RowArrow to="next" label={nextLabel} hidden={edges.end} onClick={() => page(true)} />
       </div>
     </div>
-  );
-}
-
-function Arrow({ label, hidden, onClick, children }: { label: string; hidden: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      tabIndex={hidden ? -1 : undefined}
-      className={cn(
-        "pointer-events-auto grid size-9 place-items-center rounded-full border border-border bg-surface text-fg shadow-header hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary dark:bg-surface-card dark:shadow-header-dark",
-        hidden && "invisible",
-      )}
-    >
-      {children}
-    </button>
   );
 }

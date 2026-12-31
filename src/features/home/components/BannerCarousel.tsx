@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { RowArrow } from "@/components/ui/RowArrow";
 import { Link } from "@/i18n/navigation";
 import type { Banner } from "@/lib/api/types";
 import { links, storePath } from "@/lib/links";
@@ -79,22 +79,8 @@ export function BannerCarousel({ banners: all, siteUrl }: { banners: Banner[]; s
         </ul>
         {many ? (
           <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between max-lg:hidden">
-            <ArrowButton
-              label={t("previous")}
-              hidden={current === 0}
-              onClick={() => show(current - 1)}
-            >
-              <ChevronRight className="size-5 ltr:hidden" aria-hidden />
-              <ChevronLeft className="size-5 rtl:hidden" aria-hidden />
-            </ArrowButton>
-            <ArrowButton
-              label={t("next")}
-              hidden={current === banners.length - 1}
-              onClick={() => show(current + 1)}
-            >
-              <ChevronLeft className="size-5 ltr:hidden" aria-hidden />
-              <ChevronRight className="size-5 rtl:hidden" aria-hidden />
-            </ArrowButton>
+            <RowArrow to="previous" label={t("previous")} hidden={current === 0} onClick={() => show(current - 1)} />
+            <RowArrow to="next" label={t("next")} hidden={current === banners.length - 1} onClick={() => show(current + 1)} />
           </div>
         ) : null}
       </div>
@@ -120,32 +106,6 @@ export function BannerCarousel({ banners: all, siteUrl }: { banners: Banner[]; s
         </div>
       ) : null}
     </section>
-  );
-}
-
-function ArrowButton({
-  label,
-  hidden,
-  onClick,
-  children,
-}: {
-  label: string;
-  hidden: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={cn(
-        "pointer-events-auto grid size-10 place-items-center rounded-full bg-surface/90 text-fg shadow-header transition-opacity hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary dark:shadow-header-dark",
-        hidden && "invisible opacity-0",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 

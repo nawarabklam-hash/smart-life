@@ -22,8 +22,6 @@
     "bestSellers": "الأكثر مبيعاً",
     "viewAll": "عرض الكل",
     "viewAllOf": "عرض الكل: {name}",
-    "categories": "التصنيفات",
-    "allCategories": "جميع الفئات",
     "offersTitle": "عروض خاصة",
     "offersLine": "وتخفيضات مستمرة",
     "discoverOffers": "اكتشف العروض",
@@ -477,7 +475,7 @@
     "oldPrice": "السعر قبل الخصم",
     "discount": "خصم {pct}%",
     "available": "متوفّر",
-    "unavailable": "غير متوفّر",
+    "unavailable": "غير متوفّر حالياً",
     "options": "خيارات المنتج",
     "valueUnavailable": "{name}، غير متوفّر",
     "payment": "الدفع:",
@@ -855,8 +853,7 @@
   "Categories": {
     "title": "الفئات",
     "description": "تصفّح كل فئات المنتجات في Smart Life.",
-    "viewAll": "عرض كل {name}",
-    "viewAllShort": "عرض الكل",
+    "back": "رجوع",
     "empty": "لا توجد فئات حالياً",
     "browseHome": "تصفّح الرئيسية"
   }

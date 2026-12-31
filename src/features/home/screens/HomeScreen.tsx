@@ -1,7 +1,6 @@
 import { Flame, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { PhonePage } from "@/components/layout/PhonePage";
 import { pageBlock } from "@/components/ui/card-styles";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductRequestCard } from "@/components/product/ProductRequestCard";
@@ -15,7 +14,6 @@ import { homeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BannerCarousel } from "../components/BannerCarousel";
 import { BrandRow } from "../components/BrandRow";
-import { CategoryTiles } from "../components/CategoryTiles";
 import { OffersStrip } from "../components/OffersStrip";
 import { ReviewsStrip } from "../components/ReviewsStrip";
 import { StorePromises } from "../components/StorePromises";
@@ -32,10 +30,10 @@ const block = `${pageBlock} rounded-media`;
 
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
- * Top to bottom (owner, 2026-12-30): banners, category tiles, the offers strip, new arrivals, best sellers,
+ * Top to bottom (owner, 2026-12-30): banners, the offers strip, new arrivals, best sellers,
  * featured products, a section per main category, shop by brand, "ask for a product",
- * then the store's promises and the customer reviews' strip, always last; 32px between sections on phones, 48px on desktop. White cards on a light blue
- * page (owner, 2026-12-31; the PhonePage mark hides the header's category pills on phones). A section without data from /home is left out with its title. The
+ * then the store's promises and the customer reviews, always last; 32px between sections on phones, 48px on desktop. White cards on a light blue
+ * page (owner, 2026-12-31; the categories are in the header, on every page). A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
  * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
  * The data depends on who is looking (an approved trader sees wholesale prices), so it streams
@@ -46,7 +44,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
   const social = Object.values(settings.store.social ?? {}).filter((url): url is string => Boolean(url));
 
   return (
-    <PhonePage page="home">
+    <>
       <h1 className="sr-only">{t("heading")}</h1>
       <Suspense fallback={<HomeSkeleton label={t("loading")} />}>
         <HomeSections locale={locale} />
@@ -55,7 +53,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: homeJsonLd({ locale, siteUrl: env.NEXT_PUBLIC_SITE_URL, name: settings.store.name, social }) }}
       />
-    </PhonePage>
+    </>
   );
 }
 
@@ -74,12 +72,6 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       <div className={cn(section, "max-lg:px-0")}>
         {home.banners.length > 0 ? <BannerCarousel banners={home.banners} siteUrl={env.NEXT_PUBLIC_SITE_URL} /> : <WelcomeBanner locale={locale} />}
       </div>
-
-      {home.categories.length > 0 ? (
-        <div className={section}>
-          <CategoryTiles categories={home.categories} />
-        </div>
-      ) : null}
 
       {/* The strip alone (owner, 2026-12-31): the offers themselves are on its page. */}
       {hasOffers ? (
@@ -126,8 +118,8 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         <ProductRequestCard />
       </div>
 
-      {/* Always the page's last two strips (owner, 2026-12-31). */}
-      <div className={cn(section, "flex flex-col gap-3 lg:gap-5")}>
+      {/* Always the page's last two sections (owner, 2026-12-31). */}
+      <div className={cn(section, "flex flex-col gap-6 lg:gap-10")}>
         <StorePromises />
         {reviews.length > 0 ? <ReviewsStrip reviews={reviews} /> : null}
       </div>
@@ -186,19 +178,12 @@ function Section({
   );
 }
 
-/** The sections' shapes in grey: a banner, a row of tiles, a row of cards, a grid of cards. */
+/** The sections' shapes in grey: a banner, a row of cards, a grid of cards. */
 function HomeSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-8 pt-4 lg:gap-12 lg:pt-6 lg:pb-4">
       <div className={section} aria-hidden>
         <div className={`${block} aspect-video rounded-gallery lg:aspect-3/1 lg:rounded-banner`} />
-      </div>
-      <div className={section} aria-hidden>
-        <div className="flex gap-2.5 overflow-hidden py-1 lg:gap-4">
-          {Array.from({ length: 8 }, (_, index) => (
-            <div key={index} className={`${block} h-27 w-22 shrink-0 rounded-gallery lg:h-35 lg:w-[calc((100%-7rem)/8)]`} />
-          ))}
-        </div>
       </div>
       <div className={section} aria-hidden>
         <div className={`${block} mb-4 h-5 w-36 rounded-md`} />

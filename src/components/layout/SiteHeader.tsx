@@ -32,7 +32,7 @@ async function HeaderOrders({ className, iconClassName }: { className?: string; 
 
 /**
  * Store header (owner's store-shell spec). Phone: logo + language, then the search box, then the
- * category pills. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
+ * categories, each an icon with its name. Desktop: logo, search, then WhatsApp, mode, language, the cart and the account,
  * then the category bar. Data is the cached public settings and category tree.
  */
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
@@ -108,8 +108,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
         <SearchBox locale={locale} size="mobile" whatsapp={whatsapp} />
       </div>
       {hasCategories ? (
-        // On phones the home page has the categories as tiles instead (owner, 2026-12-31).
-        <div className="border-b border-border bg-surface transition-opacity max-lg:[body:has([data-page=home])_&]:hidden duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
+        <div className="border-b border-border bg-surface transition-opacity duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
           <div className="mx-auto w-full max-w-7xl lg:px-6">
             <CategoryChips categories={categories} />
           </div>

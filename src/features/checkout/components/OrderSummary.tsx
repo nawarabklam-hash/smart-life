@@ -44,7 +44,7 @@ export function OrderSummary({
   const quote = state.kind === "quote" ? state.quote : null;
 
   return (
-    <aside aria-labelledby="checkout-summary-title" className="mt-4 lg:sticky lg:top-35 lg:mt-0">
+    <aside aria-labelledby="checkout-summary-title" className="mt-4 lg:sticky lg:top-42 lg:mt-0">
       <div className={cn(card, "p-4 lg:p-5 dark:bg-surface-card")}>
         <h2 id="checkout-summary-title" className="mb-3 text-base font-bold">
           {t("title")}

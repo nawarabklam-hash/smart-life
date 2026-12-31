@@ -357,7 +357,7 @@ function OrderForm({ user, addresses, governorates, paymentInfo, canUseCoupon, o
           />
         </Section>
 
-        <section id={PARTS.extras} className={cn(card, "scroll-mt-20 px-4 py-2 lg:scroll-mt-38 lg:px-5")}>
+        <section id={PARTS.extras} className={cn(card, "scroll-mt-20 px-4 py-2 lg:scroll-mt-44 lg:px-5")}>
           <ExtrasSection form={form} coupon={couponState} number={4} title={canUseCoupon ? t("extras.title") : t("extras.titleNoCoupon")} />
         </section>
       </div>
