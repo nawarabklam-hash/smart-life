@@ -282,11 +282,17 @@ export function ProductEditor({
           return;
         }
 
+        // "Back soon" is kept only on a product that has run out, and the switch that says so is in the variants:
+        // when both change, the mark goes after them (step 3), or the server would drop it without a word.
+        const markAfter = variants.variants.length > 0 && values.coming_soon && fields.includes("coming_soon");
+        const first = markAfter ? fields.filter((key) => key !== "coming_soon") : fields;
+
         // 1. The product's own fields.
-        if (fields.length) {
+        if (first.length) {
           try {
             // Saved from here on, whatever happens to the prices below.
-            adoptForm(productToForm(await saveProduct.mutateAsync(formToInput(values, fields))), typed);
+            const sent = markAfter ? { ...typed, coming_soon: savedForm.current.coming_soon } : typed;
+            adoptForm(productToForm(await saveProduct.mutateAsync(formToInput(values, first))), sent);
           } catch (failure) {
             const apiError = failure instanceof ApiError ? failure : new ApiError(0, null);
             let placed = false;
@@ -321,6 +327,17 @@ export function ProductEditor({
               setStatus({ kind: "error", text: apiError.message || tVariants("error.generic") });
             }
             // The product's fields may already be saved: the rest of the page shows it. What is typed stays.
+            startRefresh(() => router.refresh());
+            return;
+          }
+        }
+
+        // 3. "Back soon", now that the product is out of stock.
+        if (markAfter) {
+          try {
+            adoptForm(productToForm(await saveProduct.mutateAsync(formToInput(values, ["coming_soon"]))), typed);
+          } catch (failure) {
+            setStatus({ kind: "error", text: (failure instanceof ApiError && failure.message) || t("error.generic") });
             startRefresh(() => router.refresh());
             return;
           }
@@ -414,6 +431,8 @@ export function ProductEditor({
   const isOffer = useWatch({ control: form.control, name: "is_offer" });
   // An offer with no struck price looks like any other product: said, never refused (owner, 2026-12-30).
   const offerWithoutDiscount = isOffer && drafts.every((draft) => draft.compare_at_price.trim() === "");
+  // The server keeps "back soon" only on a product with nothing left to order, so it is offered only then.
+  const ranOut = !creating && !drafts.some((draft) => draft.is_available && draft.retail_price.trim() !== "");
   const wholesale = (
     <div className="grid gap-3 rounded-xl bg-row-hover p-4 ring-1 ring-foreground/5">
       <p className="text-[0.9375rem] font-semibold">{tEdit("wholesaleBox")}</p>
@@ -732,6 +751,16 @@ export function ProductEditor({
             </p>
           ) : null}
         </div>
+
+        {ranOut ? (
+          <div className="rounded-xl bg-card">
+            <Controller
+              control={form.control}
+              name="coming_soon"
+              render={({ field }) => <CheckRow label={t("coming_soon")} hint={t("comingSoonHint")} checked={field.value} onChange={field.onChange} />}
+            />
+          </div>
+        ) : null}
 
         <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
           <Section

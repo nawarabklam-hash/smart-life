@@ -34,7 +34,6 @@ export async function generateCategoryMetadata(
       title,
       description,
       url: `/${locale}${links.category(category.slug)}`,
-      images: category.image ? [{ url: category.image.lg, alt: category.name }] : undefined,
     },
   };
 }

@@ -12,6 +12,7 @@ import { DateField } from "@/components/admin/DateField";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
+import { ProductPicker } from "@/features/admin/product-picker/ProductPicker";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { adoptSaved } from "@/lib/adopt-saved";
@@ -35,7 +36,6 @@ import {
   type LinkRefs,
 } from "../schemas";
 import { BannerPreview } from "./BannerPreview";
-import { ProductPicker } from "./ProductPicker";
 import { RefPicker, type RefOption } from "./RefPicker";
 
 /** The banner's shapes in the store (BannerCarousel, owner 2026-12-22): computer 3:1, phone 16:9. */

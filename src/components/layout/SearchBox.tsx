@@ -179,7 +179,7 @@ function SearchField({ locale, size, whatsapp, initialText = "" }: Props & { ini
                   {item.is_available ? (
                     <SypPrice value={item.price_syp} short className="text-xs" />
                   ) : (
-                    <span className="text-xs text-danger">{product("unavailable")}</span>
+                    <span className="text-xs text-danger">{product(item.coming_soon ? "unavailableBackSoon" : "unavailable")}</span>
                   )}
                 </span>
               </Link>

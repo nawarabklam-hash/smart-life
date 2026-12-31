@@ -1,21 +1,10 @@
+import { normalizeArabic } from "@/lib/arabic";
+
 /**
  * Spotting a typed district that is already in the official list under a slightly different spelling
  * ("مزة" / "المزة"), to suggest it instead of adding a copy (owner's design). Only a hint on the
  * screen: what is saved and how orders are grouped is the server's.
  */
-
-/** For comparing only: trimmed, single spaces, أ/إ/آ → ا, ة → ه, ى → ي, "ال" removed at each word's start. */
-export function normalizeArabic(text: string): string {
-  return text
-    .trim()
-    .replace(/\s+/g, " ")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .split(" ")
-    .map((word) => (word.length > 3 && word.startsWith("ال") ? word.slice(2) : word))
-    .join(" ");
-}
 
 /** Edits (insert, delete, replace) to turn one text into the other. */
 export function levenshtein(a: string, b: string): number {

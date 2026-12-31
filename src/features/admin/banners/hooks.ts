@@ -1,10 +1,8 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { clientFetch, clientGet } from "@/lib/api/client";
-import type { ItemResponse, ListResponse } from "@/lib/api/types";
-import type { components } from "@/lib/api/schema";
-import { bannerKeys } from "./keys";
+import { useMutation } from "@tanstack/react-query";
+import { clientFetch } from "@/lib/api/client";
+import type { ItemResponse } from "@/lib/api/types";
 import type { AdminBanner, BannerInput } from "./schemas";
 
 /*
@@ -47,20 +45,5 @@ export function useSortBanners() {
   return useMutation({
     scope: { id: "sort-banners" }, // one after another, so the last order wins
     mutationFn: (ids: number[]) => clientFetch<void>({ bff: "/api/admin", path: "/banners/sort", method: "PUT", body: { ids } }),
-  });
-}
-
-type ProductItem = components["schemas"]["AdminProductListItem"];
-
-/** GET /admin/products?q=: up to 8 products by name, model or barcode, for the banner's product link. */
-export function useProductSearch(q: string) {
-  return useQuery({
-    queryKey: bannerKeys.productSearch(q),
-    queryFn: async () => {
-      const response = await clientGet<ListResponse<ProductItem>>({ bff: "/api/admin", path: "/products", query: { q, per_page: 8 } });
-      return response.data;
-    },
-    enabled: q.length > 0,
-    staleTime: 30_000,
   });
 }

@@ -9,10 +9,10 @@ import { Input } from "@/components/admin/ui/input";
 import { formInputClass } from "@/components/admin/FormParts";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
-import { useProductSearch } from "../hooks";
+import { useProductSearch } from "./hooks";
 
 /**
- * Picks the product a banner links to: the chosen one shows with "change"; otherwise a search box
+ * Picks one product (a banner's link, the product of a review): the chosen one shows with "change"; otherwise a search box
  * (name, model or barcode) lists up to 8 products to choose from. Hands the product id to the form.
  */
 export function ProductPicker({
@@ -25,12 +25,12 @@ export function ProductPicker({
   id: string;
   /** The product id as text, "" for none. */
   value: string;
-  /** The saved product's name, when the banner already links to one. */
+  /** The saved product's name, when one is already chosen. */
   initialName?: string | null;
   onChange: (id: string) => void;
   invalid?: boolean;
 }) {
-  const t = useTranslations("Banners.form");
+  const t = useTranslations("ProductPicker");
   const listId = useId();
   const [names, setNames] = useState<Record<string, string>>(() => (value && initialName ? { [value]: initialName } : {}));
   const [q, setQ] = useState("");
@@ -40,10 +40,10 @@ export function ProductPicker({
   if (value) {
     return (
       <div className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-1.5 ring-1 ring-foreground/10">
-        <span className="min-w-0 flex-1 truncate font-medium">{names[value] ?? t("productMissing", { id: value })}</span>
+        <span className="min-w-0 flex-1 truncate font-medium">{names[value] ?? t("missing", { id: value })}</span>
         <Button type="button" variant="outline" className="h-9 gap-1 rounded-lg px-3" onClick={() => onChange("")}>
           <X className="size-4" aria-hidden />
-          {t("productChange")}
+          {t("change")}
         </Button>
       </div>
     );
@@ -59,13 +59,13 @@ export function ProductPicker({
           type="search"
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          placeholder={t("productSearch")}
+          placeholder={t("search")}
           autoComplete="off"
           enterKeyHint="search"
           aria-invalid={invalid}
           aria-controls={listId}
           className={cn(formInputClass, "ps-10")}
-          // Enter in the search box must not submit the banner form.
+          // Enter in the search box must not submit the form around it.
           onKeyDown={(event) => {
             if (event.key === "Enter") event.preventDefault();
           }}
@@ -76,9 +76,9 @@ export function ProductPicker({
       </div>
       <div id={listId} aria-live="polite">
         {query && !search.isFetching && search.isSuccess && results.length === 0 ? (
-          <p className="rounded-lg bg-muted px-3 py-3 text-sm text-soft-foreground">{t("productNone")}</p>
+          <p className="rounded-lg bg-muted px-3 py-3 text-sm text-soft-foreground">{t("none")}</p>
         ) : null}
-        {search.isError ? <p className="rounded-lg bg-destructive/10 px-3 py-3 text-sm text-destructive">{t("productError")}</p> : null}
+        {search.isError ? <p className="rounded-lg bg-destructive/10 px-3 py-3 text-sm text-destructive">{t("error")}</p> : null}
         {results.length > 0 ? (
           <ul className="divide-y overflow-hidden rounded-lg ring-1 ring-foreground/10">
             {results.map((product) => (

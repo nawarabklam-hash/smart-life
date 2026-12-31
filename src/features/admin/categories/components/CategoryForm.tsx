@@ -5,13 +5,12 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ChevronDown, FolderTree, ImageIcon, Languages, Search, Store } from "lucide-react";
+import { ChevronDown, FolderTree, Languages, Search, Shapes, Store } from "lucide-react";
 import { ActionDialog } from "@/components/admin/ActionDialog";
 import { GroupIcon, foldBodyClass, foldClass, foldSummaryClass } from "@/components/admin/GroupHead";
 import { Counter, FormGroup, Required, SEO_DESC_LIMIT, SEO_TITLE_LIMIT, SwitchRow, Suffix, formInputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Dialog } from "@/components/admin/ui/dialog";
-import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/admin/ui/native-select";
@@ -34,10 +33,11 @@ import {
   type CategoryFormField,
   type ParentChoice,
 } from "../schemas";
+import { IconField } from "./IconField";
 
 /**
  * Create or edit a category (SRS §6.6), owner's design: names and link (the link follows the English
- * name on a new category), picture, place and the store switch,
+ * name on a new category), icon (main categories only), place and the store switch,
  * wholesale (owner), SEO folded with length counters, and a save bar fixed at the bottom.
  * New: POST, then the category's page. Edit: PATCH with only the fields that changed; a changed
  * wholesale % asks first. The wholesale group shows only with prices.manage, and its fields are never
@@ -232,25 +232,16 @@ export function CategoryForm({
         </Field>
       </FormGroup>
 
-      <FormGroup icon={ImageIcon} title={t("group.image")}>
-        <Controller
-          control={form.control}
-          name="image_path"
-          render={({ field }) => (
-            <ImageField
-              purpose="category"
-              label={t("image_path")}
-              hint={t("imageHint")}
-              square
-              pasteAnywhere
-              saved={category?.image_path && category.image ? { path: category.image_path, url: category.image.md } : null}
-              value={field.value}
-              onChange={field.onChange}
-              error={message("image_path")?.[0]?.message}
-            />
-          )}
-        />
-      </FormGroup>
+      {/* The store draws the icon of a main category only, so a sub-category has nothing to pick. */}
+      {watched.parent_id ? null : (
+        <FormGroup icon={Shapes} title={t("group.icon")}>
+          <Controller
+            control={form.control}
+            name="icon"
+            render={({ field }) => <IconField value={field.value} onChange={field.onChange} error={message("icon")?.[0]?.message} />}
+          />
+        </FormGroup>
+      )}
 
       <FormGroup icon={FolderTree} title={t("group.place")}>
         {/* Two levels only: a category with children stays at the top, so there is nothing to pick. */}

@@ -7,6 +7,7 @@ import { HeaderCartButton } from "@/features/cart/components/CartLinks";
 import { HeaderOrdersButton } from "@/features/orders/components/HeaderOrdersButton";
 import { LogoHorizontal } from "@/components/ui/LogoHorizontal";
 import { BrandIcon } from "@/components/ui/BrandIcon";
+import { CategoryMark } from "@/components/product/CategoryMark";
 import { getCategoryTree } from "@/features/categories/services";
 import { getPublicSettings } from "@/features/settings/services";
 import { Link } from "@/i18n/navigation";
@@ -112,7 +113,14 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
         // top of the page. On phones the line under it comes back once the page scrolls under the header.
         <div className="border-b border-transparent bg-linear-to-b bg-origin-border from-surface to-brand-soft group-data-[scrolled=true]:border-border dark:border-border dark:to-page transition-opacity duration-200 motion-reduce:transition-none group-data-[hidden=true]:invisible group-data-[hidden=true]:opacity-0 lg:border-b-0 lg:group-data-[scrolled=true]:shadow-header lg:dark:group-data-[scrolled=true]:shadow-header-dark">
           <div className="mx-auto w-full max-w-7xl lg:px-6">
-            <CategoryChips categories={categories} />
+            <CategoryChips
+              categories={categories.map((category) => ({
+                id: category.id,
+                slug: category.slug,
+                name: category.name,
+                icon: <CategoryMark category={category} size="lg" />,
+              }))}
+            />
           </div>
         </div>
       ) : null}

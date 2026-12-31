@@ -351,6 +351,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * هل يعمل الـ API وقاعدة البيانات والكاش وعامل المهام والمجدول
+         * @description (MON1) لمراقبة الخادم من الخارج. عام، بلا مصادقة ولا حد طلبات، و`Cache-Control: no-store`.
+         *     200 تعني أن كل شيء يعمل. 503 تعني أن خدمة واحدة على الأقل لا تعمل، والرسالة تسمّيها، والفحوص نفسها في
+         *     `details.checks`. سبب الفشل في سجل الخادم فقط، ولا يظهر في الرد.
+         *     `queue` و`scheduler` يكتبان نبضة كل دقيقة، ويُعدّ كل منهما متوقفاً بعد 300 ثانية بلا نبضة.
+         *     أثناء النشر يرد 503 بـ code=SERVER_ERROR لثوانٍ كباقي المسارات، فنبّهوا بعد فشلين متتاليين لا بعد الأول.
+         */
+        get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * مقاييس الخادم للوحة المطوّرين
+         * @description (MON1) أرقام وأوقات وأحجام فقط - لا بيانات زبائن ولا أسعار ولا نصوص أخطاء. `Cache-Control: no-store`، وبلا حد طلبات،
+         *     ويكفي طلبها كل 30 إلى 60 ثانية. يرد 200 حتى مع خدمة متوقفة - المجموعة التي تعذّرت قراءتها تكون null
+         *     وسببها في سجل الخادم. لمعرفة هل الخدمات تعمل استعملوا /health.
+         */
+        get: operations["getHealthMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sitemap": {
         parameters: {
             query?: never;
@@ -2840,7 +2886,7 @@ export interface components {
             /**
              * @description حسب الرمز: أخطاء الحقول لـ VALIDATION_FAILED (`{field: [messages]}`)، و`reason` لـ COUPON_INVALID،
              *     و`lines` لـ ITEM_UNAVAILABLE، و`current_status` و`changed_by` و`changed_at` لـ STATE_CONFLICT،
-             *     و`retry_after` للحدود، و`category` لـ PRODUCT_UNAVAILABLE.
+             *     و`retry_after` للحدود، و`category` لـ PRODUCT_UNAVAILABLE، و`checks` (HealthChecks) لـ SERVICE_UNAVAILABLE.
              */
             details?: {
                 [key: string]: unknown;
@@ -2851,7 +2897,157 @@ export interface components {
          *     يرجعها معالج الاستثناءات لأي مسار، وليست مرتبطة بمسار بعينه.
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "ACCOUNT_BLOCKED" | "TRADER_PENDING" | "LOGIN_THROTTLED" | "TOO_MANY_REQUESTS" | "NOT_FOUND" | "PRODUCT_UNAVAILABLE" | "ITEM_UNAVAILABLE" | "PRICE_CHANGED" | "COUPON_INVALID" | "GOVERNORATE_DISABLED" | "PAYMENT_METHOD_DISABLED" | "RECEIPT_REQUIRED" | "STATE_CONFLICT" | "IN_USE" | "CONFIRMATION_REQUIRED" | "OUT_OF_STOCK" | "EXCHANGE_RATE_UNAVAILABLE" | "EXCHANGE_RATE_REJECTED" | "METHOD_NOT_ALLOWED" | "BAD_REQUEST" | "SERVER_ERROR";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "ACCOUNT_BLOCKED" | "TRADER_PENDING" | "LOGIN_THROTTLED" | "TOO_MANY_REQUESTS" | "NOT_FOUND" | "PRODUCT_UNAVAILABLE" | "ITEM_UNAVAILABLE" | "PRICE_CHANGED" | "COUPON_INVALID" | "GOVERNORATE_DISABLED" | "PAYMENT_METHOD_DISABLED" | "RECEIPT_REQUIRED" | "STATE_CONFLICT" | "IN_USE" | "CONFIRMATION_REQUIRED" | "OUT_OF_STOCK" | "EXCHANGE_RATE_UNAVAILABLE" | "EXCHANGE_RATE_REJECTED" | "METHOD_NOT_ALLOWED" | "BAD_REQUEST" | "SERVICE_UNAVAILABLE" | "SERVER_ERROR";
+        /**
+         * @description `unknown` حين تكون الخدمة التي يعتمد عليها الفحص هي المتوقفة - الكاش (فيه النبضات) للاثنين، والمجدول (هو من يرسل النبضة) لعامل المهام
+         * @enum {string}
+         */
+        HealthCheckStatus: "ok" | "failed" | "unknown";
+        HealthProbe: {
+            status: components["schemas"]["HealthCheckStatus"];
+            /** @description زمن الفحص بالميلي ثانية، وnull عند الفشل */
+            latency_ms: number | null;
+        };
+        HealthHeartbeat: {
+            status: components["schemas"]["HealthCheckStatus"];
+            /** Format: date-time */
+            last_heartbeat_at: string | null;
+            age_seconds: number | null;
+        };
+        /** @description أرقام فقط، ولا تجعل الفحص يفشل */
+        DiskUsage: {
+            used_percent: number;
+            free_gb: number;
+            total_gb: number;
+        } | null;
+        HealthChecks: {
+            database: components["schemas"]["HealthProbe"];
+            cache: components["schemas"]["HealthProbe"];
+            queue: components["schemas"]["HealthHeartbeat"];
+            scheduler: components["schemas"]["HealthHeartbeat"];
+            disk: components["schemas"]["DiskUsage"];
+        };
+        Health: {
+            /** @enum {string} */
+            status: "ok";
+            /** @description production أو staging (MONITOR_ENV)، وnull إن لم يُضبط */
+            environment: string | null;
+            /** Format: date-time */
+            server_time: string;
+            checks: components["schemas"]["HealthChecks"];
+        };
+        SystemMetrics: {
+            environment: string | null;
+            /** Format: date-time */
+            server_time: string;
+            app: {
+                /** @description رقم الإصدار (APP_RELEASE)، وnull إن لم يُضبط */
+                release: string | null;
+                php: string;
+                laravel: string;
+            };
+            database: {
+                latency_ms: number;
+                connections: number;
+                max_connections: number;
+                /** @description عدّاد منذ تشغيل MySQL (uptime_seconds). اعرضوا الزيادة بين قراءتين */
+                slow_queries: number;
+                uptime_seconds: number;
+                size_mb: number;
+                /** @description أكبر من 0 يعني نشراً لم يُشغّل migrate */
+                pending_migrations: number;
+            } | null;
+            queue: {
+                name: string;
+                /** @description جاهزة وتنتظر عاملاً */
+                pending: number;
+                /** @description مؤجلة لوقت لاحق (مثل إعادة المحاولة) */
+                delayed: number;
+                /** @description قيد التنفيذ */
+                reserved: number;
+                /** @description منذ متى تنتظر أقدم مهمة جاهزة */
+                oldest_pending_seconds: number | null;
+                failed_24h: number;
+                failed_24h_by_job: {
+                    /** @example RevalidateStorefront */
+                    job: string;
+                    count: number;
+                }[];
+                /** Format: date-time */
+                last_heartbeat_at: string | null;
+                is_stale: boolean;
+            } | null;
+            scheduler: {
+                /** Format: date-time */
+                last_heartbeat_at: string | null;
+                is_stale: boolean;
+                tasks: {
+                    /** @example backup:run */
+                    command: string;
+                    /**
+                     * @description تعبير cron
+                     * @example 0 3 * * *
+                     */
+                    expression: string;
+                    /** @example Asia/Damascus */
+                    timezone: string;
+                    /** @description null إن لم يعمل منذ إضافة المراقبة */
+                    last_run: {
+                        /** Format: date-time */
+                        finished_at: string;
+                        duration_ms: number;
+                        ok: boolean;
+                    } | null;
+                }[];
+            } | null;
+            /** @description أرقام الخادم كله لا الحاوية وحدها */
+            server: {
+                /** @description حِمل المعالج. أعلى من cpu_cores لمدة طويلة يعني ضغطاً */
+                load: {
+                    "1m": number;
+                    "5m": number;
+                    "15m": number;
+                } | null;
+                cpu_cores: number | null;
+                memory: {
+                    used_percent: number;
+                    available_mb: number;
+                    total_mb: number;
+                } | null;
+                disk: components["schemas"]["DiskUsage"];
+                uptime_seconds: number | null;
+            } | null;
+            /** @description أحدث نسخة احتياطية على كل قرص */
+            backup: {
+                disk: string;
+                is_reachable: boolean;
+                /** Format: date-time */
+                last_backup_at: string | null;
+                size_mb: number | null;
+            }[] | null;
+            external: {
+                /** @description أوقات قراءة سعر الصرف فقط، بلا السعر */
+                sp_today: {
+                    /** @enum {string} */
+                    mode: "auto" | "manual";
+                    /**
+                     * Format: date-time
+                     * @description آخر قراءة ناجحة
+                     */
+                    checked_at: string | null;
+                    /**
+                     * Format: date-time
+                     * @description آخر فشل منذ آخر نجاح
+                     */
+                    failed_at: string | null;
+                    /** @description دائماً false مع السعر اليدوي */
+                    is_stale: boolean;
+                };
+                emails: {
+                    failed_24h: number;
+                };
+            } | null;
+        };
         /** @enum {string} */
         CouponInvalidReason: "not_found" | "inactive_period" | "exhausted" | "already_used" | "no_eligible_items" | "min_subtotal" | "traders_not_allowed";
         PaginationMeta: {
@@ -2913,6 +3109,11 @@ export interface components {
             slug: string;
             name: string;
             image?: components["schemas"]["Image"] | null;
+            /**
+             * @description مفتاح الأيقونة التي يرسمها المتجر، وnull تعني لا أيقونة (REQ22)
+             * @example power-bank
+             */
+            icon?: string | null;
         };
         BrandSummary: {
             id: number;
@@ -2975,10 +3176,22 @@ export interface components {
         Testimonial: {
             id: number;
             name: string | null;
+            /** @description مدينة الزبون، نسخة واحدة للغتين (REQ22) */
+            city: string | null;
             /** @description نص عادي قد يكون فيه أسطر */
             text: string | null;
             /** @description بلا قص، وفيها width وheight (قد تكون طويلة) */
             image: components["schemas"]["Image"] | null;
+            /**
+             * @description المنتج الذي اشتراه الزبون (REQ22)، بلا سعر. null إن لم يُحدّد أو حُذف، وما دام المتجر لا يعرضه (مخفي أو غير
+             *     قابل للنشر أو تصنيفه مخفي). المنتج الخالص يبقى ظاهراً. الصورة هي صورة بطاقة المنتج نفسها.
+             */
+            product: {
+                slug: string;
+                /** @description حسب Accept-Language */
+                name: string;
+                image: components["schemas"]["Image"] | null;
+            } | null;
         };
         /**
          * @description بطاقة المنتج بسعر الخيار الأول (م 2.5). `compare_at_price` و`discount_pct` لا يُرسلان للتاجر المقبول،
@@ -2998,6 +3211,8 @@ export interface components {
             /** @description نسبة الخصم مقرّبة لعدد صحيح، مثل 10 */
             discount_pct?: number;
             is_available: boolean;
+            /** @description اكتبوا "قريباً" بدل "غير متوفر حالياً" (REQ22). true فقط و is_available = false، والمنتج لا يُطلب */
+            coming_soon: boolean;
             /**
              * @description معرّف التركيبة لزر «أضف» على البطاقة (قرار T18R): للمنتج الذي له تركيبة نشطة واحدة فقط بسعر مفرق
              *     وهي متوفرة. غير ذلك null، والواجهة تفتح النافذة الجانبية لاختيار التركيبة.
@@ -3069,6 +3284,8 @@ export interface components {
             display_variant_id: number;
             images: components["schemas"]["ProductImage"][];
             is_available: boolean;
+            /** @description اكتبوا "قريباً" بدل "غير متوفر حالياً" (REQ22). true فقط و is_available = false، والمنتج لا يُطلب */
+            coming_soon: boolean;
             similar: components["schemas"]["ProductCard"][];
             seo: components["schemas"]["Seo"];
         };
@@ -3826,6 +4043,8 @@ export interface components {
             is_available: boolean;
             /** @description في قسم العروض (REQ20) */
             is_offer?: boolean;
+            /** @description علامة "قريباً" (REQ22) */
+            coming_soon?: boolean;
             /** @description مجموع stock_qty للتركيبات النشطة المتابعة، وnull إن لم تُتابع أي تركيبة (REQ11). للوحة فقط. */
             stock_qty?: number | null;
             is_publishable: boolean;
@@ -3867,6 +4086,13 @@ export interface components {
              * @default false
              */
             is_offer: boolean;
+            /**
+             * @description المنتج خالص وفي طريقه (REQ22)، فيكتب المتجر "قريباً" بدل "غير متوفر حالياً". للمنتج كله، ولا يجعله قابلاً للطلب.
+             *     يُحفظ true فقط ما دام المنتج غير متوفر (is_available = false) - على منتج متوفر يُحفظ false دون خطأ، ويرجع false
+             *     وحده لما يتوفر المنتج من جديد (مخزون أو إلغاء طلب أو يدوياً).
+             * @default false
+             */
+            coming_soon: boolean;
             wholesale_excluded?: boolean;
             wholesale_min_qty?: number | null;
             seo_title_ar?: string | null;
@@ -3971,6 +4197,11 @@ export interface components {
             slug?: string;
             /** @description من /admin/uploads */
             image_path?: string | null;
+            /**
+             * @description مفتاح أيقونة من قائمة الواجهة. الـ API يفحص شكله فقط لا وجوده في القائمة (REQ22)
+             * @example power-bank
+             */
+            icon?: string | null;
             is_visible?: boolean;
             /**
              * @description 0 إلى 90، يتطلب prices.manage
@@ -4330,13 +4561,20 @@ export interface components {
                 mobile_en?: components["schemas"]["Image"] | null;
             };
         };
-        /** @description رأي زبون (REQ20)، نسخة واحدة للغتين كما كتبه. يلزمه نص أو صورة، وبلا الاثنين (بعد تطبيق PATCH أيضاً) 422 على text. */
+        /**
+         * @description رأي زبون (REQ20)، نسخة واحدة للغتين كما كتبه. يلزمه نص أو صورة، وبلا الاثنين (بعد تطبيق PATCH أيضاً) 422 على text.
+         *     المدينة والمنتج وحدهما لا يكفيان (REQ22).
+         */
         AdminTestimonialInput: {
             name?: string | null;
+            /** @description نص بلا HTML، نسخة واحدة للغتين (REQ22) */
+            city?: string | null;
             /** @description نص بلا HTML، والأسطر محفوظة */
             text?: string | null;
             /** @description من /admin/uploads بـ purpose=testimonial */
             image_path?: string | null;
+            /** @description منتج موجود (REQ22). حذف المنتج يُبقي الرأي ويجعله null */
+            product_id?: number | null;
             /** @default true */
             is_active: boolean;
         };
@@ -4345,6 +4583,13 @@ export interface components {
             sort: number;
             /** @description فيها width وheight */
             image: components["schemas"]["Image"] | null;
+            /** @description المنتج المختار، ولو كان مخفياً في المتجر (REQ22) */
+            product: {
+                id: number;
+                /** @description حسب Accept-Language */
+                name: string;
+                image: components["schemas"]["Image"] | null;
+            } | null;
         };
         /** @description content_ar إلزامي إلا في contact (محتواها بيانات التواصل في إعدادات المتجر). */
         AdminPageInput: {
@@ -4502,7 +4747,7 @@ export interface components {
             instructions_en?: string | null;
         };
         /**
-         * @description سعر الصرف (FX1). auto - سعر البيع بدمشق من SP Today كل 30 دقيقة، مضروباً بـ (1 + margin_pct/100).
+         * @description سعر الصرف (FX1). auto - سعر البيع بدمشق من SP Today ثلاث مرات باليوم (10:00 و14:00 و18:00 بتوقيت دمشق)، مضروباً بـ (1 + margin_pct/100).
          *     manual - manual_rate كما هو، ويتوقف أثر SP Today (يُقرأ ويُحفظ لكنه لا يُستعمل).
          */
         ExchangeRateSettings: {
@@ -5556,6 +5801,95 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    getHealth: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description كل الخدمات تعمل */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Health"];
+                    };
+                };
+            };
+            /** @description خدمة أو أكثر لا تعمل (SERVICE_UNAVAILABLE)، والفحوص في details.checks (HealthChecks) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "SERVICE_UNAVAILABLE",
+                     *       "message": "خدمات لا تعمل: عامل المهام (queue)",
+                     *       "details": {
+                     *         "checks": {
+                     *           "database": {
+                     *             "status": "ok",
+                     *             "latency_ms": 0.41
+                     *           },
+                     *           "cache": {
+                     *             "status": "ok",
+                     *             "latency_ms": 1.2
+                     *           },
+                     *           "queue": {
+                     *             "status": "failed",
+                     *             "last_heartbeat_at": "2026-12-31T10:50:00Z",
+                     *             "age_seconds": 660
+                     *           },
+                     *           "scheduler": {
+                     *             "status": "ok",
+                     *             "last_heartbeat_at": "2026-12-31T11:01:00Z",
+                     *             "age_seconds": 0
+                     *           },
+                     *           "disk": {
+                     *             "used_percent": 68,
+                     *             "free_gb": 143.2,
+                     *             "total_gb": 447.5
+                     *           }
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getHealthMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SystemMetrics"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
         };
     };
     getSitemap: {

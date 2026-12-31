@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Images, MessageSquareQuote, Power, ShieldCheck } from "lucide-react";
+import { Images, MapPin, MessageSquareQuote, Power, ShieldCheck } from "lucide-react";
 import { FormGroup, SwitchRow, formInputClass } from "@/components/admin/FormParts";
 import { SaveBar, type SaveStatus } from "@/components/admin/SaveBar";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/admin/ui/field";
 import { Input } from "@/components/admin/ui/input";
 import { Textarea } from "@/components/admin/ui/textarea";
+import { ProductPicker } from "@/features/admin/product-picker/ProductPicker";
 import { ImageField } from "@/features/admin/uploads/components/ImageField";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { adoptSaved } from "@/lib/adopt-saved";
@@ -30,7 +31,7 @@ import {
 
 /**
  * Create or edit a customer review (owner, 2026-12-30): a picture (usually a chat screenshot), a text,
- * or both, with the customer's name if wanted. By the picture, a reminder to hide the customer's
+ * or both, with the customer's name, city and the product they bought if wanted. By the picture, a reminder to hide the customer's
  * number and photo and to ask them first. New: POST, then the review's page. Edit: PATCH with only
  * what changed. A 422 shows under its field.
  */
@@ -159,6 +160,41 @@ export function ReviewForm({ review }: { review?: AdminReview }) {
           />
           <FieldDescription>{t("nameHint")}</FieldDescription>
           <FieldError errors={message("name")} />
+        </Field>
+      </FormGroup>
+
+      <FormGroup icon={MapPin} title={t("group.customer")} hint={t("customerHint")}>
+        <Field data-invalid={!!message("city")}>
+          <FieldLabel htmlFor={id("city")}>{t("city")}</FieldLabel>
+          <Input
+            id={id("city")}
+            dir="auto"
+            autoComplete="off"
+            maxLength={60}
+            placeholder={t("placeholder.city")}
+            className={formInputClass}
+            aria-invalid={!!message("city")}
+            {...form.register("city")}
+          />
+          <FieldError errors={message("city")} />
+        </Field>
+        <Field data-invalid={!!message("product_id")}>
+          <FieldLabel htmlFor={id("product_id")}>{t("product_id")}</FieldLabel>
+          <Controller
+            control={form.control}
+            name="product_id"
+            render={({ field }) => (
+              <ProductPicker
+                id={id("product_id")}
+                value={field.value}
+                initialName={review?.product?.name}
+                onChange={field.onChange}
+                invalid={!!message("product_id")}
+              />
+            )}
+          />
+          <FieldDescription>{t("productHint")}</FieldDescription>
+          <FieldError errors={message("product_id")} />
         </Field>
       </FormGroup>
 

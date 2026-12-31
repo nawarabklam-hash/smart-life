@@ -8,15 +8,16 @@ import { FullscreenDialog } from "@/components/ui/FullscreenDialog";
 import { ScrollRow } from "@/components/ui/ScrollRow";
 import { cn } from "@/lib/utils";
 import type { Testimonial } from "@/lib/api/types";
+import { ReviewedProduct } from "./ReviewedProduct";
 import { ReviewerInitial } from "./ReviewerInitial";
 
 /**
- * The review cards inside the opened reviews (owner, 2026-12-31): the customer's name, the words, then
- * the picture (usually a chat screenshot), or any of them alone. A row swiped sideways, three a row on
+ * The review cards inside the opened reviews (owner, 2026-12-31): the customer's name and city, the words,
+ * the picture (usually a chat screenshot), then the product they bought, or any of them alone. A row swiped sideways, three a row on
  * desktop. The card shows the top of the picture at its full width; a tap opens the whole review full screen, where a screenshot is readable.
  * The text stays as the customer wrote it, in either language of the store.
  */
-export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
+export function ReviewRow({ reviews, onLeave }: { reviews: Testimonial[]; /** A product link was followed. */ onLeave: () => void }) {
   const t = useTranslations("Home");
   const shell = useTranslations("Shell");
   const [open, setOpen] = useState(false);
@@ -32,11 +33,14 @@ export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
             key={review.id}
             className="relative flex w-[85%] max-w-88 shrink-0 snap-start flex-col gap-3 rounded-gallery border border-border bg-surface p-4 shadow-card transition-colors hover:border-primary lg:w-[calc((100%-2.5rem)/3)] lg:max-w-none lg:p-5 dark:bg-surface-card dark:shadow-none"
           >
-            {review.name ? (
-              <p className="flex items-center gap-3 text-base font-bold lg:text-lg">
+            {review.name || review.city ? (
+              <div className="flex items-center gap-3">
                 <ReviewerInitial name={review.name} className="size-12 text-lg lg:size-14 lg:text-xl" />
-                <bdi className="min-w-0 truncate">{review.name}</bdi>
-              </p>
+                <p className="min-w-0">
+                  {review.name ? <bdi className="block truncate text-base font-bold lg:text-lg">{review.name}</bdi> : null}
+                  {review.city ? <bdi className="block truncate text-sm text-fg-muted">{review.city}</bdi> : null}
+                </p>
+              </div>
             ) : null}
             {review.text ? (
               <div className="flex items-start gap-2.5">
@@ -64,6 +68,8 @@ export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
               }}
               className="absolute inset-0 cursor-pointer rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             />
+            {/* After the button that covers the card, and above it: a link of its own. */}
+            {review.product ? <ReviewedProduct product={review.product} onFollow={onLeave} className={cn("relative", !review.image && "mt-auto")} /> : null}
           </li>
         ))}
       </ScrollRow>
@@ -79,10 +85,20 @@ export function ReviewRow({ reviews }: { reviews: Testimonial[] }) {
                   {shown.text}
                 </p>
               ) : null}
-              {shown.name ? (
-                <p className="font-semibold">
-                  <bdi>{shown.name}</bdi>
+              {shown.name || shown.city ? (
+                <p>
+                  {shown.name ? <bdi className="block font-semibold">{shown.name}</bdi> : null}
+                  {shown.city ? <bdi className="block text-sm text-fg-muted">{shown.city}</bdi> : null}
                 </p>
+              ) : null}
+              {shown.product ? (
+                <ReviewedProduct
+                  product={shown.product}
+                  onFollow={() => {
+                    setOpen(false);
+                    onLeave();
+                  }}
+                />
               ) : null}
             </div>
           </div>
