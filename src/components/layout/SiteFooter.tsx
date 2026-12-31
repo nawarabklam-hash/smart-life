@@ -26,7 +26,7 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
   const social = Object.entries(settings.store.social ?? {}).filter(([, url]) => Boolean(url));
 
   return (
-    <footer className="mt-12 border-t border-border bg-surface pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:pb-20">
+    <footer className="border-t border-border bg-surface pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:pb-20">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-4 lg:flex-row lg:items-center lg:gap-6 lg:px-6">
         <FooterPages
           pages={settings.pages}

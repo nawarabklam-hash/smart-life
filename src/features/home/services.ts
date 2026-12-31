@@ -6,7 +6,8 @@ import { apiGet } from "@/lib/api/server";
 import type { Home, ItemResponse, Locale } from "@/lib/api/types";
 
 /**
- * GET /home, retail (SRS §2.7): banners, main categories, brands, featured and the 12 newest. No
+ * GET /home, retail (SRS §2.7): banners, main categories, brands, offers, best sellers, featured, a few products per
+ * main category and the 12 newest. No
  * token, cached 10 minutes under `home` (the backend sends it when any of these change, a banner's
  * schedule included), `exchange-rate` (pound prices) and each product shown (`product:{id}`).
  */
@@ -14,7 +15,8 @@ async function cachedHome(locale: Locale): Promise<Home> {
   "use cache";
   cacheLife({ revalidate: 600 });
   const response = await apiGet<ItemResponse<Home>>({ path: "/home", locale });
-  const products = [...response.data.featured, ...response.data.latest];
+  const { offers = [], best_sellers = [], featured, category_sections = [], latest } = response.data;
+  const products = [...offers, ...best_sellers, ...featured, ...category_sections.flatMap((section) => section.products), ...latest];
   cacheTag("home", "exchange-rate", ...new Set(products.map((product) => `product:${product.id}`)));
   return response.data;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { useStoreBack } from "@/hooks/use-store-back";
 import { links } from "@/lib/links";
 
@@ -8,8 +9,9 @@ import { links } from "@/lib/links";
  * Phones: a page's own top bar, Back (its arrow follows the direction) and the title, where the
  * store's header steps aside (the cart, the checkout: globals.css, data-page). Back returns to the
  * previous page, or to `fallback` when the page was opened directly.
+ * `children`: a second line under them (the categories page's search).
  */
-export function PageTopBar({ title, backLabel, fallback = links.home() }: { title: string; backLabel: string; fallback?: string }) {
+export function PageTopBar({ title, backLabel, fallback = links.home(), children }: { title: string; backLabel: string; fallback?: string; children?: ReactNode }) {
   const back = useStoreBack(fallback);
   return (
     <div data-top-bar className="sticky top-0 z-40 border-b border-border bg-surface lg:hidden">
@@ -27,6 +29,7 @@ export function PageTopBar({ title, backLabel, fallback = links.home() }: { titl
           {title}
         </p>
       </div>
+      {children}
     </div>
   );
 }

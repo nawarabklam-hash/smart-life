@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
+import { card } from "@/components/ui/card-styles";
 import { getAllGovernorates } from "@/features/locations/services";
 import type { AppLocale } from "@/i18n/routing";
 import { links } from "@/lib/links";
@@ -9,10 +10,11 @@ import { AccountNav } from "../components/AccountNav";
 import { BackLink, BackLinkTo } from "../components/BackLink";
 import { AuthFormSkeleton } from "../components/AuthCard";
 import { EmailForm, PasswordForm, ProfileForm } from "../components/ProfileForms";
+import { ProductRequestForm } from "../components/ProductRequestForm";
 import { SectionCard } from "../components/SectionCard";
 import { TraderApplicationForm } from "../components/TraderApplicationForm";
 import { TraderStatusCard } from "../components/TraderStatusCard";
-import { OTHER_DISTRICT } from "../schemas";
+import { OTHER_DISTRICT, PRODUCT_REQUEST_MAX } from "../schemas";
 import { getMyTraderProfile, requireStoreUser, requireStoreUserWith } from "../session";
 
 /**
@@ -39,7 +41,7 @@ async function AccountHome({ locale }: { locale: AppLocale }) {
       {/* Owner: "Back" leaves the account for the store's home page. */}
       <BackLinkTo label={t("nav.previous")} />
       <h1 className="sr-only">{t("meta.home")}</h1>
-      <div className="rounded-2xl border border-border bg-surface p-2">
+      <div className={`${card} p-2`}>
         <AccountDetails user={summary} />
       </div>
       <AccountNav user={summary} />
@@ -154,5 +156,29 @@ async function Trader({ locale }: { locale: AppLocale }) {
         </SectionCard>
       ) : null}
     </SectionPage>
+  );
+}
+
+/** /account/product-request (owner, 2026-12-30): ask for a product the store does not have, `?q=` in words. */
+export async function ProductRequestScreen({ locale, searchParams }: { locale: AppLocale; searchParams: Promise<{ q?: string | string[] }> }) {
+  const t = await getTranslations("Account.productRequest");
+  return (
+    <SectionPage title={t("title")}>
+      <p className="text-fg-muted">{t("intro")}</p>
+      <Suspense fallback={<AuthFormSkeleton fields={2} />}>
+        <ProductRequest locale={locale} searchParams={searchParams} />
+      </Suspense>
+    </SectionPage>
+  );
+}
+
+async function ProductRequest({ locale, searchParams }: { locale: AppLocale; searchParams: Promise<{ q?: string | string[] }> }) {
+  const { q } = await searchParams;
+  const text = (Array.isArray(q) ? (q[0] ?? "") : (q ?? "")).trim().slice(0, PRODUCT_REQUEST_MAX);
+  const user = await requireStoreUser(locale, links.accountProductRequest(text));
+  return (
+    <div className={`${card} p-5 sm:p-6`}>
+      <ProductRequestForm accountPhone={user.phone ?? null} initial={text} />
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
+import { AnnouncementBar } from "@/components/announcement/AnnouncementBar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { RememberBrowse } from "@/components/layout/RememberBrowse";
@@ -58,9 +59,10 @@ export default async function StoreLayout({ children }: LayoutProps<"/[locale]">
             >
               {t("skipToContent")}
             </a>
+            <AnnouncementBar locale={locale} />
             <SiteHeader locale={locale} />
             <ViewTransition>
-              <main id="content" className="flex-1">
+              <main id="content" className="flex-1 bg-linear-to-b from-brand-soft via-page via-40% to-page pb-12 dark:from-page">
                 {children}
               </main>
             </ViewTransition>

@@ -10,7 +10,7 @@ const base =
 const variants = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
   secondary: "border border-border bg-surface text-fg hover:bg-surface-muted",
-  ghost: "text-primary hover:bg-surface-muted",
+  ghost: "text-primary-on-soft hover:bg-surface-muted",
 } as const;
 
 export function buttonStyles({ variant = "primary", className }: { variant?: keyof typeof variants; className?: string } = {}) {

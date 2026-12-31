@@ -17,6 +17,31 @@
     "brands": "تسوّق حسب الماركة",
     "latest": "وصل حديثاً",
     "viewAllProducts": "عرض كل المنتجات",
+    "offers": "العروض",
+    "viewAllOffers": "عرض كل العروض",
+    "bestSellers": "الأكثر مبيعاً",
+    "viewAll": "عرض الكل",
+    "viewAllOf": "عرض الكل: {name}",
+    "offersTitle": "عروض خاصة",
+    "offersLine": "وتخفيضات مستمرة",
+    "discoverOffers": "اكتشف العروض",
+    "promises": {
+      "label": "مزايا المتجر",
+      "packaging": { "title": "تغليف آمن", "text": "وحماية للمنتج" },
+      "support": { "title": "دعم متواصل", "text": "قبل وبعد البيع" },
+      "shipping": { "title": "شحن سريع", "text": "لكل المحافظات" },
+      "warranty": { "title": "ضمان حقيقي", "text": "على المنتجات" }
+    },
+    "reviewsLine": "ثقة عملائنا هي سر نجاحنا ودافعنا لتقديم الأفضل دائماً",
+    "reviews": "آراء عملائنا",
+    "reviewsShort": "تجارب حقيقية تثق بها",
+    "readReviews": "اقرأ الآراء",
+    "previousReviews": "الآراء السابقة",
+    "nextReviews": "الآراء التالية",
+    "openReview": "عرض الرأي كاملاً",
+    "openReviewOf": "عرض رأي {name} كاملاً",
+    "reviewImage": "صورة رأي زبون",
+    "reviewImageOf": "صورة رأي {name}",
     "loading": "جارٍ تحميل الصفحة الرئيسية"
   },
   "Emails": {
@@ -161,6 +186,10 @@
     "whatsappFloatLabel": "تواصل معنا مباشرة على واتساب",
     "more": "المزيد",
     "close": "إغلاق",
+    "announcement": {
+      "label": "إعلانات المتجر",
+      "close": "إغلاق شريط الإعلانات"
+    },
     "search": {
       "label": "ابحث في المتجر",
       "suggestions": "اقتراحات البحث",
@@ -253,7 +282,9 @@
       "email": "البريد الإلكتروني",
       "address": "العنوان",
       "openMap": "افتح في الخريطة",
-      "hours": "ساعات العمل"
+      "hours": "ساعات العمل",
+      "channels": "تابع قناتنا",
+      "whatsappChannel": "قناة واتساب"
     }
   },
   "Auth": {
@@ -350,6 +381,7 @@
     "meta": {
       "home": "حسابي",
       "profile": "بياناتي",
+      "productRequest": "اطلب منتجاً غير موجود",
       "trader": "حساب التاجر"
     },
     "nav": {
@@ -380,6 +412,23 @@
       "passwordSubmit": "تغيير كلمة المرور",
       "passwordSaved": "تم تغيير كلمة المرور. خرجت من أجهزتك الأخرى، وبقيت داخلاً هنا.",
       "saving": "جارٍ الحفظ…"
+    },
+    "productRequest": {
+      "title": "اطلب منتجاً غير موجود",
+      "intro": "أرسل لنا صورة المنتج أو اسمه، ونحاول توفيره لك ونتواصل معك.",
+      "photo": "صورة المنتج",
+      "description": "اسم المنتج أو وصفه",
+      "placeholder": "مثلاً: شاحن سيارة سريع 45 واط من أنكر",
+      "phoneHint": "نتواصل معك على هذا الرقم.",
+      "contactOn": "نتواصل معك على الرقم <phone></phone>",
+      "empty": "أضف صورة أو اكتب اسم المنتج.",
+      "throttled": "وصلت إلى حد الطلبات لليوم. حاول غداً.",
+      "submit": "إرسال الطلب",
+      "submitting": "جارٍ الإرسال…",
+      "sentTitle": "وصلنا طلبك",
+      "sentText": "نبحث عن المنتج ونتواصل معك.",
+      "browse": "تصفّح المنتجات",
+      "another": "طلب منتج آخر"
     },
     "trader": {
       "title": "حساب التاجر",
@@ -417,6 +466,8 @@
     "sypShort": "{amount} ل.س",
     "priceUnavailable": "السعر غير متاح حالياً",
     "wholesale": "سعر الجملة",
+    "viewOptions": "عرض الخيارات",
+    "viewProduct": "عرض المنتج",
     "wholesaleBadge": "جملة",
     "wholesaleFrom": "سعر الجملة لطلب {count, plural, one {قطعة واحدة} two {قطعتين} few {# قطع} other {# قطعة}} وما فوق",
     "retail": "سعر المفرّق",
@@ -424,7 +475,7 @@
     "oldPrice": "السعر قبل الخصم",
     "discount": "خصم {pct}%",
     "available": "متوفّر",
-    "unavailable": "غير متوفّر",
+    "unavailable": "غير متوفّر حالياً",
     "options": "خيارات المنتج",
     "valueUnavailable": "{name}، غير متوفّر",
     "payment": "الدفع:",
@@ -434,6 +485,7 @@
     },
     "warranty": "الكفالة:",
     "warrantyLink": "تفاصيل الكفالة",
+    "watchVideo": "شاهد فيديو المنتج",
     "description": "الوصف والمواصفات",
     "readMore": "اقرأ المزيد",
     "readLess": "أقل",
@@ -465,6 +517,13 @@
     "subcategories": "الأقسام الفرعية",
     "brandCategories": "أقسام الماركة",
     "allProducts": "كل المنتجات",
+    "offers": "العروض",
+    "offersDescription": "كل العروض الحالية في Smart Life على الموبايلات والإكسسوارات والإلكترونيات، بالليرة السورية ومع التوصيل.",
+    "emptyOffers": "لا توجد عروض حالياً",
+    "bestSellers": "الأكثر مبيعاً",
+    "bestSellersDescription": "المنتجات الأكثر مبيعاً في Smart Life من الموبايلات والإكسسوارات والإلكترونيات، بالليرة السورية ومع التوصيل.",
+    "emptyBestSellers": "لا توجد منتجات هنا بعد",
+    "browseAll": "تصفّح كل المنتجات",
     "filter": "فلترة",
     "filters": "الفلاتر",
     "activeCount": "{count, plural, one {فلتر واحد مفعّل} two {فلتران مفعّلان} few {{count} فلاتر مفعّلة} other {{count} فلترًا مفعّلًا}}",
@@ -489,6 +548,7 @@
     "sortCurrent": "الترتيب: {sort}",
     "sorts": {
       "relevance": "الأكثر صلة",
+      "best_selling": "الأكثر مبيعاً",
       "newest": "الأحدث",
       "price_asc": "السعر من الأقل",
       "price_desc": "السعر من الأعلى"
@@ -520,7 +580,7 @@
     "loading": "جارٍ تحميل السلة",
     "added": "أُضيف إلى السلة",
     "viewCart": "عرض السلة",
-    "quickAdd": "أضف {name} إلى السلة",
+    "quickAdd": "أضف للسلة",
     "remove": "احذف",
     "removeItem": "احذف {name}",
     "perUnit": "<price></price> للقطعة",
@@ -660,6 +720,24 @@
     },
     "backToCart": "العودة إلى السلة"
   },
+  "ProductRequestCard": {
+    "title": "لم تجد المنتج؟ اطلبه منا",
+    "text": "أرسل صورته أو اسمه، ونحاول توفيره لك.",
+    "action": "اطلب المنتج"
+  },
+  "ProductPhoto": {
+    "title": "صورة المنتج",
+    "upload": "أضف صورة المنتج",
+    "hint": "JPG أو PNG أو WebP، حتى 5 ميغابايت.",
+    "change": "غيّر",
+    "remove": "احذف",
+    "preview": "صورة المنتج",
+    "open": "عرض الصورة بحجم كبير",
+    "close": "إغلاق",
+    "wrongType": "الصورة يجب أن تكون JPG أو PNG أو WebP.",
+    "tooBig": "الصورة أكبر من 5 ميغابايت.",
+    "unavailable": "تعذّر عرض الصورة."
+  },
   "Receipt": {
     "title": "صورة الإيصال",
     "upload": "ارفع صورة الإيصال",
@@ -775,8 +853,7 @@
   "Categories": {
     "title": "الفئات",
     "description": "تصفّح كل فئات المنتجات في Smart Life.",
-    "viewAll": "عرض كل {name}",
-    "viewAllShort": "عرض الكل",
+    "back": "رجوع",
     "empty": "لا توجد فئات حالياً",
     "browseHome": "تصفّح الرئيسية"
   }

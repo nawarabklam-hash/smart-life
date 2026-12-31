@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { pageBlock } from "@/components/ui/card-styles";
 import { ProductGridSkeleton } from "./ProductGridSkeleton";
 
-const block = "rounded-md bg-surface-muted animate-pulse motion-reduce:animate-none";
+const block = `${pageBlock} rounded-md`;
 
 /**
  * A list page while it loads (category, search): the trail, the title, the phone toolbar, the

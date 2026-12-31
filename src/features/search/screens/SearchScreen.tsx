@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { BackButton } from "@/components/layout/BackButton";
 import { ListingView } from "@/components/listing/ListingView";
+import { ProductRequestCard } from "@/components/product/ProductRequestCard";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -46,6 +47,9 @@ export async function SearchScreen({ locale, searchParams }: { locale: AppLocale
           <Link href={links.products()} className={buttonStyles({ variant: "secondary", className: "mt-5" })}>
             {t("allProducts")}
           </Link>
+          <div className="mt-10 w-full max-w-2xl">
+            <ProductRequestCard q={q} />
+          </div>
         </div>
       }
       source={{ products: "/search", facets: "/search/facets", q }}

@@ -16,6 +16,11 @@ import type { Locale } from "./types";
 const TIMEOUT_MS = 10_000;
 /** A multipart request carries an image the API converts and stores: it gets longer. */
 const UPLOAD_TIMEOUT_MS = 60_000;
+/**
+ * The calls that carry our secret key (REQ20), and no others: every visitor's search comes from this one
+ * address, and the key gives this server its own limit, 600 a minute instead of 60.
+ */
+const STOREFRONT_KEY_PATHS: ReadonlySet<string> = new Set(["/search", "/search/facets"]);
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -50,6 +55,7 @@ export async function apiFetch<T>(request: ApiRequest): Promise<T> {
   if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
   if (clientIp) headers["X-Forwarded-For"] = clientIp;
+  if (env.STOREFRONT_KEY && STOREFRONT_KEY_PATHS.has(path)) headers["X-Storefront-Key"] = env.STOREFRONT_KEY;
 
   let response: Response;
   try {

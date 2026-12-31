@@ -8,6 +8,7 @@ import { ReceiptPicker } from "@/components/order/ReceiptPicker";
 import { SypPrice } from "@/components/product/Price";
 import { ApiImage } from "@/components/ui/ApiImage";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { card } from "@/components/ui/card-styles";
 import { FullscreenDialog } from "@/components/ui/FullscreenDialog";
 import { Notice } from "@/components/ui/Notice";
 import { useReceipt } from "@/hooks/use-receipt";
@@ -24,17 +25,11 @@ import { PaymentMethodLabel } from "./PaymentMethodLabel";
 import { StatusBadge } from "./StatusBadge";
 
 /**
- * A part of the order page (owner's orders spec). Phones: one column, the parts split by a thick
- * light grey line (8px) across the screen. Desktop: each part a card.
+ * A part of the order page (owner's orders spec): a card, one under the other on phones.
  */
 function Part({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section
-      className={cn(
-        "border-surface-muted py-4 max-lg:-mx-4 max-lg:border-b-8 max-lg:px-4 lg:rounded-2xl lg:border lg:border-border lg:bg-surface lg:p-5",
-        className,
-      )}
-    >
+    <section className={cn(card, "p-4 lg:p-5", className)}>
       {title ? <h2 className="mb-3 text-base font-bold">{title}</h2> : null}
       {children}
     </section>
@@ -55,7 +50,7 @@ export function OrderDetail({ initial, whatsapp }: { initial: Order; whatsapp: s
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-4 max-lg:-mx-4 max-lg:border-b-8 max-lg:border-surface-muted max-lg:px-4 lg:pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-4 lg:pb-6">
         <div className="min-w-0">
           <h1 className="text-xl font-bold max-lg:sr-only lg:text-2xl" dir="ltr">
             <span className="sr-only">{t("detail.numberLabel")} </span>
@@ -68,8 +63,8 @@ export function OrderDetail({ initial, whatsapp }: { initial: Order; whatsapp: s
         <StatusBadge status={order.status} />
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start lg:gap-x-8">
-        <div className="flex flex-col lg:gap-4">
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start lg:gap-x-6">
+        <div className="flex flex-col gap-3 lg:gap-4">
           <StatusAlert order={order} />
           <Part title={t("detail.timeline")}>
             <OrderTimeline order={order} />
@@ -85,7 +80,7 @@ export function OrderDetail({ initial, whatsapp }: { initial: Order; whatsapp: s
           </Part>
         </div>
 
-        <div className="flex flex-col lg:gap-4">
+        <div className="flex flex-col gap-3 lg:gap-4">
           <Part title={t("detail.payment")}>
             <PaymentSummary order={order} />
           </Part>
@@ -118,7 +113,7 @@ export function OrderDetail({ initial, whatsapp }: { initial: Order; whatsapp: s
             </dl>
           </Part>
           {order.can_cancel || contact ? (
-            <div className="flex gap-3 py-4 lg:py-0">
+            <div className="flex gap-3">
               {order.can_cancel ? <CancelOrderButton number={order.number} /> : null}
               {contact ? (
                 <a
@@ -144,11 +139,9 @@ function StatusAlert({ order }: { order: Order }) {
   const t = useTranslations("Orders.alert");
   if (order.status === "RECEIPT_REJECTED") return <RejectedReceipt order={order} />;
   const box = (tone: "info", children: ReactNode) => (
-    <div className="py-4 max-lg:-mx-4 max-lg:border-b-8 max-lg:border-surface-muted max-lg:px-4 lg:py-0">
-      <Notice tone={tone} size="md">
-        {children}
-      </Notice>
-    </div>
+    <Notice tone={tone} size="md">
+      {children}
+    </Notice>
   );
   if (order.status === "PENDING_RECEIPT_REVIEW") return box("info", t("reviewing"));
   if (order.status === "CANCELLED" && order.refund_notice) return box("info", t("refund"));
@@ -181,7 +174,7 @@ function RejectedReceipt({ order }: { order: Order }) {
   };
 
   return (
-    <div className="py-4 max-lg:-mx-4 max-lg:border-b-8 max-lg:border-surface-muted max-lg:px-4 lg:py-0">
+    <div>
       <div role="alert" className="flex flex-col gap-3 rounded-card bg-danger-soft p-4 text-on-danger-soft">
         <div>
           <p className="text-sm font-bold">{t("rejected")}</p>

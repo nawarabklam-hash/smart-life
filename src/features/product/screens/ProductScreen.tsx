@@ -10,6 +10,7 @@ import { links } from "@/lib/links";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { ProductDescription } from "../components/ProductDescription";
 import { ProductDetails } from "../components/ProductDetails";
+import { ProductVideoLink } from "../components/ProductVideoLink";
 import { ProductTopBar } from "../components/ProductTopBar";
 import { ProductView } from "../components/ProductView";
 import { SimilarProducts } from "../components/SimilarProducts";
@@ -49,12 +50,15 @@ export async function ProductScreen({ slug, locale, variant }: { slug: string; l
           initialVariantId={initialVariant(product, variant).id}
           retailPrices={retailPrices}
           details={
-            <ProductDetails
-              locale={locale}
-              paymentMethods={settings.payment_methods}
-              warranty={product.warranty}
-              warrantyPage={settings.pages.some((page) => page.key === "warranty")}
-            />
+            <>
+              <ProductVideoLink url={product.video_url} />
+              <ProductDetails
+                locale={locale}
+                paymentMethods={settings.payment_methods}
+                warranty={product.warranty}
+                warrantyPage={settings.pages.some((page) => page.key === "warranty")}
+              />
+            </>
           }
         />
       </div>
