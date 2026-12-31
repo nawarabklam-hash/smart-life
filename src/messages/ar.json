@@ -40,6 +40,7 @@
     "nextReviews": "الآراء التالية",
     "openReview": "عرض الرأي كاملاً",
     "openReviewOf": "عرض رأي {name} كاملاً",
+    "reviewedProduct": "رأي عن",
     "reviewImage": "صورة رأي زبون",
     "reviewImageOf": "صورة رأي {name}",
     "loading": "جارٍ تحميل الصفحة الرئيسية"
@@ -476,6 +477,8 @@
     "discount": "خصم {pct}%",
     "available": "متوفّر",
     "unavailable": "غير متوفّر حالياً",
+    "backSoon": "سيتوفّر قريباً",
+    "unavailableBackSoon": "غير متوفّر حالياً، سيتوفّر قريباً",
     "options": "خيارات المنتج",
     "valueUnavailable": "{name}، غير متوفّر",
     "payment": "الدفع:",

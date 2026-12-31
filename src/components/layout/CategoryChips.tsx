@@ -2,8 +2,7 @@
 
 import { Ellipsis, LayoutGrid } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { CategoryMark, type CategoryWithIcon } from "@/components/product/CategoryMark";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu, MenuLinkItem } from "@/components/ui/Menu";
 import { Link, usePathname } from "@/i18n/navigation";
 import { links } from "@/lib/links";
@@ -12,6 +11,9 @@ import { cn } from "@/lib/utils";
 /** Space between two items (gap-2), in px. */
 const GAP = 8;
 const DESKTOP = "(min-width: 64rem)";
+
+/** A main category; its icon comes drawn from the server, so the full list of icons never reaches the browser. */
+export type CategoryChip = { id: number; slug: string; name: string; icon: ReactNode };
 
 /**
  * The store's one row of categories, in the header of every page (owner, 2026-12-31): "All categories",
@@ -24,7 +26,7 @@ const DESKTOP = "(min-width: 64rem)";
  * The current one is bold and blue, with a line under it. Reading the URL waits inside <Suspense>
  * (Cache Components): until then none is marked.
  */
-export function CategoryChips({ categories }: { categories: ReadonlyArray<CategoryWithIcon> }) {
+export function CategoryChips({ categories }: { categories: ReadonlyArray<CategoryChip> }) {
   return (
     <Suspense fallback={<ChipList categories={categories} pathname={null} />}>
       <CurrentChips categories={categories} />
@@ -32,11 +34,11 @@ export function CategoryChips({ categories }: { categories: ReadonlyArray<Catego
   );
 }
 
-function CurrentChips({ categories }: { categories: ReadonlyArray<CategoryWithIcon> }) {
+function CurrentChips({ categories }: { categories: ReadonlyArray<CategoryChip> }) {
   return <ChipList categories={categories} pathname={usePathname()} />;
 }
 
-function ChipList({ categories, pathname }: { categories: ReadonlyArray<CategoryWithIcon>; pathname: string | null }) {
+function ChipList({ categories, pathname }: { categories: ReadonlyArray<CategoryChip>; pathname: string | null }) {
   const t = useTranslations("Shell");
   const items = [
     { key: "all", href: links.categories(), name: t("allCategories"), icon: <LayoutGrid className="size-7 shrink-0 text-primary-on-soft lg:size-8" strokeWidth={1.5} aria-hidden /> },
@@ -44,7 +46,7 @@ function ChipList({ categories, pathname }: { categories: ReadonlyArray<Category
       key: String(category.id),
       href: links.category(category.slug),
       name: category.name,
-      icon: <CategoryMark category={category} size="lg" />,
+      icon: category.icon,
     })),
   ];
   const fitting = useFittingCount(items.length);

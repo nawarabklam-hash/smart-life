@@ -19,7 +19,8 @@ const cardButton = "w-full gap-1.5 px-2 text-[13px]";
  * pounds ("183,580 ل.س").
  * - Retail: the struck old price and the "-X%" badge, only when the server sends them.
  * - Approved trader (`price_type` wholesale): a small "Wholesale" badge on the picture, never a discount.
- * - Out of stock: the card faded, a white "Out of stock" strip across the picture.
+ * - Out of stock: the card faded, a white "Out of stock" strip across the picture; under it "Back soon"
+ *   when the owner marked the product as on its way (owner, 2026-12-31: never "soon" alone).
  * `withPrice={false}` (similar products, owner's decision): no price and no discount badge, so a
  * cached product page never shows another product's old price; the price is on that product's page.
  * "Add to cart" adds one piece when the product has a single combination (`quick_add_variant_id`). It
@@ -83,6 +84,7 @@ export function ProductCard({
           {product.is_available ? null : (
             <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-surface py-1.5 text-center text-xs font-bold text-danger">
               {t("unavailable")}
+              {product.coming_soon ? <span className="mt-1 block text-fg">{t("backSoon")}</span> : null}
             </p>
           )}
         </div>

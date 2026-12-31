@@ -68,7 +68,7 @@ export function ProductView({
 
         <p className={cn("mt-3 flex items-center gap-1.5 text-sm font-bold", variant.is_available ? "text-success" : "text-danger")}>
           {variant.is_available ? <CircleCheck className="size-4.5" aria-hidden /> : <CircleX className="size-4.5" aria-hidden />}
-          {variant.is_available ? t("available") : t("unavailable")}
+          {t(variant.is_available ? "available" : product.coming_soon ? "unavailableBackSoon" : "unavailable")}
         </p>
 
         {product.option_types.length > 0 ? (

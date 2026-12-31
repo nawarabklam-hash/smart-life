@@ -34,7 +34,7 @@ export type CategoryPage = Schemas["CategoryPage"];
 export type BrandSummary = Schemas["BrandSummary"];
 export type BrandPage = Schemas["BrandPage"];
 export type Home = Schemas["Home"];
-/** A customer review the owner added in the panel: a picture, a text, or both. */
+/** A customer review the owner added in the panel: a picture, a text, or both; the city and the product if given. */
 export type Testimonial = Schemas["Testimonial"];
 export type SitemapEntry = Schemas["SitemapEntry"];
 /** GET /sitemap's `data`: the public products, categories, brands and pages (slug + updated_at). */

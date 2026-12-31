@@ -11,12 +11,12 @@ import type { OptionTypeView, ProductDetail, VariantView } from "@/lib/api/types
  */
 export type ViewProduct = Pick<
   ProductDetail,
-  "name" | "brand" | "model_number" | "images" | "option_types" | "variants" | "wholesale_min_qty"
+  "name" | "brand" | "model_number" | "images" | "option_types" | "variants" | "wholesale_min_qty" | "coming_soon"
 >;
 
 export function viewProduct(product: ProductDetail): ViewProduct {
-  const { name, brand, model_number, images, option_types, variants, wholesale_min_qty } = product;
-  return { name, brand, model_number, images, option_types, variants, wholesale_min_qty };
+  const { name, brand, model_number, images, option_types, variants, wholesale_min_qty, coming_soon } = product;
+  return { name, brand, model_number, images, option_types, variants, wholesale_min_qty, coming_soon };
 }
 
 /**

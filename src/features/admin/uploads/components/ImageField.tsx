@@ -28,7 +28,6 @@ export function ImageField({
   onChange,
   error,
   className,
-  square = false,
   pasteAnywhere = false,
   backdrops = false,
   ratio,
@@ -46,8 +45,6 @@ export function ImageField({
   /** A server error for the form field (422). */
   error?: string;
   className?: string;
-  /** A 96px square preview (category picture) instead of the wide logo box. */
-  square?: boolean;
   /** Ctrl+V anywhere on the page adds the picture (outside text fields). */
   pasteAnywhere?: boolean;
   /** A logo: two 96px previews side by side, on white and on the dark navy (owner's design). */
@@ -270,7 +267,7 @@ export function ImageField({
           {...drop}
           className={cn(
             "flex h-24 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-colors duration-200",
-            square || backdrops ? "w-24 rounded-xl" : "w-40",
+            backdrops ? "w-24 rounded-xl" : "w-40",
             src || value ? "bg-background ring-1 ring-foreground/10" : "border-[1.5px] border-dashed border-sec-solid/60 bg-card",
             dragging && "border-sec-solid bg-sec-tint",
           )}
@@ -287,7 +284,7 @@ export function ImageField({
                 if (img?.complete && img.naturalWidth === 0) setBroken(src);
               }}
               onError={() => setBroken(src)}
-              className={square ? "size-full object-cover" : "size-full object-contain p-2"}
+              className="size-full object-contain p-2"
             />
           ) : value ? (
             // A path the browser cannot show (the image server refused it): the path is still kept.

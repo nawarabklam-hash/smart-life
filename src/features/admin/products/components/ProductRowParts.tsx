@@ -110,6 +110,7 @@ export function Stock({ product }: { product: AdminProductListItem }) {
         <span className={cn("size-2 shrink-0 rounded-full", product.is_available ? "bg-success" : "bg-red")} aria-hidden />
         {product.is_available ? t("available") : t("unavailable")}
       </span>
+      {!product.is_available && product.coming_soon ? <span className="ps-3.5 text-xs text-soft-foreground">{t("comingSoon")}</span> : null}
       {product.stock_qty !== null && product.stock_qty !== undefined ? (
         <span className={cn("ps-3.5 text-xs tabular-nums", product.stock_qty === 0 ? "font-medium text-danger" : "text-soft-foreground")}>
           {t("stock", { count: product.stock_qty })}
