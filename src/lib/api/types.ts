@@ -34,8 +34,14 @@ export type CategoryPage = Schemas["CategoryPage"];
 export type BrandSummary = Schemas["BrandSummary"];
 export type BrandPage = Schemas["BrandPage"];
 export type Home = Schemas["Home"];
-/** A customer review the owner added in the panel: a picture, a text, or both. */
-export type Testimonial = Schemas["Testimonial"];
+/**
+ * A customer review the owner added in the panel: a picture, a text, or both.
+ * TEMPORARY: `city` and `product` are BACKEND_REQUESTS.md, item 2, until openapi.yaml has them.
+ */
+export type Testimonial = Schemas["Testimonial"] & {
+  city?: string | null;
+  product?: { slug: string; name: string; image: Image | null } | null;
+};
 export type SitemapEntry = Schemas["SitemapEntry"];
 /** GET /sitemap's `data`: the public products, categories, brands and pages (slug + updated_at). */
 export type SitemapData = operations["getSitemap"]["responses"][200]["content"]["application/json"]["data"];

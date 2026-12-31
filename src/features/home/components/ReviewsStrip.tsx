@@ -90,9 +90,10 @@ export function ReviewsStrip({ reviews }: { reviews: Testimonial[] }) {
                 className="h-40 w-full rounded-thumb object-cover object-top"
               />
             ) : null}
-            {review.name ? (
-              <figcaption className="font-bold">
-                <bdi>{review.name}</bdi>
+            {review.name || review.city ? (
+              <figcaption>
+                {review.name ? <bdi className="block font-bold">{review.name}</bdi> : null}
+                {review.city ? <bdi className="block text-sm text-fg-muted">{review.city}</bdi> : null}
               </figcaption>
             ) : null}
           </figure>
@@ -109,7 +110,7 @@ export function ReviewsStrip({ reviews }: { reviews: Testimonial[] }) {
               </p>
               <p className="mt-1 text-sm/6 lg:text-lg/8">{t("reviewsLine")}</p>
             </div>
-            <ReviewRow reviews={reviews} />
+            <ReviewRow reviews={reviews} onLeave={() => setOpen(false)} />
             <StorePromises />
           </div>
         </div>
