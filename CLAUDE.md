@@ -289,6 +289,9 @@ Unknown code: show `message` if present, else a generic message from `messages/*
   `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML.
 - **Customer reviews** (owner, 2026-12-30): the home page's last section, added by hand at `/admin/content/reviews`
   (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
+- **Home page look** (owner, 2026-12-31, from the client's pictures): white cards on a light blue page, category tiles with
+  icons (`components/product/category-icons.ts`, never rename a key), the offers strip, the store's promises. Never an
+  invented rating, number of reviews, star or generated face. Product cards everywhere: picture, name, price, full button.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.

@@ -1,3 +1,4 @@
+import { Flame, Star, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -12,7 +13,10 @@ import { homeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BannerCarousel } from "../components/BannerCarousel";
 import { BrandRow } from "../components/BrandRow";
+import { CategoryTiles } from "../components/CategoryTiles";
+import { OffersStrip } from "../components/OffersStrip";
 import { ReviewRow } from "../components/ReviewRow";
+import { StorePromises } from "../components/StorePromises";
 import { WelcomeBanner } from "../components/WelcomeBanner";
 import { getHomeForVisitor } from "../services";
 
@@ -26,9 +30,10 @@ const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animat
 
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
- * Top to bottom (owner, 2026-12-30): banners, offers, best sellers, featured products, a section per main category,
- * shop by brand, new arrivals, customer reviews, "ask for a product"; 32px between sections on
- * phones, 48px on desktop. A section without data from /home is left out with its title. The
+ * Top to bottom (owner, 2026-12-30): banners, category tiles, offers, best sellers, the store's promises,
+ * featured products, a section per main category, shop by brand, new arrivals, customer reviews,
+ * "ask for a product"; 32px between sections on phones, 48px on desktop. White cards on a light blue
+ * page (owner, 2026-12-31; `data-page` hides the header's category pills on phones). A section without data from /home is left out with its title. The
  * product sections link to the full catalog, the offers to all offers, a category's to its page. A
  * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
  * The data depends on who is looking (an approved trader sees wholesale prices), so it streams
@@ -39,7 +44,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
   const social = Object.values(settings.store.social ?? {}).filter((url): url is string => Boolean(url));
 
   return (
-    <>
+    <div data-page="home" className="bg-linear-to-b from-brand-soft via-page via-40% to-page dark:from-page">
       <h1 className="sr-only">{t("heading")}</h1>
       <Suspense fallback={<HomeSkeleton label={t("loading")} />}>
         <HomeSections locale={locale} />
@@ -48,7 +53,7 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: homeJsonLd({ locale, siteUrl: env.NEXT_PUBLIC_SITE_URL, name: settings.store.name, social }) }}
       />
-    </>
+    </div>
   );
 }
 
@@ -68,17 +73,28 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
         {home.banners.length > 0 ? <BannerCarousel banners={home.banners} siteUrl={env.NEXT_PUBLIC_SITE_URL} /> : <WelcomeBanner locale={locale} />}
       </div>
 
+      {home.categories.length > 0 ? (
+        <div className={section}>
+          <CategoryTiles categories={home.categories} />
+        </div>
+      ) : null}
+
       {offers.length > 0 ? (
-        <Section title={t("offers")} more={{ href: links.offers(), text: t("viewAllOffers") }}>
+        <section className={section}>
+          <OffersStrip />
           <ProductGrid products={offers} />
-        </Section>
+        </section>
       ) : null}
 
       {bestSellers.length > 0 ? (
-        <Section title={t("bestSellers")} more={{ href: links.bestSellers(), text: t("viewAll"), label: t("viewAllOf", { name: t("bestSellers") }) }}>
+        <Section title={t("bestSellers")} icon={Flame} iconClassName="fill-sale/20 text-sale" more={{ href: links.bestSellers(), text: t("viewAll"), label: t("viewAllOf", { name: t("bestSellers") }) }}>
           <ProductGrid products={bestSellers} />
         </Section>
       ) : null}
+
+      <div className={section}>
+        <StorePromises />
+      </div>
 
       {featured.length > 0 ? (
         <Section title={t("featured")} more={allProducts}>
@@ -109,9 +125,16 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       ) : null}
 
       {reviews.length > 0 ? (
-        <Section title={t("reviews")}>
+        <section className={section}>
+          <div className="mb-5 text-center lg:mb-7">
+            <h2 className="flex items-center justify-center gap-2 text-2xl/9 font-bold lg:text-3xl/11">
+              <Star className="size-7 fill-primary text-primary" aria-hidden />
+              {t("reviews")}
+            </h2>
+            <p className="mt-1 text-sm/6 lg:text-base/7">{t("reviewsLine")}</p>
+          </div>
           <ReviewRow reviews={reviews} />
-        </Section>
+        </section>
       ) : null}
 
       <div className={section}>
@@ -140,14 +163,29 @@ function ProductGrid({ products, oneRow = false }: { products: Card[]; oneRow?: 
   );
 }
 
-/** A titled section: the title at the start, 17px bold (owner's spec). */
-function Section({ title, more, children }: { title: string; more?: { href: string; text: string; label?: string }; children: ReactNode }) {
+/** A titled section: the title at the start, with an icon when it has one. */
+function Section({
+  title,
+  icon: Icon,
+  iconClassName,
+  more,
+  children,
+}: {
+  title: string;
+  icon?: LucideIcon;
+  iconClassName?: string;
+  more?: { href: string; text: string; label?: string };
+  children: ReactNode;
+}) {
   return (
     <section className={section}>
       <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
-        <h2 className="text-[1.0625rem] font-bold">{title}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold lg:text-2xl">
+          {Icon ? <Icon className={cn("size-6 shrink-0 lg:size-7", iconClassName)} aria-hidden /> : null}
+          {title}
+        </h2>
         {more ? (
-          <Link href={more.href} aria-label={more.label} className="shrink-0 rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <Link href={more.href} aria-label={more.label} className="shrink-0 rounded-sm text-sm font-semibold text-primary-on-soft hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             {more.text}
           </Link>
         ) : null}
@@ -157,7 +195,7 @@ function Section({ title, more, children }: { title: string; more?: { href: stri
   );
 }
 
-/** The sections' shapes in grey: a banner, a row of cards, a row of circles, a grid of cards. */
+/** The sections' shapes in grey: a banner, a row of tiles, a row of cards, a grid of cards. */
 function HomeSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
@@ -165,21 +203,17 @@ function HomeSkeleton({ label }: { label: string }) {
         <div className={`${block} aspect-video rounded-gallery lg:aspect-3/1 lg:rounded-banner`} />
       </div>
       <div className={section} aria-hidden>
-        <div className={`${block} mb-4 h-5 w-36 rounded-md`} />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6">
-          {Array.from({ length: 6 }, (_, index) => (
-            <CardShape key={index} className={index >= 5 ? "max-xl:hidden" : index >= 2 ? "max-lg:hidden" : undefined} />
+        <div className="flex gap-2.5 overflow-hidden py-1 lg:gap-4">
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className={`${block} h-27 w-22 shrink-0 rounded-gallery lg:h-35 lg:w-[calc((100%-7rem)/8)]`} />
           ))}
         </div>
       </div>
       <div className={section} aria-hidden>
-        <div className={`${block} mb-4 h-5 w-40 rounded-md`} />
-        <div className="flex gap-4 overflow-hidden lg:justify-between">
-          {Array.from({ length: 8 }, (_, index) => (
-            <div key={index} className="flex w-20 shrink-0 flex-col items-center gap-2">
-              <div className={`${block} size-18 rounded-full`} />
-              <div className={`${block} h-2.5 w-12 rounded-md`} />
-            </div>
+        <div className={`${block} mb-4 h-5 w-36 rounded-md`} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6">
+          {Array.from({ length: 6 }, (_, index) => (
+            <CardShape key={index} className={index >= 5 ? "max-xl:hidden" : index >= 2 ? "max-lg:hidden" : undefined} />
           ))}
         </div>
       </div>
