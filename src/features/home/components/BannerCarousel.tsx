@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Banner } from "@/lib/api/types";
-import { links } from "@/lib/links";
+import { links, storePath } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 /** At most this many banners (owner's home spec). */
@@ -22,7 +22,7 @@ const MAX_BANNERS = 5;
  * has its phone and desktop files, and the browser takes only the one its screen needs. A banner with
  * a link is a link as a whole, with the contract's `alt`.
  */
-export function BannerCarousel({ banners: all }: { banners: Banner[] }) {
+export function BannerCarousel({ banners: all, siteUrl }: { banners: Banner[]; siteUrl: string }) {
   const t = useTranslations("Home");
   const banners = all.slice(0, MAX_BANNERS);
   const rowRef = useRef<HTMLUListElement>(null);
@@ -71,7 +71,7 @@ export function BannerCarousel({ banners: all }: { banners: Banner[] }) {
               aria-label={t("bannerN", { n: index + 1, total: banners.length })}
               className="w-full shrink-0 snap-center px-4 lg:px-0"
             >
-              <BannerLink banner={banner}>
+              <BannerLink banner={banner} siteUrl={siteUrl}>
                 <BannerPicture banner={banner} first={index === 0} />
               </BannerLink>
             </li>
@@ -149,12 +149,17 @@ function ArrowButton({
   );
 }
 
-/** The banner's target: a product, category or brand page, a free address, or nothing. */
+/**
+ * The banner's target: a product, category or brand page, a free address, or nothing. A free address
+ * inside the store (the best sellers, the offers) opens in the same tab, in the visitor's language.
+ */
 function BannerLink({
   banner,
+  siteUrl,
   children,
 }: {
   banner: Banner;
+  siteUrl: string;
   children: ReactNode;
 }) {
   const { link } = banner;
@@ -180,6 +185,13 @@ function BannerLink({
       </Link>
     );
   if (link.type === "url" && link.url) {
+    const own = storePath(link.url, siteUrl);
+    if (own)
+      return (
+        <Link href={own} className={className}>
+          {children}
+        </Link>
+      );
     const external = /^https?:\/\//.test(link.url);
     return (
       <a

@@ -131,6 +131,15 @@ export function traderApplicationFormData(input: TraderApplicationInput, crImage
   return data;
 }
 
+/** Ask for a missing product (POST /product-requests); the photo lives outside the form (a file). */
+export const PRODUCT_REQUEST_MAX = 500;
+export const productRequestSchema = (askPhone: boolean) =>
+  z.object({
+    description: z.string().trim().max(PRODUCT_REQUEST_MAX, "tooLong"),
+    phone: askPhone ? phone.min(1, "phoneRequired") : z.string(),
+  });
+export type ProductRequestInput = z.infer<ReturnType<typeof productRequestSchema>>;
+
 /** "My details" (PATCH /me): name, phone (optional, empty clears it) and the language of emails. */
 export const profileSchema = z.object({
   name: z.string().trim().min(1, "nameRequired").max(120, "tooLong"),

@@ -173,7 +173,11 @@ smart-life-web/                        # the Next.js app (store + admin)
     └── proxy.ts                   # locale redirect (Next 16 name for middleware.ts)
 ```
 
-Store routes follow TD §8.1. Do not invent new routes.
+Store routes follow TD §8.1. Do not invent new routes. Added by the owner: `/offers` (2026-12-30), every
+product marked "offer" in the panel. An offer always stays in its own category too.
+`/best-sellers` (2026-12-30): sold most in the last 90 days, ranked by the server from confirmed orders, never by hand.
+`/account/product-request` (2026-12-30): a signed-in customer asks for a missing product, `product-requests` in the API
+and `/admin/product-requests` (`orders.manage`). Its entry is `ProductRequestCard`: end of the home, empty search.
 
 ## Admin panel (`/admin`)
 
@@ -282,8 +286,9 @@ Unknown code: show `message` if present, else a generic message from `messages/*
 - **WhatsApp is a contact link, never a way to order.** The floating button (owner, 2026-12-30) shows on every store
   page except the product page, the cart and the checkout.
 - **Announcement bar** (owner, 2026-12-30): `components/announcement`, above the header on every store page, managed at
-  `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML. Its types are
-  temporary in `lib/announcement.ts` until the contract has `AnnouncementSettings` and `PublicAnnouncement`.
+  `/admin/content/announcement` (`settings.manage`, the owner only). Messages are plain text, never HTML.
+- **Customer reviews** (owner, 2026-12-30): the home page's last section, added by hand at `/admin/content/reviews`
+  (`content.manage`); `testimonials` in the API. Visitors never write reviews. No review markup in structured data.
 - **Digits:** Latin (0-9) in both languages. Prices are `dir="ltr"`.
 - **Two directions:** Arabic is RTL, English is LTR. Use logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.

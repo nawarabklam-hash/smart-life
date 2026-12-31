@@ -22,6 +22,7 @@ const items: { key: PendingKey; href: string; tone: Tone }[] = [
   { key: "preparing", href: "/admin/orders?status[]=PREPARING", tone: "info" },
   { key: "out_for_delivery", href: "/admin/orders?status[]=OUT_FOR_DELIVERY", tone: "info" },
   { key: "receipts_rejected", href: "/admin/orders?status[]=RECEIPT_REJECTED", tone: "danger" },
+  { key: "product_requests", href: "/admin/product-requests", tone: "sales" },
 ];
 
 /**

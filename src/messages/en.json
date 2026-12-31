@@ -16,6 +16,18 @@
     "featured": "Featured products",
     "brands": "Shop by brand",
     "latest": "New arrivals",
+    "offers": "Offers",
+    "viewAllOffers": "View all offers",
+    "bestSellers": "Best sellers",
+    "viewAll": "View all",
+    "viewAllOf": "View all: {name}",
+    "reviews": "What our customers say",
+    "previousReviews": "Previous reviews",
+    "nextReviews": "Next reviews",
+    "openReview": "Open the full review",
+    "openReviewOf": "Open {name}'s full review",
+    "reviewImage": "A customer's review",
+    "reviewImageOf": "{name}'s review",
     "viewAllProducts": "View all products",
     "loading": "Loading the home page"
   },
@@ -257,7 +269,9 @@
       "email": "Email",
       "address": "Address",
       "openMap": "Open in Maps",
-      "hours": "Opening hours"
+      "hours": "Opening hours",
+      "channels": "Follow our channel",
+      "whatsappChannel": "WhatsApp channel"
     }
   },
   "Auth": {
@@ -354,6 +368,7 @@
     "meta": {
       "home": "My account",
       "profile": "My details",
+      "productRequest": "Ask for a product",
       "trader": "Trader account"
     },
     "nav": {
@@ -384,6 +399,23 @@
       "passwordSubmit": "Change password",
       "passwordSaved": "Your password was changed. Your other devices were signed out; you stay signed in here.",
       "saving": "Saving…"
+    },
+    "productRequest": {
+      "title": "Ask for a product",
+      "intro": "Send us a photo or the name of the product. We will try to get it for you and contact you.",
+      "photo": "Photo of the product",
+      "description": "Product name or description",
+      "placeholder": "For example: Anker 45 W fast car charger",
+      "phoneHint": "We will contact you on this number.",
+      "contactOn": "We will contact you on <phone></phone>",
+      "empty": "Add a photo or write the product's name.",
+      "throttled": "You have reached today's limit. Please try again tomorrow.",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "sentTitle": "We got your request",
+      "sentText": "We will look for the product and contact you.",
+      "browse": "Browse products",
+      "another": "Ask for another product"
     },
     "trader": {
       "title": "Trader account",
@@ -438,6 +470,7 @@
     },
     "warranty": "Warranty:",
     "warrantyLink": "Warranty details",
+    "watchVideo": "Watch the product video",
     "description": "Description and specifications",
     "readMore": "Read more",
     "readLess": "Show less",
@@ -469,6 +502,13 @@
     "subcategories": "Subcategories",
     "brandCategories": "Brand categories",
     "allProducts": "All products",
+    "offers": "Offers",
+    "offersDescription": "Every current Smart Life offer on phones, accessories and electronics, priced in Syrian pounds, with delivery.",
+    "emptyOffers": "No offers right now",
+    "bestSellers": "Best sellers",
+    "bestSellersDescription": "The phones, accessories and electronics Smart Life customers buy most, priced in Syrian pounds, with delivery.",
+    "emptyBestSellers": "Nothing here yet",
+    "browseAll": "Browse all products",
     "filter": "Filter",
     "filters": "Filters",
     "activeCount": "{count, plural, one {1 filter on} other {{count} filters on}}",
@@ -493,6 +533,7 @@
     "sortCurrent": "Sort: {sort}",
     "sorts": {
       "relevance": "Most relevant",
+      "best_selling": "Best selling",
       "newest": "Newest",
       "price_asc": "Price: low to high",
       "price_desc": "Price: high to low"
@@ -663,6 +704,24 @@
       "itemsGone": "Some items are no longer available. Check your cart."
     },
     "backToCart": "Back to cart"
+  },
+  "ProductRequestCard": {
+    "title": "Didn't find the product? Ask us for it",
+    "text": "Send its photo or name, and we will try to get it for you.",
+    "action": "Ask for a product"
+  },
+  "ProductPhoto": {
+    "title": "Photo of the product",
+    "upload": "Add a photo of the product",
+    "hint": "JPG, PNG or WebP, up to 5 MB.",
+    "change": "Change",
+    "remove": "Remove",
+    "preview": "Photo of the product",
+    "open": "View the photo full size",
+    "close": "Close",
+    "wrongType": "The photo must be JPG, PNG or WebP.",
+    "tooBig": "The photo is larger than 5 MB.",
+    "unavailable": "The photo cannot be shown."
   },
   "Receipt": {
     "title": "Receipt photo",

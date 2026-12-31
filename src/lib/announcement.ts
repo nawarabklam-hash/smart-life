@@ -1,45 +1,14 @@
+import type { components } from "@/lib/api/schema";
 import type { Locale } from "@/lib/api/types";
 
-/*
- * The announcement bar (owner, 2026-12-30): what the store and the panel share.
- *
- * TEMPORARY TYPES. The contract does not have the bar yet: these copy BACKEND_REQUESTS.md, item 2.
- * When openapi.yaml has it, run `npm run gen:api` and replace the two types below with
- * components["schemas"]["AnnouncementSettings"] and ["PublicAnnouncement"].
- */
-export type AnnouncementDirection = "to_right" | "to_left";
+/* The announcement bar (owner, 2026-12-30): what the store and the panel share. */
 
-/** GET / PUT /admin/settings/announcement. */
-export type AnnouncementSettings = {
-  is_active: boolean;
-  messages: { text_ar: string; text_en: string | null; link: string | null }[];
-  badge_visible: boolean;
-  badge_ar: string | null;
-  badge_en: string | null;
-  background_color: string;
-  text_color: string;
-  speed: number;
-  gap: number;
-  direction: AnnouncementDirection;
-  pause_on_hover: boolean;
-  closable: boolean;
-  starts_at: string | null;
-  ends_at: string | null;
-};
-
+type Schemas = components["schemas"];
+/** GET / PUT /admin/settings/announcement: the server always answers with every field. */
+export type AnnouncementSettings = Required<Schemas["AnnouncementSettings"]>;
 /** `announcement` in GET /settings/public: null when there is nothing to show. */
-export type PublicAnnouncement = {
-  version: string;
-  messages: { text: string; link: string | null }[];
-  badge: string | null;
-  background_color: string;
-  text_color: string;
-  speed: number;
-  gap: number;
-  direction: AnnouncementDirection;
-  pause_on_hover: boolean;
-  closable: boolean;
-};
+export type PublicAnnouncement = Schemas["PublicAnnouncement"];
+export type AnnouncementDirection = PublicAnnouncement["direction"];
 
 /** The server's limits (the panel's form). */
 export const announcementLimits = {

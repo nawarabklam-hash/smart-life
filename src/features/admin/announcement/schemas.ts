@@ -5,7 +5,7 @@ import { damascusDayOf, shiftDay } from "@/lib/format";
 export const announcementHref = "/admin/content/announcement";
 
 /*
- * The announcement bar's form (BACKEND_REQUESTS.md, item 2). Messages are keys under
+ * The announcement bar's form (REQ20). Messages are keys under
  * Announcement.error; the server checks everything again and its 422 shows under the field.
  */
 const plainText = (max: number) =>

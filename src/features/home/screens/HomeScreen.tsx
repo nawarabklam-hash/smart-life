@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductRequestCard } from "@/components/product/ProductRequestCard";
 import type { ProductCard as Card } from "@/lib/api/types";
 import { getPublicSettings } from "@/features/settings/services";
 import { Link } from "@/i18n/navigation";
@@ -11,20 +12,25 @@ import { homeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BannerCarousel } from "../components/BannerCarousel";
 import { BrandRow } from "../components/BrandRow";
+import { ReviewRow } from "../components/ReviewRow";
 import { WelcomeBanner } from "../components/WelcomeBanner";
 import { getHomeForVisitor } from "../services";
 
 /** At most 10 featured products (owner's home spec). */
 const FEATURED_MAX = 10;
+/** Products per category section (owner, 2026-12-30): one row on wide screens, three rows on phones. */
+const CATEGORY_MAX = 6;
 
 const section = "mx-auto w-full max-w-7xl px-4 lg:px-6";
 const block = "animate-pulse rounded-media bg-surface-muted motion-reduce:animate-none";
 
 /**
  * The home page (owner's home spec, SRS §2.7): products from the first screen, light and fast.
- * Top to bottom: banners, featured products, shop by brand, new arrivals; 32px between sections on
+ * Top to bottom (owner, 2026-12-30): banners, offers, best sellers, featured products, a section per main category,
+ * shop by brand, new arrivals, customer reviews, "ask for a product"; 32px between sections on
  * phones, 48px on desktop. A section without data from /home is left out with its title. The
- * product sections link to the full catalog. One h1 for screen readers and search engines.
+ * product sections link to the full catalog, the offers to all offers, a category's to its page. A
+ * product may show in several of them: an offer never leaves its own category. One h1 for screen readers and search engines.
  * The data depends on who is looking (an approved trader sees wholesale prices), so it streams
  * inside <Suspense>, with each section's shape in grey meanwhile.
  */
@@ -49,19 +55,46 @@ export async function HomeScreen({ locale }: { locale: AppLocale }) {
 async function HomeSections({ locale }: { locale: AppLocale }) {
   const [t, home] = await Promise.all([getTranslations("Home"), getHomeForVisitor(locale)]);
   const featured = home.featured.slice(0, FEATURED_MAX);
+  const offers = home.offers ?? [];
+  const bestSellers = home.best_sellers ?? [];
+  const categorySections = (home.category_sections ?? []).filter((item) => item.products.length > 0);
+  const reviews = home.testimonials ?? [];
+  const allProducts = { href: links.products(), text: t("viewAllProducts") };
 
   return (
     <div className="flex flex-col gap-8 pt-4 pb-10 lg:gap-12 lg:pt-6 lg:pb-16">
       {/* The panel's banners, or our welcome banner when there are none (never both). */}
       <div className={cn(section, "max-lg:px-0")}>
-        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} /> : <WelcomeBanner locale={locale} />}
+        {home.banners.length > 0 ? <BannerCarousel banners={home.banners} siteUrl={env.NEXT_PUBLIC_SITE_URL} /> : <WelcomeBanner locale={locale} />}
       </div>
 
+      {offers.length > 0 ? (
+        <Section title={t("offers")} more={{ href: links.offers(), text: t("viewAllOffers") }}>
+          <ProductGrid products={offers} />
+        </Section>
+      ) : null}
+
+      {bestSellers.length > 0 ? (
+        <Section title={t("bestSellers")} more={{ href: links.bestSellers(), text: t("viewAll"), label: t("viewAllOf", { name: t("bestSellers") }) }}>
+          <ProductGrid products={bestSellers} />
+        </Section>
+      ) : null}
+
       {featured.length > 0 ? (
-        <Section title={t("featured")} allProductsLabel={t("viewAllProducts")}>
+        <Section title={t("featured")} more={allProducts}>
           <ProductGrid products={featured} />
         </Section>
       ) : null}
+
+      {categorySections.map(({ category, products }) => (
+        <Section
+          key={category.id}
+          title={category.name}
+          more={{ href: links.category(category.slug), text: t("viewAll"), label: t("viewAllOf", { name: category.name }) }}
+        >
+          <ProductGrid products={products.slice(0, CATEGORY_MAX)} oneRow />
+        </Section>
+      ))}
 
       {home.brands.length > 0 ? (
         <Section title={t("brands")}>
@@ -70,25 +103,36 @@ async function HomeSections({ locale }: { locale: AppLocale }) {
       ) : null}
 
       {home.latest.length > 0 ? (
-        <Section title={t("latest")} allProductsLabel={t("viewAllProducts")}>
+        <Section title={t("latest")} more={allProducts}>
           <ProductGrid products={home.latest} />
         </Section>
       ) : null}
+
+      {reviews.length > 0 ? (
+        <Section title={t("reviews")}>
+          <ReviewRow reviews={reviews} />
+        </Section>
+      ) : null}
+
+      <div className={section}>
+        <ProductRequestCard />
+      </div>
     </div>
   );
 }
 
 /**
- * The home's one product grid (owner, 2026-12-22), for "Featured" and "New arrivals" alike: the
+ * The home's one product grid (owner, 2026-12-22), for every product section alike: the
  * same card at the same size everywhere on the page. Two columns on phones, five on small desktops
  * (1024-1279px, so a card never gets too narrow), six from 1280px; a short
  * list keeps the column width and starts at the inline start (never stretched to fill the row).
+ * `oneRow`: on small desktops the sixth product is left out instead of sitting alone on a second row.
  */
-function ProductGrid({ products }: { products: Card[] }) {
+function ProductGrid({ products, oneRow = false }: { products: Card[]; oneRow?: boolean }) {
   return (
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-6">
       {products.map((product) => (
-        <li key={product.id} className="flex">
+        <li key={product.id} className={cn("flex", oneRow && "lg:max-xl:nth-6:hidden")}>
           <ProductCard product={product} className="w-full" sizes="(min-width: 1280px) 190px, (min-width: 1024px) 19vw, 50vw" />
         </li>
       ))}
@@ -97,14 +141,14 @@ function ProductGrid({ products }: { products: Card[] }) {
 }
 
 /** A titled section: the title at the start, 17px bold (owner's spec). */
-function Section({ title, allProductsLabel, children }: { title: string; allProductsLabel?: string; children: ReactNode }) {
+function Section({ title, more, children }: { title: string; more?: { href: string; text: string; label?: string }; children: ReactNode }) {
   return (
     <section className={section}>
       <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
         <h2 className="text-[1.0625rem] font-bold">{title}</h2>
-        {allProductsLabel ? (
-          <Link href={links.products()} className="shrink-0 rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            {allProductsLabel}
+        {more ? (
+          <Link href={more.href} aria-label={more.label} className="shrink-0 rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            {more.text}
           </Link>
         ) : null}
       </div>

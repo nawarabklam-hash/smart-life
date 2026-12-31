@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getPublicSettings } from "@/features/settings/services";
 import type { AppLocale } from "@/i18n/routing";
-import { announcementTarget, isHexColor, type PublicAnnouncement } from "@/lib/announcement";
+import { announcementTarget, isHexColor } from "@/lib/announcement";
 import { env } from "@/lib/env";
 import { AnnouncementView } from "./AnnouncementView";
 import { ClosableAnnouncement } from "./ClosableAnnouncement";
@@ -13,8 +13,7 @@ import { ClosableAnnouncement } from "./ClosableAnnouncement";
  */
 export async function AnnouncementBar({ locale }: { locale: AppLocale }) {
   const [t, settings] = await Promise.all([getTranslations("Shell.announcement"), getPublicSettings(locale)]);
-  // Until the contract has the field (lib/announcement.ts), it is read as optional.
-  const bar = (settings as { announcement?: PublicAnnouncement | null }).announcement;
+  const bar = settings.announcement;
   if (!bar || bar.messages.length === 0 || !isHexColor(bar.background_color) || !isHexColor(bar.text_color)) return null;
 
   const view = {
