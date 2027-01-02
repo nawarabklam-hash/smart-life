@@ -1,9 +1,9 @@
 # Requests to the backend developer
 
-## 1. Links to private pictures point inside the server (bug, urgent)
+## 1. Links to private pictures point inside the server (bug, urgent, on production too)
 
-**What happens:** on staging, a customer sends a product request with a picture. The request arrives, but the picture
-never opens in the panel. The link in `image_url` is:
+**What happens:** on staging and on production, a customer sends a product request with a picture. The request arrives, but the picture
+never opens in the panel. The link in `image_url`, read on staging, is:
 
 `http://127.0.0.1:8001/api/v1/files/product-request/2?expires=...&signature=...`
 
@@ -12,7 +12,7 @@ The storefront server calls the API on its internal address, so the link gets th
 It works on a local copy only because both addresses are the same there.
 
 **Affected:** everything that uses `temporaryUrl()`: pictures of product requests, Sham Cash receipts (panel and customer),
-and traders' commercial register pictures. Production has the same problem if its storefront also calls an internal address.
+and traders' commercial register pictures. On production this can stop the staff from checking a payment receipt.
 
 **What we need:** the link always starts with the API's public address, whatever address the API was called on.
 One way, tried on a local copy:
